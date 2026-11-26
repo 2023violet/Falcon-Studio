@@ -5,7 +5,7 @@
 | 项目 | 状态 |
 | --- | --- |
 | 项目名 | Falcon Studio，用户已采用 |
-| FOUNDATION-00 | 产品与工程文档基线，提交后以实际收尾记录为准 |
+| FOUNDATION-00 | 文档地基已交付；[收尾报告](evidence/2026-11-26-foundation-closeout.md) 记录证据边界，原版静态审计待运行 |
 | 应用代码 / 构建 / CI | 尚不存在 |
 | 技术栈 | 候选，未进行 TECH-01 实测 |
 | 固件支持 | [固定版本文档核查](architecture/device-compatibility.md)，未实现 Host 适配 |
