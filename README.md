@@ -1,3 +1,29 @@
 # Falcon Studio
 
-Repository initialized for product foundation documentation. No application implementation yet.
+**Precise, Performant, Extensible Motion Engineering.**
+
+新一代运动控制工程工作站 / Motion Engineering Workspace.
+
+Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发、调试与测量。阅读 [产品宣言](docs/product/vision.md) 了解不可偏离的产品基调。
+
+## 当前状态
+
+见 [项目状态与下一步](docs/status.md)。本仓库尚未交付可运行应用；不提供虚构的安装、构建或使用命令。
+
+## 文档导航
+
+| 权威文档 | 职责 |
+| --- | --- |
+| [产品宣言](docs/product/vision.md) | 长期使命、价值、定位、产品边界 |
+| [PRD](docs/product/prd.md) | 用户、用例、功能优先级、产品验收 |
+| [UX 规范](docs/product/experience.md) | 界面与交互原则、关键操作语义 |
+| [架构宪章与系统设计](docs/architecture/constitution.md) | 强制边界、依赖、数据与进程模型 |
+| [设备与协议基线](docs/architecture/device-compatibility.md) | 已核实固件能力及限制 |
+| [研发与验证规范](docs/engineering/workflow.md) | Agent 协作、质量门禁、性能验证 |
+| [开发计划](docs/engineering/roadmap.md) | 里程碑、依赖、并行任务、退出条件 |
+| [技术决策记录](docs/decisions/2026-11-26-foundation.md) | 初始选择的理由及未验证假设 |
+| [AGENTS.md](AGENTS.md) | Agent 必读规则 |
+
+关联固件：[FalconFOC / Hollow-Gimbal](https://github.com/2023violet/Hollow-Gimbal)。两项目独立演进，通过版本化协议与测试向量集成。
+
+License: 尚未选择；公开可读不等于已授权再分发。发布前须明确许可与第三方来源。
