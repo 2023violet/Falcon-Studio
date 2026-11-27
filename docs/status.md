@@ -14,7 +14,7 @@
 
 ## 当前唯一下一步
 
-TECH-01 剩余项受目标桌面执行环境及依赖审批阻塞。下一轮优先按 [开发计划](engineering/roadmap.md) 启动可独立执行的 DESIGN-01 交互原型，不冻结生产栈；同时等待实验依赖批准与 Windows/Rust 环境，补齐实际渲染、Native、Tauri IPC、MCAP 和类型生成证据，再进行 ARCH-01。[TECH-01C 证据](evidence/2026-11-26-tech-01c.md) 记录已验证范围与限制。
+TECH-01 剩余项受目标桌面执行环境及依赖审批阻塞。已进入 [DESIGN-01A 布局设计](product/design-brief.md)：先审阅探索图并选择工作区布局，再确认视觉系统与交互原型，不冻结生产栈；同时等待实验依赖批准与 Windows/Rust 环境，补齐实际渲染、Native、Tauri IPC、MCAP 和类型生成证据，再进行 ARCH-01。[TECH-01C 证据](evidence/2026-11-26-tech-01c.md) 记录已验证范围与限制。
 
 需要负责人确认的事项：生产依赖与实际目标 Windows 机器/适配器；许可与正式品牌审查在发布前独立完成。未获得硬件不阻塞无硬件研发。
 
