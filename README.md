@@ -17,6 +17,8 @@ Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发
 | [产品宣言](docs/product/vision.md) | 长期使命、价值、定位、产品边界 |
 | [PRD](docs/product/prd.md) | 用户、用例、功能优先级、产品验收 |
 | [UX 规范](docs/product/experience.md) | 界面与交互原则、关键操作语义 |
+| [DESIGN.md](DESIGN.md) | 已确认视觉基调、浅深主题与候选 token |
+| [设计提案](docs/product/design-brief.md) | 待评审布局、功能分组、控件与交互方案 |
 | [架构宪章与系统设计](docs/architecture/constitution.md) | 强制边界、依赖、数据与进程模型 |
 | [设备与协议基线](docs/architecture/device-compatibility.md) | 已核实固件能力及限制 |
 | [研发与验证规范](docs/engineering/workflow.md) | Agent 协作、质量门禁、性能验证 |

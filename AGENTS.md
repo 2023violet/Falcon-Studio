@@ -3,6 +3,7 @@
 ## 接手
 - 首先阅读 [产品宣言](docs/product/vision.md)、[PRD](docs/product/prd.md)、[架构宪章](docs/architecture/constitution.md)、[项目状态](docs/status.md)。
 - 再按任务阅读 [研发规范](docs/engineering/workflow.md)、[开发计划](docs/engineering/roadmap.md) 与相关契约；不要从聊天记录猜测现状。
+- UI/UX 工作必须阅读 [DESIGN.md](DESIGN.md)、[体验规范](docs/product/experience.md) 与 [设计提案](docs/product/design-brief.md)；不得把待评审布局/组件或概念图当作已批准规范。
 - 设备相关工作必须阅读 [设备与协议基线](docs/architecture/device-compatibility.md)，重新核对所支持的固件提交。
 - 未有可执行工程前，不声称存在构建或测试命令。
 
