@@ -5,7 +5,8 @@
 | 项目 | 状态 |
 | --- | --- |
 | 项目名 | Falcon Studio，用户已采用 |
-| FOUNDATION-00 | 文档地基已交付；[收尾报告](evidence/2026-11-26-foundation-closeout.md) 记录证据边界，原版静态审计待运行 |
+| FOUNDATION-00 | 初始文档已交付；[历史收尾报告](evidence/2026-11-26-foundation-closeout.md) |
+| FOUNDATION-00B / Skill integration | [非 UI 地基补全](evidence/2026-11-27-foundation-completion.md)：需求细化、行为契约、验收矩阵及 Skill 执行草案已提交供审阅；原版脚本、工作区初始化和 Gate 待执行 |
 | 应用代码 / 构建 / CI | 正式应用尚不存在；[TECH-01 实验](../labs/tech-01/README.md) 已实现部分数据路径和跨语言管道记录实验 |
 | 技术栈 | 候选；[TECH-01C 跨语言传输与记录实验](evidence/2026-11-26-tech-01c.md) 已完成；Rust/Tauri、MCAP、目标桌面与 GPU 未裁决 |
 | DESIGN-01 | [视觉基调](../DESIGN.md)（浅/深）已确认；布局与页面设计未通过，暂停当前生图迭代，待 [重新设计与评审](product/design-brief.md) |
@@ -13,10 +14,12 @@
 | 真实硬件与安全 | 未验收；不具备物理控制发布资格 |
 | 许可 / 商标 / 发行 | 待决策；无正式版本 |
 
-## 当前唯一下一步
+## 当前下一步与独立设计交接
 
-TECH-01 剩余项受目标桌面执行环境及依赖审批阻塞。下一步为 [DESIGN-01C1 重新设计与交接](product/design-brief.md)：保留已确认的 DESIGN.md，近期探索图片不纳入仓库或正式设计基线；由负责人确定后续设计方式，再确认布局、导航、页面与组件状态，批准后才实现交互原型。同时保留独立的 TECH-01 剩余门禁，待实验依赖批准与 Windows/Rust 环境可用后补齐实际渲染、Native、Tauri IPC、MCAP 和类型生成证据，再进行 ARCH-01；不提前冻结生产栈。[TECH-01C 证据](evidence/2026-11-26-tech-01c.md) 记录已验证范围与限制。
+**非 UI 主线：** 先完成 [Skill 接入](engineering/skill-integration.md)，在实际开发机安装/核对原版脚本并执行全仓 audit.py，初始化 TECH-01 工作区，审阅 [决策卡草案](engineering/tech-01/decision-card.md) 和 [计划草案](engineering/tech-01/plan.json)，取得真实 Gate 确认后按 next 推进。目标桌面环境与依赖审批仍受阻；不以更多替代实验关闭正式技术门禁。完成 TECH-01 后才进入 ARCH-01。产品细化提案、[行为契约](architecture/behavior-contract.md) 与 [验收矩阵](engineering/acceptance.md) 供负责人审阅，未声称已实现。
 
-需要负责人确认的事项：生产依赖与实际目标 Windows 机器/适配器；许可与正式品牌审查在发布前独立完成。未获得硬件不阻塞无硬件研发。
+**UI 独立交接：** [DESIGN-01C1](product/design-brief.md) 由其他设计负责人接手，本轮不修改 DESIGN.md、布局提案、体验规范或图片，也不代为创建 DESIGN 工作区。未来设计负责人按指定 Skill 确认方案和验收。[TECH-01C 证据](evidence/2026-11-26-tech-01c.md) 记录已验证范围与限制。
+
+需要负责人确认的事项：非 UI 需求细化、TECH-01 决策草案及计划、实际目标机器和实验依赖；具体未决事项、角色和关闭条件见 [开发计划 §6](engineering/roadmap.md)。未获得硬件不阻塞无硬件研发。
 
 后续每个里程碑完成时就地更新本文，证据放在对应报告或提交中；不在此堆积历史和重复路线。

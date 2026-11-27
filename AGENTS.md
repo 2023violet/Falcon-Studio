@@ -7,6 +7,10 @@
 - 设备相关工作必须阅读 [设备与协议基线](docs/architecture/device-compatibility.md)，重新核对所支持的固件提交。
 - 未有可执行工程前，不声称存在构建或测试命令。
 
+## 研发执行入口
+- 全程遵循 [Skill 接入规范](docs/engineering/skill-integration.md)；跨会话任务必须使用指定 deciding-and-executing，接手先 list/status 并按 next 推进；只在实际运行后宣称脚本门禁通过。会话/阶段结束分别执行 closing-out 轻量/完整档。
+- 决策卡/计划确认、失败升级、独立复核与证据必须遵守 Skill；不得伪造 state.json、events.jsonl 或历史确认。没有脚本时明确降级，先补执行条件。
+
 ## 行为约束
 - 产品宣言与架构强制规则不得被单一任务隐式改写；改变目标、对外契约、安全边界或技术基线须记录理由并获得产品负责人批准。
 - 先写清范围、假设、非目标、可执行验收标准；非平凡任务先计划后实现。
