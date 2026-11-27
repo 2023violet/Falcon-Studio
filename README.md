@@ -29,6 +29,10 @@ Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发
 | [技术决策记录](docs/decisions/2026-11-26-foundation.md) | 初始选择的理由及未验证假设 |
 | [AGENTS.md](AGENTS.md) | Agent 必读规则 |
 
+## 研究资料（非权威）
+
+[竞品与技术调研归档](docs/research/README.md)：历史市场、产品、UI/UX、交互及固定源码研究，明确区分已知事实、线索与未验证项，不替代 PRD 或 ADR。
+
 关联固件：[FalconFOC / Hollow-Gimbal](https://github.com/2023violet/Hollow-Gimbal)。两项目独立演进，通过版本化协议与测试向量集成。
 
 License: 尚未选择；公开可读不等于已授权再分发。发布前须明确许可与第三方来源。
