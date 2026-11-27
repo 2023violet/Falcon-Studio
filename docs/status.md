@@ -8,7 +8,7 @@
 | FOUNDATION-00 | 初始文档已交付；[历史收尾报告](evidence/2026-11-26-foundation-closeout.md) |
 | FOUNDATION-00B / Skill integration | [非 UI 地基补全](evidence/2026-11-27-foundation-completion.md)：需求细化、行为契约、验收矩阵及 Skill 执行草案已提交供审阅；原版脚本、工作区初始化和 Gate 待执行 |
 | 应用代码 / 构建 / CI | 正式应用尚不存在；[TECH-01 实验](../labs/tech-01/README.md) 已实现部分数据路径和跨语言管道记录实验 |
-| 技术栈 | 候选；[TECH-01C 跨语言传输与记录实验](evidence/2026-11-26-tech-01c.md) 已完成；Rust/Tauri、MCAP、目标桌面与 GPU 未裁决 |
+| 技术栈 | 候选；[TECH-01C 跨语言实验](evidence/2026-11-26-tech-01c.md) 已完成；[离线 Chromium Canvas 复验](evidence/2026-11-27-tech-01-canvas-probe.md) 已运行，目标桌面、Rust/Tauri、MCAP、GPU 仍未裁决 |
 | DESIGN-01 | [视觉基调](../DESIGN.md)（浅/深）已确认；布局与页面设计未通过，暂停当前生图迭代，待 [重新设计与评审](product/design-brief.md) |
 | 固件支持 | [固定版本文档核查](architecture/device-compatibility.md)，未实现 Host 适配 |
 | 真实硬件与安全 | 未验收；不具备物理控制发布资格 |
