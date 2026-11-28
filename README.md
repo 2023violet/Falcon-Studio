@@ -20,6 +20,7 @@ Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发
 | [DESIGN.md](DESIGN.md) | 已确认视觉基调、浅深主题与候选 token |
 | [设计提案](docs/product/design-brief.md) | 待评审布局、功能分组、控件与交互方案 |
 | [架构宪章与系统设计](docs/architecture/constitution.md) | 强制边界、依赖、数据与进程模型 |
+| [设计系统](docs/product/design-system.md) | 组件形态、布局骨架、图标集、i18n 规则、反模式（DESIGN-01 收敛基线） |
 | [核心行为契约](docs/architecture/behavior-contract.md) | 非 UI 业务、状态、数据与安全语义（提案） |
 | [验收矩阵](docs/engineering/acceptance.md) | 需求至阶段/证据追踪 |
 | [Skill 接入](docs/engineering/skill-integration.md) | 指定版本、执行门禁与接手 |

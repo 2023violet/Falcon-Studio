@@ -1,6 +1,8 @@
 # DESIGN-01 — Workspace and interaction proposals
 
-日期：2026-11-27。状态：**视觉方向已确认；布局与页面设计未通过，暂停当前生图迭代，待重新设计。** [DESIGN.md](../../DESIGN.md) 为视觉基调权威。负责人仅认可 Cursor-inspired 浅/深配色及整体气质。A/B/C、D1/D2/D3、E1/E2/E3 及后续页面探索图均未获最终批准，不作为实现依据，也不上传设计图片。原左中右下结构可作为后续比较基线，但并未定型。
+日期：2026-11-27。状态：**视觉方向已确认；波形工作区布局已收敛（两块 340+flex，见设计系统文档与 DESIGN-01C1 设计图）；其余页面按同语言扩展中。**
+
+[DESIGN-01C1 波形工作区](design-01c1/README.md) 已按本提案收敛为**两块布局基线**（负责人确认），组件/图标/i18n 规范沉淀至 [设计系统](design-system.md)；其余五个工作区按同语言扩展中。 [DESIGN.md](../../DESIGN.md) 为视觉基调权威。负责人仅认可 Cursor-inspired 浅/深配色及整体气质。A/B/C、D1/D2/D3、E1/E2/E3 及后续页面探索图均未获最终批准，不作为实现依据，也不上传设计图片。原左中右下结构可作为后续比较基线，但并未定型。
 
 输入：[产品宣言](vision.md)、[PRD](prd.md)、[体验规范](experience.md)、[设备能力基线](../architecture/device-compatibility.md)。不扩展 PRD；以下名称、位置、尺寸、交互细节均为待评审提案。
 

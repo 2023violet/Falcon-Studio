@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>候选 A · 经典工作台（三轨） — Falcon Studio DESIGN-01C1（待评审）</title>
+<style>
+/* ═══ Token：已批准 DESIGN.md §2，浅/深双主题；三轨扩展轮：位置/速度/Iq 分轨 ═══ */
+:root{
+  --canvas:#F7F7F4; --surface:#FFFFFF; --muted:#F0EFEB; --border:#E6E5E0;
+  --text:#26251E; --text2:#5A5852; --brand:#F54E00; --btn:#C73D00; --btn-t:#FFFFFF;
+  --sel:#FCE5D7; --ok:#1F8A65; --warn:#9A6700; --danger:#B42335;
+  --t1:#175CD3; --t2:#008C83; --t3:#8546D5; --grid:#ECEBE5; --focus:#175CD3;
+  --shadow:0 4px 16px rgba(38,37,30,.08);
+}
+[data-theme=dark]{
+  --canvas:#171717; --surface:#1C1C1C; --muted:#242424; --border:#343434;
+  --text:#F1F0ED; --text2:#B7B5AF; --brand:#FF6B24; --btn:#FF6B24; --btn-t:#171717;
+  --sel:#422A1D; --ok:#36C997; --warn:#E8B34F; --danger:#FF707D;
+  --t1:#409BFF; --t2:#26D4C2; --t3:#B875FF; --grid:#262626; --focus:#409BFF;
+  --shadow:0 4px 16px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  font:13px/1.45 "Segoe UI",system-ui,sans-serif; color:var(--text);
+  background:var(--canvas); overflow:hidden;
+  display:grid;
+  grid-template-columns:216px minmax(0,1fr) 272px;
+  grid-template-rows:minmax(0,1fr) 26px;
+  grid-template-areas:"side stage insp" "status status status";
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:4px}
+.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-variant-numeric:tabular-nums}
+
+.side{grid-area:side;display:flex;flex-direction:column;background:var(--canvas);border-right:1px solid var(--border);min-height:0}
+.side-head{padding:10px 12px;border-bottom:1px solid var(--border)}
+.wordmark{font-size:14px;font-weight:600;letter-spacing:-.1px;display:block;margin-bottom:8px}
+.devchip{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px}
+.devchip:hover{background:var(--muted)}
+.dev-top{display:flex;align-items:center;gap:7px}
+.devchip .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.devchip b{font-weight:600;font-size:13px}
+.src{font-size:11.5px;color:var(--text2)}
+.src .tag{color:var(--btn);font-weight:600}
+.wsnav{padding:8px 6px;border-bottom:1px solid var(--border);display:grid;gap:1px}
+.ws{display:flex;align-items:center;gap:9px;height:30px;padding:0 10px;border-radius:6px;color:var(--text2);font-size:13px;text-align:left}
+.ws:hover{background:var(--muted);color:var(--text)}
+.ws[aria-current]{background:var(--sel);color:var(--text);font-weight:600}
+.side-sec{font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--text2);text-transform:uppercase;padding:8px 12px 4px}
+.sig-group{padding:1px 6px}
+.sig-group .gname{display:flex;gap:6px;align-items:baseline;font-size:11.5px;color:var(--text2);padding:4px 10px 1px}
+.sigrow{display:flex;align-items:center;gap:8px;width:100%;height:24px;padding:0 10px;border-radius:6px;font-size:12.5px;text-align:left;color:var(--text2)}
+.sigrow:hover{background:var(--muted)}
+.sigrow .sw{width:12px;height:3px;border-radius:2px;flex:none}
+.sigrow .lbl{color:var(--text)}
+.sigrow .unit{margin-left:auto;font-size:11px}
+.sigrow.off{opacity:.45}
+.side-foot{margin-top:auto;border-top:1px solid var(--border);padding:10px 12px;display:grid;gap:8px}
+.stopbtn{display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:6px;background:var(--danger);color:#fff;font-weight:600;font-size:12px;letter-spacing:.5px}
+[data-theme=dark] .stopbtn{color:#171717}
+.stopbtn .sq{width:10px;height:10px;background:currentColor;flex:none}
+.stopnote{font-size:10.5px;color:var(--text2);line-height:1.4}
+.gear{display:flex;align-items:center;justify-content:center;width:30px;height:28px;border-radius:6px;color:var(--text2)}
+.gear:hover{background:var(--muted)}
+.gear svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+
+.stage{grid-area:stage;display:flex;flex-direction:column;min-height:0;background:var(--surface)}
+.scopebar{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-bottom:1px solid var(--border);flex:none}
+.tbtn{display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:12px;white-space:nowrap}
+.tbtn:hover{background:var(--muted)}
+.tbtn.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-t);font-weight:600}
+.tbtn.primary:hover{filter:brightness(1.06)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.paused .live-dot{background:var(--warn)}
+.vsep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;flex:none}
+.seg button{height:26px;padding:0 10px;font-size:12px;color:var(--text2);background:var(--surface)}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--muted);color:var(--text);font-weight:600}
+.spacer{flex:1}
+.demo-tag{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);white-space:nowrap}
+.demo-tag .dot{width:7px;height:7px;border-radius:2px;background:var(--warn)}
+
+.tracks{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.track{flex:1;min-height:72px;display:flex;flex-direction:column;border-bottom:1px solid var(--border);position:relative}
+.track-head{display:flex;align-items:center;gap:10px;height:24px;padding:0 12px;flex:none;font-size:12px}
+.track-head .name{font-weight:600}
+.track-head .unit{color:var(--text2)}
+.track-cur{margin-left:auto;display:flex;gap:10px;align-items:center}
+.track-cur .cv{color:var(--text2)}
+.track-cur .cv b{color:var(--text);font-weight:600}
+.tracksvg{flex:1;min-height:0}
+.tracksvg svg{display:block;width:100%;height:100%}
+.axis{height:20px;flex:none;position:relative;border-top:1px solid var(--border);overflow:hidden}
+.axis span{position:absolute;top:3px;transform:translateX(-50%);font-size:10.5px;color:var(--text2);font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.cursor-chip{position:absolute;top:28px;right:12px;z-index:4;display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  padding:3px 10px;font-size:12px;box-shadow:var(--shadow);pointer-events:none}
+.cursor-chip .c1{color:var(--t1);font-weight:600}
+
+.overview{height:52px;flex:none;border-top:1px solid var(--border);position:relative;cursor:crosshair}
+.overview svg{display:block;width:100%;height:100%}
+.ov-label{position:absolute;top:3px;left:12px;font-size:10.5px;color:var(--text2);pointer-events:none}
+
+.cmdbar{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-top:1px solid var(--border);flex:none;font-size:12px;overflow-x:auto;white-space:nowrap}
+.cmdbar .lbl{color:var(--text2)}
+.cmdbar input{width:76px;height:26px;padding:0 8px;background:var(--surface);border:1px solid var(--border);border-radius:6px;text-align:right;font-family:ui-monospace,Consolas,monospace}
+.cmdbar .readback{display:flex;align-items:center;gap:6px;color:var(--text2)}
+.cmdbar .readback b{color:var(--text);font-weight:600}
+.tgl{display:flex;align-items:center;gap:6px;color:var(--text2);height:26px;padding:0 8px;border-radius:6px}
+.tgl:hover{background:var(--muted)}
+.tgl .knob{width:26px;height:14px;border-radius:7px;background:var(--border);position:relative;flex:none}
+.tgl[aria-pressed="true"] .knob{background:var(--ok)}
+.tgl .knob::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--surface)}
+.tgl[aria-pressed="true"] .knob::after{transform:translateX(12px)}
+
+.eventbar{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-top:1px solid var(--border);flex:none;font-size:12px;overflow-x:auto;white-space:nowrap}
+.eventbar .cnt{font-weight:600;color:var(--text2);flex:none}
+.ev{display:flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;color:var(--text2)}
+.ev:hover{background:var(--muted)}
+.ev .ico{width:8px;height:8px;border-radius:50%;flex:none}
+.ev.gap .ico{background:var(--warn)}
+.ev.ok .ico{background:var(--ok)}
+.ev.info .ico{background:var(--t1)}
+.ev .tm{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+.insp{grid-area:insp;display:flex;flex-direction:column;background:var(--canvas);border-left:1px solid var(--border);min-height:0}
+.insp.hidden{display:none}
+.insp-head{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 12px;border-bottom:1px solid var(--border);flex:none;font-weight:600;font-size:12px}
+.insp-body{overflow-y:auto;padding:12px;display:grid;gap:14px}
+.sec{font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--text2);text-transform:uppercase}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:3px 8px;font-size:12px}
+.kv dt{color:var(--text2)}
+.kv dd{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.note{font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:10px}
+.panelbtn{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;color:var(--text2)}
+.panelbtn:hover{background:var(--muted)}
+.panelbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5}
+
+.status{grid-area:status;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--canvas);border-top:1px solid var(--border);font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden}
+.status .ok{color:var(--ok);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <div class="side-head">
+    <span class="wordmark">Falcon Studio</span>
+    <button class="devchip" aria-label="设备选择器：Falcon Gimbal 1，Virtual Motor，已连接">
+      <span class="dev-top"><span class="dot" aria-hidden="true"></span><b>Falcon Gimbal #1</b></span>
+      <span class="src">Virtual Motor · <span class="tag">仿真</span> · 已连接</span>
+      <span class="src mono">数据 0.3 s 前 · 世代 #2</span>
+    </button>
+  </div>
+  <nav class="wsnav" aria-label="工作区导航">
+    <button class="ws">设备</button>
+    <button class="ws" aria-current="page">波形</button>
+    <button class="ws">整定</button>
+    <button class="ws">校准</button>
+    <button class="ws">记录</button>
+    <button class="ws">诊断</button>
+  </nav>
+  <div class="side-sec">信号</div>
+  <div class="sig-group">
+    <div class="gname">位置 <span class="mono" style="font-size:10.5px">rad</span></div>
+    <button class="sigrow" data-t="pos" data-s="0"><span class="sw" style="background:var(--t2)" aria-hidden="true"></span><span class="lbl">实测</span><span class="unit mono" id="cur-pos-0">—</span></button>
+  </div>
+  <div class="sig-group">
+    <div class="gname">速度 <span class="mono" style="font-size:10.5px">rad/s</span></div>
+    <button class="sigrow" data-t="vel" data-s="0"><span class="sw" style="background:var(--t1)" aria-hidden="true"></span><span class="lbl">目标</span><span class="unit mono" id="cur-vel-0">—</span></button>
+    <button class="sigrow" data-t="vel" data-s="1"><span class="sw" style="background:var(--t2)" aria-hidden="true"></span><span class="lbl">反馈</span><span class="unit mono" id="cur-vel-1">—</span></button>
+  </div>
+  <div class="sig-group">
+    <div class="gname">Iq 电流 <span class="mono" style="font-size:10.5px">A</span></div>
+    <button class="sigrow" data-t="iq" data-s="0"><span class="sw" style="background:var(--t1)" aria-hidden="true"></span><span class="lbl">目标</span><span class="unit mono" id="cur-iq-0">—</span></button>
+    <button class="sigrow" data-t="iq" data-s="1"><span class="sw" style="background:var(--t2)" aria-hidden="true"></span><span class="lbl">实测</span><span class="unit mono" id="cur-iq-1">—</span></button>
+  </div>
+  <div class="side-foot">
+    <button class="stopbtn" title="STOP：常驻可及，不受弹窗遮挡；回执不等于功率级安全">
+      <span class="sq" aria-hidden="true"></span>STOP
+    </button>
+    <span class="stopnote">候选 A 将 STOP 置于侧栏底部（偏离“全局顶部”要求，评审决定）。</span>
+    <button class="gear" aria-label="设置" id="themeBtn">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M12.4 3.6 11 5M5 11l-1.4 1.4"/></svg>
+    </button>
+  </div>
+</aside>
+
+<main class="stage">
+  <div class="scopebar">
+    <button class="tbtn" id="liveBtn"><span class="live-dot" aria-hidden="true"></span><span id="liveTxt">实时</span></button>
+    <button class="tbtn primary" id="recBtn"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="currentColor"/></svg><span id="recTxt">记录</span></button>
+    <span class="vsep" aria-hidden="true"></span>
+    <div class="seg" role="group" aria-label="时间窗" id="durSeg">
+      <button data-dur="2" aria-pressed="true">2 s</button><button data-dur="5" aria-pressed="false">5 s</button><button data-dur="10" aria-pressed="false">10 s</button>
+    </div>
+    <button class="tbtn" title="自动范围（布局演示未实现）">自动范围</button>
+    <span class="spacer"></span>
+    <button class="tbtn" id="inspHide">检查器 ◂</button>
+    <span class="demo-tag"><span class="dot" aria-hidden="true"></span>候选 A · 三轨 · 合成数据</span>
+  </div>
+
+  <div class="tracks" id="tracks">
+    <div class="track">
+      <div class="track-head">
+        <span class="name">位置</span><span class="unit mono">rad</span>
+        <span class="track-cur"><span class="cv">实测 <b class="mono" id="cur-pos-0b">—</b></span><span class="cv mono">rad</span></span>
+      </div>
+      <div class="tracksvg"><svg id="svg-pos" role="img" aria-label="位置轨道：实测位置，单位 rad"></svg></div>
+    </div>
+    <div class="track">
+      <div class="track-head">
+        <span class="name">速度</span><span class="unit mono">rad/s</span>
+        <span class="track-cur"><span class="cv">目标 <b class="mono" id="cur-vel-0b">—</b></span><span class="cv">反馈 <b class="mono" id="cur-vel-1b">—</b></span><span class="cv mono">rad/s</span></span>
+      </div>
+      <div class="tracksvg"><svg id="svg-vel" role="img" aria-label="速度轨道：目标与反馈，单位 rad/s，含数据缺口断线与尖峰"></svg></div>
+    </div>
+    <div class="track">
+      <div class="track-head">
+        <span class="name">Iq 电流</span><span class="unit mono">A</span>
+        <span class="track-cur"><span class="cv">目标 <b class="mono" id="cur-iq-0b">—</b></span><span class="cv">实测 <b class="mono" id="cur-iq-1b">—</b></span><span class="cv mono">A</span></span>
+      </div>
+      <div class="tracksvg"><svg id="svg-iq" role="img" aria-label="Iq 电流轨道：目标与实测，单位 A"></svg></div>
+    </div>
+    <div class="axis" id="axis" aria-hidden="true"></div>
+    <div class="cursor-chip mono" id="cursorChip"></div>
+  </div>
+
+  <div class="overview" id="overview" title="会话总览：点击或拖动以平移时间窗">
+    <span class="ov-label">会话总览 · 10 s</span>
+    <svg id="svg-ov" aria-hidden="true"></svg>
+  </div>
+
+  <div class="cmdbar">
+    <span class="lbl">控制模式</span>
+    <div class="seg" role="group" aria-label="控制模式" id="modeSeg">
+      <button aria-pressed="false">电流</button><button aria-pressed="true">速度</button><button aria-pressed="false">位置</button>
+    </div>
+    <span class="lbl">目标</span>
+    <input value="6.000" aria-label="目标值" title="布局演示：未接入命令通路，不会发送任何指令">
+    <span class="mono" style="color:var(--text2)">rad/s</span>
+    <button class="tbtn" title="布局演示：未接入命令通路">单发</button>
+    <button class="tgl" aria-pressed="false" title="布局演示：未接入命令通路"><span class="knob" aria-hidden="true"></span>连续</button>
+    <span class="readback">回读 <b class="mono" id="readback">—</b> <span class="mono" style="color:var(--text2)">rad/s</span></span>
+    <span class="spacer"></span>
+    <span class="demo-tag" style="margin-left:0"><span class="dot" aria-hidden="true"></span>演示：命令控件未接通路</span>
+  </div>
+
+  <div class="eventbar" id="eventbar" aria-label="事件：与波形时间轴同源，点击跳转时间窗"></div>
+</main>
+
+<aside class="insp" id="insp" aria-label="检查器">
+  <div class="insp-head">检查器
+    <button class="panelbtn" id="inspClose" aria-label="折叠检查器">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M10 3 5 7l5 4"/></svg>
+    </button>
+  </div>
+  <div class="insp-body">
+    <div>
+      <div class="sec" style="margin-bottom:6px">光标测量</div>
+      <dl class="kv" id="measure"></dl>
+    </div>
+    <div>
+      <div class="sec" style="margin-bottom:6px">数据质量</div>
+      <dl class="kv">
+        <dt>缺口</dt><dd>2 处（0.900 / 7.300 s）</dd>
+        <dt>无效样本</dt><dd>0</dd>
+        <dt>过期数据</dt><dd>0</dd>
+        <dt>采样来源</dt><dd>设备轮询 1 kHz</dd>
+      </dl>
+    </div>
+    <div>
+      <div class="sec" style="margin-bottom:6px">记录</div>
+      <dl class="kv">
+        <dt>状态</dt><dd id="recState">空闲</dd>
+        <dt>通道</dt><dd>5 / 5 已订阅</dd>
+        <dt>目标</dt><dd>未设置默认目录</dd>
+      </dl>
+    </div>
+    <div class="note">布局候选演示（三轨扩展）：波形为确定性合成数据；命令控件未接通路，不产生任何下发。速度模式下位置无独立指令，位置轨仅显示实测。</div>
+  </div>
+</aside>
+
+<footer class="status">
+  <span class="ok">传输 Open</span><span>· 设备已识别</span><span>· 连接世代 <span class="mono">#2</span></span>
+  <span>· 数据 <span class="mono">0.3 s</span> 前</span><span>· 记录 <span id="recStat">空闲</span></span>
+  <span class="spacer"></span>
+  <span class="mono">采样 1 kHz · 轮询</span><span>· Virtual Motor · UART V1 协议</span>
+</footer>
+
+<script>
+/* ═══ 确定性合成会话 v3（10 s @ 1 kHz，固定公式，多段运动 + 双缺口）；仅布局演示 ═══ */
+const HZ=1000, SESSION=10, N=SESSION*HZ;
+const GAPS=[[900,951],[7300,7341]];
+const SPIKE=1500;
+const T1=1.200, T2=1.400;
+let winDur=2.0, winStart=0.4;
+const hidden={};
+
+const tvA=new Float64Array(N);
+for(let i=0;i<N;i++){const t=i/HZ;
+  tvA[i]= t<0.6?0 : t<2.0?6 : t<3.2?-4 : t<4.4?3 : t<5.6?0 : t<7.0?-2 : t<8.5?4 : 0;}
+const fv=new Float64Array(N);
+{ let v=0; const k=1-Math.exp(-(1/HZ)/0.11);
+  for(let i=0;i<N;i++){const t=i/HZ;
+    v+=(tvA[i]-v)*k;
+    fv[i]=v+Math.sin(i*0.113)*0.06+(t>1.2&&t<1.25?Math.sin((t-1.2)*90)*0.5:0);}
+  fv[SPIKE]=9.6; }
+const posM=new Float64Array(N);
+{ let p=0; for(let i=0;i<N;i++){posM[i]=p; p+=fv[i]/HZ;} }
+const EDGES=[[0.6,6],[2.0,-10],[3.2,7],[4.4,-3],[5.6,-2],[7.0,6],[8.5,-4]];
+const ivT=new Float64Array(N);
+for(let i=0;i<N;i++){const t=i/HZ; let q=0.25;
+  for(const [te,dv] of EDGES){ if(t>=te-0.02&&t<te+0.13) q+=dv*0.42; }
+  ivT[i]=Math.max(-5,Math.min(5,q));}
+const ivM=new Float64Array(N);
+for(let i=0;i<N;i++) ivM[i]=ivT[i]+Math.sin(i*0.9)*0.05+Math.sin(i*0.37)*0.07;
+
+const gapped=(arr,i)=>GAPS.some(([a,b])=>i>=a&&i<b)?NaN:arr[i];
+const fmt=v=>Number.isFinite(v)?v.toFixed(2):'—';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+const TRACKS=[
+  {key:'pos', name:'位置', unit:'rad', y0:-2, y1:12, svgId:'svg-pos',
+   series:[{label:'实测', color:'var(--t2)', get:i=>gapped(posM,i)}]},
+  {key:'vel', name:'速度', unit:'rad/s', y0:-6, y1:10, svgId:'svg-vel',
+   series:[{label:'目标', color:'var(--t1)', get:i=>gapped(tvA,i)},
+           {label:'反馈', color:'var(--t2)', get:i=>gapped(fv,i)}]},
+  {key:'iq', name:'Iq 电流', unit:'A', y0:-6, y1:6, svgId:'svg-iq',
+   series:[{label:'目标', color:'var(--t1)', get:i=>gapped(ivT,i)},
+           {label:'实测', color:'var(--t2)', get:i=>gapped(ivM,i)}]}
+];
+
+const EVENTS=[
+  {t:0.000, kind:'info', text:'Scope 已启动，窗口 2.000 s'},
+  {t:0.925, kind:'gap',  text:'数据缺口 0.900–0.951 s（无样本）'},
+  {t:1.400, kind:'ok',   text:'记录已开始'},
+  {t:7.320, kind:'gap',  text:'数据缺口 7.300–7.341 s（无样本）'},
+  {t:8.500, kind:'info', text:'速度指令阶跃至 +4.000 rad/s'}
+];
+
+const OVB=600;
+const ovEnv=TRACKS.map(tr=>{
+  const mn=new Float64Array(OVB).fill(Infinity), mx=new Float64Array(OVB).fill(-Infinity);
+  for(let i=0;i<N;i++){const v=tr.series[tr.series.length-1].get(i);
+    if(!Number.isFinite(v))continue;
+    const b=Math.min(OVB-1,Math.floor(i/N*OVB));
+    if(v<mn[b])mn[b]=v; if(v>mx[b])mx[b]=v;}
+  let lo=Infinity,hi=-Infinity;
+  for(let b=0;b<OVB;b++){if(mn[b]<lo)lo=mn[b];if(mx[b]>hi)hi=mx[b];}
+  const pad=(hi-lo)*0.15||1;
+  return {mn,mx,lo:lo-pad,hi:hi+pad};
+});
+
+function renderTrack(tr){
+  const svg=document.getElementById(tr.svgId);
+  const W=svg.clientWidth,H=svg.clientHeight; if(!W||!H)return;
+  const PADL=44,PADR=8,PADT=6,PADB=6;
+  const i0=Math.max(0,Math.floor(winStart*HZ)), i1=Math.min(N,Math.ceil((winStart+winDur)*HZ));
+  const x=i=>PADL+(i/HZ-winStart)/winDur*(W-PADL-PADR);
+  const y=v=>PADT+(1-(v-tr.y0)/(tr.y1-tr.y0))*(H-PADT-PADB);
+  let g='';
+  for(let k=0;k<=4;k++){const v=tr.y0+(tr.y1-tr.y0)*k/4;
+    g+=`<line x1="${PADL}" y1="${y(v)}" x2="${W-PADR}" y2="${y(v)}" stroke="var(--grid)"/>`+
+       `<text x="${PADL-5}" y="${y(v)+3.5}" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">${String(+(v.toFixed(2)))}</text>`;}
+  for(const [ga,gb] of GAPS){
+    const g0=Math.max(ga,i0), g1=Math.min(gb,i1);
+    if(g0>=g1)continue;
+    g+=`<rect x="${x(g0)}" y="${PADT}" width="${Math.max(2,x(g1)-x(g0))}" height="${H-PADT-PADB}" fill="var(--warn)" opacity=".10"><title>数据缺口 ${(ga/HZ).toFixed(3)}–${(gb/HZ).toFixed(3)} s（无样本，折线在此断开）</title></rect>`+
+       `<line x1="${x(g0)}" y1="${PADT}" x2="${x(g0)}" y2="${H-PADB}" stroke="var(--warn)" stroke-dasharray="3 3" opacity=".55"/>`+
+       `<line x1="${x(g1)}" y1="${PADT}" x2="${x(g1)}" y2="${H-PADB}" stroke="var(--warn)" stroke-dasharray="3 3" opacity=".55"/>`;}
+  for(const [tt,cc] of [[T1,'var(--t1)'],[T2,'var(--t2)']]){
+    if(tt>=winStart&&tt<=winStart+winDur)
+      g+=`<line x1="${x(tt*HZ)}" y1="${PADT}" x2="${x(tt*HZ)}" y2="${H-PADB}" stroke="${cc}" stroke-dasharray="3 3" opacity=".8"/>`;}
+  tr.series.forEach((s,si)=>{
+    if(hidden[tr.key+'-'+si])return;
+    let d='',pen=false;
+    for(let i=i0;i<i1;i++){const v=s.get(i);
+      if(!Number.isFinite(v)){pen=false;continue;}
+      d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1); pen=true;}
+    g+=`<path id="p-${tr.key}-${si}" d="${d}" fill="none" stroke="${s.color}" stroke-width="1.6"/>`;});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=g;
+}
+
+function renderAxis(){
+  const axis=document.getElementById('axis');
+  const W=axis.clientWidth; if(!W)return;
+  const PADL=44,PADR=8;
+  const step=winDur<=2?0.5 : winDur<=5?1 : 2;
+  let html='';
+  for(let t=Math.ceil(winStart/step)*step; t<=winStart+winDur+1e-9; t+=step){
+    const px=PADL+(t-winStart)/winDur*(W-PADL-PADR);
+    if(px>W-PADR-6)continue;
+    html+=`<span style="left:${px.toFixed(1)}px">${(Math.round(t*10)/10).toFixed(1)} s</span>`;}
+  axis.innerHTML=html;
+}
+
+function renderOverview(){
+  const svg=document.getElementById('svg-ov');
+  const W=svg.clientWidth,H=svg.clientHeight; if(!W||!H)return;
+  const xT=t=>t/SESSION*W;
+  let g='';
+  ovEnv.forEach((env,ti)=>{
+    const tr=TRACKS[ti], top=ti===0?5:ti===1?H/3+4:2*H/3+4, hgt=H/3-9;
+    const y=v=>top+(1-(v-env.lo)/(env.hi-env.lo))*hgt;
+    let d='',pen=false;
+    for(let b=0;b<OVB;b++){
+      if(env.mn[b]===Infinity){pen=false;continue;}
+      const px=b/OVB*W;
+      d+=(pen?'L':'M')+px.toFixed(1)+' '+y(env.mx[b]).toFixed(1); pen=true;}
+    for(let b=OVB-1;b>=0;b--){
+      if(env.mn[b]===Infinity)continue;
+      d+='L'+(b/OVB*W).toFixed(1)+' '+y(env.mn[b]).toFixed(1);}
+    d+='Z';
+    g+=`<path d="${d}" fill="${tr.series[tr.series.length-1].color}" fill-opacity=".25" stroke="${tr.series[tr.series.length-1].color}" stroke-opacity=".7" stroke-width="1"/>`;});
+  const vx=xT(winStart), vw=xT(winDur);
+  g+=`<rect x="${vx}" y="1" width="${vw}" height="${H-2}" fill="var(--brand)" opacity=".10"/>`+
+     `<rect x="${vx}" y="1" width="${vw}" height="${H-2}" fill="none" stroke="var(--brand)" opacity=".55"/>`+
+     `<rect x="${vx-2}" y="${H/2-9}" width="4" height="18" rx="2" fill="var(--brand)"/>`+
+     `<rect x="${vx+vw-2}" y="${H/2-9}" width="4" height="18" rx="2" fill="var(--brand)"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=g;
+}
+
+function lastFinite(get,i0,i1){
+  for(let i=i1-1;i>=i0;i--){const v=get(i); if(Number.isFinite(v))return v;}
+  return NaN;
+}
+function renderCurrents(){
+  const i1=Math.min(N,Math.ceil((winStart+winDur)*HZ)), i0=Math.max(0,Math.floor(winStart*HZ));
+  TRACKS.forEach(tr=>tr.series.forEach((s,si)=>{
+    document.querySelectorAll(`[id^="cur-${tr.key}-${si}"]`).forEach(el=>el.textContent=fmt(lastFinite(s.get,i0,i1)));
+  }));
+  const rb=document.getElementById('readback');
+  if(rb)rb.textContent=fmt(lastFinite(i=>gapped(fv,i),i0,i1));
+}
+function renderCursorChip(){
+  const chip=document.getElementById('cursorChip'); if(!chip)return;
+  const i0=Math.round(T1*HZ), i1=Math.round(T2*HZ);
+  chip.innerHTML=`<span class="c1 mono">T1 ${T1.toFixed(3)} s</span><span class="mono" style="color:var(--t2)">T2 ${T2.toFixed(3)} s</span>`+
+    `<span class="mono">Δt ${Math.round((T2-T1)*1000)} ms</span>`+
+    `<span class="mono">Δω ${fmt(fv[i1]-fv[i0])} rad/s</span><span class="mono">ΔIq ${fmt(ivM[i1]-ivM[i0])} A</span>`;
+}
+function renderMeasure(){
+  const m=document.getElementById('measure'); if(!m)return;
+  const i1=Math.round(T2*HZ), i0=Math.round(T1*HZ);
+  m.innerHTML=
+    `<dt>T1 读数</dt><dd>θ ${fmt(posM[i0])} · ω ${fmt(fv[i0])} · Iq ${fmt(ivM[i0])}</dd>`+
+    `<dt>T2 读数</dt><dd>θ ${fmt(posM[i1])} · ω ${fmt(fv[i1])} · Iq ${fmt(ivM[i1])}</dd>`+
+    `<dt>Δt</dt><dd>${Math.round((T2-T1)*1000)} ms</dd>`+
+    `<dt>Δω / ΔIq</dt><dd>${fmt(fv[i1]-fv[i0])} rad/s · ${fmt(ivM[i1]-ivM[i0])} A</dd>`;
+}
+function renderEvents(){
+  const bar=document.getElementById('eventbar'); if(!bar)return;
+  bar.innerHTML=`<span class="cnt">事件 (${EVENTS.length})</span>`+
+    EVENTS.map((e,i)=>`<button class="ev ${e.kind}" data-i="${i}" title="点击跳转至 T+${e.t.toFixed(3)} s">`+
+      `<span class="ico" aria-hidden="true"></span><span class="tm">T+${e.t.toFixed(3)} s</span>${e.text}</button>`).join('');
+  bar.querySelectorAll('.ev').forEach(el=>el.onclick=()=>{
+    winStart=clamp(EVENTS[+el.dataset.i].t-winDur/2,0,SESSION-winDur); renderAll();});
+}
+function renderAll(){TRACKS.forEach(renderTrack);renderAxis();renderOverview();renderCurrents();renderCursorChip();renderMeasure();}
+
+/* ═══ 交互 ═══ */
+new ResizeObserver(renderAll).observe(document.getElementById('tracks'));
+
+document.getElementById('durSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const d=+b.dataset.dur, c=winStart+winDur/2;
+  winDur=d; winStart=clamp(c-d/2,0,SESSION-d);
+  document.querySelectorAll('#durSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  renderAll();});
+
+const ov=document.getElementById('overview');
+let ovDrag=false;
+const ovTo=t=>{winStart=clamp(t-winDur/2,0,SESSION-winDur);renderAll();};
+ov.addEventListener('pointerdown',e=>{ovDrag=true;ov.setPointerCapture(e.pointerId);
+  ovTo(e.offsetX/ov.clientWidth*SESSION);});
+ov.addEventListener('pointermove',e=>{if(ovDrag)ovTo(e.offsetX/ov.clientWidth*SESSION);});
+ov.addEventListener('pointerup',()=>ovDrag=false);
+ov.addEventListener('pointercancel',()=>ovDrag=false);
+
+document.querySelectorAll('.sigrow').forEach(row=>row.onclick=()=>{
+  const key=row.dataset.t+'-'+row.dataset.s;
+  const off=!hidden[key]; hidden[key]=off;
+  row.classList.toggle('off',off); renderAll();});
+
+document.getElementById('modeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#modeSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+
+document.getElementById('themeBtn').onclick=()=>{
+  const r=document.documentElement; r.dataset.theme=r.dataset.theme==='light'?'dark':'light';};
+
+document.getElementById('liveBtn').onclick=()=>{
+  const paused=document.body.classList.toggle('paused');
+  document.getElementById('liveTxt').textContent=paused?'已暂停':'实时';
+  document.getElementById('liveBtn').setAttribute('aria-pressed',paused);};
+
+document.getElementById('recBtn').onclick=()=>{
+  const rec=document.getElementById('recTxt').textContent==='记录';
+  document.getElementById('recTxt').textContent=rec?'停止记录':'记录';
+  document.getElementById('recState').textContent=rec?'记录中':'空闲';
+  document.getElementById('recStat').textContent=rec?'记录中':'空闲';
+  if(rec)EVENTS.push({t:winStart+winDur/2,kind:'ok',text:'记录已开始（本地演示）'});
+  renderEvents();};
+
+const inspEl=document.getElementById('insp');
+const hideBtn=document.getElementById('inspHide');
+function setInsp(show){
+  inspEl.classList.toggle('hidden',!show);
+  hideBtn.textContent=show?'检查器 ◂':'检查器 ▸';
+}
+hideBtn.onclick=()=>setInsp(inspEl.classList.contains('hidden'));
+document.getElementById('inspClose').onclick=()=>setInsp(false);
+
+renderAll();
+renderEvents();
+</script>
+</body>
+</html>

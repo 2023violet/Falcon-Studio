@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DESIGN-01C1 · 布局候选比较入口（待评审）</title>
+<style>
+:root{
+  --canvas:#F7F7F4; --surface:#FFFFFF; --muted:#F0EFEB; --border:#E6E5E0;
+  --text:#26251E; --text2:#5A5852; --brand:#F54E00; --warn:#9A6700;
+}
+[data-theme=dark]{
+  --canvas:#171717; --surface:#1C1C1C; --muted:#242424; --border:#343434;
+  --text:#F1F0ED; --text2:#B7B5AF; --brand:#FF6B24; --warn:#E8B34F;
+}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--canvas);max-width:920px;margin:40px auto;padding:0 24px 60px}
+h1{font-size:22px;font-weight:600;letter-spacing:-.2px;margin-bottom:4px}
+h2.grp{font-size:14px;color:var(--text2);margin:26px 0 10px;font-weight:600;letter-spacing:.5px}
+.sub{color:var(--text2);margin-bottom:8px}
+.state{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--warn);font-weight:600;margin-bottom:24px}
+.state .dot{width:8px;height:8px;border-radius:2px;background:var(--warn)}
+.card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin-bottom:12px;color:inherit;text-decoration:none}
+.card:hover{background:var(--muted)}
+.card h2{font-size:15px;margin-bottom:4px}
+.card p{font-size:13px;color:var(--text2)}
+.card .k{color:var(--brand);font-weight:600;font-size:12px;margin-right:8px}
+ol{margin:16px 0 0 20px;color:var(--text2);font-size:13px}
+li{margin-bottom:6px}
+.ideas{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+.ideas h2{font-size:15px;margin-bottom:8px}
+.ideas p{font-size:13px;color:var(--text2);margin-bottom:4px}
+button{margin-top:20px;font:inherit;padding:7px 14px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:inherit;cursor:pointer}
+button:hover{background:var(--muted)}
+</style>
+</head>
+<body>
+<h1>DESIGN-01C1 · 全局布局候选</h1>
+<p class="sub">同一主题、同一任务（Scope 波形工作区：位置/速度/Iq 三轨分轨）下的六个布局方向；A–C 为既有骨架的三轨版，D–F 为发散新增。</p>
+<span class="state"><span class="dot" aria-hidden="true"></span>待评审提案 — 不修改 DESIGN.md / 体验规范 / 设计提案 · <a href="retrospective.md" style="color:inherit">复盘</a> · <a href="README.md" style="color:inherit">规范摘要</a></span>
+
+<h2 class="grp">基础候选（复盘修订轮骨架）</h2>
+<a class="card" href="candidate-a-classic.html">
+  <h2><span class="k">候选 A</span>经典工作台（对照基线精炼版）</h2>
+  <p>左 216px 导航树（设备/导航/信号开关）＋中央三轨画布＋右 272px 常驻检查器＋底部命令条与事件行。层级最直白；STOP 位于侧栏底部（偏离"全局顶部"，供评审权衡）。</p>
+</a>
+<a class="card" href="candidate-b-focus.html">
+  <h2><span class="k">候选 B</span>聚焦工作台（D1 精炼版）</h2>
+  <p>44px 应用栏（设备唯一权威 + 常驻 STOP）＋水平工作区导航＋全宽三轨画布＋按需抽屉检查器。波形空间最大；信号显隐内联在轨标题图例。</p>
+</a>
+<a class="card" href="candidate-c-rail.html">
+  <h2><span class="k">候选 C</span>图标栏模块化（★ 偏好基线 · 任务流最小化）</h2>
+  <p>五区工作台出图（领域命名：电机模式 MIT/速度/位置/eMIT、控制参数、定时发送、电机状态·温度读取）：上=功能页签，左=可修改区，中=有界三轨波形，右=观察区（左改右看），下=状态栏。当前评审载体为【设计图】sheet-scope-light.png / sheet-scope-dark.png（含 SVG 源，v6：两块布局 + 图标集 + 顶栏 [STOP|GitHub|更多▾] + 数据条 + 单行工具栏 + 左栏对齐，60 s 会话；HTML 候选已按确认图同步并全量回归）；交互验证原型持续迭代中。</p>
+</a>
+
+<h2 class="grp">发散候选（新增）</h2>
+<a class="card" href="candidate-d-bench.html">
+  <h2><span class="k">候选 D</span>仪器台（VESC 模式精炼）</h2>
+  <p>物理仪器台隐喻：无侧栏无检查器，导航收进顶部薄栏，波形上方只有一条细工具条；<b>STOP、控制命令、回读全部沉入底部命令台</b>（两行），事件行在其下。波形区接近全宽；整定循环路径最短；STOP 在底部命令台（偏离"全局顶部"，供评审权衡）。</p>
+</a>
+<a class="card" href="candidate-e-cards.html">
+  <h2><span class="k">候选 E</span>设备卡（ODrive/DaMiao 模式精炼）</h2>
+  <p>设备优先：左列 300px 卡片堆叠（设备身份卡 → 控制卡 → 调参卡 → <b>DEV-03 多设备预留幽灵卡</b>），右侧三轨画布。单设备即卡片工作台，多设备天然堆叠；控制面在卡内而非常驻底条。</p>
+</a>
+<a class="card" href="candidate-f-float.html">
+  <h2><span class="k">候选 F</span>浮动高频窗（ST Motor Pilot 模式精炼）</h2>
+  <p>MDI 隐喻：仪表读数卡（ω/Iq/位置/Vbus）＋信号树为桌面主体，<b>高频波形为可拖拽浮动窗</b>（标题栏拖动、复位、关闭重开）。读数一览最强；窗口管理复杂度是主要风险；事件行被省略（缺口仍在轨内标注）——有意的取舍，供评审。</p>
+</a>
+
+<div class="ideas">
+  <h2>方向备忘（本轮未实现，按需立项）</h2>
+  <p><b>G · 时间轴中心</b>：底部大时间轴作为一级公民（事件/记录段/缺口/光标全部标在轴上，类似视频编辑器），波形在其上——对 REC-01 记录回放工作流最强。</p>
+  <p><b>H · 命令面板 Agent-native</b>：极简 chrome + Ctrl+K 全局命令面板直达一切参数/操作，契合产品工程哲学 A01（Agent-Native），自动化与人工共用同一入口。</p>
+  <p><b>I · 任务页卡片</b>：TI Three-Phase GUI 式顶部任务 Tab + 页内图表/状态卡片网格；每页一个任务，适合校准/整定的分步向导。</p>
+  <p><b>J · 密度自适应</b>：整定态自动切换高密度（命令+参数常驻），浏览态自动切换低密度（波形独占）——密度是任务函数（复盘 D3）的极致化。</p>
+</div>
+
+<ol>
+  <li>六个候选共享同一<b>三轨核心</b>（位置 rad / 速度 rad/s / Iq A 分轨，10 s @ 1 kHz 确定性合成会话，双缺口、多段阶跃、保极值尖峰），仅布局骨架不同，保证可比性。</li>
+  <li>可交互项：浅/深主题、时间窗 2/5/10 s、概览条平移、事件点击跳转、信号显隐、实时/暂停、记录状态；候选 F 额外可拖拽波形窗。<b>命令控件未接通路，不发送任何指令</b>。</li>
+  <li>速度模式下位置无独立指令，位置轨仅显示实测——与竞品参考一致（多数竞品每轨为实测单序列）且语义诚实。</li>
+  <li>建议 1440×900 与 1280×800 两档核对；DPI/长英文标签/键盘完整操作留待 E 阶段。R1–R8 自检见 <a href="README.md" style="color:inherit">规范摘要 §8</a>。</li>
+</ol>
+
+<button id="theme" aria-label="切换浅色/深色主题">切换浅 / 深主题预览</button>
+<script>document.getElementById('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';};</script>
+</body>
+</html>

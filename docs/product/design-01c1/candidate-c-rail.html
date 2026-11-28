@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>候选 C · 五区工作台（60 s 会话·控件化） — Falcon Studio DESIGN-01C1（待评审）</title>
+<style>
+/* ═══ Token：已批准 DESIGN.md §2。v6：会话扩至 60 s（缩放 0.02–60 s）· 工具栏自动换行去滑轨
+   · 电机模式对齐参考工具（MIT/速度/位置/eMIT）· 数据条改 VOFA+ 式单轨（填充+缺口刻度+视窗带+通道点） · 左栏排版细化 ═══ */
+:root{
+  --canvas:#F7F7F4; --surface:#FFFFFF; --muted:#F0EFEB; --border:#E6E5E0;
+  --text:#26251E; --text2:#5A5852; --brand:#F54E00; --btn:#C73D00; --btn-t:#FFFFFF;
+  --sel:#FCE5D7; --ok:#1F8A65; --warn:#9A6700; --danger:#B42335;
+  --t1:#175CD3; --t2:#008C83; --t3:#8546D5; --grid:#ECEBE5; --focus:#175CD3;
+  --shadow:0 4px 16px rgba(38,37,30,.08);
+}
+[data-theme=dark]{
+  --canvas:#171717; --surface:#1C1C1C; --muted:#242424; --border:#343434;
+  --text:#F1F0ED; --text2:#B7B5AF; --brand:#FF6B24; --btn:#FF6B24; --btn-t:#171717;
+  --sel:#422A1D; --ok:#36C997; --warn:#E8B34F; --danger:#FF707D;
+  --t1:#409BFF; --t2:#26D4C2; --t3:#B875FF; --grid:#262626; --focus:#409BFF;
+  --shadow:0 4px 16px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  font:13px/1.45 "Segoe UI",system-ui,sans-serif; color:var(--text);
+  background:var(--canvas); overflow:hidden;
+  display:grid;
+  grid-template-rows:40px 34px minmax(0,1fr) 26px;
+  grid-template-areas:"bar" "tabs" "stage" "status";
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}
+input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:4px}
+.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-variant-numeric:tabular-nums}
+.ic{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ── 上·应用栏 ── */
+.appbar{grid-area:bar;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--canvas)}
+.wordmark{font-size:14px;font-weight:600;letter-spacing:-.1px}
+.devchip{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px}
+.devchip .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.devchip b{font-weight:600}
+.src{font-size:11px;color:var(--text2)}
+.src .tag{color:var(--btn);font-weight:600}
+.spacer{flex:1}
+.stopbtn{display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:6px;background:var(--danger);color:var(--stop-t,#fff);font-weight:600;font-size:12px;letter-spacing:1px}
+[data-theme=dark] .stopbtn{color:#171717}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--text2)}
+.iconbtn:hover{background:var(--muted);color:var(--text)}
+.morebtn{display:inline-flex;align-items:center;height:28px;padding:0 14px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font-size:12px;color:var(--text)}
+.morebtn:hover{background:var(--muted)}
+.morebtn[aria-expanded="true"]{background:var(--muted)}
+
+/* ── 更多菜单 ── */
+.menu{position:fixed;top:44px;right:12px;width:300px;background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  box-shadow:var(--shadow);z-index:50;display:none}
+.menu.open{display:block}
+.menu-row{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px}
+.menu-row+.menu-row{border-top:1px solid var(--border)}
+.menu-row .lbl{color:var(--text2);font-size:12px;flex:none}
+.menu-row .spacer{flex:1}
+.triseg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.triseg button{width:32px;height:26px;display:inline-flex;align-items:center;justify-content:center;color:var(--text2)}
+.triseg button+button{border-left:1px solid var(--border)}
+.triseg button[aria-pressed="true"]{background:var(--muted);color:var(--text)}
+.langseg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.langseg button{height:26px;padding:0 12px;font-size:12px;color:var(--text2)}
+.langseg button+button{border-left:1px solid var(--border)}
+.langseg button[aria-pressed="true"]{background:var(--muted);color:var(--text);font-weight:600}
+.prefrow{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;width:100%;font-size:12.5px;color:var(--text)}
+.prefrow:hover{background:var(--muted)}
+.prefrow .spacer{flex:1}
+
+/* ── 上·功能选择页签 ── */
+.tabsbar{grid-area:tabs;display:flex;align-items:center;gap:2px;padding:0 12px;background:var(--canvas);border-bottom:1px solid var(--border);overflow:hidden}
+.ws{height:34px;padding:0 16px;color:var(--text2);font-size:13px;border-bottom:2px solid transparent;border-radius:0;flex:none}
+.ws:hover{color:var(--text)}
+.ws[aria-current]{color:var(--text);font-weight:600;border-bottom-color:var(--brand)}
+.wheelhint{margin-left:auto;font-size:10.5px;color:var(--text2);white-space:nowrap}
+
+/* ── 两块舞台 ── */
+.stage{grid-area:stage;display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px;padding:12px;min-height:0;background:var(--canvas)}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
+.mod.grow{flex:1 1 auto;min-height:0}
+.mod.grow .mod-b{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:0}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;flex:none}
+.mod-h{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-bottom:1px solid var(--border);flex:none;font-size:11px;font-weight:600}
+.mod-b{min-height:0;padding:12px 14px;display:grid;gap:10px}
+
+/* ── 左·可修改区（精细化：小字号/细控件/密排）── */
+.row{display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap;row-gap:6px}
+.row .lbl{color:var(--text2);white-space:nowrap;font-size:11px}
+.seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;flex:none}
+#modeSeg{width:100%}
+.seg button{height:24px;padding:0 8px;font-size:10.5px;color:var(--text2);background:var(--surface);flex:1;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--muted);color:var(--text);font-weight:600}
+.prow{display:flex;align-items:center;gap:8px}
+.prow .plabel{font-size:11px;color:var(--text2);white-space:nowrap;flex:none}
+.prow .plabel .u{margin-left:4px;font-size:9.5px;font-family:ui-monospace,Consolas,monospace}
+.prow .pmm{font-size:9.5px;color:var(--text2);font-family:ui-monospace,Consolas,monospace;flex:none}
+.prow input.cslider{flex:1;min-width:56px;accent-color:var(--accent);height:14px}
+.prow input.cval{height:22px;padding:0 7px;background:var(--canvas);border:1px solid var(--border);border-radius:5px;text-align:right;font-family:ui-monospace,Consolas,monospace;width:62px;flex:none}
+.pslider{height:14px;display:flex;align-items:center}
+.pslider input{width:100%;accent-color:var(--accent);height:14px}
+.pmm{font-size:9.5px;color:var(--text2);font-family:ui-monospace,Consolas,monospace;flex:none}
+.pairseg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;width:100%}
+.pairseg .pair{flex:1;height:26px;font-size:12px;color:var(--text2)}
+.pairseg .pair+.pair{border-left:1px solid var(--border)}
+.pairseg .pair:hover{background:var(--muted)}
+.pairseg .pair[aria-pressed="true"].en{background:var(--ok);color:#fff;font-weight:600}
+[data-theme=dark] .pairseg .pair[aria-pressed="true"].en{color:#171717}
+.pairseg .pair[aria-pressed="true"].dis{background:var(--danger);color:#fff;font-weight:600}
+[data-theme=dark] .pairseg .pair[aria-pressed="true"].dis{color:#171717}
+.statechip{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;color:var(--text2);margin-left:auto}
+.statechip .led{width:8px;height:8px;border-radius:50%;background:var(--border);flex:none}
+.statechip .led.ok{background:var(--ok)}
+.statechip.ok{color:var(--ok)}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:3px 8px;font-size:12px}
+.kv dt{color:var(--text2);white-space:nowrap}
+.kv dd{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.actrow{display:flex;gap:8px}
+.act{flex:1;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:11.5px;color:var(--text2);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.act:hover:not(:disabled){background:var(--muted)}
+.act:disabled{opacity:.55;cursor:help}
+.act.danger{color:var(--danger);border-color:var(--danger)}
+.readback{display:flex;align-items:center;gap:6px;color:var(--text2);white-space:nowrap;font-size:11px}
+.readback b{color:var(--text);font-weight:600}
+.tgl{display:flex;align-items:center;gap:6px;color:var(--text2);height:24px;padding:0 6px;border-radius:6px;white-space:nowrap}
+.tgl:hover{background:var(--muted)}
+.tgl .knob{width:26px;height:14px;border-radius:7px;background:var(--border);position:relative;flex:none}
+.tgl[aria-pressed="true"] .knob{background:var(--ok)}
+.tgl .knob::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--surface)}
+.tgl[aria-pressed="true"] .knob::after{transform:translateX(12px)}
+
+/* ── 中·波形模块 ── */
+.scope{min-height:0;flex:1;display:flex;flex-direction:column}
+.scopebar{display:flex;align-items:center;gap:5px;padding:6px 10px;border-bottom:1px solid var(--border);flex:none;flex-wrap:nowrap;overflow:hidden}
+.tbtn{display:flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:11px;white-space:nowrap}
+.tbtn:hover{background:var(--muted)}
+.tbtn.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-t);font-weight:600}
+.tbtn.primary:hover{filter:brightness(1.06)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.paused .live-dot{background:var(--warn)}
+.vsep{width:1px;height:16px;background:var(--border);margin:0 4px}
+.seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;flex:none}
+.seg button{height:24px;padding:0 7px;font-size:10.5px;color:var(--text2);background:var(--surface)}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--muted);color:var(--text);font-weight:600}
+.spacer{flex:1}
+.tracks{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.track{flex:1;min-height:60px;display:flex;flex-direction:column;border-bottom:1px solid var(--border);position:relative}
+.track:last-of-type{border-bottom:none}
+.track-head{display:flex;align-items:center;gap:10px;height:24px;padding:0 12px;flex:none;font-size:12px}
+.track-head .name{font-weight:600}
+.track-head .unit{color:var(--text2)}
+.lgd{display:flex;align-items:center;gap:5px;color:var(--text2);padding:2px 6px;border-radius:4px}
+.lgd:hover{background:var(--muted)}
+.lgd .sw{width:12px;height:3px;border-radius:2px}
+.lgd.off{opacity:.45}
+.track-cur{margin-left:auto;display:flex;gap:10px;align-items:center;font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:11px;color:var(--text2)}
+.tracksvg{flex:1;min-height:0;cursor:crosshair}
+.tracksvg svg{display:block;width:100%;height:100%}
+.axis{height:20px;flex:none;position:relative;border-top:1px solid var(--border);overflow:hidden}
+.axis span{position:absolute;top:3px;transform:translateX(-50%);font-size:10.5px;color:var(--text2);font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.cursor-chip{position:absolute;top:26px;right:12px;z-index:4;display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  padding:3px 10px;font-size:12px;box-shadow:var(--shadow);pointer-events:none}
+.cursor-chip .c1{color:var(--t1);font-weight:600}
+
+/* ── 数据条（VOFA+ 式：填充=已接收 · 琥珀刻度=缺口 · 浅带=当前视窗 · 通道点）── */
+.databar{height:28px;flex:none;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 12px;font-size:10.5px;overflow:hidden;white-space:nowrap}
+.databar .dbsession{color:var(--text2);font-family:ui-monospace,Consolas,monospace;flex:none}
+.databar .gaptrack{flex:1;position:relative;height:16px}
+.databar .rail{position:absolute;top:6px;left:0;right:0;height:4px;border-radius:2px;background:var(--muted)}
+.databar .fill{position:absolute;top:6px;left:0;height:4px;border-radius:2px;background:var(--t2);opacity:.35}
+.databar .winband{position:absolute;top:2px;height:12px;background:var(--brand);opacity:.10;border-left:1px solid var(--brand);border-right:1px solid var(--brand);opacity:.55;pointer-events:none}
+.databar .tick{position:absolute;top:3px;width:3px;height:10px;border-radius:1.5px;background:var(--warn);border:none;padding:0;cursor:pointer}
+.databar .tick:hover{background:var(--text)}
+.databar .chandots{display:flex;gap:4px;flex:none;align-items:center}
+.databar .chandots span{width:7px;height:7px;border-radius:50%;flex:none}
+.databar .dbstats{color:var(--text2);flex:none;font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+/* ── 下·状态栏 ── */
+.status{grid-area:status;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--canvas);border-top:1px solid var(--border);font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden}
+.status .sit{display:inline-flex;align-items:center;gap:6px}
+.status .sit.ok{color:var(--ok);font-weight:600}
+.status .sit.rec-on{color:var(--danger);font-weight:600}
+.rec-dot{display:none;width:8px;height:8px;border-radius:50%;background:var(--danger);flex:none}
+body.recording .rec-dot{display:block}
+/* 短视口紧凑档：左栏四卡仍与数据条底对齐 */
+@media (max-height: 830px){
+  .stage{gap:10px;padding:10px}
+  .col{gap:8px}
+  .mod-b{padding:9px 12px;gap:6px}
+  .mod-h{height:26px}
+  .scopebar{padding:5px 10px}
+}@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 自绘图标集：16px 网格 · 1.4px 笔画 · fill none（零依赖） -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.6"/><circle cx="8" cy="8" r="0.9"/><path d="M8 1.6v2.1M8 12.3v2.1M1.6 8h2.1M12.3 8h2.1M3.5 3.5l1.5 1.5M11.2 11.2l1.5 1.5M12.5 3.5 11 5M5 11.2l-1.5 1.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M12.4 3.6 11 5M5 11l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.2 9.8A5.8 5.8 0 0 1 6.2 2.8 5.8 5.8 0 1 0 13.2 9.8z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8.5" rx="1.5"/><path d="M6 14.2h4"/></symbol>
+  <symbol id="i-chevd" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+  <symbol id="i-chevr" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.2 9.8 9.8 6.2"/><path d="M4.2 11.8 2.6 10.2a2.3 2.3 0 0 1 0-3.2l1.6-1.6"/><path d="M11.8 4.2l1.6 1.6a2.3 2.3 0 0 1 0 3.2l-1.6 1.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M5.4 8.2l1.9 1.9 3.3-3.9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.6V8l2.4 1.6"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 16 16"><path d="M1.5 8h2.6l1.4-3 2.2 6 1.4-3h4.4"/></symbol>
+  <symbol id="i-layer" viewBox="0 0 16 16"><path d="M8 2.2l5.8 2.9L8 8 2.2 5.1z"/><path d="M2.2 10.4 8 13.3l5.8-2.9"/></symbol>
+  <symbol id="i-zero" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.6"/><path d="M8 1.2v3M8 11.8v3M1.2 8h3M11.8 8h3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.2 14.4 13.4H1.6z"/><path d="M8 6.4v3.1"/><path d="M8 11.3v0.1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5.2 3.4v9.2l7.2-4.6z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M2.8 9.6a5.4 5.4 0 1 1 1.6 3.2"/><path d="M2.6 13.6v-3.4h3.4"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 16 16"><path d="M8 2.5v11"/><path d="M5.5 5 8 2.5 10.5 5"/><path d="M5.5 11 8 13.5 10.5 11"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 16 16"><path d="M2.2 5.8V2.2h3.6M10.2 2.2h3.6v3.6M13.8 10.2v3.6h-3.6M5.8 13.8H2.2v-3.6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 16 16"><path d="M5 1.4h6L14.6 5v6L11 14.6H5L1.4 11V5z"/><rect x="5.6" y="5.6" width="4.8" height="4.8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<header class="appbar">
+  <span class="wordmark">Falcon Studio</span>
+  <div class="devchip">
+    <span class="dot" aria-hidden="true"></span>
+    <b>Falcon Gimbal #1</b>
+    <span class="src">Virtual Motor · <span class="tag" data-i="sim">仿真</span></span>
+  </div>
+  <span class="spacer"></span>
+  <button class="stopbtn" title="STOP：常驻可及，不受弹窗遮挡；回执不等于功率级安全">
+    <svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-stop"/></svg>STOP
+  </button>
+  <a class="iconbtn" href="https://github.com/2023violet/Falcon-Studio" target="_blank" rel="noopener"
+     title="打开 GitHub 仓库 github.com/2023violet/Falcon-Studio" aria-label="GitHub 仓库">
+    <svg class="ic" width="15" height="15" aria-hidden="true"><use href="#i-github"/></svg>
+  </a>
+  <button class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="moreMenu" aria-haspopup="true">
+    <span data-i="more">更多</span>
+  </button>
+</header>
+
+<div class="menu" id="moreMenu" role="menu" aria-label="更多">
+  <div class="menu-row">
+    <span class="lbl" data-i="appearance">外观</span>
+    <span class="spacer"></span>
+    <div class="triseg" role="group" aria-label="外观" id="themeTri">
+      <button data-mode="dark" title="深色"><svg class="ic" width="14" height="14"><use href="#i-moon"/></svg></button>
+      <button data-mode="system" aria-pressed="true" title="跟随系统"><svg class="ic" width="14" height="14"><use href="#i-monitor"/></svg></button>
+      <button data-mode="light" title="浅色"><svg class="ic" width="14" height="14"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+  <div class="menu-row">
+    <span class="lbl" data-i="language">语言</span>
+    <span class="spacer"></span>
+    <div class="langseg" role="group" aria-label="语言" id="langSeg">
+      <button aria-pressed="true" data-lang="zh">中文</button>
+      <button aria-pressed="false" data-lang="en">English</button>
+    </div>
+  </div>
+  <button class="prefrow" title="布局演示未实现">
+    <svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-gear"/></svg>
+    <span data-i="prefs">偏好设置…</span>
+    <span class="spacer"></span>
+    <svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-chevr"/></svg>
+  </button>
+</div>
+
+<nav class="tabsbar" aria-label="功能选择">
+  <button class="ws" data-i="tabDevice">设备</button>
+  <button class="ws" aria-current="page" data-i="tabScope">波形</button>
+  <button class="ws" data-i="tabTuning">整定</button>
+  <button class="ws" data-i="tabCal">校准</button>
+  <button class="ws" data-i="tabRec">记录</button>
+  <button class="ws" data-i="tabDiag">诊断</button>
+  <span class="wheelhint" data-i="wheelHint">滚轮缩放 X · Ctrl+滚轮缩放 Y · 拖动光标 · 双击复位该轨</span>
+</nav>
+
+<div class="stage">
+  <!-- 左 1/4 · 可修改区 -->
+  <aside class="col" aria-label="可修改区">
+    <section class="mod">
+      <div class="mod-h" data-i="motorMode">电机模式</div>
+      <div class="mod-b">
+        <div class="seg" role="group" aria-label="电机模式" id="modeSeg">
+          <button aria-pressed="true" data-mode="mit">MIT</button>
+          <button aria-pressed="false" data-mode="vel" data-i="mVelocity">速度</button>
+          <button aria-pressed="false" data-mode="pos" data-i="mPosition">位置</button>
+          <button aria-pressed="false" data-mode="emit">eMIT</button>
+        </div>
+      </div>
+    </section>
+    <section class="mod grow">
+      <div class="mod-h"><span id="paramTitle" data-i="cpMIT">控制参数（MIT）</span></div>
+      <div class="mod-b" id="paramRows"><!-- 由 JS 按模式渲染 --></div>
+    </section>
+    <section class="mod">
+      <div class="mod-h"><span data-i="motorStatus">电机状态</span>
+        <span class="statechip" id="stateChip"><span class="led" id="enLed" aria-hidden="true"></span><span id="enTxt" data-i="stDisabled">未使能</span></span>
+      </div>
+      <div class="mod-b">
+        <div class="pairseg" role="group" aria-label="使能状态">
+          <button class="pair en" id="pairEn" aria-pressed="false" data-i="enable">使能</button>
+          <button class="pair dis" id="pairDis" aria-pressed="false" data-i="disable">失能</button>
+        </div>
+        <dl class="kv">
+          <dt data-i="motorTemp">电机温度</dt><dd>35.0 ℃</dd>
+          <dt data-i="driverTemp">驱动温度</dt><dd>38.0 ℃</dd>
+          <dt data-i="busVoltage">母线电压</dt><dd>23.96 V</dd>
+        </dl>
+        <div class="actrow">
+          <button class="act" disabled title="设备级动作：需固件权限与显式授权——布局演示未实现">
+            <svg class="ic" width="13" height="13" aria-hidden="true"><use href="#i-zero"/></svg><span data-i="saveZero">保存零点</span>
+          </button>
+          <button class="act danger" disabled title="设备级动作：需固件权限与显式授权——布局演示未实现">
+            <svg class="ic" width="13" height="13" aria-hidden="true"><use href="#i-warn"/></svg><span data-i="clearFault">清除故障</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="mod">
+      <div class="mod-h" data-i="cmdOut">命令下发</div>
+      <div class="mod-b">
+        <div class="row">
+          <button class="tbtn" style="border:1px solid var(--border);border-radius:6px;height:26px;padding:0 12px" title="布局演示：未接入命令通路"><span data-i="sendMIT">单发 MIT 帧</span></button>
+          <button class="tgl" aria-pressed="false" title="连续下发：按控制租约节流（FalconFOC 租约 2500 μs）——布局演示未接通路">
+            <span class="knob" aria-hidden="true"></span><span data-i="continuous">连续</span>
+          </button>
+        </div>
+        <div class="row">
+          <span class="lbl mono" data-i="leaseNote">租约 2500 μs · 未接通路</span>
+        </div>
+        <div class="row">
+          <span class="readback"><span data-i="rbLabel">回读</span> <b class="mono" id="readback">—</b> <span class="mono" style="color:var(--text2)">rad/s</span></span>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- 右 3/4 · 波形 -->
+  <section class="mod scope" aria-label="波形模块">
+    <div class="scopebar">
+      <button class="tbtn" id="liveBtn"><span class="live-dot" aria-hidden="true"></span><span id="liveTxt" data-i="live">实时</span></button>
+      <button class="tbtn primary" id="recBtn"><svg class="ic" width="13" height="13" aria-hidden="true"><use href="#i-rec"/></svg><span id="recTxt" data-i="record">记录</span></button>
+      <span class="vsep" aria-hidden="true"></span>
+      <div class="seg" role="group" aria-label="视窗预设" id="durSeg">
+        <button data-dur="2" aria-pressed="true">2 s</button><button data-dur="5">5 s</button><button data-dur="20">20 s</button><button data-dur="60">60 s</button>
+      </div>
+      <button class="tbtn" id="resetView" title="复位时间窗与各轨 Y 轴"><svg class="ic" width="13" height="13" aria-hidden="true"><use href="#i-reset"/></svg><span data-i="resetView">复位视图</span></button>
+      <span class="spacer"></span>
+      <button class="tbtn" title="自动范围（布局演示未实现）" aria-label="自动范围"><svg class="ic" width="13" height="13" aria-hidden="true"><use href="#i-scale"/></svg></button>
+      <button class="tbtn" title="全屏（布局演示未实现）" aria-label="全屏"><svg class="ic" width="13" height="13" aria-hidden="true"><use href="#i-expand"/></svg></button>
+    </div>
+    <div class="tracks" id="tracks">
+      <div class="track">
+        <div class="track-head" title="速度模式下位置无独立指令，此轨仅显示实测（∫速度反馈）">
+          <span class="name" data-i="trPos">位置</span><span class="unit mono">rad</span>
+          <button class="lgd" data-t="pos" data-s="0" title="点击显示/隐藏"><span class="sw" style="background:var(--t2)" aria-hidden="true"></span><span data-i="measured">实测</span></button>
+          <span class="track-cur"><span data-i="measured">实测</span> <b id="cur-pos-0">—</b> rad</span>
+        </div>
+        <div class="tracksvg"><svg id="svg-pos" role="img" aria-label="位置轨道：实测位置，单位 rad"></svg></div>
+      </div>
+      <div class="track">
+        <div class="track-head">
+          <span class="name" data-i="trVel">速度</span><span class="unit mono">rad/s</span>
+          <button class="lgd" data-t="vel" data-s="0" title="点击显示/隐藏"><span class="sw" style="background:var(--t1)" aria-hidden="true"></span><span data-i="target">目标</span></button>
+          <button class="lgd" data-t="vel" data-s="1" title="点击显示/隐藏"><span class="sw" style="background:var(--t2)" aria-hidden="true"></span><span data-i="feedback">反馈</span></button>
+          <span class="track-cur"><span data-i="target">目标</span> <b id="cur-vel-0">—</b> · <span data-i="feedback">反馈</span> <b id="cur-vel-1">—</b> rad/s</span>
+        </div>
+        <div class="tracksvg"><svg id="svg-vel" role="img" aria-label="速度轨道：目标与反馈，单位 rad/s，含数据缺口断线与尖峰"></svg></div>
+      </div>
+      <div class="track">
+        <div class="track-head">
+          <span class="name">Iq</span><span class="unit mono">A</span>
+          <button class="lgd" data-t="iq" data-s="0" title="点击显示/隐藏"><span class="sw" style="background:var(--t1)" aria-hidden="true"></span><span data-i="target">目标</span></button>
+          <button class="lgd" data-t="iq" data-s="1" title="点击显示/隐藏"><span class="sw" style="background:var(--t2)" aria-hidden="true"></span><span data-i="measured">实测</span></button>
+          <span class="track-cur"><span data-i="target">目标</span> <b id="cur-iq-0">—</b> · <span data-i="measured">实测</span> <b id="cur-iq-1">—</b> A</span>
+        </div>
+        <div class="tracksvg"><svg id="svg-iq" role="img" aria-label="Iq 电流轨道：目标与实测，单位 A"></svg></div>
+      </div>
+      <div class="axis" id="axis" aria-hidden="true"></div>
+      <div class="databar" aria-label="数据条：会话范围、缺口位置与缓冲统计">
+        <span class="dbsession mono">60 s</span>
+        <div class="gaptrack" id="gapTrack">
+          <span class="rail" aria-hidden="true"></span>
+          <span class="fill" aria-hidden="true"></span>
+          <span class="winband" id="winBand" aria-hidden="true"></span>
+        </div>
+        <span class="chandots" aria-hidden="true"><span style="background:var(--t2)"></span><span style="background:var(--t3)"></span><span style="background:var(--t1)"></span></span>
+        <span class="dbstats"><span data-i="buffer">缓冲 100,000 /ch</span> · <span data-i="seq">序列 60,000</span> · <span data-i="lost">丢包 0</span></span>
+      </div>
+      <div class="cursor-chip mono" id="cursorChip"></div>
+    </div>
+  </section>
+</div>
+
+<footer class="status">
+  <span class="sit ok"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-link"/></svg><span data-i="linkOpen">传输 Open</span></span>
+  <span class="sit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-check"/></svg><span data-i="devIdent">设备已识别</span></span>
+  <span class="sit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-layer"/></svg><span data-i="generation">连接世代 #2</span></span>
+  <span class="sit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-clock"/></svg><span data-i="fresh">数据 0.3 s 前</span></span>
+  <span class="sit" id="recStatSit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-rec"/></svg><span data-i="recIdle">记录 空闲</span></span>
+  <span class="spacer"></span>
+  <span class="sit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-pulse"/></svg><span class="mono" data-i="sampling">采样 1 kHz · 轮询 · Virtual Motor · UART V1 协议</span></span>
+</footer>
+
+<script>
+/* ═══ 确定性合成会话 v4（60 s @ 1 kHz，多段运动 + 双缺口）；仅布局演示，未接通路 ═══ */
+const HZ=1000, SESSION=60, N=SESSION*HZ;
+const GAPS=[[900,951],[30500,30541]];
+const SPIKE=1500;
+let T1=1.200, T2=1.400;
+let winDur=2.0, winStart=0.4;
+const hidden={};
+/* 速度目标：多段阶跃覆盖 60 s */
+const SEGS=[[0,0],[0.6,6],[2,-4],[3.2,3],[4.4,0],[5.6,-2],[7,4],[8.5,0],[10,5],[12,-6],[14,2],[16,0],[18,4],[20,-3],[22,0],[24,6],[26,-4],[28,2],[30,0],[32,5],[34,-2],[36,0],[38,3],[40,-5],[42,1],[44,0],[46,4],[48,-2],[50,0],[52,6],[54,-3],[56,0],[58,2],[60,0]];
+const tvA=new Float64Array(N);
+for(let i=0;i<N;i++){const t=i/HZ; let v=SEGS[0][1];
+  for(let k=0;k<SEGS.length-1;k++){ if(t>=SEGS[k][0]&&t<SEGS[k+1][0]){v=SEGS[k][1];break;} }
+  if(t>=SEGS[SEGS.length-1][0])v=SEGS[SEGS.length-1][1];
+  tvA[i]=v;}
+const fv=new Float64Array(N);
+{ let v=0; const k=1-Math.exp(-(1/HZ)/0.11);
+  for(let i=0;i<N;i++){const t=i/HZ;
+    v+=(tvA[i]-v)*k;
+    fv[i]=v+Math.sin(i*0.113)*0.06+(t>1.2&&t<1.25?Math.sin((t-1.2)*90)*0.5:0);}
+  fv[SPIKE]=9.6; }
+const posM=new Float64Array(N);
+{ let p=0; for(let i=0;i<N;i++){posM[i]=p; p+=fv[i]/HZ;} }
+const EDGES=[];
+for(let k=0;k<SEGS.length-1;k++){ const dv=SEGS[k+1][1]-SEGS[k][1]; if(dv!==0)EDGES.push([SEGS[k+1][0],dv]); }
+const ivT=new Float64Array(N);
+for(let i=0;i<N;i++){const t=i/HZ; let q=0.25;
+  for(const [te,dv] of EDGES){ if(t>=te-0.02&&t<te+0.13) q+=dv*0.42; }
+  ivT[i]=Math.max(-5,Math.min(5,q));}
+const ivM=new Float64Array(N);
+for(let i=0;i<N;i++) ivM[i]=ivT[i]+Math.sin(i*0.9)*0.05+Math.sin(i*0.37)*0.07;
+const gapped=(arr,i)=>GAPS.some(([a,b])=>i>=a&&i<b)?NaN:arr[i];
+const fmt=v=>Number.isFinite(v)?v.toFixed(2):'—';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+const TRACKS=[
+  {key:'pos', y0:-2, y1:46, svgId:'svg-pos',
+   series:[{ik:'measured', color:'var(--t2)', get:i=>gapped(posM,i)}]},
+  {key:'vel', y0:-8, y1:10, svgId:'svg-vel',
+   series:[{ik:'target', color:'var(--t1)', get:i=>gapped(tvA,i)},
+           {ik:'feedback', color:'var(--t2)', get:i=>gapped(fv,i)}]},
+  {key:'iq', y0:-6, y1:6, svgId:'svg-iq',
+   series:[{ik:'target', color:'var(--t1)', get:i=>gapped(ivT,i)},
+           {ik:'measured', color:'var(--t2)', get:i=>gapped(ivM,i)}]}
+];
+TRACKS.forEach(tr=>tr.yr={lo:tr.y0,hi:tr.y1});
+
+/* ═══ 渲染（缩放超出像素密度时抽稀，步长上限 10 < 最小缺口宽 41，保证缺口断线语义）═══ */
+function renderTrack(tr){
+  const svg=document.getElementById(tr.svgId);
+  const W=svg.clientWidth,H=svg.clientHeight; if(!W||!H)return;
+  const PADL=44,PADR=8,PADT=6,PADB=6;
+  const i0=Math.max(0,Math.floor(winStart*HZ)), i1=Math.min(N,Math.ceil((winStart+winDur)*HZ));
+  const x=i=>PADL+(i/HZ-winStart)/winDur*(W-PADL-PADR);
+  const y=v=>PADT+(1-(v-tr.yr.lo)/(tr.yr.hi-tr.yr.lo))*(H-PADT-PADB);
+  const stride=Math.max(1,Math.min(10,Math.floor((i1-i0)/4000)));
+  let g='';
+  for(let k=0;k<=4;k++){const v=tr.yr.lo+(tr.yr.hi-tr.yr.lo)*k/4;
+    g+=`<line x1="${PADL}" y1="${y(v)}" x2="${W-PADR}" y2="${y(v)}" stroke="var(--grid)"/>`+
+       `<text x="${PADL-5}" y="${y(v)+3.5}" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">${String(+(v.toFixed(2)))}</text>`;}
+  for(const [ga,gb] of GAPS){
+    const g0=Math.max(ga,i0), g1=Math.min(gb,i1);
+    if(g0>=g1)continue;
+    g+=`<rect x="${x(g0)}" y="${PADT}" width="${Math.max(2,x(g1)-x(g0))}" height="${H-PADT-PADB}" fill="var(--warn)" opacity=".10"><title>${t('gapTip')}</title></rect>`+
+       `<line x1="${x(g0)}" y1="${PADT}" x2="${x(g0)}" y2="${H-PADB}" stroke="var(--warn)" stroke-dasharray="3 3" opacity=".55"/>`+
+       `<line x1="${x(g1)}" y1="${PADT}" x2="${x(g1)}" y2="${H-PADB}" stroke="var(--warn)" stroke-dasharray="3 3" opacity=".55"/>`;}
+  for(const [tt,cc] of [[T1,'var(--t1)'],[T2,'var(--t2)']]){
+    if(tt>=winStart&&tt<=winStart+winDur){
+      g+=`<line x1="${x(tt*HZ)}" y1="${PADT}" x2="${x(tt*HZ)}" y2="${H-PADB}" stroke="${cc}" stroke-dasharray="3 3" opacity=".8"/>`+
+         `<circle cx="${x(tt*HZ)}" cy="${PADT+3}" r="3" fill="${cc}"/>`;}}
+  tr.series.forEach((s,si)=>{
+    if(hidden[tr.key+'-'+si])return;
+    let d='',pen=false;
+    for(let i=i0;i<i1;i+=stride){const v=s.get(i);
+      if(!Number.isFinite(v)){pen=false;continue;}
+      d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1); pen=true;}
+    g+=`<path id="p-${tr.key}-${si}" d="${d}" fill="none" stroke="${s.color}" stroke-width="1.5"/>`;});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=g;
+}
+function renderAxis(){
+  const axis=document.getElementById('axis');
+  const W=axis.clientWidth; if(!W)return;
+  const PADL=44,PADR=8;
+  const step=winDur<=0.2?0.05 : winDur<=0.5?0.1 : winDur<=2?0.5 : winDur<=5?1 : winDur<=15?2 : winDur<=35?5 : 10;
+  let html='';
+  for(let t=Math.ceil(winStart/step)*step; t<=winStart+winDur+1e-9; t+=step){
+    const px=PADL+(t-winStart)/winDur*(W-PADL-PADR);
+    if(px>W-PADR-6)continue;
+    html+=`<span style="left:${px.toFixed(1)}px">${(+(t.toFixed(2))).toFixed(step<0.1?2:step<1?1:0)} s</span>`;}
+  axis.innerHTML=html;
+}
+function lastFinite(get,i0,i1){
+  for(let i=i1-1;i>=i0;i--){const v=get(i); if(Number.isFinite(v))return v;}
+  return NaN;
+}
+function renderCurrents(){
+  const i1=Math.min(N,Math.ceil((winStart+winDur)*HZ)), i0=Math.max(0,Math.floor(winStart*HZ));
+  TRACKS.forEach(tr=>tr.series.forEach((s,si)=>{
+    document.querySelectorAll(`[id="cur-${tr.key}-${si}"]`).forEach(el=>el.textContent=fmt(lastFinite(s.get,i0,i1)));
+  }));
+  const rb=document.getElementById('readback');
+  if(rb)rb.textContent=fmt(lastFinite(i=>gapped(fv,i),i0,i1));
+}
+function renderCursorChip(){
+  const chip=document.getElementById('cursorChip'); if(!chip)return;
+  const a=Math.round(T1*HZ), b=Math.round(T2*HZ), d=1000*(T2-T1);
+  chip.innerHTML=`<span class="c1 mono">T1 ${T1.toFixed(3)} s</span><span class="mono" style="color:var(--t2)">T2 ${T2.toFixed(3)} s</span>`+
+    `<span class="mono">Δt ${(d>=0?'+':'')}${Math.round(d)} ms</span>`+
+    `<span class="mono">Δω ${fmt(fv[b]-fv[a])} rad/s</span><span class="mono">ΔIq ${fmt(ivM[b]-ivM[a])} A</span>`;
+}
+function renderWinBand(){
+  const band=document.getElementById('winBand'); if(!band)return;
+  band.style.left=(winStart/SESSION*100)+'%';
+  band.style.width=(winDur/SESSION*100)+'%';
+}
+function renderAll(){TRACKS.forEach(renderTrack);renderAxis();renderCurrents();renderCursorChip();renderWinBand();}
+
+/* ═══ 交互 ═══ */
+new ResizeObserver(renderAll).observe(document.querySelector('.scope'));
+
+const tracksEl=document.getElementById('tracks');
+tracksEl.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const rect=tracksEl.getBoundingClientRect();
+  const frac=clamp((e.clientX-rect.left-44)/(rect.width-44-8),0,1);
+  const tAnchor=winStart+frac*winDur;
+  const factor=e.deltaY<0?0.8:1.25;
+  if(e.ctrlKey){
+    const trEl=e.target.closest('.track'); if(!trEl)return;
+    const tr=TRACKS.find(t=>t.svgId===trEl.querySelector('svg').id);
+    const r=trEl.getBoundingClientRect();
+    const fracY=clamp((e.clientY-r.top-30)/(r.height-30),0,1);
+    const vA=tr.yr.hi-(tr.yr.hi-tr.yr.lo)*fracY;
+    const f=e.deltaY<0?0.85:1/0.85;
+    const base=tr.y1-tr.y0, span=clamp((tr.yr.hi-tr.yr.lo)*f,base*0.05,base*8);
+    tr.yr.lo=vA-(vA-tr.yr.lo)*f; tr.yr.hi=tr.yr.lo+span;
+    if(tr.yr.hi<vA)tr.yr.hi=vA+(vA-tr.yr.lo);
+  }else{
+    const nd=clamp(winDur*factor,0.02,SESSION);
+    winStart=clamp(tAnchor-(tAnchor-winStart)*(nd/winDur),0,SESSION-nd);
+    winDur=nd;
+    document.querySelectorAll('#durSeg button').forEach(x=>x.removeAttribute('aria-pressed'));
+  }
+  renderAll();
+},{passive:false});
+
+let cursorDrag=null;
+function svgT(svgEl,clientX){
+  const r=svgEl.getBoundingClientRect();
+  return winStart+clamp((clientX-r.left-44)/(r.width-44-8),0,1)*winDur;
+}
+document.querySelectorAll('.tracksvg').forEach(sv=>{
+  sv.addEventListener('pointerdown',e=>{
+    const t=svgT(sv,e.clientX);
+    const pxPerSec=(sv.getBoundingClientRect().width-44-8)/winDur;
+    const near=Math.abs(t-T1)*pxPerSec<16?'T1':Math.abs(t-T2)*pxPerSec<16?'T2':null;
+    if(!near)return;
+    cursorDrag=near; try{sv.setPointerCapture(e.pointerId);}catch(_){}
+    e.preventDefault();});
+  sv.addEventListener('pointermove',e=>{
+    if(!cursorDrag)return;
+    const t=clamp(svgT(sv,e.clientX),0,SESSION);
+    if(cursorDrag==='T1')T1=t; else T2=t;
+    renderAll();});
+  sv.addEventListener('pointerup',()=>cursorDrag=null);
+  sv.addEventListener('pointercancel',()=>cursorDrag=null);
+  sv.addEventListener('dblclick',()=>{
+    const tr=TRACKS.find(t=>t.svgId===sv.id);
+    tr.yr={lo:tr.y0,hi:tr.y1}; renderAll();});
+});
+
+document.getElementById('resetView').onclick=()=>{
+  winDur=2.0; winStart=0.4;
+  TRACKS.forEach(tr=>tr.yr={lo:tr.y0,hi:tr.y1});
+  document.querySelectorAll('#durSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dur==='2'));
+  renderAll();};
+
+document.getElementById('durSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const d=+b.dataset.dur, c=winStart+winDur/2;
+  winDur=d; winStart=clamp(c-d/2,0,SESSION-d);
+  document.querySelectorAll('#durSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  renderAll();});
+
+document.querySelectorAll('.lgd').forEach(chip=>chip.onclick=()=>{
+  const key=chip.dataset.t+'-'+chip.dataset.s;
+  const off=!hidden[key]; hidden[key]=off;
+  chip.classList.toggle('off',off); renderAll();});
+
+
+
+/* 电机模式：MIT/速度/位置/eMIT → 切换控制参数组 */
+const PARAMSETS={
+  mit:{tk:'cpMIT',rows:[
+    {lk:'pPos', u:'rad', min:-12.5, max:12.5, v:1.000, ac:'t2'},
+    {lk:'pVel', u:'rad/s', min:-12.5, max:12.5, v:6.000, ac:'t3'},
+    {lk:'pKP', u:'N/r', min:0, max:500, v:5.0, ac:'t1'},
+    {lk:'pKD', u:'N·s/r', min:0, max:50, v:0.5, ac:'ok'},
+    {lk:'pTq', u:'N·m', min:-10, max:10, v:0.0, ac:'text2'}]},
+  vel:{tk:'cpVel',rows:[
+    {lk:'pVelTarget', u:'rad/s', min:-12.5, max:12.5, v:6.000, ac:'t1'},
+    {lk:'pVelLimit', u:'rad/s', min:0, max:200, v:200.0, ac:'t2'},
+    {lk:'pVelGain', u:'N·s/rad', min:0, max:50, v:0.150, ac:'t3'},
+    {lk:'pIntGain', u:'N/rad', min:0, max:500, v:8.000, ac:'ok'}]},
+  pos:{tk:'cpPos',rows:[
+    {lk:'pPosTarget', u:'rad', min:-12.5, max:12.5, v:3.142, ac:'t1'},
+    {lk:'pPosLimit', u:'rad', min:0, max:100, v:50.0, ac:'t2'},
+    {lk:'pPosGain', u:'1/s', min:0, max:100, v:20.0, ac:'t3'},
+    {lk:'pVelLimit2', u:'rad/s', min:0, max:200, v:200.0, ac:'ok'}]},
+  emit:{tk:'cpMIT',rows:[
+    {lk:'pPos', u:'rad', min:-12.5, max:12.5, v:1.000, ac:'t2'},
+    {lk:'pVel', u:'rad/s', min:-12.5, max:12.5, v:6.000, ac:'t3'},
+    {lk:'pKP', u:'N/r', min:0, max:500, v:5.0, ac:'t1'},
+    {lk:'pKD', u:'N·s/r', min:0, max:50, v:0.5, ac:'ok'},
+    {lk:'pTq', u:'N·m', min:-10, max:10, v:0.0, ac:'text2'}]}
+};
+const L10N={zh:{pPos:'位置 θ',pVel:'速度 ω',pKP:'刚度 KP',pKD:'阻尼 KD',pTq:'转矩 Tq',
+  pVelTarget:'目标速度',pVelLimit:'速度限幅',pVelGain:'速度增益',pIntGain:'积分增益',
+  pPosTarget:'目标位置',pPosLimit:'位置限幅',pPosGain:'位置增益',pVelLimit2:'速度限幅'},
+ en:{pPos:'Position θ',pVel:'Velocity ω',pKP:'Stiffness KP',pKD:'Damping KD',pTq:'Torque Tq',
+  pVelTarget:'Velocity target',pVelLimit:'Velocity limit',pVelGain:'Velocity gain',pIntGain:'Integral gain',
+  pPosTarget:'Position target',pPosLimit:'Position limit',pPosGain:'Position gain',pVelLimit2:'Velocity limit'}};
+let lang='zh';
+let curMode='mit';
+function t(k){return (I18N[lang][k] ?? I18N.zh[k] ?? k);}
+function renderParams(){
+  const host=document.getElementById('paramRows');
+  const set=PARAMSETS[curMode], L=L10N[lang]||L10N.zh;
+  document.getElementById('paramTitle').dataset.i=set.tk;
+  document.getElementById('paramTitle').textContent=t(set.tk);
+  host.innerHTML=set.rows.map(r=>`
+    <div class="prow" style="--accent:var(--${r.ac})">
+      <span class="plabel">${L[r.lk]}<span class="u">${r.u}</span></span>
+      <span class="pmm">${r.min}</span>
+      <input type="range" class="cslider" min="${r.min}" max="${r.max}" step="${((r.max-r.min)/200).toFixed(3)}" value="${r.v}" aria-label="${L[r.lk]} 滑条">
+      <span class="pmm">${r.max}</span>
+      <input class="cval" value="${r.v.toFixed(3)}" aria-label="${L[r.lk]}">
+    </div>`).join('');
+  host.querySelectorAll('.prow').forEach(cell=>{
+    const inp=cell.querySelector('.cval'), sld=cell.querySelector('.cslider');
+    inp.addEventListener('change',()=>{const v=clamp(parseFloat(inp.value)||0,+sld.min,+sld.max);sld.value=v;inp.value=v.toFixed(3);});
+    sld.addEventListener('input',()=>{inp.value=(+sld.value).toFixed(3);});
+  });
+}
+const I18N={
+ zh:{tabDevice:'设备',tabScope:'波形',tabTuning:'整定',tabCal:'校准',tabRec:'记录',tabDiag:'诊断',
+   sim:'仿真',more:'更多',appearance:'外观',language:'语言',prefs:'偏好设置…',
+   wheelHint:'滚轮缩放 X · Ctrl+滚轮缩放 Y · 拖动光标 · 双击复位该轨',
+   motorMode:'电机模式',mVelocity:'速度',mPosition:'位置',
+   cpMIT:'控制参数（MIT）',cpVel:'控制参数（速度）',cpPos:'控制参数（位置）',
+   motorStatus:'电机状态',enable:'使能',disable:'失能',stEnabled:'电机已使能',stDisabled:'未使能',
+   motorTemp:'电机温度',driverTemp:'驱动温度',busVoltage:'母线电压',
+   saveZero:'保存零点',clearFault:'清除故障',cmdOut:'命令下发',sendMIT:'单发 MIT 帧',
+   continuous:'连续',leaseNote:'租约 2500 μs · 未接通路',rbLabel:'回读',
+   live:'实时',record:'记录',stopRec:'停止记录',resetView:'复位视图',autoRange:'自动范围',fullscreen:'全屏',
+   trPos:'位置',trVel:'速度',target:'目标',feedback:'反馈',measured:'实测',
+   buffer:'缓冲 100,000 /ch',seq:'序列 60,000',lost:'丢包 0',
+   gapTip:'数据缺口（无样本，折线在此断开）',cursorDragTip:'拖动光标',
+   linkOpen:'传输 Open',devIdent:'设备已识别',generation:'连接世代 #2',fresh:'数据 0.3 s 前',
+   recIdle:'记录 空闲',recOn:'记录中',sampling:'采样 1 kHz · 轮询 · Virtual Motor · UART V1 协议'},
+ en:{tabDevice:'Device',tabScope:'Scope',tabTuning:'Tuning',tabCal:'Calibration',tabRec:'Records',tabDiag:'Diagnostics',
+   sim:'Sim',more:'More',appearance:'Appearance',language:'Language',prefs:'Preferences…',
+   wheelHint:'Wheel zoom X · Ctrl+wheel zoom Y · Drag cursors · Double-click resets track',
+   motorMode:'Motor Mode',mVelocity:'Velocity',mPosition:'Position',
+   cpMIT:'Control Params (MIT)',cpVel:'Control Params (Velocity)',cpPos:'Control Params (Position)',
+   motorStatus:'Motor Status',enable:'Enable',disable:'Disable',stEnabled:'Motor enabled',stDisabled:'Not enabled',
+   motorTemp:'Motor temp',driverTemp:'Driver temp',busVoltage:'Bus voltage',
+   saveZero:'Save zero',clearFault:'Clear fault',cmdOut:'Command Output',sendMIT:'Send MIT frame',
+   continuous:'Continuous',leaseNote:'Lease 2500 μs · not connected',rbLabel:'Readback',
+   live:'Live',record:'Record',stopRec:'Stop rec',resetView:'Reset view',autoRange:'Auto range',fullscreen:'Fullscreen',
+   trPos:'Position',trVel:'Velocity',target:'Target',feedback:'Feedback',measured:'Measured',
+   buffer:'Buffer 100,000 /ch',seq:'Seq 60,000',lost:'Lost 0',
+   gapTip:'Data gap (no samples, line broken here)',cursorDragTip:'Drag cursor',
+   linkOpen:'Link Open',devIdent:'Device identified',generation:'Generation #2',fresh:'Data 0.3 s ago',
+   recIdle:'Recording idle',recOn:'Recording',sampling:'Sampling 1 kHz · Polling · Virtual Motor · UART V1 protocol'}
+};
+function t(k){return (I18N[lang][k] ?? I18N.zh[k] ?? k);}
+function applyLang(){
+  document.documentElement.lang = lang==='zh'?'zh-CN':'en';
+  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i);});
+  renderParams();
+}
+
+/* 数据条：缺口刻度生成 + 点击跳转 */
+const gapTrack=document.getElementById('gapTrack');
+GAPS.forEach(([ga],i)=>{
+  const b=document.createElement('button');
+  b.className='tick'; b.dataset.g=i;
+  b.style.left=`calc(${((ga/HZ)/SESSION*100).toFixed(2)}% - 1.5px)`;
+  b.setAttribute('aria-label',`${t('gapLabel')} · ${(ga/HZ).toFixed(3)} s`);
+  b.onclick=()=>{const g=GAPS[i]; winStart=clamp((g[0]+g[1])/2/HZ-winDur/2,0,SESSION-winDur); renderAll();};
+  gapTrack.appendChild(b);
+});
+
+
+
+document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>{
+  lang=b.dataset.lang;
+  document.querySelectorAll('#langSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  applyLang();});
+
+/* 电机模式切换 */
+document.getElementById('modeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  document.getElementById('modeSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  curMode=b.dataset.mode; renderParams();});
+
+/* 电机状态：使能/失能互斥对 */
+const enB=document.getElementById('pairEn'), disB=document.getElementById('pairDis'),
+      enLed=document.getElementById('enLed'), enTxt=document.getElementById('enTxt');
+enB.onclick=()=>{enB.setAttribute('aria-pressed','true');disB.setAttribute('aria-pressed','false');
+  enLed.className='led ok';enTxt.dataset.i='stEnabled';applyLang();};
+disB.onclick=()=>{enB.setAttribute('aria-pressed','false');disB.setAttribute('aria-pressed','true');
+  enLed.className='led off';enTxt.dataset.i='stDisabled';applyLang();};
+
+/* ── 更多菜单 ── */
+const moreBtn=document.getElementById('moreBtn'), moreMenu=document.getElementById('moreMenu');
+function setMenu(open){
+  moreMenu.classList.toggle('open',open);
+  moreBtn.setAttribute('aria-expanded',open);}
+moreBtn.onclick=e=>{e.stopPropagation();setMenu(!moreMenu.classList.contains('open'));};
+document.addEventListener('click',e=>{if(!moreMenu.contains(e.target)&&!moreBtn.contains(e.target))setMenu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
+
+/* ── 外观三态：跟随系统/浅/深 ── */
+let themeMode='system';
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const eff = themeMode==='system' ? (mq.matches?'dark':'light') : themeMode;
+  document.documentElement.dataset.theme=eff;
+  document.querySelectorAll('#themeTri button').forEach(b=>
+    b.setAttribute('aria-pressed',b.dataset.mode===themeMode));
+}
+document.querySelectorAll('#themeTri button').forEach(b=>b.onclick=()=>{
+  themeMode=b.dataset.mode; applyTheme();});
+mq.addEventListener('change',()=>{if(themeMode==='system')applyTheme();});
+
+document.getElementById('liveBtn').onclick=()=>{
+  const paused=document.body.classList.toggle('paused');
+  document.getElementById('liveTxt').textContent=t(paused?'paused':'live');
+  document.getElementById('liveBtn').setAttribute('aria-pressed',paused);};
+
+document.getElementById('recBtn').onclick=()=>{
+  const rec=document.getElementById('recTxt').dataset.i==='record';
+  document.getElementById('recTxt').dataset.i=rec?'stopRec':'record';
+  document.getElementById('recTxt').textContent=t(rec?'stopRec':'record');
+  document.getElementById('recStatSit').classList.toggle('rec-on',rec);
+  document.querySelector('#recStatSit [data-i]').dataset.i=rec?'recOn':'recIdle';
+  document.querySelector('#recStatSit [data-i]').textContent=t(rec?'recOn':'recIdle');
+  document.body.classList.toggle('recording',rec);};
+
+/* ═══ 启动 ═══ */
+applyTheme();
+applyLang();
+renderParams();
+renderAll();
+</script>
+</body>
+</html>
