@@ -9,7 +9,7 @@
 | FOUNDATION-00B / Skill integration | [非 UI 地基补全](evidence/2026-11-27-foundation-completion.md)：需求细化、行为契约、验收矩阵及 Skill 执行草案已提交供审阅；原版脚本、工作区初始化和 Gate 待执行 |
 | 应用代码 / 构建 / CI | 正式应用尚不存在；[TECH-01 实验](../labs/tech-01/README.md) 已实现部分数据路径和跨语言管道记录实验 |
 | 技术栈 | 候选；[TECH-01C 跨语言实验](evidence/2026-11-26-tech-01c.md) 已完成；[离线 Chromium Canvas 复验](evidence/2026-11-27-tech-01-canvas-probe.md) 已运行，目标桌面、Rust/Tauri、MCAP、GPU 仍未裁决 |
-| DESIGN-01 | [视觉基调](../DESIGN.md)（浅/深）已确认；波形工作区布局已收敛（两块 340+flex，负责人确认）；[设计系统基线](product/design-system.md) 建立（v6 原型全量交互回归通过，含参数行语义 §2.6）；[产品形态 IA 已批准](product/design-01c2/ia-research.md)（三页签：工作台/设备/校准，诊断记录面板化）；工作台布局探索中（参数面板三态候选） |
+| DESIGN-01 | [视觉基调](../DESIGN.md)（浅/深）已确认；波形工作区布局已收敛（两块 340+flex，负责人确认）；[设计系统基线](product/design-system.md) 建立（v6 原型全量交互回归通过，§2.6 含参数面板三态与数值列规则）；[产品形态 IA 已批准并修订](product/design-01c2/ia-research.md)（**两页签：工作台/校准 + appbar 全局设备面板**，2026-11-29 修订）；[工作台三态探索已确认](product/design-01c2/README.md)（B 固定分屏默认）；[设备页达标定义 D1–D9 已批准](product/design-01c2/device-research.md)，[全局设备面板探索稿已交付](product/design-01c2/device-panel.html)待逐条验收；[校准页调研已交付](product/design-01c2/calibration-research.md)待讨论 |
 | 固件支持 | [固定版本文档核查](architecture/device-compatibility.md)，未实现 Host 适配 |
 | 真实硬件与安全 | 未验收；不具备物理控制发布资格 |
 | 许可 / 商标 / 发行 | 待决策；无正式版本 |
