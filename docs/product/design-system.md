@@ -38,7 +38,7 @@ Scope 页基准结构（`candidate-c-rail.html` 为活原型）：
 
 ## 2. 控件库
 
-### 2.1 命令控件行（`.pcell` 单行）
+### 2.1 命令控件行（`.prow` 单行）
 `label+单位 | MIN | 滑条(accent=信号色) | MAX | 数值输入`——**一行放下全部**，限值紧贴滑条两端直接可读。滑条↔输入双向同步。**禁止**拆成多行或全宽滑条（限值远离滑条两端不可读）。
 
 ### 2.2 互斥对（`.pairseg`）
@@ -53,11 +53,27 @@ Scope 页基准结构（`candidate-c-rail.html` 为活原型）：
 ### 2.5 图标钮（`.iconbtn` / `.tbtn` 带图标）
 低频/次要功能用**图标+title tooltip**（自动范围/全屏）；高频主功能用**图标+文字**（实时/记录）；危险操作**必须文字**（STOP/清除故障）。参考 DESIGN.md §3。
 
+### 2.6 参数行（参数面板，2026-11-28 语义基线·负责人批准）
+固件参数行（配置层）与波形页命令控件行（`.prow`，命令层）是**两层不同对象**：命令层发瞬时 MIT 帧，参数层改持久配置（113 项，schema 见[设备基线](../architecture/device-compatibility.md)与固件 parameters.md）。已批准语义（推导依据见 [DESIGN-01C2 IA 调研](design-01c2/ia-research.md)）：
+
+- **列结构**：ID+参数名（mono）| 单位 | 范围 | 权限 | 读回值 | 草稿 | 状态 | 行内动作（提交/读回/默认）。窄面板下范围与权限收纳进**行展开详情**，不删列语义。
+- **三态**：读回一致（ok 绿）/ 已编辑·未提交（warn 琥珀）/ 已提交·待读回（brand 橙）；草稿值 warn 加重，无草稿以"—"占位；**数值用 mono**。
+- **写入门槛**：参数写入与 PARAM_SAVE 需 **DISABLED + INHIBIT 确认**——已使能时提交/默认/保存**禁用并给出原因**，读回（只读操作）始终可用，草稿编辑不受限（本地）。禁用原因不得仅存于 tooltip。
+- **来源标注**：面板页脚标注 schema 来源（firmware parameters.json @ 固件提交）；未知参数不猜测（PRD PAR-01）。
+- **派生关系可见**：带宽参数（电流环 #104/速度环 #108）置顶并标注"已派生"状态；手动增益覆盖组（64-67/69-71）折叠呈现，派生/覆盖状态不混淆。
+
+**面板形态（2026-11-28 探索轮负责人确认）**：三态——**固定分屏（默认，470px，波形让渡宽度）/ 浮动（540px 悬浮，可拖动）/ 收起（全宽波形）**；开关 = 波形工具栏"参数"钮（按压态即开启）。三候选见 [DESIGN-01C2 探索稿](design-01c2/README.md)。补充规则：
+
+- **数值列不放单位**：单位随参数名（9.5px 小字，镜像 `.prow` 词汇）；数值列纯数字、12px mono tabular 右对齐——混合单位会破坏数字列的垂直对齐（负责人反馈"看不清数字"的根因）。
+- **行铺满原则**：面板列表以真实数据行填满高度，不留钉底空洞（同左栏"内容生长"原则）。
+- **组树** = 固件契约设计 §3 官方分组（电机模型/换相组/用户档案/控制设置/保护阈值/通信/机械零点）+ 契约未覆盖新增参数的语义归组（热管理/补偿与校准/启动与状态回读）；"整定"置顶智能视图 = 官方控制设置的调参子集（UI 构造，非固件分组）；固件若提供分组字段以生成表为准。
+- 行悬停态、草稿行琥珀左描边、行 title tooltip 携带完整语义（名称·单位·范围·权限）。
+
 ## 3. 图标集（自绘 · 零依赖）
 
 16px 网格 · 1.4px 笔画 · 圆角端点 · fill none（填充型符号除外）。以 `<symbol>` 定义、`<svg class="ic"><use href="#i-*"/></svg>` 引用，`currentColor` 着色。
 
-现有 18 枚：`gear sun moon monitor chevd chevr link check clock rec pulse layer zero warn play reset expand stop github`。
+现有 20 枚：`gear sun moon monitor chevd chevr link check clock rec pulse layer zero warn play reset scale expand stop github`。
 
 新增图标规则：先查本集复用笔画语言；新绘保持 1.4px/16px/圆角端点；**禁止引入图标库依赖**（Lucide 等为备选，需走 G09 审批）；**禁止 emoji 作图标**。
 
@@ -85,5 +101,5 @@ Scope 页基准结构（`candidate-c-rail.html` 为活原型）：
 
 - [DESIGN.md](../../DESIGN.md)：视觉 token（色彩/字体/间距）唯一权威——本文引用不复制。
 - [行为契约](../architecture/behavior-contract.md)：状态/数据/安全语义权威——本文的组件行为是其 UI 呈现。
-- [复盘](retrospective.md)：反模式的完整事故分析。
+- [复盘](design-01c1/retrospective.md)：反模式的完整事故分析。
 - 本文本为**组件形态与实现规则**的唯一权威；修改需决策记录。页面级设计（整定/设备等）在 C2 出图确认后按本文语言扩展。
