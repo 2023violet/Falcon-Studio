@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "steps": {
+    "1": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    },
+    "2": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    },
+    "3": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    },
+    "4": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    },
+    "5": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    },
+    "6": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    },
+    "7": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    }
+  },
+  "gates": {
+    "A": {
+      "hash": "89fab91e85cf45bd",
+      "at": "2026-11-29 09:12:24",
+      "confirmed_via": "token",
+      "max_fails": 2
+    },
+    "B": {
+      "hash": "3d748755ca197c96",
+      "a_hash": "89fab91e85cf45bd",
+      "at": "2026-11-29 09:12:24",
+      "confirmed_via": "token"
+    }
+  },
+  "last_event": 2
+}

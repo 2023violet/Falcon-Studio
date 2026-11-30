@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DESIGN-01C2 校准页 v2（两块基线 · 校准波形 · 三态） — Falcon Studio（探索稿）</title>
+<style>
+/* ═══ Token：已批准 DESIGN.md §2。v6：会话扩至 60 s（缩放 0.02–60 s）· 工具栏自动换行去滑轨
+   · 电机模式对齐参考工具（MIT/速度/位置/eMIT）· 数据条改 VOFA+ 式单轨（填充+缺口刻度+视窗带+通道点） · 左栏排版细化 ═══ */
+:root{
+  --canvas:#F7F7F4; --surface:#FFFFFF; --muted:#F0EFEB; --border:#E6E5E0;
+  --text:#26251E; --text2:#5A5852; --brand:#F54E00; --btn:#C73D00; --btn-t:#FFFFFF;
+  --sel:#FCE5D7; --ok:#1F8A65; --warn:#9A6700; --danger:#B42335;
+  --t1:#175CD3; --t2:#008C83; --t3:#8546D5; --grid:#ECEBE5; --focus:#175CD3;
+  --shadow:0 4px 16px rgba(38,37,30,.08);
+}
+[data-theme=dark]{
+  --canvas:#171717; --surface:#1C1C1C; --muted:#242424; --border:#343434;
+  --text:#F1F0ED; --text2:#B7B5AF; --brand:#FF6B24; --btn:#FF6B24; --btn-t:#171717;
+  --sel:#422A1D; --ok:#36C997; --warn:#E8B34F; --danger:#FF707D;
+  --t1:#409BFF; --t2:#26D4C2; --t3:#B875FF; --grid:#262626; --focus:#409BFF;
+  --shadow:0 4px 16px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  font:13px/1.45 "Segoe UI",system-ui,sans-serif; color:var(--text);
+  background:var(--canvas); overflow:hidden;
+  display:grid;
+  grid-template-rows:40px 34px minmax(0,1fr) 26px;
+  grid-template-areas:"bar" "tabs" "stage" "status";
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}
+input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:4px}
+.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-variant-numeric:tabular-nums}
+.ic{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ── 上·应用栏 ── */
+.appbar{grid-area:bar;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--canvas)}
+.wordmark{font-size:14px;font-weight:600;letter-spacing:-.1px}
+.devchip{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px}
+.devchip .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.devchip b{font-weight:600}
+.src{font-size:11px;color:var(--text2)}
+.src .tag{color:var(--btn);font-weight:600}
+.spacer{flex:1}
+.stopbtn{display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:6px;background:var(--danger);color:var(--stop-t,#fff);font-weight:600;font-size:12px;letter-spacing:1px}
+[data-theme=dark] .stopbtn{color:#171717}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--text2)}
+.iconbtn:hover{background:var(--muted);color:var(--text)}
+.morebtn{display:inline-flex;align-items:center;height:28px;padding:0 14px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font-size:12px;color:var(--text)}
+.morebtn:hover{background:var(--muted)}
+.morebtn[aria-expanded="true"]{background:var(--muted)}
+
+/* ── 更多菜单 ── */
+.menu{position:fixed;top:44px;right:12px;width:300px;background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  box-shadow:var(--shadow);z-index:50;display:none}
+.menu.open{display:block}
+.menu-row{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px}
+.menu-row+.menu-row{border-top:1px solid var(--border)}
+.menu-row .lbl{color:var(--text2);font-size:12px;flex:none}
+.menu-row .spacer{flex:1}
+.triseg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.triseg button{width:32px;height:26px;display:inline-flex;align-items:center;justify-content:center;color:var(--text2)}
+.triseg button+button{border-left:1px solid var(--border)}
+.triseg button[aria-pressed="true"]{background:var(--muted);color:var(--text)}
+.langseg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.langseg button{height:26px;padding:0 12px;font-size:12px;color:var(--text2)}
+.langseg button+button{border-left:1px solid var(--border)}
+.langseg button[aria-pressed="true"]{background:var(--muted);color:var(--text);font-weight:600}
+.prefrow{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;width:100%;font-size:12.5px;color:var(--text)}
+.prefrow:hover{background:var(--muted)}
+.prefrow .spacer{flex:1}
+
+/* ── 上·功能选择页签 ── */
+.tabsbar{grid-area:tabs;display:flex;align-items:center;gap:2px;padding:0 12px;background:var(--canvas);border-bottom:1px solid var(--border);overflow:hidden}
+.ws{height:34px;padding:0 16px;color:var(--text2);font-size:13px;border-bottom:2px solid transparent;border-radius:0;flex:none}
+.ws:hover{color:var(--text)}
+.ws[aria-current]{color:var(--text);font-weight:600;border-bottom-color:var(--brand)}
+.wheelhint{margin-left:auto;font-size:10.5px;color:var(--text2);white-space:nowrap}
+
+/* ── 两块舞台 ── */
+.stage{grid-area:stage;display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px;padding:12px;min-height:0;background:var(--canvas)}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
+.mod.grow{flex:1 1 auto;min-height:0}
+.mod.grow .mod-b{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:0}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;flex:none}
+.mod-h{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-bottom:1px solid var(--border);flex:none;font-size:11px;font-weight:600}
+.mod-b{min-height:0;padding:12px 14px;display:grid;gap:10px}
+
+/* ── 左·可修改区（精细化：小字号/细控件/密排）── */
+.row{display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap;row-gap:6px}
+.row .lbl{color:var(--text2);white-space:nowrap;font-size:11px}
+.seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;flex:none}
+#modeSeg{width:100%}
+.seg button{height:24px;padding:0 8px;font-size:10.5px;color:var(--text2);background:var(--surface);flex:1;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--muted);color:var(--text);font-weight:600}
+.prow{display:flex;align-items:center;gap:8px}
+.prow .plabel{font-size:11px;color:var(--text2);white-space:nowrap;flex:none}
+.prow .plabel .u{margin-left:4px;font-size:9.5px;font-family:ui-monospace,Consolas,monospace}
+.prow .pmm{font-size:9.5px;color:var(--text2);font-family:ui-monospace,Consolas,monospace;flex:none}
+.prow input.cslider{flex:1;min-width:56px;accent-color:var(--accent);height:14px}
+.prow input.cval{height:22px;padding:0 7px;background:var(--canvas);border:1px solid var(--border);border-radius:5px;text-align:right;font-family:ui-monospace,Consolas,monospace;width:62px;flex:none}
+.pslider{height:14px;display:flex;align-items:center}
+.pslider input{width:100%;accent-color:var(--accent);height:14px}
+.pmm{font-size:9.5px;color:var(--text2);font-family:ui-monospace,Consolas,monospace;flex:none}
+.pairseg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;width:100%}
+.pairseg .pair{flex:1;height:26px;font-size:12px;color:var(--text2)}
+.pairseg .pair+.pair{border-left:1px solid var(--border)}
+.pairseg .pair:hover{background:var(--muted)}
+.pairseg .pair[aria-pressed="true"].en{background:var(--ok);color:#fff;font-weight:600}
+[data-theme=dark] .pairseg .pair[aria-pressed="true"].en{color:#171717}
+.pairseg .pair[aria-pressed="true"].dis{background:var(--danger);color:#fff;font-weight:600}
+[data-theme=dark] .pairseg .pair[aria-pressed="true"].dis{color:#171717}
+.statechip{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;color:var(--text2);margin-left:auto}
+.statechip .led{width:8px;height:8px;border-radius:50%;background:var(--border);flex:none}
+.statechip .led.ok{background:var(--ok)}
+.statechip.ok{color:var(--ok)}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:3px 8px;font-size:12px}
+.kv dt{color:var(--text2);white-space:nowrap}
+.kv dd{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.actrow{display:flex;gap:8px}
+.act{flex:1;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:11.5px;color:var(--text2);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.act:hover:not(:disabled){background:var(--muted)}
+.act:disabled{opacity:.55;cursor:help}
+.act.danger{color:var(--danger);border-color:var(--danger)}
+.readback{display:flex;align-items:center;gap:6px;color:var(--text2);white-space:nowrap;font-size:11px}
+.readback b{color:var(--text);font-weight:600}
+.tgl{display:flex;align-items:center;gap:6px;color:var(--text2);height:24px;padding:0 6px;border-radius:6px;white-space:nowrap}
+.tgl:hover{background:var(--muted)}
+.tgl .knob{width:26px;height:14px;border-radius:7px;background:var(--border);position:relative;flex:none}
+.tgl[aria-pressed="true"] .knob{background:var(--ok)}
+.tgl .knob::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--surface)}
+.tgl[aria-pressed="true"] .knob::after{transform:translateX(12px)}
+
+/* ── 中·波形模块 ── */
+.scope{min-height:0;flex:1;display:flex;flex-direction:column}
+.scopebar{display:flex;align-items:center;gap:5px;padding:6px 10px;border-bottom:1px solid var(--border);flex:none;flex-wrap:nowrap;overflow:hidden}
+.tbtn{display:flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:11px;white-space:nowrap}
+.tbtn:hover{background:var(--muted)}
+.tbtn.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-t);font-weight:600}
+.tbtn.primary:hover{filter:brightness(1.06)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.paused .live-dot{background:var(--warn)}
+.vsep{width:1px;height:16px;background:var(--border);margin:0 4px}
+.seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;flex:none}
+.seg button{height:24px;padding:0 7px;font-size:10.5px;color:var(--text2);background:var(--surface)}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--muted);color:var(--text);font-weight:600}
+.spacer{flex:1}
+.tracks{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.track{flex:1;min-height:60px;display:flex;flex-direction:column;border-bottom:1px solid var(--border);position:relative}
+.track:last-of-type{border-bottom:none}
+.track-head{display:flex;align-items:center;gap:10px;height:24px;padding:0 12px;flex:none;font-size:12px}
+.track-head .name{font-weight:600}
+.track-head .unit{color:var(--text2)}
+.lgd{display:flex;align-items:center;gap:5px;color:var(--text2);padding:2px 6px;border-radius:4px}
+.lgd:hover{background:var(--muted)}
+.lgd .sw{width:12px;height:3px;border-radius:2px}
+.lgd.off{opacity:.45}
+.track-cur{margin-left:auto;display:flex;gap:10px;align-items:center;font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:11px;color:var(--text2)}
+.tracksvg{flex:1;min-height:0;cursor:crosshair}
+.tracksvg svg{display:block;width:100%;height:100%}
+.axis{height:20px;flex:none;position:relative;border-top:1px solid var(--border);overflow:hidden}
+.axis span{position:absolute;top:3px;transform:translateX(-50%);font-size:10.5px;color:var(--text2);font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.cursor-chip{position:absolute;top:26px;right:12px;z-index:4;display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  padding:3px 10px;font-size:12px;box-shadow:var(--shadow);pointer-events:none}
+.cursor-chip .c1{color:var(--t1);font-weight:600}
+
+/* ── 数据条（VOFA+ 式：填充=已接收 · 琥珀刻度=缺口 · 浅带=当前视窗 · 通道点）── */
+.databar{height:28px;flex:none;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 12px;font-size:10.5px;overflow:hidden;white-space:nowrap}
+.databar .dbsession{color:var(--text2);font-family:ui-monospace,Consolas,monospace;flex:none}
+.databar .gaptrack{flex:1;position:relative;height:16px}
+.databar .rail{position:absolute;top:6px;left:0;right:0;height:4px;border-radius:2px;background:var(--muted)}
+.databar .fill{position:absolute;top:6px;left:0;height:4px;border-radius:2px;background:var(--t2);opacity:.35}
+.databar .winband{position:absolute;top:2px;height:12px;background:var(--brand);opacity:.10;border-left:1px solid var(--brand);border-right:1px solid var(--brand);opacity:.55;pointer-events:none}
+.databar .tick{position:absolute;top:3px;width:3px;height:10px;border-radius:1.5px;background:var(--warn);border:none;padding:0;cursor:pointer}
+.databar .tick:hover{background:var(--text)}
+.databar .chandots{display:flex;gap:4px;flex:none;align-items:center}
+.databar .chandots span{width:7px;height:7px;border-radius:50%;flex:none}
+.databar .dbstats{color:var(--text2);flex:none;font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+/* ── 下·状态栏 ── */
+.status{grid-area:status;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--canvas);border-top:1px solid var(--border);font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden}
+.status .sit{display:inline-flex;align-items:center;gap:6px}
+.status .sit.ok{color:var(--ok);font-weight:600}
+.status .sit.rec-on{color:var(--danger);font-weight:600}
+.rec-dot{display:none;width:8px;height:8px;border-radius:50%;background:var(--danger);flex:none}
+body.recording .rec-dot{display:block}
+/* 短视口紧凑档：左栏四卡仍与数据条底对齐 */
+@media (max-height: 830px){
+  .stage{gap:10px;padding:10px}
+  .col{gap:8px}
+  .mod-b{padding:9px 12px;gap:6px}
+  .mod-h{height:26px}
+  .scopebar{padding:5px 10px}
+}@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ── 校准页 v2（两块基线回归；命令族事实=falconfoc protocol README @ f93e47a）── */
+.maincol{min-height:0;display:flex;flex-direction:column;gap:12px}
+.maincol .mod:last-child{flex:1;min-height:0}
+.fsub{font-weight:400;font-size:9.5px;color:var(--text2)}
+.checkrow{display:flex;align-items:center;gap:8px;font-size:12px;padding:2px 0}
+.checkrow .gr{margin-left:auto;color:var(--text2);font-size:10.5px;font-family:ui-monospace,Consolas,monospace}
+.gled{width:8px;height:8px;border-radius:50%;flex:none;background:var(--border)}
+.gled.ok{background:var(--ok)} .gled.warn{background:var(--warn)}
+.strow{display:flex;align-items:center;gap:10px;font-size:12px;height:30px;border-bottom:1px solid var(--grid)}
+.strow .st-n{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--text2);width:44px;flex:none}
+.strow .st-name{font-weight:600;flex:none}
+.strow .st-stat{color:var(--text2);font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.strow .st-t{margin-left:auto;color:var(--text2);flex:none;font-family:ui-monospace,Consolas,monospace}
+.strow.run{background:var(--sel)}
+.strow.run .st-stat{color:var(--text)}
+.pb{font-size:9.5px;padding:1px 7px;border-radius:4px;border:1px solid var(--border);color:var(--text2);flex:none}
+.pb-rot{color:var(--warn);border-color:var(--warn);font-weight:600}
+.pb-pwr{color:var(--text2)} .pb-safe{color:var(--ok);border-color:var(--ok)} .pb-jit{color:var(--text2)}
+.st-bar{flex:1;height:6px;border-radius:3px;background:var(--muted);overflow:hidden;min-width:120px}
+.st-fill{display:block;height:100%;background:var(--btn)}
+.st-pct{width:36px;text-align:right;color:var(--text);font-family:ui-monospace,Consolas,monospace}
+.warnline .act{margin-left:auto}
+.vseg{display:flex;align-items:center;border:1px solid var(--border);border-radius:6px;overflow:hidden;height:24px;margin-left:auto}
+.vseg button{height:24px;padding:0 10px;font-size:10.5px;color:var(--text2);background:var(--surface)}
+.vseg button+button{border-left:1px solid var(--border)}
+.vseg button[aria-pressed="true"]{background:var(--muted);color:var(--text);font-weight:600}
+body[data-variant="idle"] .v-run,body[data-variant="idle"] .v-done{display:none!important}
+body[data-variant="running"] .v-idle,body[data-variant="running"] .v-done{display:none!important}
+body[data-variant="done"] .v-idle,body[data-variant="done"] .v-run{display:none!important}
+</style>
+</head>
+<body data-variant="idle">
+
+<!-- 自绘图标集：16px 网格 · 1.4px 笔画 · fill none（零依赖） -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.6"/><circle cx="8" cy="8" r="0.9"/><path d="M8 1.6v2.1M8 12.3v2.1M1.6 8h2.1M12.3 8h2.1M3.5 3.5l1.5 1.5M11.2 11.2l1.5 1.5M12.5 3.5 11 5M5 11.2l-1.5 1.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M12.4 3.6 11 5M5 11l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.2 9.8A5.8 5.8 0 0 1 6.2 2.8 5.8 5.8 0 1 0 13.2 9.8z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8.5" rx="1.5"/><path d="M6 14.2h4"/></symbol>
+  <symbol id="i-chevd" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+  <symbol id="i-chevr" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.2 9.8 9.8 6.2"/><path d="M4.2 11.8 2.6 10.2a2.3 2.3 0 0 1 0-3.2l1.6-1.6"/><path d="M11.8 4.2l1.6 1.6a2.3 2.3 0 0 1 0 3.2l-1.6 1.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M5.4 8.2l1.9 1.9 3.3-3.9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.6V8l2.4 1.6"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 16 16"><path d="M1.5 8h2.6l1.4-3 2.2 6 1.4-3h4.4"/></symbol>
+  <symbol id="i-layer" viewBox="0 0 16 16"><path d="M8 2.2l5.8 2.9L8 8 2.2 5.1z"/><path d="M2.2 10.4 8 13.3l5.8-2.9"/></symbol>
+  <symbol id="i-zero" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.6"/><path d="M8 1.2v3M8 11.8v3M1.2 8h3M11.8 8h3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.2 14.4 13.4H1.6z"/><path d="M8 6.4v3.1"/><path d="M8 11.3v0.1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5.2 3.4v9.2l7.2-4.6z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M2.8 9.6a5.4 5.4 0 1 1 1.6 3.2"/><path d="M2.6 13.6v-3.4h3.4"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 16 16"><path d="M8 2.5v11"/><path d="M5.5 5 8 2.5 10.5 5"/><path d="M5.5 11 8 13.5 10.5 11"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 16 16"><path d="M2.2 5.8V2.2h3.6M10.2 2.2h3.6v3.6M13.8 10.2v3.6h-3.6M5.8 13.8H2.2v-3.6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 16 16"><path d="M5 1.4h6L14.6 5v6L11 14.6H5L1.4 11V5z"/><rect x="5.6" y="5.6" width="4.8" height="4.8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<header class="appbar">
+  <span class="wordmark">Falcon Studio</span>
+  <div class="devchip">
+    <span class="dot" aria-hidden="true"></span>
+    <b>Falcon Gimbal #1</b>
+    <span class="src">Virtual Motor · <span class="tag" data-i="sim">仿真</span></span>
+  </div>
+  <span class="spacer"></span>
+  <button class="stopbtn" title="STOP：常驻可及，不受弹窗遮挡；回执不等于功率级安全">
+    <svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-stop"/></svg>STOP
+  </button>
+  <a class="iconbtn" href="https://github.com/2023violet/Falcon-Studio" target="_blank" rel="noopener"
+     title="打开 GitHub 仓库 github.com/2023violet/Falcon-Studio" aria-label="GitHub 仓库">
+    <svg class="ic" width="15" height="15" aria-hidden="true"><use href="#i-github"/></svg>
+  </a>
+  <button class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="moreMenu" aria-haspopup="true">
+    <span data-i="more">更多</span>
+  </button>
+</header>
+
+<div class="menu" id="moreMenu" role="menu" aria-label="更多">
+  <div class="menu-row">
+    <span class="lbl" data-i="appearance">外观</span>
+    <span class="spacer"></span>
+    <div class="triseg" role="group" aria-label="外观" id="themeTri">
+      <button data-mode="dark" title="深色"><svg class="ic" width="14" height="14"><use href="#i-moon"/></svg></button>
+      <button data-mode="system" aria-pressed="true" title="跟随系统"><svg class="ic" width="14" height="14"><use href="#i-monitor"/></svg></button>
+      <button data-mode="light" title="浅色"><svg class="ic" width="14" height="14"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+  <div class="menu-row">
+    <span class="lbl" data-i="language">语言</span>
+    <span class="spacer"></span>
+    <div class="langseg" role="group" aria-label="语言" id="langSeg">
+      <button aria-pressed="true" data-lang="zh">中文</button>
+      <button aria-pressed="false" data-lang="en">English</button>
+    </div>
+  </div>
+  <button class="prefrow" title="布局演示未实现">
+    <svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-gear"/></svg>
+    <span data-i="prefs">偏好设置…</span>
+    <span class="spacer"></span>
+    <svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-chevr"/></svg>
+  </button>
+</div>
+
+<nav class="tabsbar" aria-label="功能选择">
+  <button class="ws" data-i="tabScope">工作台</button>
+  <button class="ws" aria-current="page" data-i="tabCal">校准</button>
+  <span class="wheelhint" data-i="wheelHint">滚轮缩放 X · Ctrl+滚轮缩放 Y · 拖动光标 · 双击复位该轨</span>
+</nav>
+
+<div class="stage" style="grid-template-columns:340px minmax(0,1fr);grid-template-rows:minmax(0,1fr)">
+<aside class="col" aria-label="校准控制">
+<aside class="col" aria-label="校准控制">
+  <section class="mod">
+    <div class="mod-h">校准控制<span class="fsub">唯一写面 · 前置与设备面板同源</span></div>
+    <div class="mod-b">
+      <div class="fact-h" style="padding-top:0">前置条件</div>
+      <div class="checkrow"><span class="gled ok"></span><span>停机 + 抑制确认</span></div>
+      <div class="checkrow"><span class="gled ok"></span><span>换相组有效</span><span class="gr mono">ID 88 = 1</span></div>
+      <div class="checkrow"><span class="gled ok"></span><span>ADC 零点就绪</span><span class="gr mono">本上电已测</span></div>
+      <div class="fact-h">阶段选择<span class="fsub">CALIBRATE_START 阶段掩码</span></div>
+      <span class="v-idle">
+        <div class="actrow">
+          <button class="act primary" style="flex:none;padding:0 14px">全部校准</button>
+          <button class="act" style="flex:none;padding:0 12px" title="掩码 2/4/8/16/32——布局演示未展开">高级（5）</button>
+        </div>
+        <div class="row"><span class="lbl">默认掩码 3 = CAL-1/2 + CAL-3/4/5；转子与电气阶段会让转子转动、通电。</span></div>
+      </span>
+      <span class="v-run">
+        <div class="actrow"><button class="act danger" style="flex:none;padding:0 14px" title="CALIBRATE_ABORT：ACCEPTED ≠ 已停止">取消校准</button></div>
+        <div class="row"><span class="lbl">取消请求受理后，驱动在下一个 Foreground 轮次停止。</span></div>
+      </span>
+      <span class="v-done">
+        <div class="actrow">
+          <button class="act primary" style="flex:none;padding:0 12px" title="PARAM_SAVE 写入全部持久参数——布局演示未接通路">保存设备</button>
+          <button class="act" style="flex:none;padding:0 12px" title="再次发起（同掩码）">重新校准</button>
+        </div>
+        <div class="row"><span class="lbl">未保存前重启/断电即丢失——失败语义：全部应用或都不应用。</span></div>
+      </span>
+    </div>
+  </section>
+  <section class="mod grow">
+    <div class="mod-h">说明</div>
+    <div class="mod-b" style="justify-content:flex-start">
+      <div class="row"><span class="lbl">校准波形按阶段切换：Idle 显示三相 ADC 原始计数（CAL-1 噪声门限预检），Running 显示 CAL-2 电角度扫描与 d 轴电流，Done 为完整会话。</span></div>
+      <div class="row"><span class="lbl">波形为确定性仿真信号（Virtual Motor · 仿真）；遥测轮询在校准期间继续，运行时由 CALIBRATE_READ 驱动时间线。</span></div>
+      <div class="row"><span class="lbl">结果与参数面板自洽：CAL-4 Ψ → Kt；CAL-5 按 150 Hz 设计出 current-kp-q / current-ki-q。</span></div>
+    </div>
+  </section>
+</aside>
+
+<section class="maincol" aria-label="校准过程">
+
+</aside>
+
+<section class="maincol" aria-label="校准过程">
+  <div class="v-idle"><section class="mod" aria-label="校准波形 · Idle = 三相 ADC 监视（CAL-1 噪声门限预检）"><div class="mod-h">校准波形 · Idle = 三相 ADC 监视（CAL-1 噪声门限预检）</div><div class="mod-b" style="display:block;padding:10px 12px"><div class="track" style="height:230px"><div class="track-head"><span class="name">三相 ADC 原始计数</span><span class="unit mono">counts</span><span class="track-cur">A/B/C · 噪声 rms &lt; 门限 4 ✓</span></div><div class="tracksvg"><svg viewBox="0 0 1040 190" role="img" aria-label="三相 ADC 原始计数监视"><line x1="44" y1="182.0" x2="1030" y2="182.0" stroke="var(--grid)"/><text x="38" y="185.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">-5</text><line x1="44" y1="138.5" x2="1030" y2="138.5" stroke="var(--grid)"/><text x="38" y="142.0" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">-2.5</text><line x1="44" y1="95.0" x2="1030" y2="95.0" stroke="var(--grid)"/><text x="38" y="98.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">0</text><line x1="44" y1="51.5" x2="1030" y2="51.5" stroke="var(--grid)"/><text x="38" y="55.0" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">2.5</text><line x1="44" y1="8.0" x2="1030" y2="8.0" stroke="var(--grid)"/><text x="38" y="11.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">5</text><line x1="44" y1="164.6" x2="1030" y2="164.6" stroke="var(--warn)" stroke-dasharray="4 4" opacity=".7"/><text x="1026" y="160.6" text-anchor="end" font-size="9.5" fill="var(--warn)" font-family="ui-monospace,Consolas,monospace">门限 ±4 counts</text><line x1="44" y1="25.4" x2="1030" y2="25.4" stroke="var(--warn)" stroke-dasharray="4 4" opacity=".7"/><text x="1026" y="21.4" text-anchor="end" font-size="9.5" fill="var(--warn)" font-family="ui-monospace,Consolas,monospace">门限 ±4 counts</text><path d="M44.0,95.0 46.5,71.7 48.9,70.2 51.4,79.3 53.9,80.9 56.3,81.4 58.8,89.6 61.3,92.6 63.7,82.5 66.2,79.6 68.7,99.0 71.1,121.6 73.6,125.1 76.0,117.3 78.5,113.3 81.0,106.2 83.4,89.8 85.9,81.3 88.4,91.6 90.8,100.3 93.3,88.5 95.8,70.9 98.2,68.4 100.7,74.6 103.2,78.0 105.6,87.8 108.1,109.7 110.6,123.1 113.0,113.1 115.5,98.9 118.0,101.7 120.4,111.3 122.9,110.4 125.3,105.6 127.8,105.7 130.3,98.0 132.7,75.0 135.2,58.6 137.7,67.5 140.1,85.5 142.6,90.7 145.1,89.6 147.5,95.4 150.0,99.2 152.5,93.5 154.9,94.9 157.4,114.5 159.9,131.2 162.3,123.8 164.8,105.1 167.2,95.3 169.7,89.5 172.2,78.9 174.6,75.4 177.1,87.2 179.6,94.6 182.0,82.1 184.5,67.6 187.0,73.1 189.4,89.4 191.9,99.2 194.4,107.9 196.8,122.1 199.3,126.1 201.8,109.5 204.2,93.2 206.7,97.2 209.2,107.6 211.6,103.8 214.1,92.7 216.5,87.5 219.0,80.3 221.5,64.7 223.9,59.5 226.4,78.3 228.9,100.9 231.3,104.6 233.8,98.9 236.3,101.5 238.7,106.2 241.2,103.4 243.7,105.0 246.1,119.5 248.6,126.5 251.1,109.0 253.5,84.4 256.0,75.9 258.5,77.7 260.9,75.4 263.4,76.5 265.9,88.5 268.3,94.9 270.8,83.6 273.2,74.5 275.7,87.5 278.2,109.3 280.6,118.3 283.1,118.8 285.6,121.7 288.0,117.0 290.5,97.4 293.0,82.8 295.4,89.8 297.9,100.8 300.4,94.2 302.8,79.3 305.3,74.2 307.8,73.6 310.2,69.2 312.7,74.2 315.2,97.7 317.6,118.3 320.1,115.6 322.5,103.4 325.0,103.2 327.5,109.1 329.9,107.3 332.4,105.7 334.9,112.3 337.3,110.6 339.8,88.1 342.3,65.2 344.7,64.8 347.2,77.1 349.7,82.4 352.1,85.1 354.6,95.0 357.1,100.2 359.5,91.3 362.0,86.9 364.4,103.9 366.9,124.8 369.4,126.2 371.8,115.1 374.3,107.8 376.8,99.4 379.2,82.6 381.7,73.4 384.2,84.2 386.6,95.6 389.1,87.3 391.6,72.1 394.0,71.6 396.5,80.6 399.0,86.0 401.4,95.6 403.9,116.2 406.4,128.8 408.8,117.2 411.3,99.5 413.8,98.6 416.2,106.1 418.7,104.0 421.1,97.7 423.6,97.4 426.1,91.5 428.5,71.3 431.0,56.8 433.5,67.8 435.9,89.1 438.4,97.3 440.9,97.3 443.3,102.8 445.8,106.6 448.3,99.8 450.7,98.0 453.2,114.0 455.7,128.5 458.1,119.5 460.6,98.4 463.1,86.9 465.5,81.8 468.0,72.9 470.4,70.8 472.9,84.6 475.4,95.7 477.8,86.7 480.3,73.9 482.8,80.0 485.2,97.1 487.7,107.0 490.2,113.5 492.6,124.7 495.1,126.5 497.6,107.8 500.0,88.2 502.5,89.5 505.0,99.5 507.4,96.7 509.9,86.3 512.3,82.5 514.8,78.6 517.3,66.6 519.7,63.4 522.2,83.6 524.7,108.3 527.1,113.2 529.6,106.3 532.1,106.6 534.5,109.4 537.0,104.3 539.5,102.3 541.9,113.5 544.4,119.5 546.9,102.0 549.3,76.9 551.8,68.8 554.3,73.1 556.7,74.2 559.2,77.7 561.6,91.8 564.1,101.1 566.6,92.0 569.0,82.5 571.5,94.0 574.0,114.6 576.4,121.9 578.9,119.1 581.4,118.5 583.8,111.9 586.3,91.1 588.8,75.0 591.2,81.2 593.7,94.1 596.2,90.5 598.6,77.8 601.1,74.9 603.6,77.7 606.0,76.0 608.5,81.7 610.9,104.8 613.4,125.4 615.9,121.8 618.3,106.7 620.8,102.9 623.3,106.2 625.7,102.5 628.2,98.6 630.7,103.7 633.1,102.9 635.6,82.5 638.1,61.0 640.5,62.5 643.0,78.2 645.5,86.9 647.9,91.4 650.4,102.1 652.9,108.2 655.3,99.2 657.8,92.4 660.2,106.1 662.7,124.6 665.2,124.0 667.6,110.0 670.1,100.3 672.6,91.5 675.0,75.6 677.5,67.0 680.0,79.1 682.4,93.9 684.9,89.4 687.4,76.5 689.8,77.4 692.3,88.1 694.8,94.5 697.2,102.7 699.7,120.9 702.2,131.7 704.6,118.1 707.1,97.0 709.6,92.6 712.0,98.8 714.5,96.6 716.9,90.1 719.4,90.4 721.9,87.4 724.3,70.5 726.8,58.4 729.3,71.1 731.7,95.1 734.2,105.5 736.7,105.3 739.1,109.4 741.6,112.0 744.1,103.4 746.5,98.1 749.0,110.3 751.5,122.9 753.9,113.1 756.4,90.8 758.9,78.7 761.3,75.4 763.8,69.3 766.2,69.3 768.7,85.3 771.2,99.8 773.6,93.9 776.1,81.8 778.6,87.3 781.0,104.0 783.5,112.8 786.0,116.3 788.4,124.0 790.9,123.6 793.4,103.2 795.8,81.3 798.3,80.9 800.8,91.6 803.2,90.9 805.7,82.3 808.1,80.6 810.6,80.2 813.1,71.6 815.5,69.8 818.0,90.4 820.5,115.9 822.9,120.9 825.4,111.9 827.9,108.9 830.3,109.2 832.8,101.9 835.3,96.9 837.7,105.6 840.2,111.4 842.7,95.1 845.1,70.9 847.6,64.2 850.1,71.5 852.5,76.2 855.0,81.9 857.4,97.5 859.9,108.8 862.4,100.7 864.8,89.8 867.3,98.5 869.8,117.0 872.2,122.3 874.7,116.2 877.2,112.5 879.6,104.7 882.1,84.0 884.6,67.5 887.0,74.2 889.5,89.8 892.0,89.8 894.4,79.7 896.9,78.8 899.4,84.0 901.8,84.3 904.3,89.6 906.8,111.0 909.2,130.4 911.7,125.3 914.1,106.8 916.6,99.3 919.1,100.6 921.5,95.8 924.0,90.7 926.5,95.4 928.9,96.7 931.4,79.3 933.9,60.1 936.3,63.6 938.8,82.2 941.3,93.9 943.7,99.2 946.2,109.4 948.7,115.2 951.1,105.1 953.6,95.2 956.1,105.0 958.5,121.2 961.0,119.1 963.4,103.0 965.9,91.9 968.4,83.9 970.8,70.0 973.3,63.0 975.8,77.1 978.2,95.4 980.7,94.5 983.2,83.3 985.6,84.6 988.1,95.8 990.6,101.9 993.0,107.8 995.5,122.8 998.0,131.3 1000.4,115.8 1002.9,91.7 1005.4,84.8 1007.8,90.5 1010.3,89.5 1012.7,84.0 1015.2,85.9 1017.7,86.2 1020.1,73.1 1022.6,63.0 1025.1,76.9 1027.5,102.5 1030.0,113.9" fill="none" stroke="var(--t1)" stroke-width="1.3"/><path d="M44.0,50.8 46.5,61.8 48.9,77.0 51.4,87.2 53.9,100.3 56.3,111.5 58.8,104.3 61.3,86.1 63.7,83.2 66.2,95.5 68.7,96.4 71.1,78.6 73.6,63.4 76.0,61.2 78.5,61.7 81.0,65.6 83.4,84.8 85.9,109.4 88.4,112.5 90.8,95.4 93.3,86.0 95.8,92.9 98.2,96.0 100.7,86.9 103.2,79.0 105.6,74.6 108.1,62.6 110.6,51.4 113.0,63.2 115.5,92.9 118.0,109.2 120.4,103.1 122.9,95.5 125.3,96.4 127.8,93.6 130.3,85.9 132.7,86.3 135.2,89.7 137.7,76.7 140.1,53.7 142.6,50.1 145.1,71.4 147.5,91.9 150.0,98.5 152.5,102.4 154.9,106.1 157.4,97.9 159.9,83.9 162.3,84.8 164.8,96.2 167.2,91.6 169.7,68.4 172.2,53.6 174.6,59.5 177.1,70.8 179.6,80.4 182.0,96.5 184.5,112.2 187.0,107.8 189.4,88.8 191.9,83.0 194.4,94.2 196.8,97.2 199.3,82.7 201.8,68.7 204.2,64.4 206.7,60.3 209.2,59.6 211.6,77.5 214.1,105.1 216.5,113.3 219.0,98.9 221.5,88.5 223.9,92.9 226.4,95.0 228.9,87.5 231.3,82.4 233.8,79.8 236.3,66.5 238.7,50.4 241.2,57.1 243.7,85.4 246.1,104.9 248.6,103.5 251.1,98.5 253.5,99.0 256.0,94.3 258.5,85.1 260.9,86.3 263.4,92.9 265.9,82.4 268.3,57.9 270.8,49.2 273.2,65.6 275.7,84.8 278.2,93.9 280.6,102.0 283.1,108.9 285.6,101.1 288.0,84.8 290.5,83.5 293.0,95.9 295.4,94.8 297.9,74.0 300.4,57.8 302.8,59.1 305.3,65.7 307.8,73.2 310.2,91.1 312.7,111.4 315.2,110.9 317.6,92.2 320.1,83.8 322.5,93.0 325.0,97.2 327.5,85.7 329.9,73.9 332.4,68.7 334.9,60.7 337.3,55.0 339.8,70.0 342.3,99.3 344.7,112.4 347.2,101.8 349.7,91.6 352.1,93.8 354.6,94.3 357.1,87.3 359.5,84.7 362.0,84.8 364.4,71.5 366.9,51.4 369.4,52.5 371.8,77.9 374.3,99.3 376.8,102.2 379.2,100.8 381.7,102.1 384.2,95.8 386.6,84.5 389.1,85.5 391.6,94.8 394.0,87.6 396.5,63.1 399.0,50.3 401.4,61.3 403.9,77.7 406.4,88.0 408.8,99.9 411.3,110.9 413.8,104.7 416.2,86.7 418.7,82.7 421.1,94.9 423.6,96.8 426.1,79.1 428.5,62.8 431.0,60.5 433.5,62.3 435.9,66.4 438.4,84.6 440.9,108.8 443.3,113.0 445.8,95.9 448.3,85.4 450.7,92.3 453.2,96.5 455.7,87.5 458.1,78.4 460.6,73.8 463.1,63.0 465.5,52.1 468.0,62.9 470.4,92.4 472.9,109.8 475.4,103.7 477.8,94.9 480.3,95.7 482.8,94.1 485.2,86.6 487.7,85.8 490.2,89.0 492.6,77.1 495.1,54.2 497.6,49.6 500.0,70.9 502.5,92.6 505.0,99.3 507.4,101.9 509.9,105.3 512.3,98.3 514.8,84.5 517.3,84.3 519.7,95.5 522.2,91.9 524.7,68.9 527.1,53.1 529.6,58.9 532.1,71.4 534.5,81.2 537.0,96.2 539.5,111.6 541.9,108.2 544.4,89.4 546.9,82.5 549.3,93.6 551.8,97.7 554.3,83.3 556.7,68.1 559.2,63.6 561.6,60.7 564.1,60.4 566.6,77.2 569.0,104.6 571.5,113.8 574.0,99.4 576.4,88.0 578.9,92.2 581.4,95.5 583.8,88.2 586.3,81.9 588.8,79.0 591.2,66.8 593.7,51.1 596.2,56.8 598.6,84.9 601.1,105.6 603.6,104.1 606.0,97.9 608.5,98.3 610.9,94.7 613.4,85.8 615.9,85.9 618.3,92.1 620.8,82.7 623.3,58.4 625.7,48.8 628.2,65.0 630.7,85.4 633.1,94.7 635.6,101.6 638.1,108.2 640.5,101.4 643.0,85.4 645.5,83.1 647.9,95.3 650.4,95.2 652.9,74.5 655.3,57.2 657.8,58.4 660.2,66.3 662.7,74.1 665.2,90.9 667.6,110.8 670.1,111.3 672.6,92.8 675.0,83.3 677.5,92.4 680.0,97.6 682.4,86.3 684.9,73.3 687.4,67.9 689.8,61.1 692.3,55.7 694.8,69.8 697.2,98.8 699.7,112.9 702.2,102.4 704.6,91.1 707.1,93.1 709.6,94.8 712.0,88.0 714.5,84.2 716.9,84.0 719.4,71.8 721.9,52.0 724.3,52.2 726.8,77.4 729.3,99.9 731.7,103.0 734.2,100.3 736.7,101.4 739.1,96.2 741.6,85.2 744.1,85.1 746.5,94.1 749.0,87.9 751.5,63.7 753.9,49.8 756.4,60.7 758.9,78.4 761.3,88.8 763.8,99.6 766.2,110.1 768.7,105.0 771.2,87.3 773.6,82.3 776.1,94.3 778.6,97.2 781.0,79.6 783.5,62.2 786.0,59.8 788.4,62.8 790.9,67.3 793.4,84.3 795.8,108.2 798.3,113.4 800.8,96.5 803.2,85.0 805.7,91.6 808.1,96.9 810.6,88.1 813.1,77.8 815.5,72.9 818.0,63.3 820.5,52.8 822.9,62.7 825.4,91.9 827.9,110.3 830.3,104.3 832.8,94.4 835.3,94.9 837.7,94.5 840.2,87.3 842.7,85.4 845.1,88.2 847.6,77.3 850.1,54.8 852.5,49.3 855.0,70.4 857.4,93.2 859.9,100.1 862.4,101.5 864.8,104.5 867.3,98.6 869.8,85.2 872.2,84.0 874.7,94.8 877.2,92.2 879.6,69.4 882.1,52.6 884.6,58.2 887.0,72.0 889.5,82.1 892.0,95.9 894.4,110.9 896.9,108.5 899.4,90.0 901.8,82.1 904.3,93.0 906.8,98.1 909.2,83.9 911.7,67.6 914.1,62.8 916.6,61.1 919.1,61.3 921.5,77.1 924.0,104.0 926.5,114.1 928.9,100.1 931.4,87.5 933.9,91.5 936.3,95.9 938.8,88.9 941.3,81.4 943.7,78.2 946.2,67.1 948.7,51.8 951.1,56.6 953.6,84.4 956.1,106.1 958.5,104.9 961.0,97.5 963.4,97.5 965.9,95.0 968.4,86.5 970.8,85.5 973.3,91.3 975.8,82.9 978.2,59.0 980.7,48.4 983.2,64.5 985.6,86.0 988.1,95.6 990.6,101.2 993.0,107.4 995.5,101.7 998.0,86.1 1000.4,82.8 1002.9,94.6 1005.4,95.5 1007.8,75.1 1010.3,56.7 1012.7,57.6 1015.2,66.8 1017.7,75.0 1020.1,90.7 1022.6,110.1 1025.1,111.6 1027.5,93.4 1030.0,82.9" fill="none" stroke="var(--t2)" stroke-width="1.3"/><path d="M44.0,101.9 46.5,113.4 48.9,122.0 51.4,130.3 53.9,122.8 56.3,94.0 58.8,71.3 61.3,78.1 63.7,97.4 66.2,102.4 68.7,98.1 71.1,103.2 73.6,113.3 76.0,115.9 78.5,116.1 81.0,119.2 83.4,110.3 85.9,82.9 88.4,63.9 90.8,76.9 93.3,104.4 95.8,116.5 98.2,114.6 100.7,115.0 103.2,115.3 105.6,107.1 108.1,100.8 110.6,104.0 113.0,100.6 115.5,80.8 118.0,68.5 120.4,86.4 122.9,116.8 125.3,129.1 127.8,123.5 130.3,116.1 132.7,106.6 135.2,91.3 137.7,84.1 140.1,93.7 142.6,100.7 145.1,90.3 147.5,82.5 150.0,99.6 152.5,125.7 154.9,132.4 157.4,120.6 159.9,107.0 162.3,93.0 164.8,77.0 167.2,74.7 169.7,93.8 172.2,111.3 174.6,107.1 177.1,98.1 179.6,107.8 182.0,124.5 184.5,123.8 187.0,108.3 189.4,94.6 191.9,83.3 194.4,72.2 196.8,76.8 199.3,103.7 201.8,126.8 204.2,122.5 206.7,106.7 209.2,105.3 211.6,112.4 214.1,107.7 216.5,94.7 219.0,87.8 221.5,84.2 223.9,79.3 226.4,87.8 228.9,116.3 231.3,138.2 233.8,128.7 236.3,104.0 238.7,93.4 241.2,95.4 243.7,92.7 246.1,88.1 248.6,91.9 251.1,96.3 253.5,94.0 256.0,99.8 258.5,122.9 260.9,138.7 263.4,123.2 265.9,93.0 268.3,79.1 270.8,82.5 273.2,86.8 275.7,92.5 278.2,105.5 280.6,113.5 283.1,107.5 285.6,104.5 288.0,118.2 290.5,127.8 293.0,110.4 295.4,81.6 297.9,71.3 300.4,80.4 302.8,92.1 305.3,104.9 307.8,121.5 310.2,126.9 312.7,112.1 315.2,98.0 317.6,103.5 320.1,111.6 322.5,99.0 325.0,78.0 327.5,75.1 329.9,89.5 332.4,104.1 334.9,117.3 337.3,130.9 339.8,129.8 342.3,105.9 344.7,83.6 347.2,86.4 349.7,99.2 352.1,96.6 354.6,85.8 357.1,89.0 359.5,103.8 362.0,114.3 364.4,121.3 366.9,128.6 369.4,121.8 371.8,93.4 374.3,69.5 376.8,75.6 379.2,97.0 381.7,105.0 384.2,101.7 386.6,105.6 389.1,114.3 391.6,115.2 394.0,113.5 396.5,116.2 399.0,109.0 401.4,83.4 403.9,64.1 406.4,76.4 408.8,105.1 411.3,119.3 413.8,117.4 416.2,116.1 418.7,114.7 421.1,105.0 423.6,97.4 426.1,101.0 428.5,100.4 431.0,83.1 433.5,70.6 435.9,87.1 438.4,117.5 440.9,130.7 443.3,124.5 445.8,115.4 448.3,104.9 450.7,89.0 453.2,81.3 455.7,91.8 458.1,102.0 460.6,94.2 463.1,85.7 465.5,100.3 468.0,125.2 470.4,132.0 472.9,119.6 475.4,105.3 477.8,91.5 480.3,75.9 482.8,73.5 485.2,93.6 487.7,113.7 490.2,111.4 492.6,100.8 495.1,107.2 497.6,122.3 500.0,121.7 502.5,106.4 505.0,93.2 507.4,83.2 509.9,73.1 512.3,77.4 514.8,104.3 517.3,129.0 519.7,125.7 522.2,107.9 524.7,103.3 527.1,109.0 529.6,105.0 532.1,93.2 534.5,87.8 537.0,86.1 539.5,82.0 541.9,89.2 544.4,116.4 546.9,138.8 549.3,130.0 551.8,103.7 554.3,90.6 556.7,92.1 559.2,90.9 561.6,88.0 564.1,93.4 566.6,99.5 569.0,97.2 571.5,100.7 574.0,121.4 576.4,137.2 578.9,122.8 581.4,92.1 583.8,77.0 586.3,80.6 588.8,86.6 591.2,93.8 593.7,107.9 596.2,116.8 598.6,110.0 601.1,103.9 603.6,114.8 606.0,124.8 608.5,109.5 610.9,81.4 613.4,70.9 615.9,80.5 618.3,93.4 620.8,106.7 623.3,123.2 625.7,128.9 628.2,113.1 630.7,96.0 633.1,99.2 635.6,108.5 638.1,98.9 640.5,79.5 643.0,76.6 645.5,91.2 647.9,105.8 650.4,118.1 652.9,130.9 655.3,129.8 657.8,105.6 660.2,81.3 662.7,82.6 665.2,97.2 667.6,98.0 670.1,88.9 672.6,91.7 675.0,105.6 677.5,115.0 680.0,120.3 682.4,126.6 684.9,120.5 687.4,93.0 689.8,68.2 692.3,73.5 694.8,96.6 697.2,107.5 699.7,105.3 702.2,108.0 704.6,115.0 707.1,114.2 709.6,110.7 712.0,112.9 714.5,107.7 716.9,84.1 719.4,64.7 721.9,76.2 724.3,105.9 726.8,121.8 729.3,120.0 731.7,117.0 734.2,113.9 736.7,102.9 739.1,94.0 741.6,97.9 744.1,100.2 746.5,85.7 749.0,73.2 751.5,88.0 753.9,118.1 756.4,131.9 758.9,125.2 761.3,114.6 763.8,103.2 766.2,86.8 768.7,78.7 771.2,90.1 773.6,103.4 776.1,98.2 778.6,89.0 781.0,100.9 783.5,124.4 786.0,131.2 788.4,118.5 790.9,103.6 793.4,90.1 795.8,75.1 798.3,72.7 800.8,93.4 803.2,116.1 805.7,115.5 808.1,103.5 810.6,106.5 813.1,119.7 815.5,119.3 818.0,104.5 820.5,92.0 822.9,83.4 825.4,74.4 827.9,78.3 830.3,104.8 832.8,130.8 835.3,128.6 837.7,109.0 840.2,101.2 842.7,105.4 845.1,102.3 847.6,91.8 850.1,88.0 852.5,88.2 855.0,84.9 857.4,90.7 859.9,116.3 862.4,139.0 864.8,130.9 867.3,103.4 869.8,88.0 872.2,88.9 874.7,89.3 877.2,88.1 879.6,95.2 882.1,102.8 884.6,100.6 887.0,101.5 889.5,119.6 892.0,135.3 894.4,122.1 896.9,91.3 899.4,75.1 901.8,79.1 904.3,86.8 906.8,95.3 909.2,110.2 911.7,119.9 914.1,112.3 916.6,103.2 919.1,111.3 921.5,121.6 924.0,108.5 926.5,81.6 928.9,70.9 931.4,81.0 933.9,94.9 936.3,108.4 938.8,124.7 941.3,130.5 943.7,113.9 946.2,94.0 948.7,95.0 951.1,105.3 953.6,98.9 956.1,81.3 958.5,78.5 961.0,93.0 963.4,107.4 965.9,118.7 968.4,130.5 970.8,129.6 973.3,105.2 975.8,79.1 978.2,79.1 980.7,95.3 983.2,99.5 985.6,92.2 988.1,94.5 990.6,107.4 993.0,115.5 995.5,118.9 998.0,124.2 1000.4,119.0 1002.9,92.7 1005.4,67.3 1007.8,71.8 1010.3,96.4 1012.7,110.1 1015.2,108.8 1017.7,110.3 1020.1,115.6 1022.6,113.1 1025.1,107.8 1027.5,109.6 1030.0,106.3" fill="none" stroke="var(--t3)" stroke-width="1.3"/></svg></div></div><div class="axis"><span style="left:44px">0.0 s</span><span style="left:373px">1.3 s</span><span style="left:701px">2.7 s</span><span style="left:1030px">4.0 s</span></div><div class="databar" style="border-top:none"><span class="dbsession mono">10 s</span><span class="dbstats">校准会话 · 采样 1 kHz · 缺口 0 · 来源 Virtual Motor · 仿真</span><span class="spacer"></span><span class="dbstats mono">CAL-2 电角度扫描 0 → 4 电转 → 0 · 0.5 电转/s</span></div></div></section></div>
+  <div class="v-run"><section class="mod" aria-label="校准波形 · Running = CAL-2 转子映射（60%）"><div class="mod-h">校准波形 · Running = CAL-2 转子映射（60%）</div><div class="mod-b" style="display:block;padding:10px 12px"><div class="track" style="height:215px"><div class="track-head"><span class="name">电角度</span><span class="unit mono">电转</span><span class="track-cur">CAL-2 · 正扫 +4 电转 → 回扫</span></div><div class="tracksvg"><svg viewBox="0 0 1040 175" role="img" aria-label="电角度扫描（电转）"><line x1="44" y1="167.0" x2="1030" y2="167.0" stroke="var(--grid)"/><text x="38" y="170.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">0</text><line x1="44" y1="127.2" x2="1030" y2="127.2" stroke="var(--grid)"/><text x="38" y="130.75" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">1</text><line x1="44" y1="87.5" x2="1030" y2="87.5" stroke="var(--grid)"/><text x="38" y="91.0" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">2</text><line x1="44" y1="47.8" x2="1030" y2="47.8" stroke="var(--grid)"/><text x="38" y="51.25" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">3</text><line x1="44" y1="8.0" x2="1030" y2="8.0" stroke="var(--grid)"/><text x="38" y="11.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">4</text><path d="M44.0,167.0 45.6,167.0 47.2,167.0 48.8,167.0 50.4,167.0 52.0,167.0 53.5,167.0 55.1,167.0 56.7,167.0 58.3,167.0 59.9,167.0 61.5,167.0 63.1,167.0 64.7,167.0 66.3,167.0 67.9,167.0 69.4,167.0 71.0,167.0 72.6,167.0 74.2,167.0 75.8,167.0 77.4,167.0 79.0,167.0 80.6,167.0 82.2,167.0 83.8,167.0 85.3,167.0 86.9,167.0 88.5,167.0 90.1,167.0 91.7,167.0 93.3,167.0 94.9,167.0 96.5,167.0 98.1,167.0 99.7,167.0 101.3,167.0 102.8,167.0 104.4,167.0 106.0,167.0 107.6,167.0 109.2,167.0 110.8,167.0 112.4,167.0 114.0,167.0 115.6,167.0 117.2,167.0 118.7,167.0 120.3,167.0 121.9,167.0 123.5,167.0 125.1,166.6 126.7,166.2 128.3,165.8 129.9,165.4 131.5,165.0 133.1,164.6 134.6,164.2 136.2,163.8 137.8,163.4 139.4,163.0 141.0,162.6 142.6,162.2 144.2,161.8 145.8,161.4 147.4,161.0 149.0,160.6 150.6,160.2 152.1,159.8 153.7,159.4 155.3,159.0 156.9,158.7 158.5,158.3 160.1,157.9 161.7,157.5 163.3,157.1 164.9,156.7 166.5,156.3 168.0,155.9 169.6,155.5 171.2,155.1 172.8,154.7 174.4,154.3 176.0,153.9 177.6,153.5 179.2,153.1 180.8,152.7 182.4,152.3 183.9,151.9 185.5,151.5 187.1,151.1 188.7,150.7 190.3,150.3 191.9,149.9 193.5,149.5 195.1,149.1 196.7,148.7 198.3,148.3 199.9,147.9 201.4,147.5 203.0,147.1 204.6,146.7 206.2,146.3 207.8,145.9 209.4,145.5 211.0,145.1 212.6,144.7 214.2,144.3 215.8,143.9 217.3,143.5 218.9,143.2 220.5,142.8 222.1,142.4 223.7,142.0 225.3,141.6 226.9,141.2 228.5,140.8 230.1,140.4 231.7,140.0 233.2,139.6 234.8,139.2 236.4,138.8 238.0,138.4 239.6,138.0 241.2,137.6 242.8,137.2 244.4,136.8 246.0,136.4 247.6,136.0 249.2,135.6 250.7,135.2 252.3,134.8 253.9,134.4 255.5,134.0 257.1,133.6 258.7,133.2 260.3,132.8 261.9,132.4 263.5,132.0 265.1,131.6 266.6,131.2 268.2,130.8 269.8,130.4 271.4,130.0 273.0,129.6 274.6,129.2 276.2,128.8 277.8,128.4 279.4,128.0 281.0,127.6 282.5,127.2 284.1,126.9 285.7,126.5 287.3,126.1 288.9,125.7 290.5,125.3 292.1,124.9 293.7,124.5 295.3,124.1 296.9,123.7 298.5,123.3 300.0,122.9 301.6,122.5 303.2,122.1 304.8,121.7 306.4,121.3 308.0,120.9 309.6,120.5 311.2,120.1 312.8,119.7 314.4,119.3 315.9,118.9 317.5,118.5 319.1,118.1 320.7,117.7 322.3,117.3 323.9,116.9 325.5,116.5 327.1,116.1 328.7,115.7 330.3,115.3 331.8,114.9 333.4,114.5 335.0,114.1 336.6,113.7 338.2,113.3 339.8,112.9 341.4,112.5 343.0,112.1 344.6,111.7 346.2,111.4 347.8,111.0 349.3,110.6 350.9,110.2 352.5,109.8 354.1,109.4 355.7,109.0 357.3,108.6 358.9,108.2 360.5,107.8 362.1,107.4 363.7,107.0 365.2,106.6 366.8,106.2 368.4,105.8 370.0,105.4 371.6,105.0 373.2,104.6 374.8,104.2 376.4,103.8 378.0,103.4 379.6,103.0 381.1,102.6 382.7,102.2 384.3,101.8 385.9,101.4 387.5,101.0 389.1,100.6 390.7,100.2 392.3,99.8 393.9,99.4 395.5,99.0 397.1,98.6 398.6,98.2 400.2,97.8 401.8,97.4 403.4,97.0 405.0,96.6 406.6,96.2 408.2,95.8 409.8,95.5 411.4,95.1 413.0,94.7 414.5,94.3 416.1,93.9 417.7,93.5 419.3,93.1 420.9,92.7 422.5,92.3 424.1,91.9 425.7,91.5 427.3,91.1 428.9,90.7 430.4,90.3 432.0,89.9 433.6,89.5 435.2,89.1 436.8,88.7 438.4,88.3 440.0,87.9 441.6,87.5 443.2,87.1 444.8,86.7 446.4,86.3 447.9,85.9 449.5,85.5 451.1,85.1 452.7,84.7 454.3,84.3 455.9,83.9 457.5,83.5 459.1,83.1 460.7,82.7 462.3,82.3 463.8,81.9 465.4,81.5 467.0,81.1 468.6,80.7 470.2,80.3 471.8,79.9 473.4,79.5 475.0,79.2 476.6,78.8 478.2,78.4 479.7,78.0 481.3,77.6 482.9,77.2 484.5,76.8 486.1,76.4 487.7,76.0 489.3,75.6 490.9,75.2 492.5,74.8 494.1,74.4 495.7,74.0 497.2,73.6 498.8,73.2 500.4,72.8 502.0,72.4 503.6,72.0 505.2,71.6 506.8,71.2 508.4,70.8 510.0,70.4 511.6,70.0 513.1,69.6 514.7,69.2 516.3,68.8 517.9,68.4 519.5,68.0 521.1,67.6 522.7,67.2 524.3,66.8 525.9,66.4 527.5,66.0 529.0,65.6 530.6,65.2 532.2,64.8 533.8,64.4 535.4,64.0 537.0,63.6 538.6,63.3 540.2,62.9 541.8,62.5 543.4,62.1 545.0,61.7 546.5,61.3 548.1,60.9 549.7,60.5 551.3,60.1 552.9,59.7 554.5,59.3 556.1,58.9 557.7,58.5 559.3,58.1 560.9,57.7 562.4,57.3 564.0,56.9 565.6,56.5 567.2,56.1 568.8,55.7 570.4,55.3 572.0,54.9 573.6,54.5 575.2,54.1 576.8,53.7 578.3,53.3 579.9,52.9 581.5,52.5 583.1,52.1 584.7,51.7 586.3,51.3 587.9,50.9 589.5,50.5 591.1,50.1 592.7,49.7 594.3,49.3 595.8,48.9 597.4,48.5 599.0,48.1 600.6,47.8 602.2,47.4 603.8,47.0 605.4,46.6 607.0,46.2 608.6,45.8 610.2,45.4 611.7,45.0 613.3,44.6 614.9,44.2 616.5,43.8 618.1,43.4 619.7,43.0 621.3,42.6 622.9,42.2 624.5,41.8 626.1,41.4 627.6,41.0 629.2,40.6 630.8,40.2 632.4,39.8 634.0,39.4 635.6,39.0 637.2,38.6 638.8,38.2 640.4,37.8 642.0,37.4 643.6,37.0 645.1,36.6 646.7,36.2 648.3,35.8 649.9,35.4 651.5,35.0 653.1,34.6 654.7,34.2 656.3,33.8 657.9,33.4 659.5,33.0 661.0,32.6 662.6,32.2 664.2,31.9 665.8,31.5 667.4,31.1 669.0,30.7 670.6,30.3 672.2,29.9 673.8,29.5 675.4,29.1 676.9,28.7 678.5,28.3 680.1,27.9 681.7,27.5 683.3,27.1 684.9,26.7 686.5,26.3 688.1,25.9 689.7,25.5 691.3,25.1 692.9,24.7 694.4,24.3 696.0,23.9 697.6,23.5 699.2,23.1 700.8,22.7 702.4,22.3 704.0,21.9 705.6,21.5 707.2,21.1 708.8,20.7 710.3,20.3 711.9,19.9 713.5,19.5 715.1,19.1 716.7,18.7 718.3,18.3 719.9,17.9 721.5,17.5 723.1,17.1 724.7,16.7 726.2,16.3 727.8,16.0 729.4,15.6 731.0,15.2 732.6,14.8 734.2,14.4 735.8,14.0 737.4,13.6 739.0,13.2 740.6,12.8 742.2,12.4 743.7,12.0 745.3,11.6 746.9,11.2 748.5,10.8 750.1,10.4 751.7,10.0 753.3,9.6 754.9,9.2 756.5,8.8 758.1,8.4 759.6,8.0 761.2,8.4 762.8,8.8 764.4,9.2 766.0,9.6 767.6,10.0 769.2,10.4 770.8,10.8 772.4,11.2 774.0,11.6 775.5,12.0 777.1,12.4 778.7,12.8 780.3,13.2 781.9,13.6 783.5,14.0 785.1,14.4 786.7,14.8 788.3,15.2 789.9,15.6 791.5,16.0 793.0,16.3 794.6,16.7 796.2,17.1 797.8,17.5 799.4,17.9 801.0,18.3 802.6,18.7 804.2,19.1 805.8,19.5 807.4,19.9 808.9,20.3 810.5,20.7 812.1,21.1 813.7,21.5 815.3,21.9 816.9,22.3 818.5,22.7 820.1,23.1 821.7,23.5 823.3,23.9 824.8,24.3 826.4,24.7 828.0,25.1 829.6,25.5 831.2,25.9 832.8,26.3 834.4,26.7 836.0,27.1 837.6,27.5 839.2,27.9 840.8,28.3 842.3,28.7 843.9,29.1 845.5,29.5 847.1,29.9 848.7,30.3 850.3,30.7 851.9,31.1 853.5,31.5 855.1,31.8 856.7,32.2 858.2,32.6 859.8,33.0 861.4,33.4 863.0,33.8 864.6,34.2 866.2,34.6 867.8,35.0 869.4,35.4 871.0,35.8 872.6,36.2 874.1,36.6 875.7,37.0 877.3,37.4 878.9,37.8 880.5,38.2 882.1,38.6 883.7,39.0 885.3,39.4 886.9,39.8 888.5,40.2 890.1,40.6 891.6,41.0 893.2,41.4 894.8,41.8 896.4,42.2 898.0,42.6 899.6,43.0 901.2,43.4 902.8,43.8 904.4,44.2 906.0,44.6 907.5,45.0 909.1,45.4 910.7,45.8 912.3,46.2 913.9,46.6 915.5,47.0 917.1,47.4 918.7,47.8 920.3,48.1 921.9,48.5 923.4,48.9 925.0,49.3 926.6,49.7 928.2,50.1 929.8,50.5 931.4,50.9 933.0,51.3 934.6,51.7 936.2,52.1 937.8,52.5 939.4,52.9 940.9,53.3 942.5,53.7 944.1,54.1 945.7,54.5 947.3,54.9 948.9,55.3 950.5,55.7 952.1,56.1 953.7,56.5 955.3,56.9 956.8,57.3 958.4,57.7 960.0,58.1 961.6,58.5 963.2,58.9 964.8,59.3 966.4,59.7 968.0,60.1 969.6,60.5 971.2,60.9 972.7,61.3 974.3,61.7 975.9,62.1 977.5,62.5 979.1,62.9 980.7,63.3 982.3,63.7 983.9,64.0 985.5,64.4 987.1,64.8 988.7,65.2 990.2,65.6 991.8,66.0 993.4,66.4 995.0,66.8 996.6,67.2 998.2,67.6 999.8,68.0 1001.4,68.4 1003.0,68.8 1004.6,69.2 1006.1,69.6 1007.7,70.0 1009.3,70.4 1010.9,70.8 1012.5,71.2 1014.1,71.6 1015.7,72.0 1017.3,72.4 1018.9,72.8 1020.5,73.2 1022.0,73.6 1023.6,74.0 1025.2,74.4 1026.8,74.8 1028.4,75.2 1030.0,75.6" fill="none" stroke="var(--t1)" stroke-width="1.5"/></svg></div></div><div class="track" style="height:215px"><div class="track-head"><span class="name">d 轴电流</span><span class="unit mono">A</span><span class="track-cur">目标 0.5 A（角度 0 处达到后保持）</span></div><div class="tracksvg"><svg viewBox="0 0 1040 175" role="img" aria-label="d 轴电流（A）"><line x1="44" y1="167.0" x2="1030" y2="167.0" stroke="var(--grid)"/><text x="38" y="170.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">-0.6</text><line x1="44" y1="127.2" x2="1030" y2="127.2" stroke="var(--grid)"/><text x="38" y="130.75" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">-0.3</text><line x1="44" y1="87.5" x2="1030" y2="87.5" stroke="var(--grid)"/><text x="38" y="91.0" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">0</text><line x1="44" y1="47.8" x2="1030" y2="47.8" stroke="var(--grid)"/><text x="38" y="51.25" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">0.3</text><line x1="44" y1="8.0" x2="1030" y2="8.0" stroke="var(--grid)"/><text x="38" y="11.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">0.6</text><path d="M44.0,87.5 45.6,86.2 47.2,84.8 48.8,83.5 50.4,82.2 52.0,80.9 53.5,79.6 55.1,78.2 56.7,76.9 58.3,75.6 59.9,74.2 61.5,72.9 63.1,71.6 64.7,70.3 66.3,68.9 67.9,67.6 69.4,66.3 71.0,65.0 72.6,63.6 74.2,62.3 75.8,61.0 77.4,59.7 79.0,58.3 80.6,57.0 82.2,55.7 83.8,54.4 85.3,53.0 86.9,51.7 88.5,50.4 90.1,49.1 91.7,47.8 93.3,46.4 94.9,45.1 96.5,43.8 98.1,42.5 99.7,41.1 101.3,39.8 102.8,38.5 104.4,37.2 106.0,35.8 107.6,34.5 109.2,33.2 110.8,31.8 112.4,30.5 114.0,29.2 115.6,27.9 117.2,26.5 118.7,25.2 120.3,23.9 121.9,22.6 123.5,21.2 125.1,21.2 126.7,21.2 128.3,21.2 129.9,21.2 131.5,21.2 133.1,21.2 134.6,21.2 136.2,21.2 137.8,21.2 139.4,21.2 141.0,21.2 142.6,21.2 144.2,21.2 145.8,21.2 147.4,21.2 149.0,21.2 150.6,21.2 152.1,21.2 153.7,21.2 155.3,21.2 156.9,21.2 158.5,21.2 160.1,21.2 161.7,21.2 163.3,21.2 164.9,21.2 166.5,21.2 168.0,21.2 169.6,21.2 171.2,21.2 172.8,21.2 174.4,21.2 176.0,21.2 177.6,21.2 179.2,21.2 180.8,21.2 182.4,21.2 183.9,21.2 185.5,21.2 187.1,21.2 188.7,21.2 190.3,21.2 191.9,21.2 193.5,21.2 195.1,21.2 196.7,21.2 198.3,21.2 199.9,21.2 201.4,21.2 203.0,21.2 204.6,21.2 206.2,21.2 207.8,21.2 209.4,21.2 211.0,21.2 212.6,21.2 214.2,21.2 215.8,21.2 217.3,21.2 218.9,21.2 220.5,21.2 222.1,21.2 223.7,21.2 225.3,21.2 226.9,21.2 228.5,21.2 230.1,21.2 231.7,21.2 233.2,21.2 234.8,21.2 236.4,21.2 238.0,21.2 239.6,21.2 241.2,21.2 242.8,21.2 244.4,21.2 246.0,21.2 247.6,21.2 249.2,21.2 250.7,21.2 252.3,21.2 253.9,21.2 255.5,21.2 257.1,21.2 258.7,21.2 260.3,21.2 261.9,21.2 263.5,21.2 265.1,21.2 266.6,21.2 268.2,21.2 269.8,21.2 271.4,21.2 273.0,21.2 274.6,21.2 276.2,21.2 277.8,21.2 279.4,21.2 281.0,21.2 282.5,21.2 284.1,21.2 285.7,21.2 287.3,21.2 288.9,21.2 290.5,21.2 292.1,21.2 293.7,21.2 295.3,21.2 296.9,21.2 298.5,21.2 300.0,21.2 301.6,21.2 303.2,21.2 304.8,21.2 306.4,21.2 308.0,21.2 309.6,21.2 311.2,21.2 312.8,21.2 314.4,21.2 315.9,21.2 317.5,21.2 319.1,21.2 320.7,21.2 322.3,21.2 323.9,21.2 325.5,21.2 327.1,21.2 328.7,21.2 330.3,21.2 331.8,21.2 333.4,21.2 335.0,21.2 336.6,21.2 338.2,21.2 339.8,21.2 341.4,21.2 343.0,21.2 344.6,21.2 346.2,21.2 347.8,21.2 349.3,21.2 350.9,21.2 352.5,21.2 354.1,21.2 355.7,21.2 357.3,21.2 358.9,21.2 360.5,21.2 362.1,21.2 363.7,21.2 365.2,21.2 366.8,21.2 368.4,21.2 370.0,21.2 371.6,21.2 373.2,21.2 374.8,21.2 376.4,21.2 378.0,21.2 379.6,21.2 381.1,21.2 382.7,21.2 384.3,21.2 385.9,21.2 387.5,21.2 389.1,21.2 390.7,21.2 392.3,21.2 393.9,21.2 395.5,21.2 397.1,21.2 398.6,21.2 400.2,21.2 401.8,21.2 403.4,21.2 405.0,21.2 406.6,21.2 408.2,21.2 409.8,21.2 411.4,21.2 413.0,21.2 414.5,21.2 416.1,21.2 417.7,21.2 419.3,21.2 420.9,21.2 422.5,21.2 424.1,21.2 425.7,21.2 427.3,21.2 428.9,21.2 430.4,21.2 432.0,21.2 433.6,21.2 435.2,21.2 436.8,21.2 438.4,21.2 440.0,21.2 441.6,21.2 443.2,21.2 444.8,21.2 446.4,21.2 447.9,21.2 449.5,21.2 451.1,21.2 452.7,21.2 454.3,21.2 455.9,21.2 457.5,21.2 459.1,21.2 460.7,21.2 462.3,21.2 463.8,21.2 465.4,21.2 467.0,21.2 468.6,21.2 470.2,21.2 471.8,21.2 473.4,21.2 475.0,21.2 476.6,21.2 478.2,21.2 479.7,21.2 481.3,21.2 482.9,21.2 484.5,21.2 486.1,21.2 487.7,21.2 489.3,21.2 490.9,21.2 492.5,21.2 494.1,21.2 495.7,21.2 497.2,21.2 498.8,21.2 500.4,21.2 502.0,21.2 503.6,21.2 505.2,21.2 506.8,21.2 508.4,21.2 510.0,21.2 511.6,21.2 513.1,21.2 514.7,21.2 516.3,21.2 517.9,21.2 519.5,21.2 521.1,21.2 522.7,21.2 524.3,21.2 525.9,21.2 527.5,21.2 529.0,21.2 530.6,21.2 532.2,21.2 533.8,21.2 535.4,21.2 537.0,21.2 538.6,21.2 540.2,21.2 541.8,21.2 543.4,21.2 545.0,21.2 546.5,21.2 548.1,21.2 549.7,21.2 551.3,21.2 552.9,21.2 554.5,21.2 556.1,21.2 557.7,21.2 559.3,21.2 560.9,21.2 562.4,21.2 564.0,21.2 565.6,21.2 567.2,21.2 568.8,21.2 570.4,21.2 572.0,21.2 573.6,21.2 575.2,21.2 576.8,21.2 578.3,21.2 579.9,21.2 581.5,21.2 583.1,21.2 584.7,21.2 586.3,21.2 587.9,21.2 589.5,21.2 591.1,21.2 592.7,21.2 594.3,21.2 595.8,21.2 597.4,21.2 599.0,21.2 600.6,21.2 602.2,21.2 603.8,21.2 605.4,21.2 607.0,21.2 608.6,21.2 610.2,21.2 611.7,21.2 613.3,21.2 614.9,21.2 616.5,21.2 618.1,21.2 619.7,21.2 621.3,21.2 622.9,21.2 624.5,21.2 626.1,21.2 627.6,21.2 629.2,21.2 630.8,21.2 632.4,21.2 634.0,21.2 635.6,21.2 637.2,21.2 638.8,21.2 640.4,21.2 642.0,21.2 643.6,21.2 645.1,21.2 646.7,21.2 648.3,21.2 649.9,21.2 651.5,21.2 653.1,21.2 654.7,21.2 656.3,21.2 657.9,21.2 659.5,21.2 661.0,21.2 662.6,21.2 664.2,21.2 665.8,21.2 667.4,21.2 669.0,21.2 670.6,21.2 672.2,21.2 673.8,21.2 675.4,21.2 676.9,21.2 678.5,21.2 680.1,21.2 681.7,21.2 683.3,21.2 684.9,21.2 686.5,21.2 688.1,21.2 689.7,21.2 691.3,21.2 692.9,21.2 694.4,21.2 696.0,21.2 697.6,21.2 699.2,21.2 700.8,21.2 702.4,21.2 704.0,21.2 705.6,21.2 707.2,21.2 708.8,21.2 710.3,21.2 711.9,21.2 713.5,21.2 715.1,21.2 716.7,21.2 718.3,21.2 719.9,21.2 721.5,21.2 723.1,21.2 724.7,21.2 726.2,21.2 727.8,21.2 729.4,21.2 731.0,21.2 732.6,21.2 734.2,21.2 735.8,21.2 737.4,21.2 739.0,21.2 740.6,21.2 742.2,21.2 743.7,21.2 745.3,21.2 746.9,21.2 748.5,21.2 750.1,21.2 751.7,21.2 753.3,21.2 754.9,21.2 756.5,21.2 758.1,21.2 759.6,21.2 761.2,21.2 762.8,21.2 764.4,21.2 766.0,21.2 767.6,21.2 769.2,21.2 770.8,21.2 772.4,21.2 774.0,21.2 775.5,21.2 777.1,21.2 778.7,21.2 780.3,21.2 781.9,21.2 783.5,21.2 785.1,21.2 786.7,21.2 788.3,21.2 789.9,21.2 791.5,21.2 793.0,21.2 794.6,21.2 796.2,21.2 797.8,21.2 799.4,21.2 801.0,21.2 802.6,21.2 804.2,21.2 805.8,21.2 807.4,21.2 808.9,21.2 810.5,21.2 812.1,21.2 813.7,21.2 815.3,21.2 816.9,21.2 818.5,21.2 820.1,21.2 821.7,21.2 823.3,21.2 824.8,21.2 826.4,21.2 828.0,21.2 829.6,21.2 831.2,21.2 832.8,21.2 834.4,21.2 836.0,21.2 837.6,21.2 839.2,21.2 840.8,21.2 842.3,21.2 843.9,21.2 845.5,21.2 847.1,21.2 848.7,21.2 850.3,21.2 851.9,21.2 853.5,21.2 855.1,21.2 856.7,21.2 858.2,21.2 859.8,21.2 861.4,21.2 863.0,21.2 864.6,21.2 866.2,21.2 867.8,21.2 869.4,21.2 871.0,21.2 872.6,21.2 874.1,21.2 875.7,21.2 877.3,21.2 878.9,21.2 880.5,21.2 882.1,21.2 883.7,21.2 885.3,21.2 886.9,21.2 888.5,21.2 890.1,21.2 891.6,21.2 893.2,21.2 894.8,21.2 896.4,21.2 898.0,21.2 899.6,21.2 901.2,21.2 902.8,21.2 904.4,21.2 906.0,21.2 907.5,21.2 909.1,21.2 910.7,21.2 912.3,21.2 913.9,21.2 915.5,21.2 917.1,21.2 918.7,21.2 920.3,21.2 921.9,21.2 923.4,21.2 925.0,21.2 926.6,21.2 928.2,21.2 929.8,21.2 931.4,21.2 933.0,21.2 934.6,21.2 936.2,21.2 937.8,21.2 939.4,21.2 940.9,21.2 942.5,21.2 944.1,21.2 945.7,21.2 947.3,21.2 948.9,21.2 950.5,21.2 952.1,21.2 953.7,21.2 955.3,21.2 956.8,21.2 958.4,21.2 960.0,21.2 961.6,21.2 963.2,21.2 964.8,21.2 966.4,21.2 968.0,21.2 969.6,21.2 971.2,21.2 972.7,21.2 974.3,21.2 975.9,21.2 977.5,21.2 979.1,21.2 980.7,21.2 982.3,21.2 983.9,21.2 985.5,21.2 987.1,21.2 988.7,21.2 990.2,21.2 991.8,21.2 993.4,21.2 995.0,21.2 996.6,21.2 998.2,21.2 999.8,21.2 1001.4,21.2 1003.0,21.2 1004.6,21.2 1006.1,21.2 1007.7,21.2 1009.3,21.2 1010.9,21.2 1012.5,21.2 1014.1,21.2 1015.7,21.2 1017.3,21.2 1018.9,21.2 1020.5,21.2 1022.0,21.2 1023.6,21.2 1025.2,21.2 1026.8,21.2 1028.4,21.2 1030.0,21.2" fill="none" stroke="var(--t2)" stroke-width="1.5"/></svg></div></div><div class="axis"><span style="left:44px">0.0 s</span><span style="left:373px">2.1 s</span><span style="left:701px">4.1 s</span><span style="left:1030px">6.2 s</span></div><div class="databar" style="border-top:none"><span class="dbsession mono">10 s</span><span class="dbstats">校准会话 · 采样 1 kHz · 缺口 0 · 来源 Virtual Motor · 仿真</span><span class="spacer"></span><span class="dbstats mono">CAL-2 电角度扫描 0 → 4 电转 → 0 · 0.5 电转/s</span></div></div></section></div>
+  <div class="v-done"><section class="mod" aria-label="校准波形 · Done = 完整扫描会话"><div class="mod-h">校准波形 · Done = 完整扫描会话</div><div class="mod-b" style="display:block;padding:10px 12px"><div class="track" style="height:215px"><div class="track-head"><span class="name">电角度</span><span class="unit mono">电转</span><span class="track-cur">完整扫描 · 10 s</span></div><div class="tracksvg"><svg viewBox="0 0 1040 175" role="img" aria-label="电角度扫描（电转）"><line x1="44" y1="167.0" x2="1030" y2="167.0" stroke="var(--grid)"/><text x="38" y="170.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">0</text><line x1="44" y1="127.2" x2="1030" y2="127.2" stroke="var(--grid)"/><text x="38" y="130.75" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">1</text><line x1="44" y1="87.5" x2="1030" y2="87.5" stroke="var(--grid)"/><text x="38" y="91.0" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">2</text><line x1="44" y1="47.8" x2="1030" y2="47.8" stroke="var(--grid)"/><text x="38" y="51.25" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">3</text><line x1="44" y1="8.0" x2="1030" y2="8.0" stroke="var(--grid)"/><text x="38" y="11.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">4</text><path d="M44.0,167.0 45.0,167.0 46.0,167.0 47.0,167.0 47.9,167.0 48.9,167.0 49.9,167.0 50.9,167.0 51.9,167.0 52.9,167.0 53.9,167.0 54.8,167.0 55.8,167.0 56.8,167.0 57.8,167.0 58.8,167.0 59.8,167.0 60.8,167.0 61.7,167.0 62.7,167.0 63.7,167.0 64.7,167.0 65.7,167.0 66.7,167.0 67.7,167.0 68.7,167.0 69.6,167.0 70.6,167.0 71.6,167.0 72.6,167.0 73.6,167.0 74.6,167.0 75.6,167.0 76.5,167.0 77.5,167.0 78.5,167.0 79.5,167.0 80.5,167.0 81.5,167.0 82.5,167.0 83.4,167.0 84.4,167.0 85.4,167.0 86.4,167.0 87.4,167.0 88.4,167.0 89.4,167.0 90.3,167.0 91.3,167.0 92.3,167.0 93.3,167.0 94.3,166.6 95.3,166.2 96.3,165.8 97.2,165.4 98.2,165.0 99.2,164.6 100.2,164.2 101.2,163.8 102.2,163.4 103.2,163.0 104.1,162.6 105.1,162.2 106.1,161.8 107.1,161.4 108.1,161.0 109.1,160.6 110.1,160.2 111.0,159.8 112.0,159.4 113.0,159.0 114.0,158.7 115.0,158.3 116.0,157.9 117.0,157.5 118.0,157.1 118.9,156.7 119.9,156.3 120.9,155.9 121.9,155.5 122.9,155.1 123.9,154.7 124.9,154.3 125.8,153.9 126.8,153.5 127.8,153.1 128.8,152.7 129.8,152.3 130.8,151.9 131.8,151.5 132.7,151.1 133.7,150.7 134.7,150.3 135.7,149.9 136.7,149.5 137.7,149.1 138.7,148.7 139.6,148.3 140.6,147.9 141.6,147.5 142.6,147.1 143.6,146.7 144.6,146.3 145.6,145.9 146.5,145.5 147.5,145.1 148.5,144.7 149.5,144.3 150.5,143.9 151.5,143.5 152.5,143.2 153.4,142.8 154.4,142.4 155.4,142.0 156.4,141.6 157.4,141.2 158.4,140.8 159.4,140.4 160.3,140.0 161.3,139.6 162.3,139.2 163.3,138.8 164.3,138.4 165.3,138.0 166.3,137.6 167.2,137.2 168.2,136.8 169.2,136.4 170.2,136.0 171.2,135.6 172.2,135.2 173.2,134.8 174.2,134.4 175.1,134.0 176.1,133.6 177.1,133.2 178.1,132.8 179.1,132.4 180.1,132.0 181.1,131.6 182.0,131.2 183.0,130.8 184.0,130.4 185.0,130.0 186.0,129.6 187.0,129.2 188.0,128.8 188.9,128.4 189.9,128.0 190.9,127.6 191.9,127.2 192.9,126.9 193.9,126.5 194.9,126.1 195.8,125.7 196.8,125.3 197.8,124.9 198.8,124.5 199.8,124.1 200.8,123.7 201.8,123.3 202.7,122.9 203.7,122.5 204.7,122.1 205.7,121.7 206.7,121.3 207.7,120.9 208.7,120.5 209.6,120.1 210.6,119.7 211.6,119.3 212.6,118.9 213.6,118.5 214.6,118.1 215.6,117.7 216.5,117.3 217.5,116.9 218.5,116.5 219.5,116.1 220.5,115.7 221.5,115.3 222.5,114.9 223.5,114.5 224.4,114.1 225.4,113.7 226.4,113.3 227.4,112.9 228.4,112.5 229.4,112.1 230.4,111.7 231.3,111.4 232.3,111.0 233.3,110.6 234.3,110.2 235.3,109.8 236.3,109.4 237.3,109.0 238.2,108.6 239.2,108.2 240.2,107.8 241.2,107.4 242.2,107.0 243.2,106.6 244.2,106.2 245.1,105.8 246.1,105.4 247.1,105.0 248.1,104.6 249.1,104.2 250.1,103.8 251.1,103.4 252.0,103.0 253.0,102.6 254.0,102.2 255.0,101.8 256.0,101.4 257.0,101.0 258.0,100.6 258.9,100.2 259.9,99.8 260.9,99.4 261.9,99.0 262.9,98.6 263.9,98.2 264.9,97.8 265.9,97.4 266.8,97.0 267.8,96.6 268.8,96.2 269.8,95.8 270.8,95.5 271.8,95.1 272.8,94.7 273.7,94.3 274.7,93.9 275.7,93.5 276.7,93.1 277.7,92.7 278.7,92.3 279.7,91.9 280.6,91.5 281.6,91.1 282.6,90.7 283.6,90.3 284.6,89.9 285.6,89.5 286.6,89.1 287.5,88.7 288.5,88.3 289.5,87.9 290.5,87.5 291.5,87.1 292.5,86.7 293.5,86.3 294.4,85.9 295.4,85.5 296.4,85.1 297.4,84.7 298.4,84.3 299.4,83.9 300.4,83.5 301.3,83.1 302.3,82.7 303.3,82.3 304.3,81.9 305.3,81.5 306.3,81.1 307.3,80.7 308.2,80.3 309.2,79.9 310.2,79.5 311.2,79.2 312.2,78.8 313.2,78.4 314.2,78.0 315.2,77.6 316.1,77.2 317.1,76.8 318.1,76.4 319.1,76.0 320.1,75.6 321.1,75.2 322.1,74.8 323.0,74.4 324.0,74.0 325.0,73.6 326.0,73.2 327.0,72.8 328.0,72.4 329.0,72.0 329.9,71.6 330.9,71.2 331.9,70.8 332.9,70.4 333.9,70.0 334.9,69.6 335.9,69.2 336.8,68.8 337.8,68.4 338.8,68.0 339.8,67.6 340.8,67.2 341.8,66.8 342.8,66.4 343.7,66.0 344.7,65.6 345.7,65.2 346.7,64.8 347.7,64.4 348.7,64.0 349.7,63.6 350.6,63.3 351.6,62.9 352.6,62.5 353.6,62.1 354.6,61.7 355.6,61.3 356.6,60.9 357.5,60.5 358.5,60.1 359.5,59.7 360.5,59.3 361.5,58.9 362.5,58.5 363.5,58.1 364.4,57.7 365.4,57.3 366.4,56.9 367.4,56.5 368.4,56.1 369.4,55.7 370.4,55.3 371.4,54.9 372.3,54.5 373.3,54.1 374.3,53.7 375.3,53.3 376.3,52.9 377.3,52.5 378.3,52.1 379.2,51.7 380.2,51.3 381.2,50.9 382.2,50.5 383.2,50.1 384.2,49.7 385.2,49.3 386.1,48.9 387.1,48.5 388.1,48.1 389.1,47.8 390.1,47.4 391.1,47.0 392.1,46.6 393.0,46.2 394.0,45.8 395.0,45.4 396.0,45.0 397.0,44.6 398.0,44.2 399.0,43.8 399.9,43.4 400.9,43.0 401.9,42.6 402.9,42.2 403.9,41.8 404.9,41.4 405.9,41.0 406.8,40.6 407.8,40.2 408.8,39.8 409.8,39.4 410.8,39.0 411.8,38.6 412.8,38.2 413.8,37.8 414.7,37.4 415.7,37.0 416.7,36.6 417.7,36.2 418.7,35.8 419.7,35.4 420.7,35.0 421.6,34.6 422.6,34.2 423.6,33.8 424.6,33.4 425.6,33.0 426.6,32.6 427.6,32.2 428.5,31.9 429.5,31.5 430.5,31.1 431.5,30.7 432.5,30.3 433.5,29.9 434.5,29.5 435.4,29.1 436.4,28.7 437.4,28.3 438.4,27.9 439.4,27.5 440.4,27.1 441.4,26.7 442.3,26.3 443.3,25.9 444.3,25.5 445.3,25.1 446.3,24.7 447.3,24.3 448.3,23.9 449.2,23.5 450.2,23.1 451.2,22.7 452.2,22.3 453.2,21.9 454.2,21.5 455.2,21.1 456.1,20.7 457.1,20.3 458.1,19.9 459.1,19.5 460.1,19.1 461.1,18.7 462.1,18.3 463.1,17.9 464.0,17.5 465.0,17.1 466.0,16.7 467.0,16.3 468.0,16.0 469.0,15.6 470.0,15.2 470.9,14.8 471.9,14.4 472.9,14.0 473.9,13.6 474.9,13.2 475.9,12.8 476.9,12.4 477.8,12.0 478.8,11.6 479.8,11.2 480.8,10.8 481.8,10.4 482.8,10.0 483.8,9.6 484.7,9.2 485.7,8.8 486.7,8.4 487.7,8.0 488.7,8.4 489.7,8.8 490.7,9.2 491.6,9.6 492.6,10.0 493.6,10.4 494.6,10.8 495.6,11.2 496.6,11.6 497.6,12.0 498.5,12.4 499.5,12.8 500.5,13.2 501.5,13.6 502.5,14.0 503.5,14.4 504.5,14.8 505.4,15.2 506.4,15.6 507.4,16.0 508.4,16.3 509.4,16.7 510.4,17.1 511.4,17.5 512.3,17.9 513.3,18.3 514.3,18.7 515.3,19.1 516.3,19.5 517.3,19.9 518.3,20.3 519.3,20.7 520.2,21.1 521.2,21.5 522.2,21.9 523.2,22.3 524.2,22.7 525.2,23.1 526.2,23.5 527.1,23.9 528.1,24.3 529.1,24.7 530.1,25.1 531.1,25.5 532.1,25.9 533.1,26.3 534.0,26.7 535.0,27.1 536.0,27.5 537.0,27.9 538.0,28.3 539.0,28.7 540.0,29.1 540.9,29.5 541.9,29.9 542.9,30.3 543.9,30.7 544.9,31.1 545.9,31.5 546.9,31.8 547.8,32.2 548.8,32.6 549.8,33.0 550.8,33.4 551.8,33.8 552.8,34.2 553.8,34.6 554.7,35.0 555.7,35.4 556.7,35.8 557.7,36.2 558.7,36.6 559.7,37.0 560.7,37.4 561.6,37.8 562.6,38.2 563.6,38.6 564.6,39.0 565.6,39.4 566.6,39.8 567.6,40.2 568.6,40.6 569.5,41.0 570.5,41.4 571.5,41.8 572.5,42.2 573.5,42.6 574.5,43.0 575.5,43.4 576.4,43.8 577.4,44.2 578.4,44.6 579.4,45.0 580.4,45.4 581.4,45.8 582.4,46.2 583.3,46.6 584.3,47.0 585.3,47.4 586.3,47.8 587.3,48.1 588.3,48.5 589.3,48.9 590.2,49.3 591.2,49.7 592.2,50.1 593.2,50.5 594.2,50.9 595.2,51.3 596.2,51.7 597.1,52.1 598.1,52.5 599.1,52.9 600.1,53.3 601.1,53.7 602.1,54.1 603.1,54.5 604.0,54.9 605.0,55.3 606.0,55.7 607.0,56.1 608.0,56.5 609.0,56.9 610.0,57.3 610.9,57.7 611.9,58.1 612.9,58.5 613.9,58.9 614.9,59.3 615.9,59.7 616.9,60.1 617.9,60.5 618.8,60.9 619.8,61.3 620.8,61.7 621.8,62.1 622.8,62.5 623.8,62.9 624.8,63.3 625.7,63.7 626.7,64.0 627.7,64.4 628.7,64.8 629.7,65.2 630.7,65.6 631.7,66.0 632.6,66.4 633.6,66.8 634.6,67.2 635.6,67.6 636.6,68.0 637.6,68.4 638.6,68.8 639.5,69.2 640.5,69.6 641.5,70.0 642.5,70.4 643.5,70.8 644.5,71.2 645.5,71.6 646.4,72.0 647.4,72.4 648.4,72.8 649.4,73.2 650.4,73.6 651.4,74.0 652.4,74.4 653.3,74.8 654.3,75.2 655.3,75.6 656.3,76.0 657.3,76.4 658.3,76.8 659.3,77.2 660.2,77.6 661.2,78.0 662.2,78.4 663.2,78.8 664.2,79.2 665.2,79.5 666.2,79.9 667.2,80.3 668.1,80.7 669.1,81.1 670.1,81.5 671.1,81.9 672.1,82.3 673.1,82.7 674.1,83.1 675.0,83.5 676.0,83.9 677.0,84.3 678.0,84.7 679.0,85.1 680.0,85.5 681.0,85.9 681.9,86.3 682.9,86.7 683.9,87.1 684.9,87.5 685.9,87.9 686.9,88.3 687.9,88.7 688.8,89.1 689.8,89.5 690.8,89.9 691.8,90.3 692.8,90.7 693.8,91.1 694.8,91.5 695.7,91.9 696.7,92.3 697.7,92.7 698.7,93.1 699.7,93.5 700.7,93.9 701.7,94.3 702.6,94.7 703.6,95.1 704.6,95.5 705.6,95.8 706.6,96.2 707.6,96.6 708.6,97.0 709.6,97.4 710.5,97.8 711.5,98.2 712.5,98.6 713.5,99.0 714.5,99.4 715.5,99.8 716.5,100.2 717.4,100.6 718.4,101.0 719.4,101.4 720.4,101.8 721.4,102.2 722.4,102.6 723.4,103.0 724.3,103.4 725.3,103.8 726.3,104.2 727.3,104.6 728.3,105.0 729.3,105.4 730.3,105.8 731.2,106.2 732.2,106.6 733.2,107.0 734.2,107.4 735.2,107.8 736.2,108.2 737.2,108.6 738.1,109.0 739.1,109.4 740.1,109.8 741.1,110.2 742.1,110.6 743.1,111.0 744.1,111.3 745.0,111.7 746.0,112.1 747.0,112.5 748.0,112.9 749.0,113.3 750.0,113.7 751.0,114.1 751.9,114.5 752.9,114.9 753.9,115.3 754.9,115.7 755.9,116.1 756.9,116.5 757.9,116.9 758.9,117.3 759.8,117.7 760.8,118.1 761.8,118.5 762.8,118.9 763.8,119.3 764.8,119.7 765.8,120.1 766.7,120.5 767.7,120.9 768.7,121.3 769.7,121.7 770.7,122.1 771.7,122.5 772.7,122.9 773.6,123.3 774.6,123.7 775.6,124.1 776.6,124.5 777.6,124.9 778.6,125.3 779.6,125.7 780.5,126.1 781.5,126.5 782.5,126.9 783.5,127.2 784.5,127.6 785.5,128.0 786.5,128.4 787.4,128.8 788.4,129.2 789.4,129.6 790.4,130.0 791.4,130.4 792.4,130.8 793.4,131.2 794.3,131.6 795.3,132.0 796.3,132.4 797.3,132.8 798.3,133.2 799.3,133.6 800.3,134.0 801.2,134.4 802.2,134.8 803.2,135.2 804.2,135.6 805.2,136.0 806.2,136.4 807.2,136.8 808.1,137.2 809.1,137.6 810.1,138.0 811.1,138.4 812.1,138.8 813.1,139.2 814.1,139.6 815.1,140.0 816.0,140.4 817.0,140.8 818.0,141.2 819.0,141.6 820.0,142.0 821.0,142.4 822.0,142.8 822.9,143.2 823.9,143.5 824.9,143.9 825.9,144.3 826.9,144.7 827.9,145.1 828.9,145.5 829.8,145.9 830.8,146.3 831.8,146.7 832.8,147.1 833.8,147.5 834.8,147.9 835.8,148.3 836.7,148.7 837.7,149.1 838.7,149.5 839.7,149.9 840.7,150.3 841.7,150.7 842.7,151.1 843.6,151.5 844.6,151.9 845.6,152.3 846.6,152.7 847.6,153.1 848.6,153.5 849.6,153.9 850.5,154.3 851.5,154.7 852.5,155.1 853.5,155.5 854.5,155.9 855.5,156.3 856.5,156.7 857.4,157.1 858.4,157.5 859.4,157.9 860.4,158.3 861.4,158.7 862.4,159.1 863.4,159.4 864.4,159.8 865.3,160.2 866.3,160.6 867.3,161.0 868.3,161.4 869.3,161.8 870.3,162.2 871.3,162.6 872.2,163.0 873.2,163.4 874.2,163.8 875.2,164.2 876.2,164.6 877.2,165.0 878.2,165.4 879.1,165.8 880.1,166.2 881.1,166.6 882.1,167.0 883.1,167.0 884.1,167.0 885.1,167.0 886.0,167.0 887.0,167.0 888.0,167.0 889.0,167.0 890.0,167.0 891.0,167.0 892.0,167.0 892.9,167.0 893.9,167.0 894.9,167.0 895.9,167.0 896.9,167.0 897.9,167.0 898.9,167.0 899.8,167.0 900.8,167.0 901.8,167.0 902.8,167.0 903.8,167.0 904.8,167.0 905.8,167.0 906.8,167.0 907.7,167.0 908.7,167.0 909.7,167.0 910.7,167.0 911.7,167.0 912.7,167.0 913.7,167.0 914.6,167.0 915.6,167.0 916.6,167.0 917.6,167.0 918.6,167.0 919.6,167.0 920.6,167.0 921.5,167.0 922.5,167.0 923.5,167.0 924.5,167.0 925.5,167.0 926.5,167.0 927.5,167.0 928.4,167.0 929.4,167.0 930.4,167.0 931.4,167.0 932.4,167.0 933.4,167.0 934.4,167.0 935.3,167.0 936.3,167.0 937.3,167.0 938.3,167.0 939.3,167.0 940.3,167.0 941.3,167.0 942.2,167.0 943.2,167.0 944.2,167.0 945.2,167.0 946.2,167.0 947.2,167.0 948.2,167.0 949.1,167.0 950.1,167.0 951.1,167.0 952.1,167.0 953.1,167.0 954.1,167.0 955.1,167.0 956.1,167.0 957.0,167.0 958.0,167.0 959.0,167.0 960.0,167.0 961.0,167.0 962.0,167.0 963.0,167.0 963.9,167.0 964.9,167.0 965.9,167.0 966.9,167.0 967.9,167.0 968.9,167.0 969.9,167.0 970.8,167.0 971.8,167.0 972.8,167.0 973.8,167.0 974.8,167.0 975.8,167.0 976.8,167.0 977.7,167.0 978.7,167.0 979.7,167.0 980.7,167.0 981.7,167.0 982.7,167.0 983.7,167.0 984.6,167.0 985.6,167.0 986.6,167.0 987.6,167.0 988.6,167.0 989.6,167.0 990.6,167.0 991.5,167.0 992.5,167.0 993.5,167.0 994.5,167.0 995.5,167.0 996.5,167.0 997.5,167.0 998.4,167.0 999.4,167.0 1000.4,167.0 1001.4,167.0 1002.4,167.0 1003.4,167.0 1004.4,167.0 1005.4,167.0 1006.3,167.0 1007.3,167.0 1008.3,167.0 1009.3,167.0 1010.3,167.0 1011.3,167.0 1012.3,167.0 1013.2,167.0 1014.2,167.0 1015.2,167.0 1016.2,167.0 1017.2,167.0 1018.2,167.0 1019.2,167.0 1020.1,167.0 1021.1,167.0 1022.1,167.0 1023.1,167.0 1024.1,167.0 1025.1,167.0 1026.1,167.0 1027.0,167.0 1028.0,167.0 1029.0,167.0 1030.0,167.0" fill="none" stroke="var(--t1)" stroke-width="1.5"/></svg></div></div><div class="track" style="height:215px"><div class="track-head"><span class="name">d 轴电流</span><span class="unit mono">A</span><span class="track-cur">0 → 0.5 A → 0</span></div><div class="tracksvg"><svg viewBox="0 0 1040 175" role="img" aria-label="d 轴电流（A）"><line x1="44" y1="167.0" x2="1030" y2="167.0" stroke="var(--grid)"/><text x="38" y="170.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">-0.6</text><line x1="44" y1="127.2" x2="1030" y2="127.2" stroke="var(--grid)"/><text x="38" y="130.75" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">-0.3</text><line x1="44" y1="87.5" x2="1030" y2="87.5" stroke="var(--grid)"/><text x="38" y="91.0" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">0</text><line x1="44" y1="47.8" x2="1030" y2="47.8" stroke="var(--grid)"/><text x="38" y="51.25" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">0.3</text><line x1="44" y1="8.0" x2="1030" y2="8.0" stroke="var(--grid)"/><text x="38" y="11.5" text-anchor="end" font-size="10" fill="var(--text2)" font-family="ui-monospace,Consolas,monospace">0.6</text><path d="M44.0,87.5 45.0,86.2 46.0,84.8 47.0,83.5 47.9,82.2 48.9,80.9 49.9,79.6 50.9,78.2 51.9,76.9 52.9,75.6 53.9,74.2 54.8,72.9 55.8,71.6 56.8,70.3 57.8,68.9 58.8,67.6 59.8,66.3 60.8,65.0 61.7,63.6 62.7,62.3 63.7,61.0 64.7,59.7 65.7,58.3 66.7,57.0 67.7,55.7 68.7,54.4 69.6,53.0 70.6,51.7 71.6,50.4 72.6,49.1 73.6,47.8 74.6,46.4 75.6,45.1 76.5,43.8 77.5,42.5 78.5,41.1 79.5,39.8 80.5,38.5 81.5,37.2 82.5,35.8 83.4,34.5 84.4,33.2 85.4,31.8 86.4,30.5 87.4,29.2 88.4,27.9 89.4,26.5 90.3,25.2 91.3,23.9 92.3,22.6 93.3,21.2 94.3,21.2 95.3,21.2 96.3,21.2 97.2,21.2 98.2,21.2 99.2,21.2 100.2,21.2 101.2,21.2 102.2,21.2 103.2,21.2 104.1,21.2 105.1,21.2 106.1,21.2 107.1,21.2 108.1,21.2 109.1,21.2 110.1,21.2 111.0,21.2 112.0,21.2 113.0,21.2 114.0,21.2 115.0,21.2 116.0,21.2 117.0,21.2 118.0,21.2 118.9,21.2 119.9,21.2 120.9,21.2 121.9,21.2 122.9,21.2 123.9,21.2 124.9,21.2 125.8,21.2 126.8,21.2 127.8,21.2 128.8,21.2 129.8,21.2 130.8,21.2 131.8,21.2 132.7,21.2 133.7,21.2 134.7,21.2 135.7,21.2 136.7,21.2 137.7,21.2 138.7,21.2 139.6,21.2 140.6,21.2 141.6,21.2 142.6,21.2 143.6,21.2 144.6,21.2 145.6,21.2 146.5,21.2 147.5,21.2 148.5,21.2 149.5,21.2 150.5,21.2 151.5,21.2 152.5,21.2 153.4,21.2 154.4,21.2 155.4,21.2 156.4,21.2 157.4,21.2 158.4,21.2 159.4,21.2 160.3,21.2 161.3,21.2 162.3,21.2 163.3,21.2 164.3,21.2 165.3,21.2 166.3,21.2 167.2,21.2 168.2,21.2 169.2,21.2 170.2,21.2 171.2,21.2 172.2,21.2 173.2,21.2 174.2,21.2 175.1,21.2 176.1,21.2 177.1,21.2 178.1,21.2 179.1,21.2 180.1,21.2 181.1,21.2 182.0,21.2 183.0,21.2 184.0,21.2 185.0,21.2 186.0,21.2 187.0,21.2 188.0,21.2 188.9,21.2 189.9,21.2 190.9,21.2 191.9,21.2 192.9,21.2 193.9,21.2 194.9,21.2 195.8,21.2 196.8,21.2 197.8,21.2 198.8,21.2 199.8,21.2 200.8,21.2 201.8,21.2 202.7,21.2 203.7,21.2 204.7,21.2 205.7,21.2 206.7,21.2 207.7,21.2 208.7,21.2 209.6,21.2 210.6,21.2 211.6,21.2 212.6,21.2 213.6,21.2 214.6,21.2 215.6,21.2 216.5,21.2 217.5,21.2 218.5,21.2 219.5,21.2 220.5,21.2 221.5,21.2 222.5,21.2 223.5,21.2 224.4,21.2 225.4,21.2 226.4,21.2 227.4,21.2 228.4,21.2 229.4,21.2 230.4,21.2 231.3,21.2 232.3,21.2 233.3,21.2 234.3,21.2 235.3,21.2 236.3,21.2 237.3,21.2 238.2,21.2 239.2,21.2 240.2,21.2 241.2,21.2 242.2,21.2 243.2,21.2 244.2,21.2 245.1,21.2 246.1,21.2 247.1,21.2 248.1,21.2 249.1,21.2 250.1,21.2 251.1,21.2 252.0,21.2 253.0,21.2 254.0,21.2 255.0,21.2 256.0,21.2 257.0,21.2 258.0,21.2 258.9,21.2 259.9,21.2 260.9,21.2 261.9,21.2 262.9,21.2 263.9,21.2 264.9,21.2 265.9,21.2 266.8,21.2 267.8,21.2 268.8,21.2 269.8,21.2 270.8,21.2 271.8,21.2 272.8,21.2 273.7,21.2 274.7,21.2 275.7,21.2 276.7,21.2 277.7,21.2 278.7,21.2 279.7,21.2 280.6,21.2 281.6,21.2 282.6,21.2 283.6,21.2 284.6,21.2 285.6,21.2 286.6,21.2 287.5,21.2 288.5,21.2 289.5,21.2 290.5,21.2 291.5,21.2 292.5,21.2 293.5,21.2 294.4,21.2 295.4,21.2 296.4,21.2 297.4,21.2 298.4,21.2 299.4,21.2 300.4,21.2 301.3,21.2 302.3,21.2 303.3,21.2 304.3,21.2 305.3,21.2 306.3,21.2 307.3,21.2 308.2,21.2 309.2,21.2 310.2,21.2 311.2,21.2 312.2,21.2 313.2,21.2 314.2,21.2 315.2,21.2 316.1,21.2 317.1,21.2 318.1,21.2 319.1,21.2 320.1,21.2 321.1,21.2 322.1,21.2 323.0,21.2 324.0,21.2 325.0,21.2 326.0,21.2 327.0,21.2 328.0,21.2 329.0,21.2 329.9,21.2 330.9,21.2 331.9,21.2 332.9,21.2 333.9,21.2 334.9,21.2 335.9,21.2 336.8,21.2 337.8,21.2 338.8,21.2 339.8,21.2 340.8,21.2 341.8,21.2 342.8,21.2 343.7,21.2 344.7,21.2 345.7,21.2 346.7,21.2 347.7,21.2 348.7,21.2 349.7,21.2 350.6,21.2 351.6,21.2 352.6,21.2 353.6,21.2 354.6,21.2 355.6,21.2 356.6,21.2 357.5,21.2 358.5,21.2 359.5,21.2 360.5,21.2 361.5,21.2 362.5,21.2 363.5,21.2 364.4,21.2 365.4,21.2 366.4,21.2 367.4,21.2 368.4,21.2 369.4,21.2 370.4,21.2 371.4,21.2 372.3,21.2 373.3,21.2 374.3,21.2 375.3,21.2 376.3,21.2 377.3,21.2 378.3,21.2 379.2,21.2 380.2,21.2 381.2,21.2 382.2,21.2 383.2,21.2 384.2,21.2 385.2,21.2 386.1,21.2 387.1,21.2 388.1,21.2 389.1,21.2 390.1,21.2 391.1,21.2 392.1,21.2 393.0,21.2 394.0,21.2 395.0,21.2 396.0,21.2 397.0,21.2 398.0,21.2 399.0,21.2 399.9,21.2 400.9,21.2 401.9,21.2 402.9,21.2 403.9,21.2 404.9,21.2 405.9,21.2 406.8,21.2 407.8,21.2 408.8,21.2 409.8,21.2 410.8,21.2 411.8,21.2 412.8,21.2 413.8,21.2 414.7,21.2 415.7,21.2 416.7,21.2 417.7,21.2 418.7,21.2 419.7,21.2 420.7,21.2 421.6,21.2 422.6,21.2 423.6,21.2 424.6,21.2 425.6,21.2 426.6,21.2 427.6,21.2 428.5,21.2 429.5,21.2 430.5,21.2 431.5,21.2 432.5,21.2 433.5,21.2 434.5,21.2 435.4,21.2 436.4,21.2 437.4,21.2 438.4,21.2 439.4,21.2 440.4,21.2 441.4,21.2 442.3,21.2 443.3,21.2 444.3,21.2 445.3,21.2 446.3,21.2 447.3,21.2 448.3,21.2 449.2,21.2 450.2,21.2 451.2,21.2 452.2,21.2 453.2,21.2 454.2,21.2 455.2,21.2 456.1,21.2 457.1,21.2 458.1,21.2 459.1,21.2 460.1,21.2 461.1,21.2 462.1,21.2 463.1,21.2 464.0,21.2 465.0,21.2 466.0,21.2 467.0,21.2 468.0,21.2 469.0,21.2 470.0,21.2 470.9,21.2 471.9,21.2 472.9,21.2 473.9,21.2 474.9,21.2 475.9,21.2 476.9,21.2 477.8,21.2 478.8,21.2 479.8,21.2 480.8,21.2 481.8,21.2 482.8,21.2 483.8,21.2 484.7,21.2 485.7,21.2 486.7,21.2 487.7,21.2 488.7,21.2 489.7,21.2 490.7,21.2 491.6,21.2 492.6,21.2 493.6,21.2 494.6,21.2 495.6,21.2 496.6,21.2 497.6,21.2 498.5,21.2 499.5,21.2 500.5,21.2 501.5,21.2 502.5,21.2 503.5,21.2 504.5,21.2 505.4,21.2 506.4,21.2 507.4,21.2 508.4,21.2 509.4,21.2 510.4,21.2 511.4,21.2 512.3,21.2 513.3,21.2 514.3,21.2 515.3,21.2 516.3,21.2 517.3,21.2 518.3,21.2 519.3,21.2 520.2,21.2 521.2,21.2 522.2,21.2 523.2,21.2 524.2,21.2 525.2,21.2 526.2,21.2 527.1,21.2 528.1,21.2 529.1,21.2 530.1,21.2 531.1,21.2 532.1,21.2 533.1,21.2 534.0,21.2 535.0,21.2 536.0,21.2 537.0,21.2 538.0,21.2 539.0,21.2 540.0,21.2 540.9,21.2 541.9,21.2 542.9,21.2 543.9,21.2 544.9,21.2 545.9,21.2 546.9,21.2 547.8,21.2 548.8,21.2 549.8,21.2 550.8,21.2 551.8,21.2 552.8,21.2 553.8,21.2 554.7,21.2 555.7,21.2 556.7,21.2 557.7,21.2 558.7,21.2 559.7,21.2 560.7,21.2 561.6,21.2 562.6,21.2 563.6,21.2 564.6,21.2 565.6,21.2 566.6,21.2 567.6,21.2 568.6,21.2 569.5,21.2 570.5,21.2 571.5,21.2 572.5,21.2 573.5,21.2 574.5,21.2 575.5,21.2 576.4,21.2 577.4,21.2 578.4,21.2 579.4,21.2 580.4,21.2 581.4,21.2 582.4,21.2 583.3,21.2 584.3,21.2 585.3,21.2 586.3,21.2 587.3,21.2 588.3,21.2 589.3,21.2 590.2,21.2 591.2,21.2 592.2,21.2 593.2,21.2 594.2,21.2 595.2,21.2 596.2,21.2 597.1,21.2 598.1,21.2 599.1,21.2 600.1,21.2 601.1,21.2 602.1,21.2 603.1,21.2 604.0,21.2 605.0,21.2 606.0,21.2 607.0,21.2 608.0,21.2 609.0,21.2 610.0,21.2 610.9,21.2 611.9,21.2 612.9,21.2 613.9,21.2 614.9,21.2 615.9,21.2 616.9,21.2 617.9,21.2 618.8,21.2 619.8,21.2 620.8,21.2 621.8,21.2 622.8,21.2 623.8,21.2 624.8,21.2 625.7,21.2 626.7,21.2 627.7,21.2 628.7,21.2 629.7,21.2 630.7,21.2 631.7,21.2 632.6,21.2 633.6,21.2 634.6,21.2 635.6,21.2 636.6,21.2 637.6,21.2 638.6,21.2 639.5,21.2 640.5,21.2 641.5,21.2 642.5,21.2 643.5,21.2 644.5,21.2 645.5,21.2 646.4,21.2 647.4,21.2 648.4,21.2 649.4,21.2 650.4,21.2 651.4,21.2 652.4,21.2 653.3,21.2 654.3,21.2 655.3,21.2 656.3,21.2 657.3,21.2 658.3,21.2 659.3,21.2 660.2,21.2 661.2,21.2 662.2,21.2 663.2,21.2 664.2,21.2 665.2,21.2 666.2,21.2 667.2,21.2 668.1,21.2 669.1,21.2 670.1,21.2 671.1,21.2 672.1,21.2 673.1,21.2 674.1,21.2 675.0,21.2 676.0,21.2 677.0,21.2 678.0,21.2 679.0,21.2 680.0,21.2 681.0,21.2 681.9,21.2 682.9,21.2 683.9,21.2 684.9,21.2 685.9,21.2 686.9,21.2 687.9,21.2 688.8,21.2 689.8,21.2 690.8,21.2 691.8,21.2 692.8,21.2 693.8,21.2 694.8,21.2 695.7,21.2 696.7,21.2 697.7,21.2 698.7,21.2 699.7,21.2 700.7,21.2 701.7,21.2 702.6,21.2 703.6,21.2 704.6,21.2 705.6,21.2 706.6,21.2 707.6,21.2 708.6,21.2 709.6,21.2 710.5,21.2 711.5,21.2 712.5,21.2 713.5,21.2 714.5,21.2 715.5,21.2 716.5,21.2 717.4,21.2 718.4,21.2 719.4,21.2 720.4,21.2 721.4,21.2 722.4,21.2 723.4,21.2 724.3,21.2 725.3,21.2 726.3,21.2 727.3,21.2 728.3,21.2 729.3,21.2 730.3,21.2 731.2,21.2 732.2,21.2 733.2,21.2 734.2,21.2 735.2,21.2 736.2,21.2 737.2,21.2 738.1,21.2 739.1,21.2 740.1,21.2 741.1,21.2 742.1,21.2 743.1,21.2 744.1,21.2 745.0,21.2 746.0,21.2 747.0,21.2 748.0,21.2 749.0,21.2 750.0,21.2 751.0,21.2 751.9,21.2 752.9,21.2 753.9,21.2 754.9,21.2 755.9,21.2 756.9,21.2 757.9,21.2 758.9,21.2 759.8,21.2 760.8,21.2 761.8,21.2 762.8,21.2 763.8,21.2 764.8,21.2 765.8,21.2 766.7,21.2 767.7,21.2 768.7,21.2 769.7,21.2 770.7,21.2 771.7,21.2 772.7,21.2 773.6,21.2 774.6,21.2 775.6,21.2 776.6,21.2 777.6,21.2 778.6,21.2 779.6,21.2 780.5,21.2 781.5,21.2 782.5,21.2 783.5,21.2 784.5,21.2 785.5,21.2 786.5,21.2 787.4,21.2 788.4,21.2 789.4,21.2 790.4,21.2 791.4,21.2 792.4,21.2 793.4,21.2 794.3,21.2 795.3,21.2 796.3,21.2 797.3,21.2 798.3,21.2 799.3,21.2 800.3,21.2 801.2,21.2 802.2,21.2 803.2,21.2 804.2,21.2 805.2,21.2 806.2,21.2 807.2,21.2 808.1,21.2 809.1,21.2 810.1,21.2 811.1,21.2 812.1,21.2 813.1,21.2 814.1,21.2 815.1,21.2 816.0,21.2 817.0,21.2 818.0,21.2 819.0,21.2 820.0,21.2 821.0,21.2 822.0,21.2 822.9,21.2 823.9,21.2 824.9,21.2 825.9,21.2 826.9,21.2 827.9,21.2 828.9,21.2 829.8,21.2 830.8,21.2 831.8,21.2 832.8,21.2 833.8,21.2 834.8,21.2 835.8,21.2 836.7,21.2 837.7,21.2 838.7,21.2 839.7,21.2 840.7,21.2 841.7,21.2 842.7,21.2 843.6,21.2 844.6,21.2 845.6,21.2 846.6,21.2 847.6,21.2 848.6,21.2 849.6,21.2 850.5,21.2 851.5,21.2 852.5,21.2 853.5,21.2 854.5,21.2 855.5,21.2 856.5,21.2 857.4,21.2 858.4,21.2 859.4,21.2 860.4,21.2 861.4,21.2 862.4,21.2 863.4,21.2 864.4,21.2 865.3,21.2 866.3,21.2 867.3,21.2 868.3,21.2 869.3,21.2 870.3,21.2 871.3,21.2 872.2,21.2 873.2,21.2 874.2,21.2 875.2,21.2 876.2,21.2 877.2,21.2 878.2,21.2 879.1,21.2 880.1,21.2 881.1,21.2 882.1,21.2 883.1,21.9 884.1,22.6 885.1,23.2 886.0,23.9 887.0,24.6 888.0,25.2 889.0,25.9 890.0,26.5 891.0,27.2 892.0,27.9 892.9,28.5 893.9,29.2 894.9,29.9 895.9,30.5 896.9,31.2 897.9,31.8 898.9,32.5 899.8,33.2 900.8,33.8 901.8,34.5 902.8,35.2 903.8,35.8 904.8,36.5 905.8,37.2 906.8,37.8 907.7,38.5 908.7,39.1 909.7,39.8 910.7,40.5 911.7,41.1 912.7,41.8 913.7,42.5 914.6,43.1 915.6,43.8 916.6,44.4 917.6,45.1 918.6,45.8 919.6,46.4 920.6,47.1 921.5,47.8 922.5,48.4 923.5,49.1 924.5,49.7 925.5,50.4 926.5,51.1 927.5,51.7 928.4,52.4 929.4,53.1 930.4,53.7 931.4,54.4 932.4,55.0 933.4,55.7 934.4,56.4 935.3,57.0 936.3,57.7 937.3,58.4 938.3,59.0 939.3,59.7 940.3,60.3 941.3,61.0 942.2,61.7 943.2,62.3 944.2,63.0 945.2,63.7 946.2,64.3 947.2,65.0 948.2,65.6 949.1,66.3 950.1,67.0 951.1,67.6 952.1,68.3 953.1,69.0 954.1,69.6 955.1,70.3 956.1,70.9 957.0,71.6 958.0,72.3 959.0,72.9 960.0,73.6 961.0,74.3 962.0,74.9 963.0,75.6 963.9,76.2 964.9,76.9 965.9,77.6 966.9,78.2 967.9,78.9 968.9,79.6 969.9,80.2 970.8,80.9 971.8,81.5 972.8,82.2 973.8,82.9 974.8,83.5 975.8,84.2 976.8,84.9 977.7,85.5 978.7,86.2 979.7,86.8 980.7,87.5 981.7,87.5 982.7,87.5 983.7,87.5 984.6,87.5 985.6,87.5 986.6,87.5 987.6,87.5 988.6,87.5 989.6,87.5 990.6,87.5 991.5,87.5 992.5,87.5 993.5,87.5 994.5,87.5 995.5,87.5 996.5,87.5 997.5,87.5 998.4,87.5 999.4,87.5 1000.4,87.5 1001.4,87.5 1002.4,87.5 1003.4,87.5 1004.4,87.5 1005.4,87.5 1006.3,87.5 1007.3,87.5 1008.3,87.5 1009.3,87.5 1010.3,87.5 1011.3,87.5 1012.3,87.5 1013.2,87.5 1014.2,87.5 1015.2,87.5 1016.2,87.5 1017.2,87.5 1018.2,87.5 1019.2,87.5 1020.1,87.5 1021.1,87.5 1022.1,87.5 1023.1,87.5 1024.1,87.5 1025.1,87.5 1026.1,87.5 1027.0,87.5 1028.0,87.5 1029.0,87.5 1030.0,87.5" fill="none" stroke="var(--t2)" stroke-width="1.5"/></svg></div></div><div class="axis"><span style="left:44px">0.0 s</span><span style="left:373px">3.3 s</span><span style="left:701px">6.7 s</span><span style="left:1030px">10.0 s</span></div><div class="databar" style="border-top:none"><span class="dbsession mono">10 s</span><span class="dbstats">校准会话 · 采样 1 kHz · 缺口 0 · 来源 Virtual Motor · 仿真</span><span class="spacer"></span><span class="dbstats mono">CAL-2 电角度扫描 0 → 4 电转 → 0 · 0.5 电转/s</span></div></div></section></div>
+  <section class="mod" aria-label="阶段时间线">
+    <div class="mod-h">阶段时间线<span class="fsub">CALIBRATE_READ 驱动 · 掩码 3 全部</span>
+      <span class="statechip v-run"><span class="led" style="background:var(--warn)"></span><span>校准中 · 60%</span></span>
+      <span class="statechip ok v-done"><span class="led ok"></span><span>已完成 · 未保存</span></span>
+    </div>
+    <div class="mod-b" style="display:block;padding:6px 14px 10px">
+      <div class="v-idle">
+<div class="strow wait"><span class="st-n">CAL-1</span><span class="st-name">ADC 零点</span><span class="pb pb-safe">不驱动</span><span class="st-stat">等待发起</span><span class="st-t mono">—</span></div>
+<div class="strow wait"><span class="st-n">CAL-2</span><span class="st-name">转子映射</span><span class="pb pb-rot">转子会转动</span><span class="st-stat">等待发起 · 写入换相组 16/17/42</span><span class="st-t mono">—</span></div>
+<div class="strow wait"><span class="st-n">CAL-3</span><span class="st-name">R / Ld / Lq</span><span class="pb pb-jit">轴微抖</span><span class="st-stat">写入 ID 80–82</span><span class="st-t mono">—</span></div>
+<div class="strow wait"><span class="st-n">CAL-4</span><span class="st-name">磁链 / Kt</span><span class="pb pb-pwr">通电</span><span class="st-stat">写入 ID 83</span><span class="st-t mono">—</span></div>
+<div class="strow wait"><span class="st-n">CAL-5</span><span class="st-name">电流环 PI 设计</span><span class="pb pb-safe">不驱动</span><span class="st-stat">按 ID 104 带宽 → ID 64–67</span><span class="st-t mono">—</span></div>
+</div>
+      <div class="v-run">
+<div class="strow done"><span class="st-n">CAL-1</span><span class="st-name">ADC 零点</span><span class="pb pb-safe">不驱动</span><span class="st-stat">✓ 0.8 counts rms（门限 4）</span><span class="st-t mono">0.8 s</span></div>
+<div class="strow run"><span class="st-n">CAL-2</span><span class="st-name">转子映射</span><span class="pb pb-rot">转子会转动</span><span class="st-stat">电角度扫描 · 两阶段提交 · 写入换相组 16/17/42</span><span class="st-bar"><span class="st-fill" style="width:60%"></span></span><span class="st-pct mono">60%</span></div>
+<div class="strow wait"><span class="st-n">CAL-3</span><span class="st-name">R / Ld / Lq</span><span class="pb pb-jit">轴微抖</span><span class="st-stat">写入 ID 80–82</span><span class="st-t mono">—</span></div>
+<div class="strow wait"><span class="st-n">CAL-4</span><span class="st-name">磁链 / Kt</span><span class="pb pb-pwr">通电</span><span class="st-stat">写入 ID 83</span><span class="st-t mono">—</span></div>
+<div class="strow wait"><span class="st-n">CAL-5</span><span class="st-name">电流环 PI 设计</span><span class="pb pb-safe">不驱动</span><span class="st-stat">按 ID 104 带宽 → ID 64–67</span><span class="st-t mono">—</span></div>
+</div>
+      <div class="v-done">
+<div class="strow done"><span class="st-n">CAL-1</span><span class="st-name">ADC 零点</span><span class="st-stat">✓ 0.8 counts rms</span><span class="st-t mono">0.8 s</span></div>
+<div class="strow done"><span class="st-n">CAL-2</span><span class="st-name">转子映射</span><span class="st-stat">✓ 极对数 7 · 方向 +1 · 电角偏移 1.2345 rad · LUT 128 点</span><span class="st-t mono">8.4 s</span></div>
+<div class="strow done"><span class="st-n">CAL-3</span><span class="st-name">R / Ld / Lq</span><span class="st-stat">✓ Rs 3.500 Ω · Ld 2.000 mH · Lq 2.000 mH</span><span class="st-t mono">2.1 s</span></div>
+<div class="strow done"><span class="st-n">CAL-4</span><span class="st-name">磁链 / Kt</span><span class="st-stat">✓ Ψ 0.0058 Wb · Kt 0.0609 N·m/A</span><span class="st-t mono">2.4 s</span></div>
+<div class="strow done"><span class="st-n">CAL-5</span><span class="st-name">电流环 PI 设计</span><span class="st-stat">✓ 按 150 Hz → current-kp-q 1.88 · current-ki-q 3297</span><span class="st-t mono">0.1 s</span></div>
+</div>
+    </div>
+  </section>
+</section>
+
+</div>
+
+<footer class="status">
+  <span class="sit ok"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-link"/></svg><span data-i="linkOpen">传输 Open</span></span>
+  <span class="sit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-check"/></svg><span data-i="devIdent">设备已识别</span></span>
+  <span class="sit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-layer"/></svg><span data-i="generation">连接世代 #2</span></span>
+  <span class="sit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-clock"/></svg><span data-i="fresh">数据 0.3 s 前</span></span>
+  <span class="sit" id="recStatSit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-rec"/></svg><span data-i="recIdle">记录 空闲</span></span>
+  <span class="spacer"></span>
+  <span class="sit"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-pulse"/></svg><span class="mono" data-i="sampling">采样 1 kHz · 轮询 · Virtual Motor · UART V1 协议</span></span>
+</footer>
+
+<script>
+let lang='zh';
+const I18N={
+ zh:{tabDevice:'设备',tabScope:'工作台',tabCal:'校准',
+   sim:'仿真',more:'更多',appearance:'外观',language:'语言',prefs:'偏好设置…',
+   wheelHint:'校准波形 = 过程的仪器化呈现 · 阶段时间线与设备面板同源',
+   motorMode:'电机模式',mVelocity:'速度',mPosition:'位置',
+   cpMIT:'控制参数（MIT）',cpVel:'控制参数（速度）',cpPos:'控制参数（位置）',
+   motorStatus:'电机状态',enable:'使能',disable:'失能',stEnabled:'电机已使能',stDisabled:'未使能',
+   motorTemp:'电机温度',driverTemp:'驱动温度',busVoltage:'母线电压',
+   saveZero:'保存零点',clearFault:'清除故障',cmdOut:'命令下发',sendMIT:'单发 MIT 帧',
+   continuous:'连续',leaseNote:'租约 2500 μs · 未接通路',rbLabel:'回读',
+   live:'实时',record:'记录',stopRec:'停止记录',resetView:'复位视图',autoRange:'自动范围',fullscreen:'全屏',
+   trPos:'位置',trVel:'速度',target:'目标',feedback:'反馈',measured:'实测',
+   buffer:'缓冲 100,000 /ch',seq:'序列 60,000',lost:'丢包 0',
+   gapTip:'数据缺口（无样本，折线在此断开）',cursorDragTip:'拖动光标',
+   linkOpen:'传输 Open',devIdent:'设备已识别',generation:'连接世代 #2',fresh:'数据 0.3 s 前',
+   recIdle:'记录 空闲',recOn:'记录中',sampling:'采样 1 kHz · 轮询 · Virtual Motor · UART V1 协议'},
+ en:{tabDevice:'Device',tabScope:'Workbench',tabCal:'Calibration',
+   sim:'Sim',more:'More',appearance:'Appearance',language:'Language',prefs:'Preferences…',
+   wheelHint:'Calibration waves = instrumented process · timeline shares facts with device panel',
+   motorMode:'Motor Mode',mVelocity:'Velocity',mPosition:'Position',
+   cpMIT:'Control Params (MIT)',cpVel:'Control Params (Velocity)',cpPos:'Control Params (Position)',
+   motorStatus:'Motor Status',enable:'Enable',disable:'Disable',stEnabled:'Motor enabled',stDisabled:'Not enabled',
+   motorTemp:'Motor temp',driverTemp:'Driver temp',busVoltage:'Bus voltage',
+   saveZero:'Save zero',clearFault:'Clear fault',cmdOut:'Command Output',sendMIT:'Send MIT frame',
+   continuous:'Continuous',leaseNote:'Lease 2500 μs · not connected',rbLabel:'Readback',
+   live:'Live',record:'Record',stopRec:'Stop rec',resetView:'Reset view',autoRange:'Auto range',fullscreen:'Fullscreen',
+   trPos:'Position',trVel:'Velocity',target:'Target',feedback:'Feedback',measured:'Measured',
+   buffer:'Buffer 100,000 /ch',seq:'Seq 60,000',lost:'Lost 0',
+   gapTip:'Data gap (no samples, line broken here)',cursorDragTip:'Drag cursor',
+   linkOpen:'Link Open',devIdent:'Device identified',generation:'Generation #2',fresh:'Data 0.3 s ago',
+   recIdle:'Recording idle',recOn:'Recording',sampling:'Sampling 1 kHz · Polling · Virtual Motor · UART V1 protocol'}
+};
+function t(k){return (I18N[lang][k] ?? I18N.zh[k] ?? k);}
+function applyLang(){
+  document.documentElement.lang = lang==='zh'?'zh-CN':'en';
+  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i);});
+}
+
+document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>{
+  lang=b.dataset.lang;
+  document.querySelectorAll('#langSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  applyLang();});
+
+/* ── 更多菜单 ── */
+const moreBtn=document.getElementById('moreBtn'), moreMenu=document.getElementById('moreMenu');
+function setMenu(open){
+  moreMenu.classList.toggle('open',open);
+  moreBtn.setAttribute('aria-expanded',open);}
+moreBtn.onclick=e=>{e.stopPropagation();setMenu(!moreMenu.classList.contains('open'));};
+document.addEventListener('click',e=>{if(!moreMenu.contains(e.target)&&!moreBtn.contains(e.target))setMenu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
+
+/* ── 外观三态：跟随系统/浅/深 ── */
+let themeMode='system';
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const eff = themeMode==='system' ? (mq.matches?'dark':'light') : themeMode;
+  document.documentElement.dataset.theme=eff;
+  document.querySelectorAll('#themeTri button').forEach(b=>
+    b.setAttribute('aria-pressed',b.dataset.mode===themeMode));
+}
+document.querySelectorAll('#themeTri button').forEach(b=>b.onclick=()=>{
+  themeMode=b.dataset.mode; applyTheme();});
+mq.addEventListener('change',()=>{if(themeMode==='system')applyTheme();});
+
+/* ═══ 启动 ═══ */
+applyTheme();
+applyLang();
+const V0=document.body.dataset.variant||'idle';
+document.body.dataset.variant=V0;
+document.querySelectorAll('.vseg button').forEach(b=>b.onclick=()=>{
+  document.body.dataset.variant=b.dataset.v;
+  document.querySelectorAll('.vseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+});
+document.querySelectorAll('.vseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===V0));
+</script>
+</body>
+</html>
