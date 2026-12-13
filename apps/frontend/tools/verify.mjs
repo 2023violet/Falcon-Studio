@@ -988,6 +988,76 @@ async function main() {
     })()`);
     assert('参数组树方向键 roving：ArrowDown 选中下一组并聚焦（唯一 tabindex=0）', treeKeys.after === (treeKeys.before + 1) % treeKeys.count && treeKeys.focused === true && treeKeys.tabindexOk === true, JSON.stringify(treeKeys));
 
+    // 草稿安全与可见性：未提交计数可见；收起/展开、切语言、开设备面板后草稿不丢、不误提交；放弃后计数消失
+    const draftSafety = await evaluate(`(async () => {
+      const panel = document.querySelector('#viewHost .parampanel');
+      if (!panel) return { ok: false, reason: 'no panel' };
+      if (panel.hidden) {
+        panel.querySelector('[data-pmode="fixed"]').click();
+        await new Promise((resolve) => setTimeout(resolve, 160));
+      }
+      // 组树键盘测试可能停在无已核对行的组；回到「全部」保证有行可编辑
+      panel.querySelector('button[data-group="all"]')?.click();
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const row = panel.querySelector('.pp-row[data-id]');
+      if (!row) return { ok: false, reason: 'no row' };
+      const id = row.dataset.id;
+      row.click();
+      await new Promise((resolve) => setTimeout(resolve, 90));
+      const input = panel.querySelector('input[data-draft-id="' + id + '"]');
+      if (!input) return { ok: false, reason: 'no draft input' };
+      input.value = '321.9';
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      const draftValue = panel.querySelector('input[data-draft-id="' + id + '"]')?.value ?? null;
+      const chip = panel.querySelector('[data-role="draftChip"]');
+      const chipVisible = Boolean(chip) && chip.hidden === false;
+      const chipText = chip ? chip.textContent : '';
+      const pendingBefore = panel.querySelectorAll('.pp-st.brand').length;
+      // 收起 → 展开
+      panel.querySelector('[data-pmode="collapsed"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      panel.querySelector('[data-pmode="fixed"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      let afterToggle = null;
+      for (let attempt = 0; attempt < 2 && afterToggle === null; attempt += 1) {
+        panel.querySelector('.pp-row[data-id="' + id + '"]')?.click();
+        await new Promise((resolve) => setTimeout(resolve, 110));
+        afterToggle = panel.querySelector('input[data-draft-id="' + id + '"]')?.value ?? null;
+      }
+      // 切语言（en → zh）
+      window.__falcon.i18n.setLang('en');
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      const chipEn = panel.querySelector('[data-role="draftChip"]')?.textContent ?? '';
+      window.__falcon.i18n.setLang('zh');
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      // 打开/关闭设备面板
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      window.__falcon.closeDevicePanel();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      let afterDevice = null;
+      for (let attempt = 0; attempt < 2 && afterDevice === null; attempt += 1) {
+        panel.querySelector('.pp-row[data-id="' + id + '"]')?.click();
+        await new Promise((resolve) => setTimeout(resolve, 110));
+        afterDevice = panel.querySelector('input[data-draft-id="' + id + '"]')?.value ?? null;
+      }
+      const pendingAfter = panel.querySelectorAll('.pp-st.brand').length;
+      return { ok: true, chipVisible, chipText, draftValue, afterToggle, chipEn, afterDevice, pendingBefore, pendingAfter };
+    })()`);
+    assert('草稿可见性：未提交草稿计数在面板头可见', draftSafety.ok === true && draftSafety.chipVisible === true && /未提交\s*\d+/.test(draftSafety.chipText), JSON.stringify(draftSafety));
+    assert('草稿安全：收起/展开、切语言、开设备面板后不丢不误提交', draftSafety.draftValue !== null && draftSafety.afterToggle === draftSafety.draftValue && draftSafety.afterDevice === draftSafety.draftValue && /unsaved/.test(draftSafety.chipEn) && draftSafety.pendingAfter === draftSafety.pendingBefore, JSON.stringify(draftSafety));
+    // 证据截图：面板头「未提交 N」计数可见（此时草稿仍在），随后放弃草稿验证计数消失
+    await capture(cdp, 'workbench-draft-chip-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    const draftDiscard = await evaluate(`(async () => {
+      const panel = document.querySelector('#viewHost .parampanel');
+      panel.querySelector('[data-role="discardDrafts"]')?.click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      const chip = panel.querySelector('[data-role="draftChip"]');
+      return { hidden: Boolean(chip) && chip.hidden === true, text: chip ? chip.textContent : '' };
+    })()`);
+    assert('草稿放弃后：面板头计数消失、按钮回到无草稿态', draftDiscard.hidden === true && draftDiscard.text === '', JSON.stringify(draftDiscard));
+
     // ── 校准页签：未验收布局不实现，给出原因 ─────────────────────────────
     const calibration = await evaluate(`(() => {
       window.__falcon.switchView('calibration');

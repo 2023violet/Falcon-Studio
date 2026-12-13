@@ -72,6 +72,8 @@ const dict = {
     ppReadbackMockTitle: 'Mock：本地模拟读回，不读取设备',
     ppDiscardDrafts: '放弃草稿',
     ppNoDrafts: '无草稿',
+    ppDraftChip: '未提交 {n}',
+    ppDraftChipTitle: '草稿只保存在本地内存；未提交前不会写入设备（Mock 切片也不接触设备）',
     ppSaveDevice: '保存设备',
     ppSaveDisabledTitle: '已使能 / 门禁未知：保存禁用（需 DISABLED + INHIBIT 确认）',
     ppDraftLabel: '草稿',
@@ -154,6 +156,8 @@ const dict = {
     ppReadbackMockTitle: 'Mock: simulated readback, the device is not read',
     ppDiscardDrafts: 'Discard drafts',
     ppNoDrafts: 'No drafts',
+    ppDraftChip: '{n} unsaved',
+    ppDraftChipTitle: 'Drafts live in local memory only; nothing is written to the device until submitted (this Mock slice never touches hardware)',
     ppSaveDevice: 'Save to device',
     ppSaveDisabledTitle: 'Enabled / gate unknown: save disabled (requires DISABLED + INHIBIT confirmation)',
     ppDraftLabel: 'Draft',
@@ -214,6 +218,7 @@ export function createParamsPanel(ctx) {
   root.innerHTML = `
     <div class="pp-h">
       <span data-i="ppTitle"></span>
+      <span class="pp-draftchip" data-role="draftChip" data-i-title="ppDraftChipTitle" hidden></span>
       <div class="seg pp-states" role="group" data-role="modeSeg" data-i-aria="ppModeAria">
         <button data-pmode="fixed" aria-pressed="true" data-i="ppModeFixed" data-i-title="ppModeFixedTitle"></button>
         <button data-pmode="float" aria-pressed="false" disabled data-i="ppModeFloat" data-i-title="ppFloatReason" aria-describedby="pp-float-reason"></button>
@@ -252,6 +257,7 @@ export function createParamsPanel(ctx) {
     gateChip: el('gateChip'),
     gateText: el('gateText'),
     discardDrafts: el('discardDrafts'),
+    draftChip: el('draftChip'),
     saveDevice: el('saveDevice'),
     schemaMeta: el('schemaMeta'),
     revisionMeta: el('revisionMeta'),
@@ -444,6 +450,11 @@ export function createParamsPanel(ctx) {
 
   // ── 页脚 / 门禁 ──────────────────────────────────────────────────────────
   function renderFooter() {
+    if (els.draftChip) {
+      const draftCount = drafts.size;
+      els.draftChip.hidden = draftCount === 0;
+      els.draftChip.textContent = draftCount > 0 ? i18n.tf('ppDraftChip', { n: draftCount }) : '';
+    }
     const gateKey = gateState === 'locked' ? 'ppGateLocked' : gateState === 'open' ? 'ppGateOpen' : 'ppGateUnknown';
     els.gateText.dataset.i = gateKey;
     els.gateText.textContent = i18n.t(gateKey);

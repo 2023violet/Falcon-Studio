@@ -231,3 +231,15 @@ body.recording .rec-dot{display:block}
 .pp-gate{display:inline-flex;align-items:center;gap:5px;color:var(--warn);font-weight:600;font-size:11px}
 .pp-gate i{width:7px;height:7px;border-radius:50%;background:var(--warn)}
 .pp-meta{display:flex;justify-content:space-between;color:var(--text2);font-family:ui-monospace,Consolas,monospace;font-size:10px}
+
+/* 未提交草稿计数（本地内存态；不进入设备事实） */
+.pp-draftchip {
+  flex: none;
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  border: 1px solid var(--warn-border, var(--warn));
+  color: var(--warn);
+  background: var(--warn-bg, transparent);
+  font-variant-numeric: tabular-nums;
+}
