@@ -30,6 +30,7 @@ import {
   toNewestFirst,
   buildEventRow,
   buildRecordRow,
+  filterEvents,
 } from '../src/views/bottom-panel.js';
 
 const SOURCE = readFileSync(new URL('../src/views/bottom-panel.js', import.meta.url), 'utf8');
@@ -218,6 +219,31 @@ test('params 格式化：缺口秒/时长一位小数、世代整数、模式与
   assert.equal(formatParamValue('id', 'mock-rec-1'), 'mock-rec-1');
   assert.equal(formatParamValue('from', null), '—');
   assert.equal(formatParamValue('to', Number.NaN), '—');
+});
+
+test('filterEvents：级别筛选 + 文本搜索（含翻译文案与协议代码）', () => {
+  const list = [
+    { seq: 1, kind: 'system', severity: 'info', key: 'evSessionReady', mockTimeS: 0, generation: 2 },
+    { seq: 2, kind: 'data', severity: 'warn', key: 'evGapKnown', params: { from: 0.9, to: 0.95 }, mockTimeS: 0.9, generation: 2 },
+    { seq: 3, kind: 'command', severity: 'error', key: 'evStopRejected', params: { code: 'NO_TRANSPORT' }, code: 'NO_TRANSPORT', mockTimeS: 1.2, generation: 2 },
+  ];
+  assert.equal(filterEvents(list, { severity: 'all' }).length, 3);
+  assert.equal(filterEvents(list, { severity: 'warn' }).length, 1);
+  assert.equal(filterEvents(list, { severity: 'error' })[0].key, 'evStopRejected');
+  assert.equal(filterEvents(list, { query: 'stop' }, (record) => (record.key === 'evStopRejected' ? 'STOP 未生效' : '')).length, 1);
+  assert.equal(filterEvents(list, { query: 'NO_TRANSPORT' }).length, 1);
+  assert.equal(filterEvents(list, { query: '缺口' }, (record) => (record.key === 'evGapKnown' ? '已知数据缺口' : '')).length, 1);
+  assert.equal(filterEvents(list, { severity: 'warn', query: 'stop' }).length, 0);
+  assert.equal(filterEvents(list, { query: 'zzz' }).length, 0);
+  assert.equal(filterEvents(null, {}).length, 0);
+  assert.equal(filterEvents(list, { severity: 'bogus' }).length, 3, '未知级别按 all 处理');
+});
+
+test('i18n：新增筛选/搜索词条 zh/en 齐全', () => {
+  for (const key of ['bpFilterLabel', 'bpFilterAll', 'bpFilterInfo', 'bpFilterWarn', 'bpFilterError', 'bpSearchAria', 'bpSearchPlaceholder', 'bpEmptyEventsFiltered']) {
+    assert.ok(I18N.zh[key], `zh 缺 ${key}`);
+    assert.ok(I18N.en[key], `en 缺 ${key}`);
+  }
 });
 
 test('模板拆分/插值：文本与参数分段、缺参数保留占位符（不静默吞掉）', () => {

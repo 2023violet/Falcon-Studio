@@ -415,6 +415,51 @@ async function main() {
     assert('事件面板可打开且列出事件（可点事件跳转并暂停跟随）', bottomEvents.open === true && bottomEvents.visible === true && bottomEvents.rows >= 2 && bottomEvents.expanded === 'true' && bottomEvents.pausedAfterSeek === true, JSON.stringify(bottomEvents));
     assert('事件面板 Esc 关闭、aria-expanded 复位、焦点回触发按钮', bottomEvents.closed === true && bottomEvents.expandedAfter === 'false' && bottomEvents.focusBack === true, JSON.stringify(bottomEvents));
 
+    // 事件筛选：级别 chips + 文本搜索（不改变数据源，只影响渲染）
+    const eventFilter = await evaluate(`(async () => {
+      document.querySelector('#statusBar [data-panel="events"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const root = document.getElementById('bottomPanel');
+      const rowCount = () => root.querySelectorAll('tbody tr[data-severity]').length;
+      const before = rowCount();
+      const chips = root.querySelectorAll('.bp-chip[data-severity]').length;
+      root.querySelector('.bp-chip[data-severity="warn"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const warnRows = [...root.querySelectorAll('tbody tr[data-severity]')];
+      const warn = { rows: warnRows.length, allWarn: warnRows.every((row) => row.dataset.severity === 'warn'), pressed: root.querySelector('.bp-chip[data-severity="warn"]').getAttribute('aria-pressed'), count: root.querySelector('[data-ref="count"]').textContent };
+      const search = root.querySelector('[data-ref="eventSearch"]');
+      // 搜索独立于级别：先回到「全部」再搜索
+      root.querySelector('.bp-chip[data-severity="all"]').click();
+      search.value = 'stop';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const stopRows = [...root.querySelectorAll('tbody tr[data-severity]')];
+      const stop = { rows: stopRows.length, allContainStop: stopRows.every((row) => /STOP/i.test(row.textContent)) };
+      search.value = 'zzzz';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const emptyFiltered = { rows: rowCount(), visible: root.querySelector('[data-ref="eventEmptyFiltered"]').hidden === false };
+      search.value = '';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const restored = rowCount();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      return { before, chips, warn, stop, emptyFiltered, restored };
+    })()`);
+    assert('事件筛选：级别 chips 生效且计数同步', eventFilter.chips === 4 && eventFilter.warn.rows > 0 && eventFilter.warn.rows < eventFilter.before && eventFilter.warn.allWarn === true && eventFilter.warn.pressed === 'true' && /共/.test(eventFilter.warn.count), JSON.stringify(eventFilter));
+    assert('事件搜索：文本过滤（含协议代码文案）且清空后恢复', eventFilter.stop.rows > 0 && eventFilter.stop.allContainStop === true && eventFilter.emptyFiltered.rows === 0 && eventFilter.emptyFiltered.visible === true && eventFilter.restored >= eventFilter.before, JSON.stringify(eventFilter));
+    await evaluate(`(async () => {
+      document.querySelector('#statusBar [data-panel="events"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      document.querySelector('#bottomPanel .bp-chip[data-severity="warn"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      return true;
+    })()`);
+    await capture(cdp, 'bottom-panel-filtered-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    await evaluate(`window.__falcon.closeBottomPanel()`);
+    await sleep(140);
+
     const bottomRecords = await evaluate(`(async () => {
       window.__falcon.session.commands.setRecording(true);
       const trigger = document.querySelector('#statusBar [data-panel="records"]');

@@ -89,6 +89,14 @@ const I18N = {
 
     // ── 事件页 ──────────────────────────────────────────────────────────
     bpEventsHint: '时间列为 Mock 回放时间；点击带时间的行跳到波形对应时刻（面板保持打开）。',
+    bpFilterLabel: '筛选',
+    bpFilterAll: '全部',
+    bpFilterInfo: '信息',
+    bpFilterWarn: '警告',
+    bpFilterError: '错误',
+    bpSearchAria: '搜索事件（类别 / 级别 / 文案 / 代码）',
+    bpSearchPlaceholder: '搜索事件…',
+    bpEmptyEventsFiltered: '无匹配事件（调整筛选或清空搜索）',
     bpEmptyEvents: '本会话尚无事件',
     bpColTime: '时间',
     bpColTimeTitle: 'Mock 回放时间；title 显示实际时钟（wall clock）',
@@ -173,6 +181,14 @@ const I18N = {
     // ── events page ─────────────────────────────────────────────────────
     bpEventsHint:
       'The time column is Mock replay time; click a row with a time to seek the scope to that moment (the panel stays open).',
+    bpFilterLabel: 'Filter',
+    bpFilterAll: 'All',
+    bpFilterInfo: 'Info',
+    bpFilterWarn: 'Warn',
+    bpFilterError: 'Error',
+    bpSearchAria: 'Search events (category / level / text / code)',
+    bpSearchPlaceholder: 'Search events…',
+    bpEmptyEventsFiltered: 'No matching events (adjust the filter or clear the search)',
     bpEmptyEvents: 'No events in this session yet',
     bpColTime: 'Time',
     bpColTimeTitle: 'Mock replay time; the title shows the wall clock',
@@ -385,6 +401,36 @@ export function buildRecordRow(record) {
   };
 }
 
+/**
+ * 事件筛选（级别 + 文本搜索）：纯函数，便于单元测试。
+ * @param {Array} list 事件记录（旧→新）
+ * @param {{severity?:'all'|'info'|'warn'|'error', query?:string}} options
+ * @param {(record:object)=>string} [textOf] 由视图提供的可搜索文案（已翻译），可选
+ */
+export function filterEvents(list, { severity = 'all', query = '' } = {}, textOf = null) {
+  const source = Array.isArray(list) ? list : [];
+  const wanted = severity === 'info' || severity === 'warn' || severity === 'error' ? severity : 'all';
+  const needle = String(query == null ? '' : query).trim().toLowerCase();
+  return source.filter((record) => {
+    if (!record || typeof record !== 'object') return false;
+    if (wanted !== 'all' && record.severity !== wanted) return false;
+    if (!needle) return true;
+    const params = record.params && typeof record.params === 'object' ? Object.values(record.params) : [];
+    // 只匹配"用户能看到/能解释"的字段：翻译文案、协议码、参数值、世代/序号；
+    // 不匹配内部 key/kind（如 evRecordingStopped 的 key 含 "stop"，会被误当成 STOP 事件）。
+    const haystack = [
+      record.code || '',
+      record.seq,
+      record.generation,
+      ...params,
+      textOf ? textOf(record) : '',
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(needle);
+  });
+}
+
 /* ─────────────────────────── 视图 ─────────────────────────── */
 
 let panelSeq = 0;
@@ -413,6 +459,9 @@ export function createBottomPanel(ctx) {
   let cachedEvents = [];
   let cachedRecords = [];
   let lastEventSeqs = [];
+  let eventSeverity = 'all';
+  let eventQuery = '';
+  let visibleEvents = [];
   let lastRecordSignature = null;
   let recordingTimer = null;
   const recordRowRefs = new Map();
@@ -475,6 +524,15 @@ export function createBottomPanel(ctx) {
     `<section class="bp-page" role="tabpanel" id="${uid}-page-events" data-page="events" ` +
     `aria-labelledby="${uid}-tab-events" data-ref="eventsPage">` +
     `<p class="bp-hint" data-i="bpEventsHint"></p>` +
+    `<div class="bp-filter" data-ref="eventFilter">` +
+    `<span class="bp-filter-lbl" data-i="bpFilterLabel"></span>` +
+    `<button type="button" class="bp-chip" data-severity="all" aria-pressed="true" data-i="bpFilterAll"></button>` +
+    `<button type="button" class="bp-chip" data-severity="info" aria-pressed="false" data-i="bpFilterInfo"></button>` +
+    `<button type="button" class="bp-chip" data-severity="warn" aria-pressed="false" data-i="bpFilterWarn"></button>` +
+    `<button type="button" class="bp-chip" data-severity="error" aria-pressed="false" data-i="bpFilterError"></button>` +
+    `<span class="bp-spacer"></span>` +
+    `<input type="search" class="bp-search" data-ref="eventSearch" data-i-aria="bpSearchAria" data-i-placeholder="bpSearchPlaceholder">` +
+    `</div>` +
     `<div class="bp-scroll" data-ref="eventScroll">` +
     `<table class="bp-table bp-events-table">` +
     `<colgroup><col class="bp-col-time"><col class="bp-col-kind"><col class="bp-col-sev"><col><col class="bp-col-gen"></colgroup>` +
@@ -488,6 +546,7 @@ export function createBottomPanel(ctx) {
     `<tbody data-ref="eventBody"></tbody>` +
     `</table>` +
     `<p class="bp-empty" data-ref="eventEmpty" data-i="bpEmptyEvents" hidden></p>` +
+    `<p class="bp-empty" data-ref="eventEmptyFiltered" data-i="bpEmptyEventsFiltered" hidden></p>` +
     `</div>` +
     `</section>` +
     /* 记录页：名称 · 开始 · 时长 · 样本 · 缺口 · 状态 · 文件（每行下挂禁用动作 + 可见原因） */
@@ -593,6 +652,9 @@ export function createBottomPanel(ctx) {
     root.querySelectorAll('[data-i-aria]').forEach((node) => {
       node.setAttribute('aria-label', tr(node.dataset.iAria));
     });
+    root.querySelectorAll('[data-i-placeholder]').forEach((node) => {
+      node.setAttribute('placeholder', tr(node.dataset.iPlaceholder));
+    });
     updateDockButton();
   };
 
@@ -624,6 +686,7 @@ export function createBottomPanel(ctx) {
 
     const row = document.createElement('tr');
     row.className = 'bp-erow';
+    if (model.severity) row.dataset.severity = String(model.severity);
     if (model.seq !== undefined) row.dataset.seq = String(model.seq);
 
     // 时间：Mock 回放秒；有 mockTimeS 才是可跳转按钮，title = wallIso（实际时钟）
@@ -750,10 +813,16 @@ export function createBottomPanel(ctx) {
 
   /* ── 渲染：事件（新→旧；新事件前置插入并保持阅读锚点） ── */
   const renderEvents = (force) => {
-    const list = readEvents();
-    cachedEvents = list;
+    const all = readEvents();
+    cachedEvents = all;
+    const filtering = eventSeverity !== 'all' || eventQuery.trim() !== '';
+    const list = filterEvents(all, { severity: eventSeverity, query: eventQuery }, (record) =>
+      tr(record.key, record.params),
+    );
+    visibleEvents = list;
     const seqs = list.map((record) => record.seq);
     const grew =
+      !filtering &&
       !force &&
       lastEventSeqs.length > 0 &&
       seqs.length > lastEventSeqs.length &&
@@ -784,7 +853,8 @@ export function createBottomPanel(ctx) {
       refs.eventBody.replaceChildren(fragment);
     }
     lastEventSeqs = seqs;
-    refs.eventEmpty.hidden = list.length > 0;
+    refs.eventEmpty.hidden = all.length > 0;
+    if (refs.eventEmptyFiltered) refs.eventEmptyFiltered.hidden = !(all.length > 0 && list.length === 0);
     updateCount();
   };
 
@@ -840,7 +910,7 @@ export function createBottomPanel(ctx) {
 
   const updateCount = () => {
     if (!refs.count) return;
-    const total = activeTab === 'records' ? cachedRecords.length : cachedEvents.length;
+    const total = activeTab === 'records' ? cachedRecords.length : visibleEvents.length;
     refs.count.textContent = tr('bpCount', { n: String(total) });
   };
 
@@ -1011,6 +1081,24 @@ export function createBottomPanel(ctx) {
   /* ── 接线 ── */
   root.addEventListener('click', onRootClick);
   tablist.addEventListener('keydown', onTablistKeydown);
+
+  /* ── 事件筛选：级别 chips + 文本搜索（筛选只影响渲染，不改变数据源） ── */
+  const onFilterClick = (event) => {
+    const chip = event.target.closest('[data-severity]');
+    if (!chip || !root.contains(chip)) return;
+    eventSeverity = chip.dataset.severity;
+    root.querySelectorAll('[data-severity]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button === chip));
+    });
+    if (opened) renderEvents(true);
+  };
+  const onSearchInput = (event) => {
+    if (!refs.eventSearch || event.target !== refs.eventSearch) return;
+    eventQuery = event.target.value || '';
+    if (opened) renderEvents(true);
+  };
+  root.addEventListener('click', onFilterClick);
+  if (refs.eventSearch) refs.eventSearch.addEventListener('input', onSearchInput);
   ensureSubscriptions();
   if (i18n && typeof i18n.onChange === 'function') {
     unsubs.push(
@@ -1037,6 +1125,8 @@ export function createBottomPanel(ctx) {
     window.removeEventListener('resize', onWindowResize);
     document.removeEventListener('keydown', onDocKeydown, true);
     root.removeEventListener('click', onRootClick);
+    root.removeEventListener('click', onFilterClick);
+    if (refs.eventSearch) refs.eventSearch.removeEventListener('input', onSearchInput);
     tablist.removeEventListener('keydown', onTablistKeydown);
     unsubs.forEach((off) => {
       if (typeof off !== 'function') return;

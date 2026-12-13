@@ -230,3 +230,13 @@ createPrefs(storage) -> { get(key, fallback), set(key, value): boolean, clear(),
 - 响应式优先级：`innerWidth < 1366` 时参数面板一律收起（波形优先），该形态不持久化；`bottomTab` 只在面板已打开时持久化（初始化默认 events 不得覆盖用户选择）。
 - 设备面板/底部面板打开时按偏好恢复（设备压挤需宽 ≥1440、底部压挤需高 ≥720，否则回退覆盖）。
 
+### 7.9 第六轮补充：事件筛选/搜索（2026-12-13）
+
+```js
+export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:string}, textOf?) -> EventRecord[]
+```
+
+- 纯函数，视图把 `textOf(record)` 传入（已翻译文案）；匹配字段 = 翻译文案 + `code` + `params` 值 + `seq` + `generation`，**不含内部 key/kind/severity**（避免 `evRecordingStopped` 被 "stop" 误命中）。
+- 筛选只影响渲染：数据源（`session.events.list()`）不变，计数显示筛选后条数；无匹配时显示独立空态 `bpEmptyEventsFiltered`，与"本会话尚无事件"区分。
+- 筛选激活时禁用增量插入路径（强制全量重渲染），避免与过滤后的 seq 序列不一致；筛选状态为会话内状态，不持久化。
+

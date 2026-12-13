@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:18:00.983Z",
+  "generatedAt": "2026-12-13T14:34:43.073Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -157,6 +157,16 @@
       "name": "事件面板 Esc 关闭、aria-expanded 复位、焦点回触发按钮",
       "ok": true,
       "detail": "{\"open\":true,\"visible\":true,\"rows\":28,\"expanded\":\"true\",\"pausedAfterSeek\":true,\"closed\":true,\"expandedAfter\":\"false\",\"focusBack\":true,\"rootId\":\"bottomPanel\"}"
+    },
+    {
+      "name": "事件筛选：级别 chips 生效且计数同步",
+      "ok": true,
+      "detail": "{\"before\":10,\"chips\":4,\"warn\":{\"rows\":4,\"allWarn\":true,\"pressed\":\"true\",\"count\":\"共 4 条\"},\"stop\":{\"rows\":1,\"allContainStop\":true},\"emptyFiltered\":{\"rows\":0,\"visible\":true},\"restored\":15}"
+    },
+    {
+      "name": "事件搜索：文本过滤（含协议代码文案）且清空后恢复",
+      "ok": true,
+      "detail": "{\"before\":10,\"chips\":4,\"warn\":{\"rows\":4,\"allWarn\":true,\"pressed\":\"true\",\"count\":\"共 4 条\"},\"stop\":{\"rows\":1,\"allContainStop\":true},\"emptyFiltered\":{\"rows\":0,\"visible\":true},\"restored\":15}"
     },
     {
       "name": "记录面板列出 Mock 记录且如实标注未写盘、文件动作禁用有可见原因",
@@ -318,6 +328,7 @@
   "screenshots": [
     "device-panel-light-1440x900.png",
     "device-panel-light-1280x800.png",
+    "bottom-panel-filtered-light-1440x900.png",
     "bottom-panel-events-light-1440x900.png",
     "bottom-panel-events-dark-1440x900.png",
     "bottom-panel-events-light-1280x800.png",
@@ -328,8 +339,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 62,
-    "passed": 62,
+    "total": 64,
+    "passed": 64,
     "failed": 0
   }
 }
