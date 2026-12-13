@@ -416,6 +416,12 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
   - 有效输入或放弃草稿后清除提示；不改变写入门禁与草稿只存本地内存的语义。
 - 回归：headless 选一个同时有 min/max 的参数行，验证越界被夹取且提示可见、非法输入被忽略且提示可见、清理后草稿 chip 不残留。
 
+### 7.34 第三十二轮补充：Windows 高对比度（forced-colors）（2026-12-13）
+
+- `@media (forced-colors: active)`：系统压平颜色时，圆点/色块（设备状态点、记录点、参数状态点、图例色块、记录状态点）补 `1px solid CanvasText` 边框；选中态（`aria-pressed=true`）补 `2px solid Highlight` 轮廓，保证"颜色不是唯一状态载体"。
+- 回归：CDP 模拟 `forced-colors: active`，断言媒体查询命中、圆点边框 solid ≥1px、选中态轮廓 solid ≥2px；测试后复位媒体模拟。
+- 说明：headless 模拟只验证 CSS 分支生效，真实 Windows 高对比度主题/DPI 仍需人工走查（DESIGN-01E 项）。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。

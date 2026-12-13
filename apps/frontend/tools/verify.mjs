@@ -1715,6 +1715,26 @@ async function main() {
     const brandTextToken = parseColor(tokenLight.tokens['--brand-text']);
     assert('对比度：品牌强调文字实际使用 --brand-text（而非低对比填充色）', Boolean(appliedColor && brandTextToken) && Math.abs(appliedColor.r - brandTextToken.r) < 0.01 && Math.abs(appliedColor.g - brandTextToken.g) < 0.01 && Math.abs(appliedColor.b - brandTextToken.b) < 0.01, JSON.stringify({ applied: tokenLight.appliedBrandText, token: tokenLight.tokens['--brand-text'] }));
 
+    // 高对比度模式（Windows forced-colors）：颜色被压平时圆点补边框、选中态补轮廓
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
+    await sleep(180);
+    const forcedColors = await evaluate(`(() => {
+      const dot = document.querySelector('#viewHost .pp-st i');
+      const selected = document.querySelector('#viewHost [aria-pressed="true"]');
+      const dotCs = dot ? getComputedStyle(dot) : null;
+      const selCs = selected ? getComputedStyle(selected) : null;
+      return {
+        matched: window.matchMedia('(forced-colors: active)').matches,
+        dotBorder: dotCs ? dotCs.borderTopStyle + ' ' + dotCs.borderTopWidth : '',
+        selectedOutline: selCs ? selCs.outlineStyle + ' ' + selCs.outlineWidth : '',
+      };
+    })()`);
+    await cdp.send('Emulation.setEmulatedMedia', { features: [] });
+    await sleep(120);
+    const dotWidth = Number((forcedColors.dotBorder.split(' ')[1] || '0').replace('px', ''));
+    const selWidth = Number((forcedColors.selectedOutline.split(' ')[1] || '0').replace('px', ''));
+    assert('高对比度模式：forced-colors 生效时圆点有边框、选中态有轮廓（颜色不是唯一载体）', forcedColors.matched === true && /solid/.test(forcedColors.dotBorder) && dotWidth >= 1 && /solid/.test(forcedColors.selectedOutline) && selWidth >= 2, JSON.stringify(forcedColors));
+
     // ── 焦点管理：无正 tabindex / 设备面板焦点陷阱 / 参数面板收起焦点救援 ──
     const focusAudit = await evaluate(`(() => {
       const positive = [...document.querySelectorAll('[tabindex]')].filter((el) => Number(el.getAttribute('tabindex')) > 0).length;
