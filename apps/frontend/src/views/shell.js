@@ -45,6 +45,7 @@ const shellDict = {
     sampling: '轮询 1 kHz · Mock',
     samplingTitle: '协议事实：TELEMETRY_STREAM 不支持，首版按轮询设计；此数值为 Mock 会话参数',
     statusRegion: '链路与数据状态',
+    srAnnounce: '状态更新',
     stopMockNotice: 'Mock 会话没有真实传输：STOP 未发送，不宣称已停止。',
     stopNotSent: 'STOP 未生效：{reason}',
     dataStaleNotice: '已断开：数据不再刷新，不得当作实时',
@@ -96,6 +97,7 @@ const shellDict = {
     sampling: 'Polling 1 kHz · Mock',
     samplingTitle: 'Protocol fact: TELEMETRY_STREAM is NOT_SUPPORTED; v1 is polling-based. Value is a Mock session parameter',
     statusRegion: 'Link and data status',
+    srAnnounce: 'Status update',
     stopMockNotice: 'Mock session has no real transport: STOP was not sent and no stop is claimed.',
     stopNotSent: 'STOP not effective: {reason}',
     dataStaleNotice: 'Disconnected: data is not refreshing and must not be treated as live',
@@ -127,6 +129,7 @@ export function createShell(ctx, { onViewChange } = {}) {
   const tabCalibration = doc.getElementById('tabCalibration');
   const statusBar = doc.getElementById('statusBar');
   const toastEl = doc.getElementById('toast');
+  const srStatus = doc.getElementById('srStatus');
 
   const unsubs = [];
   let activeView = 'workbench';
@@ -329,6 +332,34 @@ export function createShell(ctx, { onViewChange } = {}) {
       title: i18n.t('eventsPanelTitle'),
     });
     setStatus('sampling', i18n.t('sampling'), { title: i18n.t('samplingTitle') });
+    announceTransitions(s);
+  }
+
+  /* ── 屏幕阅读器状态播报：只播报状态"迁移"，不随 100ms 刷新刷屏 ─────────── */
+  let lastAnnounced = null;
+  function announceTransitions(s) {
+    const snapshot = {
+      link: s.transport.status,
+      device: s.device.status,
+      gen: s.generation,
+      rec: s.recording.status,
+      ended: Boolean(s.data.ended),
+    };
+    if (!lastAnnounced) {
+      lastAnnounced = snapshot;
+      return;
+    }
+    const parts = [];
+    if (snapshot.link !== lastAnnounced.link) parts.push(statusRefs.link.text.textContent);
+    if (snapshot.device !== lastAnnounced.device) parts.push(statusRefs.device.text.textContent);
+    if (snapshot.gen !== lastAnnounced.gen) parts.push(statusRefs.gen.text.textContent);
+    if (snapshot.rec !== lastAnnounced.rec) parts.push(statusRefs.rec.text.textContent);
+    if (snapshot.ended !== lastAnnounced.ended) parts.push(statusRefs.data.text.textContent);
+    lastAnnounced = snapshot;
+    if (!parts.length || !srStatus) return;
+    // 先清空再写入，确保相同文案连续两次变化也会被朗读
+    srStatus.textContent = '';
+    srStatus.textContent = `${i18n.t('srAnnounce')}: ${parts.join(' · ')}`;
   }
 
   /** 底部面板开合时同步入口 aria-expanded（面板由 main 创建，事件经 bus 广播）。 */

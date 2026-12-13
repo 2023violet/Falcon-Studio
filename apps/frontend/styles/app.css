@@ -181,7 +181,7 @@ body.recording .rec-dot{display:block}
   .mod-b{padding:9px 12px;gap:6px}
   .mod-h{height:26px}
   .scopebar{padding:5px 10px}
-}@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ── 参数面板（DESIGN-01C2 探索；行语义=设计系统 §2.6，参数=falconfo parameters.json @ f93e47a）── */
 .parampanel{display:flex;flex-direction:column;min-height:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}

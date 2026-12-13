@@ -341,6 +341,12 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
   - 参数状态列 88→100px；英文状态词缩短为 `Consistent` / `Awaiting ack` / `Unsaved`（完整语义仍由行 title 承载）。
 - headless 回归：英文 1440 下工具栏/状态栏/参数头/设备面板/底部面板无横向溢出、无截断（`scrollWidth > clientWidth+2` 检测，忽略 `.sr-only`）；1280 英文工具栏不横滚、轨道标题不竖排；新增英文/深色证据截图。
 
+### 7.24 第二十二轮补充：可访问性收口（2026-12-13）
+
+- **状态播报**：新增 `#srStatus`（`role=status`、`aria-live=polite`、`aria-atomic=true`，视觉隐藏）；只播报状态**迁移**（传输/设备/世代/记录/回放结束），不随 100ms 刷新刷屏；状态栏本身不设 `aria-live`。文案 `srAnnounce`（zh/en）+ 变更项可见文本拼接。
+- **减少动效**：`@media (prefers-reduced-motion: reduce)` 全局关闭 `transition` 与 `animation`（此前只关 transition，靠各面板单独补 animation:none）；headless 用 CDP 模拟 reduce 断言 `animation-name:none`、`transition-duration:0s`。
+- **焦点可见**：全局 `:focus-visible` 2px 实线轮廓（含工具栏按钮、行、图例、搜索框），headless 断言聚焦后 `outline-style:solid`、宽度 ≥2px。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。

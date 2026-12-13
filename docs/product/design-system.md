@@ -126,6 +126,13 @@ appbar 设备 chip 点开的 600px 抽屉（右侧锚定，避开左栏写面；
 
 **Esc 优先级（2026-12-13 定策）**：底部面板打开且焦点在轨道内时，第一次 Esc 只取消轨道焦点（不触发页面级 Esc、不关面板），第二次 Esc 才关闭面板；焦点不在轨道时 Esc 直接关面板。理由：避免"想退出键盘操作却误关面板"。
 
+### 2.10 可访问性（2026-12-13 第二十二轮）
+
+- **状态播报**：视觉隐藏的 `#srStatus`（role=status、aria-live=polite、aria-atomic）只播报状态迁移（传输/设备/世代/记录/回放结束）；状态栏 100ms 刷新不设 aria-live，避免读屏刷屏；toast 用 role=status 播报操作反馈。
+- **焦点可见**：全局 `:focus-visible` 2px 实线轮廓；禁用态用可见原因而非仅 tooltip。
+- **减少动效**：`prefers-reduced-motion: reduce` 下全局关闭 transition 与 animation（面板升起/脉冲等），不牺牲功能。
+- **键盘完整**：波形（平移/缩放/游标/跟随）、参数组树 roving、事件筛选 chips roving、面板 `/` 搜索、Esc 分层、面板关闭回焦触发元素。
+
 ## 3. 图标集（自绘 · 零依赖）
 
 16px 网格 · 1.4px 笔画 · 圆角端点 · fill none（填充型符号除外）。以 `<symbol>` 定义、`<svg class="ic"><use href="#i-*"/></svg>` 引用，`currentColor` 着色。

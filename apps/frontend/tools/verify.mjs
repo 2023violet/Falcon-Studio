@@ -1333,6 +1333,49 @@ async function main() {
     await evaluate(`window.__falcon.i18n.setLang('zh')`);
     await sleep(300);
 
+    // ── 可访问性：状态迁移播报 / 焦点可见 / 减少动效 ──────────────────────
+    const a11y = await evaluate(`(async () => {
+      const sr = document.getElementById('srStatus');
+      const live = {
+        exists: Boolean(sr),
+        role: sr ? sr.getAttribute('role') : '',
+        ariaLive: sr ? sr.getAttribute('aria-live') : '',
+        atomic: sr ? sr.getAttribute('aria-atomic') : '',
+        statusBarLive: document.getElementById('statusBar').getAttribute('aria-live'),
+      };
+      window.__falcon.session.commands.setRecording(true);
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      const recStart = sr.textContent;
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      const idleTicks = sr.textContent;
+      window.__falcon.session.commands.setRecording(false);
+      await new Promise((resolve) => setTimeout(resolve, 340));
+      const recStop = sr.textContent;
+      const btn = document.querySelector('#viewHost .scopebar .tbtn');
+      btn.focus();
+      const cs = getComputedStyle(btn);
+      const focusRing = { width: cs.outlineWidth, style: cs.outlineStyle };
+      btn.blur();
+      return { live, recStart, idleTicks, recStop, focusRing };
+    })()`);
+    assert('屏幕阅读器：状态区 role=status/polite/atomic，记录开始与结束有播报、空闲刷新不刷屏', a11y.live.exists === true && a11y.live.role === 'status' && a11y.live.ariaLive === 'polite' && a11y.live.atomic === 'true' && a11y.live.statusBarLive === null && /记录|Record/.test(a11y.recStart) && a11y.idleTicks === a11y.recStart && a11y.recStop !== a11y.recStart && /记录|Record/.test(a11y.recStop), JSON.stringify(a11y));
+    assert('键盘焦点可见：工具栏按钮 focus-visible 有 ≥2px 实线轮廓', a11y.focusRing.style === 'solid' && parseFloat(a11y.focusRing.width) >= 2, JSON.stringify(a11y.focusRing));
+
+    // 减少动效（prefers-reduced-motion: reduce）：面板动画与按钮过渡都关闭
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    const reduced = await evaluate(`(async () => {
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      const panel = document.getElementById('bottomPanel');
+      const tbtn = document.querySelector('#viewHost .scopebar .tbtn');
+      const panelAnim = getComputedStyle(panel).animationName;
+      const tbtnTransition = getComputedStyle(tbtn).transitionDuration;
+      window.__falcon.closeBottomPanel();
+      return { panelAnim, tbtnTransition };
+    })()`);
+    await cdp.send('Emulation.setEmulatedMedia', { features: [] });
+    assert('减少动效：reduced-motion 下面板动画与按钮过渡均关闭', reduced.panelAnim === 'none' && (reduced.tbtnTransition === '0s' || /^0s/.test(reduced.tbtnTransition)), JSON.stringify(reduced));
+
     // ── 截图（真实 headless 渲染；先复位 Mock 回放播放头，避免长测试跑到缓冲区末尾） ─
     await evaluate(`(() => { window.__falcon.session.commands.restartReplay(); const t = document.getElementById('toast'); if (t) t.hidden = true; window.__falcon.theme.set('light'); return true; })()`);
     await sleep(250);
