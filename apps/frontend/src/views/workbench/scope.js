@@ -120,7 +120,7 @@ const I18N = {
     'scope.kbAria.pos': '位置轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点',
     'scope.kbAria.vel': '速度轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点',
     'scope.kbAria.iq': 'Iq 轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点',
-    'scope.kbTitle': '键盘：←/→ 平移（Shift 50%）· +/− 缩放（窗中心）· 0 复位本轨 · Shift+0 复位视图 · [ ] 移动 T1 · ; \' 移动 T2（Shift 大步）· Esc 取消焦点',
+    'scope.kbTitle': '键盘：←/→ 平移（Shift 50%）· +/− 缩放（窗中心）· 0 复位本轨 · Shift+0 复位视图 · [ ] 移动 T1 · ; \' 移动 T2（Shift 大步）· F 暂停/恢复跟随 · Esc 取消焦点',
     'scope.databarAria': '数据条：会话范围、缺口位置与缓冲统计',
     'scope.buffer': '缓冲',
     'scope.seq': '序列',
@@ -174,7 +174,7 @@ const I18N = {
     'scope.kbAria.pos': 'Position track (keyboard operable): Left/Right pan the time window by 10% (Shift 50%), +/= zoom in around the window centre, -/_ zoom out, 0 or Home reset this track Y axis, Shift+0 or End reset the whole view, Esc leave the track',
     'scope.kbAria.vel': 'Velocity track (keyboard operable): Left/Right pan the time window by 10% (Shift 50%), +/= zoom in around the window centre, -/_ zoom out, 0 or Home reset this track Y axis, Shift+0 or End reset the whole view, Esc leave the track',
     'scope.kbAria.iq': 'Iq track (keyboard operable): Left/Right pan the time window by 10% (Shift 50%), +/= zoom in around the window centre, -/_ zoom out, 0 or Home reset this track Y axis, Shift+0 or End reset the whole view, Esc leave the track',
-    'scope.kbTitle': 'Keys: Left/Right pan (Shift 50%) · +/− zoom around centre · 0 reset this track · Shift+0 reset view · [ ] move T1 · ; \' move T2 (Shift larger) · Esc leave',
+    'scope.kbTitle': 'Keys: Left/Right pan (Shift 50%) · +/− zoom around centre · 0 reset this track · Shift+0 reset view · [ ] move T1 · ; \' move T2 (Shift larger) · F pause/resume follow · Esc leave',
     'scope.databarAria': 'Data bar: session range, gap positions and buffer statistics',
     'scope.buffer': 'Buffer',
     'scope.seq': 'Seq',
@@ -696,7 +696,7 @@ export function createScopeView(ctx) {
         tabindex: '0',
         role: 'group',
         // 供辅助技术宣告快捷键（实际处理仍在 keydown；组合键/未处理键不劫持）
-        'aria-keyshortcuts': 'ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight + = - _ 0 Home Shift+0 End',
+        'aria-keyshortcuts': 'ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight + = - _ 0 Home Shift+0 End F',
       },
       ariaKey: trackKbAriaKey(track.id),
       titleKey: 'scope.kbTitle',
@@ -1138,6 +1138,11 @@ export function createScopeView(ctx) {
       'title',
       t(paused ? 'scope.resumeTitle' : atEnd ? 'scope.endTitle' : 'scope.pauseTitle'),
     );
+    // 可操作状态：辅助技术听到的是"动作"（暂停/恢复），不是纯状态词
+    liveBtn.setAttribute(
+      'aria-label',
+      t(paused ? 'scope.resumeTitle' : atEnd ? 'scope.endTitle' : 'scope.pauseTitle'),
+    );
 
     setI18nText(recTxt, recording ? 'scope.stopRec' : 'scope.record');
     recBtn.classList.toggle('on', recording);
@@ -1362,6 +1367,14 @@ export function createScopeView(ctx) {
       pauseFollowForInspection();
       renderCursorChip();
       scheduleRender();
+      return;
+    }
+    if (event.key === 'f' || event.key === 'F') {
+      // F：暂停/恢复实时跟随（与点击「已暂停/实时」chip 等价；采集从不停）
+      event.preventDefault();
+      if (session && session.commands && typeof session.commands.setPaused === 'function') {
+        session.commands.setPaused(!paused);
+      }
       return;
     }
     if (event.key === 'Escape' || event.key === 'Esc') {

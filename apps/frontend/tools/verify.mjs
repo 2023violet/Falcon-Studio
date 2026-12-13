@@ -877,6 +877,33 @@ async function main() {
     const t2Step = Math.abs(cursorKeys.afterT2.t2 - cursorKeys.afterT1.t2 + 0.01);
     assert('游标键盘：] 使 T1 +10ms、; 使 T2 −10ms（并暂停跟随）', t1Step < 0.0011 && t2Step < 0.0011 && cursorKeys.paused === true, JSON.stringify(cursorKeys));
 
+    // 跟随键盘：F 暂停/恢复（与点击「已暂停/实时」chip 等价；采集从不停）
+    const followKeys = await evaluate(`(async () => {
+      const svg = document.querySelector('#viewHost .tracksvg');
+      const live = document.querySelector('#viewHost .scopebar .tbtn');
+      const snap = () => window.__falcon.getSnapshot();
+      const playhead = () => window.__falcon.session.telemetry.getPlayhead();
+      svg.focus();
+      const before = { paused: snap().control.paused, playhead: playhead() };
+      svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 420));
+      const resumed = {
+        paused: snap().control.paused,
+        playhead: playhead(),
+        text: live ? live.innerText : '',
+        pressed: live ? live.getAttribute('aria-pressed') : '',
+      };
+      svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const pausedAgain = {
+        paused: snap().control.paused,
+        text: live ? live.innerText : '',
+        pressed: live ? live.getAttribute('aria-pressed') : '',
+      };
+      return { before, resumed, pausedAgain };
+    })()`);
+    assert('跟随键盘：F 恢复实时跟随（播放头继续推进），再按 F 暂停', followKeys.before.paused === true && followKeys.resumed.paused === false && followKeys.resumed.playhead > followKeys.before.playhead + 0.05 && followKeys.resumed.pressed === 'false' && /实时|Live/.test(followKeys.resumed.text) && followKeys.pausedAgain.paused === true && followKeys.pausedAgain.pressed === 'true' && /已暂停|Paused/.test(followKeys.pausedAgain.text), JSON.stringify(followKeys));
+
     // ── 语言切换 ──────────────────────────────────────────────────────────
     const lang = await evaluate(`(async () => {
       const before = document.getElementById('tabWorkbench').textContent.trim();
