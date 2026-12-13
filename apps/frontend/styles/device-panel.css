@@ -457,3 +457,6 @@ body.dp-docked #viewHost .parampanel{display:none}
   height: 22px;
   font-size: 10px;
 }
+
+/* 面板共存（2026-12-13 第十八轮）：设备面板压挤时底部面板只占 stage 宽度，不压住设备面板 */
+body.dp-docked #bottomPanel{right:624px}

@@ -1043,6 +1043,10 @@ export function createDevicePanel(ctx) {
   const onDocKeydown = (event) => {
     if (!opened || disposed) return;
     if (event.key === 'Escape' || event.key === 'Esc') {
+      // 压挤（非模态）时若底部面板也打开：底部面板是浮层（z 45），Esc 先关它，设备面板不动
+      const bottom = document.getElementById('bottomPanel');
+      const bottomOpen = Boolean(bottom) && bottom.hidden === false;
+      if (docked && bottomOpen) return;
       event.preventDefault();
       event.stopPropagation();
       close();

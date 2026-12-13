@@ -1043,6 +1043,11 @@ export function createBottomPanel(ctx) {
         if (opened) renderEvents(true);
         return;
       }
+      // 设备面板（覆盖式，z 60）在底部面板之上：Esc 先关它，本面板不动
+      const devicePanel = document.getElementById('devicePanel');
+      const deviceOpen = Boolean(devicePanel) && devicePanel.hidden === false;
+      const deviceDocked = document.body.classList.contains('dp-docked');
+      if (deviceOpen && !deviceDocked) return;
       event.preventDefault();
       event.stopPropagation();
       close();

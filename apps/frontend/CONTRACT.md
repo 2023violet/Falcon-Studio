@@ -306,6 +306,15 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - 数据来源不变：`telemetry.series` 只读，隐藏只影响绘制与读数展示；`data-channel` 属性用于测试/诊断定位（非业务契约）。
 - 语言切换时 aria-label 随 i18n 刷新（`refreshLegendA11y()` 由 `updateScopebarLabels()` 调用）。
 
+### 7.20 第十八轮补充：面板共存与 Esc 层级（2026-12-13）
+
+- 布局：`body.dp-docked` 时 `#bottomPanel{right:624px}`——底部面板只占 stage 宽度，不压住设备面板；底部自身压挤（`body.bp-squeezed`）与设备压挤可叠加。
+- Esc 层级（同一 document keydown 注册顺序不再导致"一次 Esc 关两个"）：
+  - 设备面板**压挤**且底部面板打开 → 底部面板（浮层 z 45）先关，设备面板不动；
+  - 设备面板**覆盖**（z 60）打开 → 设备面板先关，底部面板不动；
+  - 仅一个面板打开 → 各自关闭并回焦触发元素。
+- 关闭面板时 `resetSqueezed()` 清除 `bp-squeezed`，不留下"无面板却仍让出底部空间"的布局残留。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。

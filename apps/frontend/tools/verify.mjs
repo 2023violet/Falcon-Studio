@@ -646,6 +646,65 @@ async function main() {
       return { atZero, atGap, atTop };
     })()`);
     assert('游标边界：T1 夹取 0、T2 夹取 T1+1ms、T2 上限 60s（始终 T1<T2）', bounds.atZero.t1 === 0 && bounds.atGap.t1 === 0 && bounds.atGap.t2 > 0 && bounds.atGap.t2 <= 0.01 && bounds.atTop.t2 === 60 && bounds.atTop.t1 < bounds.atTop.t2, JSON.stringify(bounds));
+
+    // 面板共存：设备面板压挤 + 底部面板压挤（底部只占 stage 宽度，不压住设备面板）
+    const coexist = await evaluate(`(async () => {
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const dockBtn = document.querySelector('#devicePanel .dp-dock');
+      if (dockBtn && dockBtn.getAttribute('aria-pressed') !== 'true') dockBtn.click();
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const squeeze = document.querySelector('#bottomPanel .bp-dock');
+      if (squeeze && squeeze.getAttribute('aria-pressed') !== 'true') squeeze.click();
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const dp = document.querySelector('#devicePanel .dp-panel');
+      const bp = document.getElementById('bottomPanel');
+      const dpRect = dp.getBoundingClientRect();
+      const bpRect = bp.getBoundingClientRect();
+      return {
+        docked: document.body.classList.contains('dp-docked'),
+        squeezed: document.body.classList.contains('bp-squeezed'),
+        dpVisible: dpRect.width > 0,
+        bpVisible: bp.hidden === false,
+        dpLeft: Math.round(dpRect.left),
+        dpRight: Math.round(dpRect.right),
+        bpLeft: Math.round(bpRect.left),
+        bpRight: Math.round(bpRect.right),
+        bpHeight: Math.round(bpRect.height),
+      };
+    })()`);
+    await capture(cdp, 'panels-coexist-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    assert('面板共存：设备压挤 + 底部压挤互不遮挡（底部右缘不越过设备面板左缘）', coexist.docked === true && coexist.squeezed === true && coexist.dpVisible === true && coexist.bpVisible === true && coexist.bpRight <= coexist.dpLeft + 1 && coexist.bpHeight === 240, JSON.stringify(coexist));
+    const coexistEsc = await evaluate(`(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 240));
+      const afterFirst = { bottomOpen: window.__falcon.isBottomPanelOpen(), deviceOpen: window.__falcon.isDevicePanelOpen() };
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      const afterSecond = {
+        bottomOpen: window.__falcon.isBottomPanelOpen(),
+        deviceOpen: window.__falcon.isDevicePanelOpen(),
+        focusId: document.activeElement ? document.activeElement.id : '',
+      };
+      // 复原：设备面板回覆盖模式并关闭（不留压挤副作用给后续用例）
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const dock = document.querySelector('#devicePanel .dp-dock');
+      if (dock && dock.getAttribute('aria-pressed') === 'true') dock.click();
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      window.__falcon.closeDevicePanel();
+      // 复原：底部面板压挤偏好（用户显式关闭，避免影响后续"默认覆盖"用例）
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const squeezeReset = document.querySelector('#bottomPanel .bp-dock');
+      if (squeezeReset && squeezeReset.getAttribute('aria-pressed') === 'true') squeezeReset.click();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      window.__falcon.closeBottomPanel();
+      return { afterFirst, afterSecond };
+    })()`);
+    assert('Esc 层级：压挤共存时先关底部浮层、再关设备面板并回焦设备 chip', coexistEsc.afterFirst.bottomOpen === false && coexistEsc.afterFirst.deviceOpen === true && coexistEsc.afterSecond.bottomOpen === false && coexistEsc.afterSecond.deviceOpen === false && coexistEsc.afterSecond.focusId === 'devChip', JSON.stringify(coexistEsc));
     await evaluate(`(() => {
       window.__falcon.session.commands.restartReplay();
       const toast = document.getElementById('toast');
