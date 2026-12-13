@@ -334,6 +334,13 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
   4. CONTRACT §7.x 与 §8.x 小节号连续，且 §8 草案存在。
 - 约定：每轮改动后若计数变化，先更新 evidence 最新小节与 status，再跑 `node --test`（审计会直接失败，防止"文档说 90、实际 86"这类漂移）。
 
+### 7.23 第二十一轮补充：双语布局回归（2026-12-13）
+
+- 英文文案长于中文，布局按语言微调（不改变结构）：
+  - `html[lang="en"] .pp-tree{width:124px}`（中文 104px）；`.pp-g` 行高自适应（min-height 25px、最多两行、`overflow-wrap:break-word`），不重叠不横向溢出；
+  - 参数状态列 88→100px；英文状态词缩短为 `Consistent` / `Awaiting ack` / `Unsaved`（完整语义仍由行 title 承载）。
+- headless 回归：英文 1440 下工具栏/状态栏/参数头/设备面板/底部面板无横向溢出、无截断（`scrollWidth > clientWidth+2` 检测，忽略 `.sr-only`）；1280 英文工具栏不横滚、轨道标题不竖排；新增英文/深色证据截图。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。

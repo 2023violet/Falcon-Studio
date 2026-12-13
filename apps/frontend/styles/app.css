@@ -243,3 +243,12 @@ body.recording .rec-dot{display:block}
   background: var(--warn-bg, transparent);
   font-variant-numeric: tabular-nums;
 }
+
+/* 英文长标签（2026-12-13 第二十一轮）：组树允许两行换行不重叠；状态列加宽避免截断 */
+.pp-g{height:auto;min-height:25px;padding:3px 8px;line-height:1.25;overflow-wrap:break-word}
+.pp-g > span{min-width:0}
+.pp-cols,.pp-row{grid-template-columns:minmax(0,1fr) 48px 44px 100px}
+.pp-st{white-space:nowrap}
+
+/* 英文组树标签更长：仅英文加宽组树，中文保持原宽（2026-12-13 第二十一轮） */
+html[lang="en"] .pp-tree{width:124px}

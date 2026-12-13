@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T15:49:33.533Z",
+  "generatedAt": "2026-12-13T15:58:57.419Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -201,12 +201,12 @@
     {
       "name": "压力：事件有界 200、记录有界 50（不无限增长）",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":10,\"recordsCost\":9,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":7,\"recordsCost\":43,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":10,\"recordsCost\":9,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":7,\"recordsCost\":43,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）",
@@ -296,12 +296,12 @@
     {
       "name": "跟随键盘：F 恢复实时跟随（播放头继续推进），再按 F 暂停",
       "ok": true,
-      "detail": "{\"before\":{\"paused\":true,\"playhead\":10.399999999999979},\"resumed\":{\"paused\":false,\"playhead\":10.799999999999978,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
+      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.99999999999998},\"resumed\":{\"paused\":false,\"playhead\":10.399999999999979,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
     },
     {
       "name": "图例可隐藏/恢复通道：aria-pressed 同步、曲线 visibility 切换、当前值显示 — 并说明",
       "ok": true,
-      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"13.86\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"13.86\",\"currentTitle\":\"\"}}"
+      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.87\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.87\",\"currentTitle\":\"\"}}"
     },
     {
       "name": "语言切换（zh→en→zh）且会话不重建",
@@ -394,9 +394,34 @@
       "detail": "{\"hidden\":true,\"noParams\":true}"
     },
     {
+      "name": "1280×800 英文文案不溢出（工具栏不横滚、无竖排）",
+      "ok": true,
+      "detail": "{\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false}"
+    },
+    {
       "name": "1440×900 默认固定分屏（B 基线不受响应式影响）",
       "ok": true,
       "detail": "{\"visible\":true,\"noParams\":false}"
+    },
+    {
+      "name": "英文工作台：工具栏/状态栏/参数头不溢出、无截断",
+      "ok": true,
+      "detail": "{\"barOverflow\":false,\"statusOverflow\":false,\"docOverflow\":false,\"barClipped\":[],\"statusClipped\":[],\"paramsHeaderClipped\":[],\"treeClipped\":[],\"treeHeights\":[25,25,25,25,25,25,25,25,25,25,34,34]}"
+    },
+    {
+      "name": "英文参数面板：组树两行内不重叠、状态列不截断",
+      "ok": true,
+      "detail": "{\"treeHeights\":[25,25,25,25,25,25,25,25,25,25,34,34],\"statusClipped\":[]}"
+    },
+    {
+      "name": "英文设备面板：面板与头部不横向溢出",
+      "ok": true,
+      "detail": "{\"panelOverflow\":false,\"headerOverflow\":false,\"title\":\"DeviceMock · SimulatedIdentified · Generation #4\"}"
+    },
+    {
+      "name": "英文底部面板：面板/筛选行不横向溢出、页签不截断",
+      "ok": true,
+      "detail": "{\"panelOverflow\":false,\"filterOverflow\":false,\"tabClipped\":0}"
     },
     {
       "name": "偏好持久化：重载后恢复参数面板收起",
@@ -469,12 +494,16 @@
     "workbench-legend-hidden-light-1440x900.png",
     "workbench-draft-chip-light-1440x900.png",
     "workbench-light-1280x800.png",
+    "workbench-en-light-1440x900.png",
+    "device-panel-en-light-1440x900.png",
+    "bottom-panel-events-en-light-1440x900.png",
+    "device-panel-dark-1440x900.png",
     "workbench-light-1440x900.png",
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 90,
-    "passed": 90,
+    "total": 95,
+    "passed": 95,
     "failed": 0
   }
 }

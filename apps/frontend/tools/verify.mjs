@@ -1234,6 +1234,23 @@ async function main() {
     await evaluate(`(() => { window.__falcon.session.commands.restartReplay(); const t = document.getElementById('toast'); if (t) t.hidden = true; window.__falcon.theme.set('light'); return true; })()`);
     await sleep(200);
     await capture(cdp, 'workbench-light-1280x800.png', { width: 1280, height: 800 }, 'light');
+    // 英文文案更长：1280 下同样不允许工具栏横滚 / 轨道标题竖排
+    const narrowEn = await evaluate(`(async () => {
+      window.__falcon.i18n.setLang('en');
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const bar = document.querySelector('#viewHost .scopebar');
+      const heads = [...document.querySelectorAll('#viewHost .track-head')];
+      const headParts = heads.flatMap((h) => [...h.children].filter((el) => el.getClientRects().length > 0));
+      const out = {
+        barNoScroll: bar ? bar.scrollWidth <= bar.clientWidth + 1 : false,
+        noVerticalWrap: headParts.every((el) => el.getBoundingClientRect().height <= 26 && el.getBoundingClientRect().width > 0),
+        docOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
+      window.__falcon.i18n.setLang('zh');
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      return out;
+    })()`);
+    assert('1280×800 英文文案不溢出（工具栏不横滚、无竖排）', narrowEn.barNoScroll === true && narrowEn.noVerticalWrap === true && narrowEn.docOverflow === false, JSON.stringify(narrowEn));
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(250);
     // 视口回到 1440 后重建工作台：≥1366 默认固定分屏（B 基线），截图与断言都按参考尺寸
@@ -1244,6 +1261,77 @@ async function main() {
       return { visible: Boolean(panel) && panel.hidden === false, noParams: document.getElementById('viewHost').classList.contains('no-params') };
     })()`);
     assert('1440×900 默认固定分屏（B 基线不受响应式影响）', restoredLayout.visible === true && restoredLayout.noParams === false, JSON.stringify(restoredLayout));
+
+    // ── 英文布局回归（长文案不溢出/不截断）+ 英文/深色证据截图 ──────────────
+    await evaluate(`window.__falcon.i18n.setLang('en')`);
+    await sleep(300);
+    const enWorkbench = await evaluate(`(() => {
+      const clipped = (root, selector) => {
+        if (!root) return ['no-root'];
+        return [...root.querySelectorAll(selector)]
+          .filter((el) => !el.classList.contains('sr-only'))
+          .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2)
+          .map((el) => (typeof el.className === 'string' && el.className ? el.className.split(' ')[0] : el.tagName) + ':' + el.textContent.trim().slice(0, 16));
+      };
+      const bar = document.querySelector('#viewHost .scopebar');
+      const status = document.getElementById('statusBar');
+      const panel = document.querySelector('#viewHost .parampanel');
+      return {
+        barOverflow: bar ? bar.scrollWidth > bar.clientWidth + 1 : true,
+        statusOverflow: status ? status.scrollWidth > status.clientWidth + 1 : true,
+        docOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        barClipped: clipped(bar, 'button, .seg button'),
+        statusClipped: clipped(status, 'span, button'),
+        paramsHeaderClipped: clipped(panel, '.pp-h > *'),
+        treeClipped: clipped(panel, '.pp-g'),
+        treeHeights: panel ? [...panel.querySelectorAll('.pp-g')].map((el) => Math.round(el.getBoundingClientRect().height)) : [],
+        statusClipped: clipped(panel, '.pp-st'),
+      };
+    })()`);
+    assert('英文工作台：工具栏/状态栏/参数头不溢出、无截断', enWorkbench.barOverflow === false && enWorkbench.statusOverflow === false && enWorkbench.docOverflow === false && enWorkbench.barClipped.length === 0 && enWorkbench.statusClipped.length === 0 && enWorkbench.paramsHeaderClipped.length === 0 && enWorkbench.treeClipped.length === 0, JSON.stringify(enWorkbench));
+    assert('英文参数面板：组树两行内不重叠、状态列不截断', enWorkbench.treeHeights.length > 0 && enWorkbench.treeHeights.every((h) => h > 0 && h <= 44) && enWorkbench.statusClipped.length === 0, JSON.stringify({ treeHeights: enWorkbench.treeHeights, statusClipped: enWorkbench.statusClipped }));
+    await capture(cdp, 'workbench-en-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    const enDevice = await evaluate(`(async () => {
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      const dp = document.querySelector('#devicePanel .dp-panel');
+      const head = dp ? dp.querySelector('.dp-h') : null;
+      return {
+        panelOverflow: dp ? dp.scrollWidth > dp.clientWidth + 2 : true,
+        headerOverflow: head ? head.scrollWidth > head.clientWidth + 2 : true,
+        title: head ? head.textContent.trim().slice(0, 48) : '',
+      };
+    })()`);
+    assert('英文设备面板：面板与头部不横向溢出', enDevice.panelOverflow === false && enDevice.headerOverflow === false, JSON.stringify(enDevice));
+    await capture(cdp, 'device-panel-en-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    await evaluate(`window.__falcon.closeDevicePanel()`);
+    await sleep(200);
+    const enBottom = await evaluate(`(async () => {
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const root = document.getElementById('bottomPanel');
+      const tabs = root.querySelector('[role="tablist"]');
+      const filter = root.querySelector('.bp-filter');
+      const tabClipped = tabs ? [...tabs.querySelectorAll('button')].filter((b) => b.scrollWidth > b.clientWidth + 2).length : -1;
+      return {
+        panelOverflow: root.scrollWidth > root.clientWidth + 2,
+        filterOverflow: filter ? filter.scrollWidth > filter.clientWidth + 2 : true,
+        tabClipped,
+      };
+    })()`);
+    assert('英文底部面板：面板/筛选行不横向溢出、页签不截断', enBottom.panelOverflow === false && enBottom.filterOverflow === false && enBottom.tabClipped === 0, JSON.stringify(enBottom));
+    await capture(cdp, 'bottom-panel-events-en-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    await evaluate(`window.__falcon.closeBottomPanel()`);
+    await sleep(180);
+    // 深色设备面板证据（现有深色证据只覆盖工作台/底部面板）
+    await evaluate(`window.__falcon.theme.set('dark')`);
+    await evaluate(`window.__falcon.openDevicePanel(document.getElementById('devChip'))`);
+    await sleep(300);
+    await capture(cdp, 'device-panel-dark-1440x900.png', { width: 1440, height: 900 }, 'dark');
+    await evaluate(`window.__falcon.closeDevicePanel()`);
+    await evaluate(`window.__falcon.theme.set('light')`);
+    await evaluate(`window.__falcon.i18n.setLang('zh')`);
+    await sleep(300);
 
     // ── 截图（真实 headless 渲染；先复位 Mock 回放播放头，避免长测试跑到缓冲区末尾） ─
     await evaluate(`(() => { window.__falcon.session.commands.restartReplay(); const t = document.getElementById('toast'); if (t) t.hidden = true; window.__falcon.theme.set('light'); return true; })()`);
