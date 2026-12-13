@@ -31,6 +31,7 @@ import {
   buildEventRow,
   buildRecordRow,
   filterEvents,
+  nextFilterIndex,
 } from '../src/views/bottom-panel.js';
 
 const SOURCE = readFileSync(new URL('../src/views/bottom-panel.js', import.meta.url), 'utf8');
@@ -237,6 +238,17 @@ test('filterEvents：级别筛选 + 文本搜索（含翻译文案与协议代�
   assert.equal(filterEvents(list, { query: 'zzz' }).length, 0);
   assert.equal(filterEvents(null, {}).length, 0);
   assert.equal(filterEvents(list, { severity: 'bogus' }).length, 3, '未知级别按 all 处理');
+});
+
+test('nextFilterIndex：方向键循环 / Home / End / 非导航键', () => {
+  assert.equal(nextFilterIndex(0, 'ArrowRight', 4), 1);
+  assert.equal(nextFilterIndex(3, 'ArrowRight', 4), 0);
+  assert.equal(nextFilterIndex(0, 'ArrowLeft', 4), 3);
+  assert.equal(nextFilterIndex(2, 'Home', 4), 0);
+  assert.equal(nextFilterIndex(1, 'End', 4), 3);
+  assert.equal(nextFilterIndex(-1, 'ArrowRight', 4), 1, '非法当前下标按 0 处理后再移动');
+  assert.equal(nextFilterIndex(0, 'Enter', 4), -1);
+  assert.equal(nextFilterIndex(0, 'ArrowRight', 0), -1);
 });
 
 test('i18n：新增筛选/搜索词条 zh/en 齐全', () => {

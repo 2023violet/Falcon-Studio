@@ -90,6 +90,7 @@ const I18N = {
     // ── 事件页 ──────────────────────────────────────────────────────────
     bpEventsHint: '时间列为 Mock 回放时间；点击带时间的行跳到波形对应时刻（面板保持打开）。',
     bpFilterLabel: '筛选',
+    bpFilterAria: '事件级别筛选（方向键切换，Home/End 到两端）',
     bpFilterAll: '全部',
     bpFilterInfo: '信息',
     bpFilterWarn: '警告',
@@ -182,6 +183,7 @@ const I18N = {
     bpEventsHint:
       'The time column is Mock replay time; click a row with a time to seek the scope to that moment (the panel stays open).',
     bpFilterLabel: 'Filter',
+    bpFilterAria: 'Event level filter (arrow keys switch, Home/End jump to the ends)',
     bpFilterAll: 'All',
     bpFilterInfo: 'Info',
     bpFilterWarn: 'Warn',
@@ -402,6 +404,21 @@ export function buildRecordRow(record) {
 }
 
 /**
+ * 筛选组方向键（roving）：返回应聚焦/选中的 chip 下标；非导航键返回 -1。
+ * 左右/上下循环，Home/End 到两端；用于 4 个级别 chips 的键盘操作。
+ */
+export function nextFilterIndex(currentIndex, key, count) {
+  if (!Number.isInteger(count) || count <= 0) return -1;
+  const idx =
+    Number.isInteger(currentIndex) && currentIndex >= 0 && currentIndex < count ? currentIndex : 0;
+  if (key === 'ArrowRight' || key === 'ArrowDown') return (idx + 1) % count;
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return (idx - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return -1;
+}
+
+/**
  * 事件筛选（级别 + 文本搜索）：纯函数，便于单元测试。
  * @param {Array} list 事件记录（旧→新）
  * @param {{severity?:'all'|'info'|'warn'|'error', query?:string}} options
@@ -524,14 +541,14 @@ export function createBottomPanel(ctx) {
     `<section class="bp-page" role="tabpanel" id="${uid}-page-events" data-page="events" ` +
     `aria-labelledby="${uid}-tab-events" data-ref="eventsPage">` +
     `<p class="bp-hint" data-i="bpEventsHint"></p>` +
-    `<div class="bp-filter" data-ref="eventFilter">` +
+    `<div class="bp-filter" data-ref="eventFilter" role="group" data-i-aria="bpFilterAria">` +
     `<span class="bp-filter-lbl" data-i="bpFilterLabel"></span>` +
-    `<button type="button" class="bp-chip" data-severity="all" aria-pressed="true" data-i="bpFilterAll"></button>` +
-    `<button type="button" class="bp-chip" data-severity="info" aria-pressed="false" data-i="bpFilterInfo"></button>` +
-    `<button type="button" class="bp-chip" data-severity="warn" aria-pressed="false" data-i="bpFilterWarn"></button>` +
-    `<button type="button" class="bp-chip" data-severity="error" aria-pressed="false" data-i="bpFilterError"></button>` +
+    `<button type="button" class="bp-chip" data-severity="all" aria-pressed="true" tabindex="0" data-i="bpFilterAll"></button>` +
+    `<button type="button" class="bp-chip" data-severity="info" aria-pressed="false" tabindex="-1" data-i="bpFilterInfo"></button>` +
+    `<button type="button" class="bp-chip" data-severity="warn" aria-pressed="false" tabindex="-1" data-i="bpFilterWarn"></button>` +
+    `<button type="button" class="bp-chip" data-severity="error" aria-pressed="false" tabindex="-1" data-i="bpFilterError"></button>` +
     `<span class="bp-spacer"></span>` +
-    `<input type="search" class="bp-search" data-ref="eventSearch" data-i-aria="bpSearchAria" data-i-placeholder="bpSearchPlaceholder">` +
+    `<input type="search" class="bp-search" data-ref="eventSearch" data-i-aria="bpSearchAria" data-i-placeholder="bpSearchPlaceholder" aria-keyshortcuts="Slash">` +
     `</div>` +
     `<div class="bp-scroll" data-ref="eventScroll">` +
     `<table class="bp-table bp-events-table">` +
@@ -975,7 +992,27 @@ export function createBottomPanel(ctx) {
 
   const onDocKeydown = (event) => {
     if (!opened || disposed) return;
+    const active = document.activeElement;
+    const inEditable =
+      active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+    // "/" 聚焦事件搜索（不在输入框内时；不劫持 Ctrl/Meta/Alt 组合）
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !inEditable) {
+      if (refs.eventSearch) {
+        event.preventDefault();
+        refs.eventSearch.focus();
+      }
+      return;
+    }
     if (event.key === 'Escape' || event.key === 'Esc') {
+      // 搜索框内 Esc：先清空搜索（不关面板）；搜索为空才关闭面板
+      if (active === refs.eventSearch && refs.eventSearch.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        refs.eventSearch.value = '';
+        eventQuery = '';
+        if (opened) renderEvents(true);
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       close();
@@ -1083,14 +1120,32 @@ export function createBottomPanel(ctx) {
   tablist.addEventListener('keydown', onTablistKeydown);
 
   /* ── 事件筛选：级别 chips + 文本搜索（筛选只影响渲染，不改变数据源） ── */
+  const filterChips = () => Array.from(root.querySelectorAll('.bp-chip[data-severity]'));
+  const selectSeverity = (severity, { focus = false } = {}) => {
+    const chips = filterChips();
+    if (!chips.length) return;
+    const wanted = chips.find((chip) => chip.dataset.severity === severity) || chips[0];
+    eventSeverity = wanted.dataset.severity;
+    chips.forEach((chip) => {
+      const selected = chip === wanted;
+      chip.setAttribute('aria-pressed', String(selected));
+      chip.tabIndex = selected ? 0 : -1;
+    });
+    if (focus) wanted.focus();
+    if (opened) renderEvents(true);
+  };
   const onFilterClick = (event) => {
     const chip = event.target.closest('[data-severity]');
     if (!chip || !root.contains(chip)) return;
-    eventSeverity = chip.dataset.severity;
-    root.querySelectorAll('[data-severity]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button === chip));
-    });
-    if (opened) renderEvents(true);
+    selectSeverity(chip.dataset.severity);
+  };
+  const onFilterKeydown = (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    const chips = filterChips();
+    const nextIndex = nextFilterIndex(chips.indexOf(document.activeElement), event.key, chips.length);
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    selectSeverity(chips[nextIndex].dataset.severity, { focus: true });
   };
   const onSearchInput = (event) => {
     if (!refs.eventSearch || event.target !== refs.eventSearch) return;
@@ -1098,6 +1153,7 @@ export function createBottomPanel(ctx) {
     if (opened) renderEvents(true);
   };
   root.addEventListener('click', onFilterClick);
+  if (refs.eventFilter) refs.eventFilter.addEventListener('keydown', onFilterKeydown);
   if (refs.eventSearch) refs.eventSearch.addEventListener('input', onSearchInput);
   ensureSubscriptions();
   if (i18n && typeof i18n.onChange === 'function') {
@@ -1126,6 +1182,7 @@ export function createBottomPanel(ctx) {
     document.removeEventListener('keydown', onDocKeydown, true);
     root.removeEventListener('click', onRootClick);
     root.removeEventListener('click', onFilterClick);
+    if (refs.eventFilter) refs.eventFilter.removeEventListener('keydown', onFilterKeydown);
     if (refs.eventSearch) refs.eventSearch.removeEventListener('input', onSearchInput);
     tablist.removeEventListener('keydown', onTablistKeydown);
     unsubs.forEach((off) => {

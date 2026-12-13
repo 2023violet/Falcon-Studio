@@ -7,7 +7,7 @@
 | 项目名 | Falcon Studio，用户已采用 |
 | FOUNDATION-00 | 初始文档已交付；[历史收尾报告](evidence/2026-11-26-foundation-closeout.md) |
 | FOUNDATION-00B / Skill integration | [非 UI 地基补全](evidence/2026-11-27-foundation-completion.md)：需求细化、行为契约、验收矩阵及 Skill 执行草案已提交；原版脚本已安装实跑，全仓审计与各工作区初始化见对应报告 |
-| 应用代码 | **首个前端工程已可运行**（2026-12-12，2026-12-13 第二轮）：[apps/frontend](../apps/frontend/README.md) 零第三方依赖 Mock 切片——工作台 B 固定分屏（左栏控制 + 参数面板 + 三轨波形）+ 全局设备面板（覆盖/压挤切换）+ 底部事件/记录面板，含 i18n/浅深主题/门禁/写入门槛/STOP 语义/波形键盘操作；P0 视觉/可读性修复轮（字号五档、记录改品牌橙、Y 轴圆整刻度、光标读数条、断线数据可见失效、<1366 响应式收起参数面板）。证据见[前端切片报告](evidence/2026-12-12-frontend-01f.md)（`node --test` 75/75、headless 运行验证 64/64）。后端核心、桌面壳、生成契约、真实传输尚不存在 |
+| 应用代码 | **首个前端工程已可运行**（2026-12-12，2026-12-13 第二轮）：[apps/frontend](../apps/frontend/README.md) 零第三方依赖 Mock 切片——工作台 B 固定分屏（左栏控制 + 参数面板 + 三轨波形）+ 全局设备面板（覆盖/压挤切换）+ 底部事件/记录面板，含 i18n/浅深主题/门禁/写入门槛/STOP 语义/波形键盘操作；P0 视觉/可读性修复轮（字号五档、记录改品牌橙、Y 轴圆整刻度、光标读数条、断线数据可见失效、<1366 响应式收起参数面板）。证据见[前端切片报告](evidence/2026-12-12-frontend-01f.md)（`node --test` 76/76、headless 运行验证 66/66）。后端核心、桌面壳、生成契约、真实传输尚不存在 |
 | 技术栈 | 候选；**TECH-01 已过止损期（2026-12-11），`.decision-tech-01` 待负责人裁定暂停/归档**；D-01/D-02 未决。前端零依赖是临时边界，不冻结生产栈 |
 | DESIGN-01 | [视觉基调](../DESIGN.md)（浅/深）与[设计系统基线](product/design-system.md)已确认；[IA 已批准](product/design-01c2/ia-research.md)（两页签 + appbar 全局设备面板，2026-11-29）；[工作台 B 固定分屏已确认](product/design-01c2/README.md)；[设备面板 D1–D9 已批准](product/design-01c2/device-research.md)、探索稿已交付**待 D9 逐条验收**；[校准页调研已批准](product/design-01c2/calibration-research.md)、探索稿 v2 **待逐区反馈**（布局未验收 → 未实现） |
 | 固件支持 | [固定版本文档核查](architecture/device-compatibility.md)（@ f93e47a）；未实现 Host 适配。2026-12-12 上游仓库不可访问，未能复核 |

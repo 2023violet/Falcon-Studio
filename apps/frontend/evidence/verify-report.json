@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:34:43.073Z",
+  "generatedAt": "2026-12-13T14:41:17.137Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -167,6 +167,16 @@
       "name": "事件搜索：文本过滤（含协议代码文案）且清空后恢复",
       "ok": true,
       "detail": "{\"before\":10,\"chips\":4,\"warn\":{\"rows\":4,\"allWarn\":true,\"pressed\":\"true\",\"count\":\"共 4 条\"},\"stop\":{\"rows\":1,\"allContainStop\":true},\"emptyFiltered\":{\"rows\":0,\"visible\":true},\"restored\":15}"
+    },
+    {
+      "name": "面板键盘：\"/\" 聚焦搜索；搜索内 Esc 先清空（面板不关），再 Esc 才关闭",
+      "ok": true,
+      "detail": "{\"slashFocus\":true,\"beforeEsc\":1,\"afterEsc\":{\"open\":true,\"value\":\"\",\"rows\":15},\"closed\":true,\"arrows\":{\"focused\":true,\"pressed\":\"true\",\"warnPressed\":\"false\"}}"
+    },
+    {
+      "name": "筛选 chips 方向键 roving（ArrowRight 选中错误级并聚焦）",
+      "ok": true,
+      "detail": "{\"focused\":true,\"pressed\":\"true\",\"warnPressed\":\"false\"}"
     },
     {
       "name": "记录面板列出 Mock 记录且如实标注未写盘、文件动作禁用有可见原因",
@@ -339,8 +349,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 64,
-    "passed": 64,
+    "total": 66,
+    "passed": 66,
     "failed": 0
   }
 }

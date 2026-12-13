@@ -449,6 +449,49 @@ async function main() {
     })()`);
     assert('事件筛选：级别 chips 生效且计数同步', eventFilter.chips === 4 && eventFilter.warn.rows > 0 && eventFilter.warn.rows < eventFilter.before && eventFilter.warn.allWarn === true && eventFilter.warn.pressed === 'true' && /共/.test(eventFilter.warn.count), JSON.stringify(eventFilter));
     assert('事件搜索：文本过滤（含协议代码文案）且清空后恢复', eventFilter.stop.rows > 0 && eventFilter.stop.allContainStop === true && eventFilter.emptyFiltered.rows === 0 && eventFilter.emptyFiltered.visible === true && eventFilter.restored >= eventFilter.before, JSON.stringify(eventFilter));
+
+    // 面板键盘："/" 聚焦搜索、搜索内 Esc 先清空、chips 方向键 roving
+    const panelKeys = await evaluate(`(async () => {
+      document.querySelector('#statusBar [data-panel="events"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const root = document.getElementById('bottomPanel');
+      const search = root.querySelector('[data-ref="eventSearch"]');
+      root.querySelector('[data-tab="events"]').focus();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 90));
+      const slashFocus = document.activeElement === search;
+      search.value = 'stop';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 130));
+      const beforeEsc = root.querySelectorAll('tbody tr[data-severity]').length;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 130));
+      const afterEsc = {
+        open: window.__falcon.isBottomPanelOpen(),
+        value: search.value,
+        rows: root.querySelectorAll('tbody tr[data-severity]').length,
+      };
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 130));
+      const closed = window.__falcon.isBottomPanelOpen() === false;
+      document.querySelector('#statusBar [data-panel="events"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const warn = root.querySelector('.bp-chip[data-severity="warn"]');
+      warn.focus();
+      root.querySelector('[data-ref="eventFilter"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 130));
+      const errorChip = root.querySelector('.bp-chip[data-severity="error"]');
+      const arrows = {
+        focused: document.activeElement === errorChip,
+        pressed: errorChip.getAttribute('aria-pressed'),
+        warnPressed: warn.getAttribute('aria-pressed'),
+      };
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 130));
+      return { slashFocus, beforeEsc, afterEsc, closed, arrows };
+    })()`);
+    assert('面板键盘："/" 聚焦搜索；搜索内 Esc 先清空（面板不关），再 Esc 才关闭', panelKeys.slashFocus === true && panelKeys.afterEsc.open === true && panelKeys.afterEsc.value === '' && panelKeys.afterEsc.rows >= panelKeys.beforeEsc && panelKeys.closed === true, JSON.stringify(panelKeys));
+    assert('筛选 chips 方向键 roving（ArrowRight 选中错误级并聚焦）', panelKeys.arrows.focused === true && panelKeys.arrows.pressed === 'true' && panelKeys.arrows.warnPressed === 'false', JSON.stringify(panelKeys.arrows));
     await evaluate(`(async () => {
       document.querySelector('#statusBar [data-panel="events"]').click();
       await new Promise((resolve) => setTimeout(resolve, 200));
