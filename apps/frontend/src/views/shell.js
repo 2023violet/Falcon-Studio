@@ -132,6 +132,10 @@ export function createShell(ctx, { onViewChange } = {}) {
   const srStatus = doc.getElementById('srStatus');
 
   const unsubs = [];
+  // 语言切换后清空 live region 旧语言播报，避免读屏残留/重复朗读（新播报用新语言）
+  if (srStatus && typeof i18n.onChange === 'function') {
+    unsubs.push(i18n.onChange(() => { srStatus.textContent = ''; }));
+  }
   let activeView = 'workbench';
   let toastTimer = null;
 

@@ -4,7 +4,7 @@
  *  语义红线（design-system §2.1/§2.3、CONTRACT §0/§2）：
  *  - 控制参数行 = `.prow` 单行 `label+单位 | MIN | 滑条 | MAX | 数值输入`，滑条 ↔ 输入双向同步，限值贴两端；
  *    数据来自原型 PARAMSETS（四模式各自字段/单位），是命令层瞬时值，不是参数层持久配置。
- *  - 状态 chip 显示**设备回读状态**（session 状态），互斥对按钮显示**操作意图**；两者可能不同，不得合并。
+ *  - 状态 chip 显示**设备读回状态**（session 状态），互斥对按钮显示**操作意图**；两者可能不同，不得合并。
  *  - 所有命令走 session.commands；Mock 切片命令面 title 必须标「Mock：不接触真实传输」，不照抄原型「未接通路」。
  *  - 保存零点 / 清除故障属设备级动作：Mock 下禁用并给出**可见原因**（不只 tooltip），不伪造成功。
  *  - 温度 / 母线电压为遥测读数：session 未提供时显示「—」并明示 Mock 不提供，不填 0 冒充事实。
@@ -44,9 +44,9 @@ const dict = {
     ccDisable: '失能',
     ccStEnabled: '电机已使能',
     ccStDisabled: '未使能',
-    ccStUnknown: '回读未知',
-    ccChipTitle: '设备回读状态；左侧按钮显示操作意图，两者可能不同',
-    ccIntentMismatch: '按钮意图：{intent} · 设备回读：{readback}',
+    ccStUnknown: '读回未知',
+    ccChipTitle: '设备读回状态；左侧按钮显示操作意图，两者可能不同',
+    ccIntentMismatch: '按钮意图：{intent} · 设备读回：{readback}',
     ccIntentEnable: '使能',
     ccIntentDisable: '失能',
     ccUnknown: '未识别',
@@ -66,7 +66,7 @@ const dict = {
     ccContinuous: '连续',
     ccContTitle: '连续下发：Mock 按 UI tick 仿真节流且不接触真实传输；真实租约 2500 μs 由固件执行',
     ccLeaseNote: '租约 2500 μs · 由固件执行',
-    ccReadback: '回读',
+    ccReadback: '读回',
     ccActivityIdle: 'Mock 会话：命令仅记录意图',
     ccActivitySent: 'Mock：已记录命令意图（未发送）',
     ccActivityRejected: 'Mock：命令未被会话接受——{reason}',
@@ -335,7 +335,7 @@ export function createControlColumn(ctx) {
   }
 
   function renderStateChip() {
-    // chip = 设备回读状态（不显示 0/未知值冒充事实）
+    // chip = 设备读回状态（不显示 0/未知值冒充事实）
     const key = readbackEnabled === true ? 'ccStEnabled' : readbackEnabled === false ? 'ccStDisabled' : 'ccStUnknown';
     els.enTxt.dataset.i = key;
     els.enTxt.textContent = i18n.t(key);
@@ -345,7 +345,7 @@ export function createControlColumn(ctx) {
   }
 
   function renderPairIntent() {
-    // pairseg = 操作意图（可能与回读不同；设备拒绝时按钮保持意图，LED 不变）
+    // pairseg = 操作意图（可能与读回不同；设备拒绝时按钮保持意图，LED 不变）
     els.pairSeg.querySelectorAll('button[data-enable]').forEach((button) => {
       button.setAttribute('aria-pressed', String((button.dataset.enable === '1') === enabledIntent));
     });
@@ -458,7 +458,7 @@ export function createControlColumn(ctx) {
       renderPairIntent();
       const result = session?.commands?.setEnabled?.(next);
       if (result && result.accepted === false) {
-        // 按钮保持操作意图、chip 保持设备回读——两者差异由可见提示说明（design-system §2.3）
+        // 按钮保持操作意图、chip 保持设备读回——两者差异由可见提示说明（design-system §2.3）
         enableRejectReasonKey = result.reasonKey ?? 'ccReasonUnknown';
         renderPairIntent();
       }
@@ -505,7 +505,7 @@ export function createControlColumn(ctx) {
       ? session.subscribeTick((snapshot) => {
           refreshReadback();
           if (continuous) sendSetpoint();
-          // tick 也带状态快照：回读/门禁可能变化，刷新 chip（不重建控制参数，避免打断滑条拖动）
+          // tick 也带状态快照：读回/门禁可能变化，刷新 chip（不重建控制参数，避免打断滑条拖动）
           renderFromState(snapshot);
         })
       : () => {};

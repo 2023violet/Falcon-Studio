@@ -74,6 +74,9 @@ function extractDicts(file, text) {
   while ((match = re.exec(text))) {
     const braceIndex = text.indexOf('{', match.index + match[0].length - 1);
     const { body } = matchBrace(text, braceIndex);
+    // 跳过运行时快照（如 i18n.entries() 的 { zh:{...dict.zh}, en:{...dict.en} }）：
+    // 带展开运算符的块不是字面字典，解析它会把 1 个展开项误当词条
+    if (body.includes('...')) continue;
     dicts.push({ file: relative(ROOT, file), lang: match[1], keys: keysOf(body), body });
   }
   return dicts;

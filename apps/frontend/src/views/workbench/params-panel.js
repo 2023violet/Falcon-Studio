@@ -106,7 +106,7 @@ const dict = {
     ppGrpMechanicalZero: '机械零点',
     ppGrpThermal: '热管理',
     ppGrpCompensation: '补偿与校准',
-    ppGrpStartupStatus: '启动与状态回读',
+    ppGrpStartupStatus: '启动与状态读回',
   },
   en: {
     ppPanelAria: 'Parameters panel',

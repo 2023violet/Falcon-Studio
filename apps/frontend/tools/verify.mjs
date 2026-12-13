@@ -9,6 +9,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contrastRatio, parseColor } from './contrast.mjs';
+import { auditI18n } from './i18n-lint.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const FRONTEND = normalize(join(here, '..'));
@@ -1562,6 +1563,22 @@ async function main() {
     await evaluate(`window.__falcon.theme.set('light')`);
     await evaluate(`window.__falcon.i18n.setLang('zh')`);
     await sleep(300);
+
+    // ── i18n 文本一致性：词典全量审计（单位间距/英文 CJK/术语唯一）+ 渲染抽检 ──
+    const dictEntries = await evaluate(`window.__falcon.i18n.entries()`);
+    const i18nAudit = auditI18n(dictEntries);
+    assert('i18n 词典：单位间距统一、英文无 CJK、同一概念中文术语唯一', i18nAudit.units.length === 0 && i18nAudit.cjk.length === 0 && i18nAudit.terms.length === 0, JSON.stringify(i18nAudit).slice(0, 1500));
+    const renderedEn = await evaluate(`(async () => {
+      window.__falcon.i18n.setLang('en');
+      await new Promise((resolve) => setTimeout(resolve, 320));
+      return { text: document.body.innerText, lang: document.documentElement.lang };
+    })()`);
+    const renderedZh = await evaluate(`(async () => {
+      window.__falcon.i18n.setLang('zh');
+      await new Promise((resolve) => setTimeout(resolve, 320));
+      return { text: document.body.innerText, lang: document.documentElement.lang };
+    })()`);
+    assert('i18n 渲染：英文界面无中文残留、中文界面无 undefined/NaN/占位符', renderedEn.lang === 'en' && !/[\u4e00-\u9fff]/.test(renderedEn.text) && renderedZh.lang === 'zh-CN' && !/undefined|NaN|\{[a-zA-Z]+\}/.test(renderedZh.text), JSON.stringify({ enCjk: (renderedEn.text.match(/[\u4e00-\u9fff]+/g) || []).slice(0, 6), zhBad: (renderedZh.text.match(/undefined|NaN|\{[a-zA-Z]+\}/g) || []).slice(0, 6) }));
 
     // ── 可访问性：状态迁移播报 / 焦点可见 / 减少动效 ──────────────────────
     const a11y = await evaluate(`(async () => {

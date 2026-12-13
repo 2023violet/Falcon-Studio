@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T16:58:46.132Z",
+  "generatedAt": "2026-12-13T17:09:05.165Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -226,12 +226,12 @@
     {
       "name": "压力：事件有界 200、记录有界 50（不无限增长）",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":5,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":6,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":5,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":6,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）",
@@ -484,6 +484,16 @@
       "detail": "{\"panelOverflow\":false,\"filterOverflow\":false,\"tabClipped\":0}"
     },
     {
+      "name": "i18n 词典：单位间距统一、英文无 CJK、同一概念中文术语唯一",
+      "ok": true,
+      "detail": "{\"units\":[],\"cjk\":[],\"terms\":[]}"
+    },
+    {
+      "name": "i18n 渲染：英文界面无中文残留、中文界面无 undefined/NaN/占位符",
+      "ok": true,
+      "detail": "{\"enCjk\":[],\"zhBad\":[]}"
+    },
+    {
       "name": "屏幕阅读器：状态区 role=status/polite/atomic，记录开始与结束有播报、空闲刷新不刷屏",
       "ok": true,
       "detail": "{\"live\":{\"exists\":true,\"role\":\"status\",\"ariaLive\":\"polite\",\"atomic\":\"true\",\"statusBarLive\":null},\"recStart\":\"状态更新: 记录 进行中（Mock）\",\"idleTicks\":\"状态更新: 记录 进行中（Mock）\",\"recStop\":\"状态更新: 记录 空闲\",\"focusRing\":{\"width\":\"2px\",\"style\":\"solid\"}}"
@@ -603,8 +613,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 115,
-    "passed": 115,
+    "total": 117,
+    "passed": 117,
     "failed": 0
   }
 }

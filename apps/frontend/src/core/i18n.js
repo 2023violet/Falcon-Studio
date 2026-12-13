@@ -72,6 +72,10 @@ export function createI18n(initial) {
     tf,
     setLang,
     localize,
+    /** 只读快照（验证/审计用）：返回 zh/en 词典副本，不暴露内部引用 */
+    entries() {
+      return { zh: { ...dict.zh }, en: { ...dict.en } };
+    },
     /** 注入本视图/本模块的 key；同 key 后注入覆盖先注入（仅模块内部使用） */
     extend(patch) {
       for (const l of LANGS) {
