@@ -835,7 +835,13 @@ export function createBottomPanel(ctx) {
     });
     actionsWrap.append(locate);
     // 可见原因（不是仅 tooltip）：只解释文件类动作，定位可用性单独说明
-    actionsWrap.append(el('span', 'bp-actions-reason', tr(model.reasonKey)));
+    // 读屏可达：禁用按钮用 aria-describedby 指向可见原因（title 对键盘/读屏不可靠）
+    const reason = el('span', 'bp-actions-reason', tr(model.reasonKey));
+    reason.id = `bp-reason-${String(model.id).replace(/[^\w-]/g, '_')}`;
+    actionsWrap.append(reason);
+    for (const button of actionsWrap.querySelectorAll('button[disabled]')) {
+      button.setAttribute('aria-describedby', reason.id);
+    }
     actionsTd.append(actionsWrap);
     actions.append(actionsTd);
 

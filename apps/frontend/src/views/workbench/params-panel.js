@@ -384,8 +384,8 @@ export function createParamsPanel(ctx) {
     const submitDisabled = locked || !hasDraft;
     const defaultDisabled = locked;
     const gateLine = locked
-      ? `<span class="warnline">${esc(i18n.t('ppGateRowReason'))}</span>`
-      : `<span>${esc(i18n.t('ppGateRowOpen'))}</span>`;
+      ? `<span class="warnline" id="pp-gate-${row.id}">${esc(i18n.t('ppGateRowReason'))}</span>`
+      : `<span id="pp-gate-${row.id}">${esc(i18n.t('ppGateRowOpen'))}</span>`;
     const derivedLine = row.derived ? `<span>${esc(i18n.t('ppDerivedNote'))}</span>` : '';
     const overrideLine = row.override ? `<span>${esc(i18n.t('ppOverrideNote'))}</span>` : '';
     const rangeLine = `${i18n.t('ppRange')} ${rangeText(row)} ${row.unit} · ${i18n.t('ppPerm')} ${i18n.t('ppPermH0')}`;
@@ -405,13 +405,13 @@ export function createParamsPanel(ctx) {
         <span>${esc(i18n.t('ppDraftEditHint'))}</span>
       </span>
       <span class="pp-acts">
-        <button class="pp-act" data-act="submit" data-id="${row.id}"${submitDisabled ? ' disabled' : ''}${
+        <button class="pp-act" data-act="submit" data-id="${row.id}"${submitDisabled ? ' disabled' : ''}${submitDisabled ? ` aria-describedby="pp-gate-${row.id}"` : ''}${
           submitTitle ? ` title="${submitTitle}"` : ''
         }>${esc(i18n.t('ppSubmit'))}</button>
         <button class="pp-act" data-act="readback" data-id="${row.id}" title="${esc(i18n.t('ppReadbackMockTitle'))}">${esc(
           i18n.t('ppReadback'),
         )}</button>
-        <button class="pp-act" data-act="default" data-id="${row.id}"${defaultDisabled ? ' disabled' : ''}${
+        <button class="pp-act" data-act="default" data-id="${row.id}"${defaultDisabled ? ' disabled' : ''}${defaultDisabled ? ` aria-describedby="pp-gate-${row.id}"` : ''}${
           defaultTitle ? ` title="${defaultTitle}"` : ''
         }>${esc(i18n.t('ppDefault'))}</button>
       </span>

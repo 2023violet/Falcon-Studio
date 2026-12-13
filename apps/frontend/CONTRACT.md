@@ -377,6 +377,14 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - 修复真实缺陷：设备面板与底部面板都在 `document` 上以 capture 监听 Esc，`stopPropagation()` 不会阻止**同一节点**的后续监听 → 一次 Esc 关两个面板。关闭路径改用 `stopImmediatePropagation()`；设备面板覆盖式时只关设备，压挤共存时只关底部（§7.20 语义不变）。
 - 组合断言：1280 下先开设备再开底部，第一次 Esc 后 `deviceOpen=false / bottomOpen=true`，第二次 Esc 后两者皆关；新增深色英文 1280 证据截图。
 
+### 7.29 第二十七轮补充：禁用原因对读屏可达（2026-12-13）
+
+- 禁用控件除可见原因与 `title` 外，必须有 `aria-describedby` 指向**可见**原因节点（title 对读屏/触屏不可靠）：
+  - 记录「打开/导出」→ `#bp-reason-<recordId>`（每行可见原因 span）；
+  - 参数行「提交/默认」（门禁锁定时）→ `#pp-gate-<paramId>`（行内门禁说明）；
+  - 设备来源「Virtual Motor / 物理设备」→ `#<uid>-src-note`（来源说明段落）。
+- 回归：headless 断言禁用按钮的 `aria-describedby` 目标存在且文本非空；并修正测试自身因 renderList 重建 DOM 导致的 stale row 引用问题（按 id 重新查询）。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。

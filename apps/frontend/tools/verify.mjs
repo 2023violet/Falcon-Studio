@@ -273,6 +273,36 @@ async function main() {
       return { enabled: s.control.enabled, inhibit: s.device.gates.inhibitConfirmed, before, after, gateText };
     })()`);
     assert('使能生效且 INHIBIT 随之撤销（会话语义）', gateAfterEnable.enabled === true && gateAfterEnable.inhibit === false, `enabled=${gateAfterEnable.enabled} inhibit=${gateAfterEnable.inhibit}`);
+
+    // 禁用写按钮的原因对读屏可达：aria-describedby 指向行内门禁说明
+    const gateA11y = await evaluate(`(async () => {
+      window.__falcon.session.commands.setEnabled(true);
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const panel = document.querySelector('#viewHost .parampanel');
+      const row = panel.querySelector('.pp-row[data-id]');
+      const rowId = row.dataset.id;
+      row.click();
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const check = (selector) => {
+        const btn = panel.querySelector(selector);
+        const id = btn ? btn.getAttribute('aria-describedby') : null;
+        const target = id ? document.getElementById(id) : null;
+        return Boolean(target) && target.textContent.trim().length > 0;
+      };
+      const result = {
+        submit: check('button[data-act="submit"][disabled]'),
+        default: check('button[data-act="default"][disabled]'),
+      };
+      window.__falcon.session.commands.setEnabled(false);
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      // 复原行展开状态（renderList 会重建 DOM，必须按 id 重新查询），避免影响后续草稿/键盘用例
+      if (panel.querySelector('input[data-draft-id]')) {
+        panel.querySelector('.pp-row[data-id="' + rowId + '"]')?.click();
+        await new Promise((resolve) => setTimeout(resolve, 120));
+      }
+      return result;
+    })()`);
+    assert('禁用写按钮原因对读屏可达（aria-describedby 指向行内门禁说明）', gateA11y.submit === true && gateA11y.default === true, JSON.stringify(gateA11y));
     assert('参数写入门槛随使能关闭（提交/默认/保存禁用并可读原因）', gateAfterEnable.after > gateAfterEnable.before && /DISABLED/.test(gateAfterEnable.gateText), `disabled=${gateAfterEnable.before}→${gateAfterEnable.after} gate="${gateAfterEnable.gateText.trim()}"`);
 
     // ── 记录 / STOP 反馈 ──────────────────────────────────────────────────
@@ -380,6 +410,22 @@ async function main() {
     })()`);
     assert('断开：传输/设备分层且未识别字段不占位 0', panelStates.offTransport === 'closed' && panelStates.offDevice === 'unidentified' && panelStates.showsUnidentified === true && panelStates.fakeZero === false, JSON.stringify(panelStates));
     assert('连接：opening/handshaking → open/identified，世代递增', panelStates.hsTransport === 'opening' && panelStates.hsDevice === 'handshaking' && panelStates.onTransport === 'open' && panelStates.onDevice === 'identified' && panelStates.generation[1] === panelStates.generation[0] + 1, JSON.stringify(panelStates.generation));
+
+    // 禁用来源按钮的原因对读屏可达（Virtual/物理设备不可用原因）
+    const srcA11y = await evaluate(`(async () => {
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 240));
+      const panel = document.getElementById('devicePanel');
+      const buttons = [...panel.querySelectorAll('.dp-seg button[disabled]')];
+      const described = buttons.filter((btn) => {
+        const id = btn.getAttribute('aria-describedby');
+        const target = id ? document.getElementById(id) : null;
+        return Boolean(target) && target.textContent.trim().length > 0;
+      }).length;
+      window.__falcon.closeDevicePanel();
+      return { total: buttons.length, described };
+    })()`);
+    assert('禁用来源按钮原因对读屏可达（aria-describedby 指向来源说明）', srcA11y.total >= 2 && srcA11y.described === srcA11y.total, JSON.stringify(srcA11y));
     assert('面板内无校准发起（发起归校准页签）、无 Replay 来源', panelStates.hasCalStart === false && panelStates.hasReplay === false);
 
     // 评审辅助（状态演示分段）默认隐藏，只有 ?dev=1 出现
@@ -591,6 +637,22 @@ async function main() {
     assert('记录面板列出 Mock 记录且如实标注未写盘、文件动作禁用有可见原因', bottomRecords.row === true && bottomRecords.notWritten === true && bottomRecords.disabledActions >= 1 && bottomRecords.closed === true, JSON.stringify(bottomRecords));
     assert('记录「定位」不依赖文件：可用且点击后暂停跟随', bottomRecords.locateEnabled === true && bottomRecords.pausedAfterLocate === true, JSON.stringify(bottomRecords));
     assert('记录页汇总行：条数/状态/累计时长/缺口可见', /共\s*\d+\s*条/.test(bottomRecords.summary) && /完成/.test(bottomRecords.summary) && /缺口/.test(bottomRecords.summary), bottomRecords.summary);
+
+    // 禁用动作原因对读屏可达（记录「打开/导出」aria-describedby 指向可见原因）
+    const disabledReasons = await evaluate(`(async () => {
+      window.__falcon.openBottomPanel('records');
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const root = document.getElementById('bottomPanel');
+      const buttons = [...root.querySelectorAll('.bp-arow button[disabled]')];
+      const described = buttons.filter((btn) => {
+        const id = btn.getAttribute('aria-describedby');
+        const target = id ? document.getElementById(id) : null;
+        return Boolean(target) && target.textContent.trim().length > 0;
+      }).length;
+      window.__falcon.closeBottomPanel();
+      return { total: buttons.length, described };
+    })()`);
+    assert('禁用动作原因对读屏可达（记录打开/导出 aria-describedby 指向可见原因）', disabledReasons.total >= 2 && disabledReasons.described === disabledReasons.total, JSON.stringify(disabledReasons));
     await evaluate(`(async () => {
       // 截图前造一条有时长的记录（Mock 仅本地演示；不写盘），避免回放结束后 0.0 s 的观感
       window.__falcon.session.commands.restartReplay();

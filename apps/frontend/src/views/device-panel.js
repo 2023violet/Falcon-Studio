@@ -522,14 +522,14 @@ export function createDevicePanel(ctx) {
     `<span class="dp-lbl" id="${uid}-src-lbl" data-i="dpSource"></span>` +
     `<div class="dp-seg" role="group" aria-labelledby="${uid}-src-lbl">` +
     `<button type="button" data-source="mock" aria-pressed="true" data-i="dpSourceMock" data-i-title="dpSourceMockTitle" data-ref="srcMock"></button>` +
-    `<button type="button" data-source="virtual" aria-pressed="false" disabled data-i="dpSourceVirtual" data-i-title="dpSourceVirtualTitle" data-ref="srcVirtual"></button>` +
-    `<button type="button" data-source="physical" aria-pressed="false" disabled data-i="dpSourcePhysical" data-i-title="dpSourcePhysicalTitle" data-ref="srcPhysical"></button>` +
+    `<button type="button" data-source="virtual" aria-pressed="false" disabled aria-describedby="${uid}-src-note" data-i="dpSourceVirtual" data-i-title="dpSourceVirtualTitle" data-ref="srcVirtual"></button>` +
+    `<button type="button" data-source="physical" aria-pressed="false" disabled aria-describedby="${uid}-src-note" data-i="dpSourcePhysical" data-i-title="dpSourcePhysicalTitle" data-ref="srcPhysical"></button>` +
     `</div>` +
     `<span class="dp-spacer"></span>` +
     `<button type="button" class="dp-act" data-ref="reconnectBtn" data-i="dpReconnect" data-i-title="dpReconnectTitle"></button>` +
     `<button type="button" class="dp-act" data-ref="disconnectBtn" data-i="dpDisconnect" data-i-title="dpDisconnectTitle"></button>` +
     `</div>` +
-    `<p class="dp-note" data-i="dpSourceNote"></p>` +
+    `<p class="dp-note" id="${uid}-src-note" data-i="dpSourceNote"></p>` +
     `<dl class="dp-kv">` +
     `<dt data-i="dpTransport"></dt><dd class="dp-mono" data-ref="transportText"></dd>` +
     `<dt data-i="dpPort"></dt><dd class="dp-mono" data-i="dpPortValue"></dd>` +
