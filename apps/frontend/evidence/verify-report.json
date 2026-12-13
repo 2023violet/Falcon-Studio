@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T13:52:14.565Z",
+  "generatedAt": "2026-12-13T14:18:00.983Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -52,6 +52,11 @@
       "name": "Mock 仿真读数点亮观察面（不全是 —）",
       "ok": true,
       "detail": "35.0 ℃ | 38.0 ℃ | 24.0 V"
+    },
+    {
+      "name": "数据条缺口刻度带范围与丢失样本数（可解释、可点跳转）",
+      "ok": true,
+      "detail": "[\"数据缺口 0.90–0.95 s · 缺 51 个样本（折线在此断开，可点跳转）\",\"数据缺口 30.50–30.54 s · 缺 41 个样本（折线在此断开，可点跳转）\"]"
     },
     {
       "name": "数据来源 = Mock 且显式标注仿真",
@@ -284,6 +289,21 @@
       "detail": "{\"visible\":true,\"noParams\":false}"
     },
     {
+      "name": "偏好持久化：重载后恢复参数面板收起",
+      "ok": true,
+      "detail": "{\"paramsCollapsed\":true,\"deviceDocked\":true,\"bottomSqueezed\":true,\"activeTab\":\"records\",\"prefsBefore\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"},\"prefs\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"}}"
+    },
+    {
+      "name": "偏好持久化：重载后设备压挤 / 底部压挤 + 记录页签恢复",
+      "ok": true,
+      "detail": "{\"paramsCollapsed\":true,\"deviceDocked\":true,\"bottomSqueezed\":true,\"activeTab\":\"records\",\"prefsBefore\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"},\"prefs\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"}}"
+    },
+    {
+      "name": "清除偏好后回到默认布局（无全局布局类残留）",
+      "ok": true,
+      "detail": "{\"noParams\":false,\"docked\":false,\"squeezed\":false}"
+    },
+    {
       "name": "无未捕获 JS 错误",
       "ok": true,
       "detail": "[]"
@@ -308,8 +328,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 58,
-    "passed": 58,
+    "total": 62,
+    "passed": 62,
     "failed": 0
   }
 }

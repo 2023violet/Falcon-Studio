@@ -395,6 +395,7 @@ export function createBottomPanel(ctx) {
   const session = ctx && ctx.session;
   const i18n = ctx && ctx.i18n;
   const bus = ctx && ctx.bus;
+  const prefs = ctx && ctx.prefs;
   if (!session || typeof session.getState !== 'function') {
     throw new Error('createBottomPanel: ctx.session is required');
   }
@@ -535,7 +536,7 @@ export function createBottomPanel(ctx) {
     button.title = tr(titleKey);
     button.setAttribute('aria-label', tr(titleKey));
   }
-  function setSqueezed(next) {
+  function setSqueezed(next, { fromUser = false } = {}) {
     const want = Boolean(next) && window.innerHeight >= SQUEEZE_MIN_HEIGHT;
     if (want === squeezed) {
       updateDockButton();
@@ -544,6 +545,8 @@ export function createBottomPanel(ctx) {
     squeezed = want;
     root.classList.toggle('bp-squeezed', squeezed);
     document.body.classList.toggle('bp-squeezed', squeezed);
+    // 用户显式选择才持久化（窗口变矮等被动复位不覆盖偏好）
+    if (fromUser && prefs && typeof prefs.set === 'function') prefs.set('bottomSqueeze', squeezed);
     updateDockButton();
   }
   function resetSqueezed() {
@@ -845,6 +848,8 @@ export function createBottomPanel(ctx) {
   const setTab = (tab, focus) => {
     const next = TAB_IDS.includes(tab) ? tab : 'events';
     activeTab = next;
+    // 只在面板已打开时持久化页签：初始化时的默认 events 不得覆盖用户上次选择
+    if (opened && prefs && typeof prefs.set === 'function') prefs.set('bottomTab', next);
     tabButtons.forEach((button) => {
       const selected = button.dataset.tab === next;
       button.setAttribute('aria-selected', String(selected));
@@ -867,7 +872,7 @@ export function createBottomPanel(ctx) {
       return;
     }
     if (event.target.closest('[data-ref="dockBtn"]')) {
-      setSqueezed(!squeezed);
+      setSqueezed(!squeezed, { fromUser: true });
       return;
     }
     const tabButton = event.target.closest('[data-tab]');
@@ -910,7 +915,9 @@ export function createBottomPanel(ctx) {
   /* ── 打开 / 关闭 ── */
   function open(tab, trigger) {
     if (disposed) return;
-    const requested = TAB_IDS.includes(tab) ? tab : 'events';
+    const savedTab = prefs && typeof prefs.get === 'function' ? prefs.get('bottomTab') : null;
+    const fallbackTab = TAB_IDS.includes(savedTab) ? savedTab : 'events';
+    const requested = TAB_IDS.includes(tab) ? tab : fallbackTab;
     const wasOpen = opened;
     if (!wasOpen) {
       opened = true;
@@ -928,6 +935,8 @@ export function createBottomPanel(ctx) {
       root.hidden = false;
       root.classList.add('bp-open');
       resetSqueezed();
+      // 偏好恢复：用户上次选择压挤且高度允许 → 直接以压挤打开（默认仍是覆盖）
+      if (prefs && typeof prefs.get === 'function' && prefs.get('bottomSqueeze') === true) setSqueezed(true);
       document.addEventListener('keydown', onDocKeydown, true);
     }
     setTab(requested);

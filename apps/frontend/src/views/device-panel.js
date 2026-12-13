@@ -356,6 +356,7 @@ export function createDevicePanel(ctx) {
   const session = ctx && ctx.session;
   const i18n = ctx && ctx.i18n;
   const bus = ctx && ctx.bus;
+  const prefs = ctx && ctx.prefs;
   if (!session || typeof session.getState !== 'function') {
     throw new Error('createDevicePanel: ctx.session is required');
   }
@@ -842,7 +843,7 @@ export function createDevicePanel(ctx) {
     refs.dockBtn.setAttribute('aria-label', tr(titleKey));
   }
 
-  function setDocked(next) {
+  function setDocked(next, { fromUser = false } = {}) {
     const want = Boolean(next) && window.innerWidth >= DOCK_MIN_WIDTH;
     if (want === docked) {
       updateDockButton();
@@ -852,6 +853,8 @@ export function createDevicePanel(ctx) {
     root.classList.toggle('dp-docked', docked);
     document.body.classList.toggle('dp-docked', docked);
     if (refs.panel) refs.panel.setAttribute('aria-modal', String(!docked));
+    // 用户显式选择才持久化（窗口变窄等被动复位不覆盖偏好）
+    if (fromUser && prefs && typeof prefs.set === 'function') prefs.set('deviceDock', docked);
     updateDockButton();
     emit('device-panel:dock');
   }
@@ -914,7 +917,7 @@ export function createDevicePanel(ctx) {
       return;
     }
     if (button === refs.dockBtn) {
-      setDocked(!docked);
+      setDocked(!docked, { fromUser: true });
       return;
     }
     if (button === refs.calBtn) {
@@ -986,6 +989,8 @@ export function createDevicePanel(ctx) {
     root.hidden = false;
     root.classList.add('dp-open');
     resetDock();
+    // 偏好恢复：用户上次选择压挤且宽度允许 → 直接以压挤打开（默认仍是覆盖）
+    if (prefs && typeof prefs.get === 'function' && prefs.get('deviceDock') === true) setDocked(true);
     render();
     emit('device-panel:open');
     const first = refs.closeBtn && refs.closeBtn.getClientRects().length > 0 ? refs.closeBtn : getFocusable()[0];

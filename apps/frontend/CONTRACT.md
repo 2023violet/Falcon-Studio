@@ -217,3 +217,16 @@ createBottomPanel(ctx) -> { root: HTMLElement, open(tab), close(), isOpen(), dis
 - 底部面板**覆盖/压挤**切换：默认覆盖（`body.bp-squeezed` 不存在）；压挤需 `innerHeight ≥ 720`，通过 `body.bp-squeezed .stage{padding-bottom:252px}` 让内容上移，不覆盖波形/数据条；关闭面板或高度不足自动复位。面板仍为 fixed 底部抽屉，两模式几何相同。
 - 回归断言：默认覆盖、压挤后 Iq 轨与数据条 bottom ≤ 面板 top、stage 高度 ≥400、切回恢复。
 
+### 7.8 第五轮补充：偏好持久化（2026-12-13）
+
+```js
+// ctx.prefs（core/prefs.js，零依赖）
+createPrefs(storage) -> { get(key, fallback), set(key, value): boolean, clear(), onChange(fn), all() }
+```
+
+- **只存 UI 布局/视图偏好**，白名单：`paramsMode('fixed'|'collapsed')`、`deviceDock(boolean)`、`bottomSqueeze(boolean)`、`bottomTab('events'|'records')`；存储键 `falcon.prefs.v1`。**禁止**存设备事实、安全状态、草稿值、命令/记录数据。
+- 非法值/未知 key 拒绝写入；损坏 JSON、无 storage、写入抛错（隐私模式/配额）一律退化为默认，不抛错、不阻塞页面。
+- 持久化时机：只在**用户显式操作**时写（参数面板切换、设备面板压挤切换、底部面板压挤切换/页签切换）；窗口变窄等被动复位**不覆盖**偏好。
+- 响应式优先级：`innerWidth < 1366` 时参数面板一律收起（波形优先），该形态不持久化；`bottomTab` 只在面板已打开时持久化（初始化默认 events 不得覆盖用户选择）。
+- 设备面板/底部面板打开时按偏好恢复（设备压挤需宽 ≥1440、底部压挤需高 ≥720，否则回退覆盖）。
+

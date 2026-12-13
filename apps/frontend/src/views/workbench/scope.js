@@ -125,6 +125,8 @@ const I18N = {
     'scope.perCh': '/ch',
     'scope.gapLabel': '数据缺口',
     'scope.gapTip': '数据缺口（无样本，折线在此断开）',
+    'scope.gapTipRange': '数据缺口 {from}–{to} s · 缺 {lost} 个样本（折线在此断开，可点跳转）',
+    'scope.gapAriaRange': '数据缺口 {from} 到 {to} 秒，缺 {lost} 个样本；点击跳到该时刻',
     'scope.t1': 'T1',
     'scope.t2': 'T2',
     'scope.dt': 'Δt',
@@ -177,6 +179,8 @@ const I18N = {
     'scope.perCh': '/ch',
     'scope.gapLabel': 'Data gap',
     'scope.gapTip': 'Data gap (no samples, line broken here)',
+    'scope.gapTipRange': 'Data gap {from}–{to} s · {lost} samples missing (line broken here; click to jump)',
+    'scope.gapAriaRange': 'Data gap from {from} to {to} seconds, {lost} samples missing; click to jump',
     'scope.t1': 'T1',
     'scope.t2': 'T2',
     'scope.dt': 'Δt',
@@ -413,6 +417,21 @@ export function createScopeView(ctx) {
     if (typeof dict[key] === 'string') return dict[key];
     if (typeof I18N.zh[key] === 'string') return I18N.zh[key];
     return fallback !== undefined ? fallback : key;
+  }
+
+  /** 带占位符的文案：优先 i18n.tf，其次按本视图字典做 {name} 替换。 */
+  function tf(key, vars) {
+    if (i18n && typeof i18n.tf === 'function') {
+      try {
+        return i18n.tf(key, vars);
+      } catch (_) {
+        /* fall through */
+      }
+    }
+    const template = t(key);
+    return String(template).replace(/\{(\w+)\}/g, (match, name) =>
+      vars && Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match,
+    );
   }
 
   function numOrDash(value, digits = 2) {
@@ -1087,8 +1106,11 @@ export function createScopeView(ctx) {
     for (const { button, gap } of tickRefs) {
       const ratio = clampNumber((gap[0] / sampleRateHz) / sessionDurationS, 0, 1);
       button.style.left = `calc(${(ratio * 100).toFixed(3)}% - 1.5px)`;
-      button.setAttribute('title', t('scope.gapTip'));
-      button.setAttribute('aria-label', `${t('scope.gapLabel')} · ${secondsWithUnit(gap[0] / sampleRateHz)}`);
+      const fromS = (gap[0] / sampleRateHz).toFixed(2);
+      const toS = (gap[1] / sampleRateHz).toFixed(2);
+      const lost = Math.max(0, gap[1] - gap[0]);
+      button.setAttribute('title', tf('scope.gapTipRange', { from: fromS, to: toS, lost }));
+      button.setAttribute('aria-label', tf('scope.gapAriaRange', { from: fromS, to: toS, lost }));
     }
     for (const { dot, channel } of dotRefs) {
       const label = t(legendKey(channel.labelKey));

@@ -18,6 +18,7 @@ const COMPACT_BREAKPOINT = 1366;
 
 export function createWorkbenchView(ctx) {
   const { bus } = ctx;
+  const prefs = ctx.prefs;
   const fragment = document.createDocumentFragment();
 
   const control = createControlColumn(ctx);
@@ -25,9 +26,11 @@ export function createWorkbenchView(ctx) {
   const scope = createScopeView(ctx);
   fragment.append(control.root, params.root, scope.root);
 
-  let manual = false;
+  // 偏好恢复：仅在宽视口（≥1366）应用用户选择；窄视口保持"波形优先"的响应式默认
+  const savedMode = prefs && typeof prefs.get === 'function' ? prefs.get('paramsMode') : null;
+  const savedApplies = (savedMode === 'fixed' || savedMode === 'collapsed') && window.innerWidth >= COMPACT_BREAKPOINT;
   let host = null;
-  let layoutMode = window.innerWidth < COMPACT_BREAKPOINT ? 'collapsed' : 'fixed';
+  let layoutMode = savedApplies ? savedMode : window.innerWidth < COMPACT_BREAKPOINT ? 'collapsed' : 'fixed';
 
   function applyLayout() {
     if (!host) return;
@@ -38,7 +41,12 @@ export function createWorkbenchView(ctx) {
   function setLayout(next, { fromUser = false } = {}) {
     if (next !== 'collapsed' && next !== 'fixed') return;
     if (next === layoutMode) return;
-    if (fromUser) manual = true;
+    if (fromUser) {
+      // 只在宽视口记住参数面板形态；窄视口是"波形优先"的响应式默认，不做持久化
+      if (prefs && typeof prefs.set === 'function' && window.innerWidth >= COMPACT_BREAKPOINT) {
+        prefs.set('paramsMode', next);
+      }
+    }
     layoutMode = next;
     applyLayout();
     // 通知子视图（波形工具栏「参数」钮的按压态）；workbench 不重复处理自己发出的事件，无回环
@@ -49,8 +57,12 @@ export function createWorkbenchView(ctx) {
   const offToggle = bus.on('params:toggle', () => setLayout(layoutMode === 'fixed' ? 'collapsed' : 'fixed', { fromUser: true }));
 
   function onResize() {
-    if (manual) return;
-    const next = window.innerWidth < COMPACT_BREAKPOINT ? 'collapsed' : 'fixed';
+    // 响应式优先级：窄视口一律收起（波形优先）；宽视口按用户偏好（默认固定）
+    const next = window.innerWidth < COMPACT_BREAKPOINT
+      ? 'collapsed'
+      : prefs && typeof prefs.get === 'function' && prefs.get('paramsMode') === 'collapsed'
+        ? 'collapsed'
+        : 'fixed';
     if (next !== layoutMode) setLayout(next);
   }
   window.addEventListener('resize', onResize);

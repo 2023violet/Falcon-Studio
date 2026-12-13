@@ -36,7 +36,7 @@ styles/app.css        已批准原型组件样式（布局骨架/控件/波形/�
 styles/shell.css      外壳补充样式（设备 chip 按钮化、待验收提示、toast）
 styles/device-panel.css 全局设备面板样式（含覆盖/压挤布局）
 styles/bottom-panel.css 底部事件/记录面板样式
-src/core/             bus / i18n / theme / format / icons（无业务）
+src/core/             bus / i18n / theme / format / icons / prefs（无业务）
 src/session/          Mock 会话 + 确定性合成遥测 + 参数 schema 数据 + 事件/记录事实流
 src/views/            shell / pending / device-panel / bottom-panel / workbench（control-column, params-panel, scope）
 tools/                serve.mjs（静态服务器）、verify.mjs（headless 验证）
@@ -52,6 +52,7 @@ CONTRACT.md           本切片内部实现契约（模块 API / 所有权 / 红
 - **写入门槛**：参数「提交/默认/保存」在设备已使能时禁用并显示原因（DISABLED + INHIBIT），读回始终可用，本地草稿编辑不受限。
 - **数据可信**：缺口断线（无跨缺口连线）、尖峰可见、未知值显示 `—` 不显示 0、暂停显示 ≠ 停止采集、记录状态仅为 Mock 演示（不写盘）。
 - **事件/记录只在本会话内存**：有界（200 事件 / 50 记录）、Mock 不写盘不上传；事件面板可点事件跳转波形（暂停跟随 + 居中）；记录面板「定位」可用（只依赖记录起点，不依赖文件），「打开/导出」禁用并给可见原因；录制中样本/时长 1Hz 刷新；底部面板支持覆盖/压挤两种布局（默认覆盖）。
+- **偏好持久化**：参数面板形态、设备/底部面板覆盖或压挤、底部页签会跨会话记住（白名单、只存布局偏好，不存设备事实；窄视口响应式默认优先）。
 - **键盘可达**：波形轨道可聚焦，←/→ 平移、+/- 缩放、0/Home 复位（见 design-system §2.9）；底部面板与设备面板可 Esc 关闭并回焦触发元素。
 - **切换不重建**：语言/主题切换不重建设备会话、不清草稿（design-system §4）。
 - **未验收不实现**：校准页布局仍待负责人逐区反馈 → 页签显示明确原因与去向，不伪造页面。

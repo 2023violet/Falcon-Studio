@@ -212,12 +212,14 @@ async function main() {
         return node ? node.textContent.trim() : 'missing';
       });
       const cjk = leafText.filter((el) => /[\\u4e00-\\u9fff]/.test(el.textContent)).map((el) => el.textContent.trim().slice(0, 24));
-      return { chipPosition: chip ? getComputedStyle(chip).position : 'missing', chipOverlapsPlot, yLabels, fontSizes, thermal, cjkCount: cjk.length, cjkSample: cjk.slice(0, 6) };
+      const gapTips = [...document.querySelectorAll('#viewHost .databar .tick')].map((b) => b.getAttribute('title') || '');
+      return { chipPosition: chip ? getComputedStyle(chip).position : 'missing', chipOverlapsPlot, yLabels, fontSizes, thermal, cjkCount: cjk.length, cjkSample: cjk.slice(0, 6), gapTips };
     })()`);
     assert('光标读数条移出绘图区（不覆盖曲线）', polish.chipPosition === 'static' && polish.chipOverlapsPlot === false, JSON.stringify({ position: polish.chipPosition, overlaps: polish.chipOverlapsPlot }));
     assert('Y 轴圆整刻度（含 0/20/40 类整步长）', polish.yLabels.includes('20') && polish.yLabels.includes('0'), polish.yLabels.join(' / '));
     assert('字号刻度收敛（≤5 档且最小 ≥10px）', polish.fontSizes.length <= 5 && polish.fontSizes.every((size) => size >= 10), polish.fontSizes.join(', '));
     assert('Mock 仿真读数点亮观察面（不全是 —）', polish.thermal.every((value) => value !== 'missing' && !value.startsWith('—')), polish.thermal.join(' | '));
+    assert('数据条缺口刻度带范围与丢失样本数（可解释、可点跳转）', polish.gapTips.some((tip) => /0\.90/.test(tip) && /51/.test(tip)), JSON.stringify(polish.gapTips));
     const cjkBefore = polish.cjkCount;
 
     // ── 会话语义（Mock 显式 / 门禁 / 写入门槛） ───────────────────────────
@@ -766,6 +768,64 @@ async function main() {
     await sleep(200);
     await capture(cdp, 'workbench-dark-1440x900.png', { width: 1440, height: 900 }, 'dark');
     await evaluate(`window.__falcon.theme.set('light')`);
+
+    // ── 偏好持久化（布局/视图偏好跨会话记住；不存设备事实）──────────────
+    await evaluate(`(async () => {
+      // 从已知状态开始：清空偏好并重建工作台（固定分屏）
+      window.__falcon.prefs.clear();
+      window.__falcon.switchView('workbench');
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      // 参数面板：用户选择收起
+      window.__falcon.bus.emit('params:toggle');
+      // 设备面板：压挤
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      const dockBtn = document.querySelector('#devicePanel .dp-dock');
+      if (dockBtn) dockBtn.click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      window.__falcon.closeDevicePanel();
+      // 底部面板：记录页签 + 压挤
+      window.__falcon.openBottomPanel('records');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const squeezeBtn = document.querySelector('#bottomPanel .bp-dock');
+      const beforeClick = { open: window.__falcon.isBottomPanelOpen(), prefs: window.__falcon.prefs.all(), tab: document.querySelector('#bottomPanel [aria-selected="true"]')?.dataset.tab ?? '' };
+      if (squeezeBtn) squeezeBtn.click();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const afterClick = { prefs: window.__falcon.prefs.all(), squeezed: document.body.classList.contains('bp-squeezed') };
+      window.__falcon.closeBottomPanel();
+      return { beforeClick, afterClick };
+    })()`);
+    await cdp.send('Page.reload', { ignoreCache: false });
+    await waitFor(async () => evaluate('Boolean(window.__falcon && window.__falcon.ready)'), {
+      label: 'app ready after reload',
+      timeoutMs: 20000,
+    });
+    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+    const persisted = await evaluate(`(async () => {
+      const stage = document.getElementById('viewHost');
+      const prefsBefore = window.__falcon.prefs.all();
+      const paramsCollapsed = stage.classList.contains('no-params');
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const deviceDocked = document.body.classList.contains('dp-docked');
+      window.__falcon.closeDevicePanel();
+      window.__falcon.openBottomPanel();
+      await new Promise((resolve) => setTimeout(resolve, 240));
+      const bottomSqueezed = document.body.classList.contains('bp-squeezed');
+      const activeTab = document.querySelector('#bottomPanel [data-tab][aria-selected="true"]')?.dataset.tab ?? '';
+      window.__falcon.closeBottomPanel();
+      return { paramsCollapsed, deviceDocked, bottomSqueezed, activeTab, prefsBefore, prefs: window.__falcon.prefs.all() };
+    })()`);
+    assert('偏好持久化：重载后恢复参数面板收起', persisted.paramsCollapsed === true, JSON.stringify(persisted));
+    assert('偏好持久化：重载后设备压挤 / 底部压挤 + 记录页签恢复', persisted.deviceDocked === true && persisted.bottomSqueezed === true && persisted.activeTab === 'records', JSON.stringify(persisted));
+    await evaluate(`(() => { window.__falcon.prefs.clear(); window.__falcon.switchView('workbench'); return true; })()`);
+    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+    const clearedPrefs = await evaluate(`(() => ({
+      noParams: document.getElementById('viewHost').classList.contains('no-params'),
+      docked: document.body.classList.contains('dp-docked'),
+      squeezed: document.body.classList.contains('bp-squeezed'),
+    }))()`);
+    assert('清除偏好后回到默认布局（无全局布局类残留）', clearedPrefs.noParams === false && clearedPrefs.docked === false && clearedPrefs.squeezed === false, JSON.stringify(clearedPrefs));
 
     // ── 控制台错误（排除 favicon） ────────────────────────────────────────
     const pageErrors = await evaluate('window.__falcon.errors');

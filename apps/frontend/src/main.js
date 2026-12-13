@@ -8,6 +8,7 @@ import { createTheme } from './core/theme.js';
 import { format } from './core/format.js';
 import { icons } from './core/icons.js';
 import { createMockSession } from './session/mock-session.js';
+import { createPrefs } from './core/prefs.js';
 import { createShell } from './views/shell.js';
 import { createWorkbenchView } from './views/workbench/workbench.js';
 import { createPendingView } from './views/pending.js';
@@ -20,8 +21,9 @@ const bus = createBus();
 const i18n = createI18n();
 const theme = createTheme();
 const session = createMockSession();
+const prefs = createPrefs(typeof localStorage !== 'undefined' ? localStorage : null);
 const devMode = new URLSearchParams(location.search).has('dev');
-const ctx = { bus, i18n, theme, format, icons, session, dev: devMode };
+const ctx = { bus, i18n, theme, format, icons, session, prefs, dev: devMode };
 
 const viewHost = document.getElementById('viewHost');
 const panelHost = document.getElementById('panelHost');
@@ -69,6 +71,7 @@ window.__falcon = {
   },
   errors: diagnostics.errors,
   session,
+  prefs,
   bus,
   i18n,
   theme,
