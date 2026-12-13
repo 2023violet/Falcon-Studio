@@ -1235,6 +1235,58 @@ async function main() {
     })()`);
     assert('参数键盘流：Ctrl+Enter 提交草稿并进入待读回', batchSubmit.ok === true && batchSubmit.pendingAfter > batchSubmit.pendingBefore, JSON.stringify(batchSubmit));
 
+    // 草稿校验：越界被夹取、非法被忽略，两者都给可见原因（不只静默回弹）
+    const draftValidation = await evaluate(`(async () => {
+      const panel = document.querySelector('#viewHost .parampanel');
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const ids = [...panel.querySelectorAll('.pp-row[data-id]')].map((row) => row.dataset.id);
+      let rowId = null;
+      let input = null;
+      // 选一个同时有 min/max 的参数行（部分行只有单边范围，无法验证夹取）
+      for (const id of ids.slice(0, 8)) {
+        let candidate = panel.querySelector('input[data-draft-id="' + id + '"]');
+        if (!candidate) {
+          panel.querySelector('.pp-row[data-id="' + id + '"]')?.click();
+          await wait(150);
+          candidate = panel.querySelector('input[data-draft-id="' + id + '"]');
+        }
+        if (candidate && candidate.hasAttribute('min') && candidate.hasAttribute('max')) {
+          rowId = id;
+          input = candidate;
+          break;
+        }
+        if (candidate) {
+          panel.querySelector('.pp-row[data-id="' + id + '"]')?.click();
+          await wait(110);
+        }
+      }
+      if (!input) return { error: 'no min/max row' };
+      input.value = String(Number(input.max) + 1000);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await wait(200);
+      const clampedHint = panel.querySelector('.pp-drafthint');
+      const clampedText = clampedHint ? clampedHint.textContent : '';
+      const clampedValue = panel.querySelector('input[data-draft-id="' + rowId + '"]')?.value || '';
+      const input2 = panel.querySelector('input[data-draft-id="' + rowId + '"]');
+      input2.value = 'abc';
+      input2.dispatchEvent(new Event('change', { bubbles: true }));
+      await wait(200);
+      const invalidText = (panel.querySelector('.pp-drafthint') || {}).textContent || '';
+      panel.querySelector('[data-role="discardDrafts"]')?.click();
+      await wait(180);
+      panel.querySelector('.pp-row[data-id="' + rowId + '"]')?.click();
+      await wait(180);
+      return {
+        rowId,
+        clampedText,
+        clampedValue,
+        invalidText,
+        draftChipVisible: Boolean(panel.querySelector('.pp-draftchip:not([hidden])')),
+      };
+    })()`);
+    assert('草稿校验：越界输入被夹取并给可见范围原因；非法输入被忽略并给可见原因', /范围|range|clamp/i.test(draftValidation.clampedText) && draftValidation.clampedValue !== '' && Number(draftValidation.clampedValue) < 1000000 && /非法|invalid/i.test(draftValidation.invalidText) && draftValidation.draftChipVisible === false, JSON.stringify(draftValidation));
+
     // 参数面板键盘："/" 聚焦搜索、Esc 清空搜索并恢复列表
     const paramsKeys = await evaluate(`(async () => {
       const panel = document.querySelector('#viewHost .parampanel');

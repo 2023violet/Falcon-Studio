@@ -78,6 +78,8 @@ const dict = {
     ppSaveDisabledTitle: '已使能 / 门禁未知：保存禁用（需 DISABLED + INHIBIT 确认）',
     ppDraftLabel: '草稿',
     ppDraftEditHint: '本地草稿编辑不受写入门槛限制；提交 / 保存仍受门禁约束',
+    ppDraftInvalid: '非法数值，已忽略（请输入数字）',
+    ppDraftClamped: '超出范围，已夹取到 {min} – {max}',
     ppDraftPlaceholder: '草稿值',
     ppMetaSchema: 'schema parameters.json @ {commit} · 草稿 {n} 项',
     ppRevision: '修订 #{n}',
@@ -162,7 +164,9 @@ const dict = {
     ppSaveDisabledTitle: 'Enabled / gate unknown: save disabled (requires DISABLED + INHIBIT confirmation)',
     ppDraftLabel: 'Draft',
     ppDraftEditHint: 'Local draft editing is not gated; submit / save remain gated',
-    ppDraftPlaceholder: 'draft value',
+    ppDraftInvalid: 'Invalid value ignored (enter a number)',
+    ppDraftClamped: 'Out of range, clamped to {min} – {max}',
+    ppDraftPlaceholder: 'Draft value',
     ppMetaSchema: 'schema parameters.json @ {commit} · {n} drafts',
     ppRevision: 'Revision #{n}',
     ppMockLocal: 'Mock: submit / readback / default / save are local simulations',
@@ -271,6 +275,8 @@ export function createParamsPanel(ctx) {
   const drafts = new Map(Object.entries(PARAM_MOCK_INITIAL_STATE.drafts).map(([id, value]) => [Number(id), value]));
   const pending = new Map(Object.entries(PARAM_MOCK_INITIAL_STATE.pending).map(([id, value]) => [Number(id), value]));
   const readbacks = new Map(PARAM_ROWS.map((row) => [row.id, row.readback]));
+  /** 草稿输入反馈：非法/夹取原因（可见，不只 tooltip）；有效输入或放弃草稿后清除 */
+  const draftHints = new Map();
   const expanded = new Set();
   let selectedGroup = 'tuning';
   let query = '';
@@ -400,8 +406,9 @@ export function createParamsPanel(ctx) {
         <span>${esc(i18n.t('ppDraftLabel'))}</span>
         <input type="number" step="any" data-draft-id="${row.id}" value="${draftValue}"
           placeholder="${esc(i18n.t('ppDraftPlaceholder'))}"${minAttr}${maxAttr}
-          aria-label="${esc(i18n.t('ppDraftLabel'))} ${row.id} ${esc(row.name)}"
-          style="height:22px;width:96px;padding:0 7px;background:var(--surface);border:1px solid var(--border);border-radius:4px;text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:11px">
+          aria-label="${esc(i18n.t('ppDraftLabel'))} ${row.id} ${esc(row.name)}"${draftHints.has(row.id) ? ` aria-describedby="pp-drafthint-${row.id}"` : ''}
+          style="height:22px;width:96px;padding:0 7px;background:var(--surface);border:1px solid ${draftHints.has(row.id) ? 'var(--warn)' : 'var(--border)'};border-radius:4px;text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:11px">
+        ${draftHints.has(row.id) ? `<span class="pp-drafthint" id="pp-drafthint-${row.id}" role="status">${esc(draftHints.get(row.id))}</span>` : ''}
         <span>${esc(i18n.t('ppDraftEditHint'))}</span>
       </span>
       <span class="pp-acts">
@@ -524,12 +531,23 @@ export function createParamsPanel(ctx) {
     if (!row) return;
     const parsed = Number.parseFloat(raw);
     if (!Number.isFinite(parsed)) {
-      renderList(); // 非法输入：丢弃并回显真实草稿状态
+      // 非法输入：丢弃并回显真实草稿状态，同时给出可见原因（不只静默回弹）
+      draftHints.set(id, i18n.t('ppDraftInvalid'));
+      renderList();
+      renderFooter();
       return;
     }
     let value = parsed;
     if (Number.isFinite(row.min)) value = format.clamp(value, row.min, Number.isFinite(row.max) ? row.max : value);
     if (Number.isFinite(row.max)) value = format.clamp(value, Number.isFinite(row.min) ? row.min : value, row.max);
+    if (value !== parsed) {
+      draftHints.set(id, i18n.tf('ppDraftClamped', {
+        min: format.num(Number.isFinite(row.min) ? row.min : parsed, row.decimals),
+        max: format.num(Number.isFinite(row.max) ? row.max : parsed, row.decimals),
+      }));
+    } else {
+      draftHints.delete(id);
+    }
     if (value === readbacks.get(id)) drafts.delete(id);
     else drafts.set(id, value);
     renderList();
