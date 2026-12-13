@@ -279,6 +279,14 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - 游标边界：`T1` 夹取 `0`，`T2` 夹取 `[T1+1ms, 60s]`；键盘连续越界按键不抛错、不破坏 `T1 < T2`。
 - 回归位置：`tools/verify.mjs`「边界/压力回归」段；仅用会话真实事件（Mock STOP 拒绝）与真实记录，不伪造数据。
 
+### 7.16 第十四轮补充：i18n 完整性审计（2026-12-13）
+
+- `tests/i18n-audit.test.mjs`（node:test，零依赖）：静态扫描 `src/` 下 .js/.html：
+  - 引用侧：`data-i`/`data-i-aria`/`data-i-title`/`data-i-placeholder`、`t()`/`tf()`/`tr()`、视图与参数数据的静态 `labelKey`、事件 key（`ev*`）、`scope.*` 字面量；
+  - 定义侧：按行首 `key:` 约定 + 字符串感知括号匹配提取各模块 `zh`/`en` 字典块。
+- 断言：引用 key 在 zh 与 en 都存在；每个字典块 zh/en key 集合一致；跨模块重复 key 的值不冲突（`extend` 是 `Object.assign`，冲突会静默覆盖）；并检查解析覆盖度（≥7 个字典块、≥300 词条、≥150 引用），防止审计空转。
+- 已知边界：模板表达式（含 `${}`）与运行时拼接 key 不参与静态审计；此类 key 必须来自静态映射表（scope LEGEND_KEYS / TRACK 标题映射等）。telemetry 的 `labelKey` 是间接映射，不按 i18n key 审计。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。
