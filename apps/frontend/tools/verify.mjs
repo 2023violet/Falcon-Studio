@@ -789,6 +789,27 @@ async function main() {
     })()`);
     assert('参数键盘流：Ctrl+Enter 提交草稿并进入待读回', batchSubmit.ok === true && batchSubmit.pendingAfter > batchSubmit.pendingBefore, JSON.stringify(batchSubmit));
 
+    // 参数面板键盘："/" 聚焦搜索、Esc 清空搜索并恢复列表
+    const paramsKeys = await evaluate(`(async () => {
+      const panel = document.querySelector('#viewHost .parampanel');
+      const search = panel.querySelector('[data-role="search"]');
+      const tree = panel.querySelector('[data-role="tree"]');
+      const firstGroup = tree.querySelector('button[data-group]');
+      firstGroup.focus();
+      firstGroup.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 90));
+      const slashFocus = document.activeElement === search;
+      search.value = 'bandwidth';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 130));
+      const filtered = panel.querySelectorAll('.pp-row[data-id]').length;
+      search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 130));
+      const cleared = { value: search.value, rows: panel.querySelectorAll('.pp-row[data-id]').length };
+      return { slashFocus, filtered, cleared };
+    })()`);
+    assert('参数面板键盘："/" 聚焦搜索，Esc 清空搜索并恢复列表', paramsKeys.slashFocus === true && paramsKeys.filtered > 0 && paramsKeys.filtered < 16 && paramsKeys.cleared.value === '' && paramsKeys.cleared.rows >= paramsKeys.filtered, JSON.stringify(paramsKeys));
+
     // ── 校准页签：未验收布局不实现，给出原因 ─────────────────────────────
     const calibration = await evaluate(`(() => {
       window.__falcon.switchView('calibration');

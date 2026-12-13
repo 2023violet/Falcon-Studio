@@ -223,7 +223,7 @@ export function createParamsPanel(ctx) {
     <div class="pp-body">
       <div class="pp-tree" role="group" data-role="tree" data-i-aria="ppTreeAria"></div>
       <div class="pp-table">
-        <div class="pp-search"><input data-role="search" data-i-aria="ppSearchAria"></div>
+        <div class="pp-search"><input data-role="search" data-i-aria="ppSearchAria" aria-keyshortcuts="Slash"></div>
         <span class="pp-meta" data-role="verifiedNote"></span>
         <div class="pp-cols">
           <span data-i="ppColParam"></span><span data-i="ppColReadback"></span><span data-i="ppColDraft"></span><span data-i="ppColStatus"></span>
@@ -570,6 +570,30 @@ export function createParamsPanel(ctx) {
     () => {
       query = els.search.value;
       renderList();
+    },
+    { signal },
+  );
+
+  // 面板键盘：焦点在面板内时 "/" 聚焦搜索；搜索框内 Esc 先清空搜索（不关闭面板/不误关其它面板）
+  root.addEventListener(
+    'keydown',
+    (event) => {
+      const target = event.target;
+      const editable =
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !editable) {
+        event.preventDefault();
+        els.search.focus();
+        return;
+      }
+      if ((event.key === 'Escape' || event.key === 'Esc') && target === els.search && els.search.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        els.search.value = '';
+        query = '';
+        renderList();
+      }
     },
     { signal },
   );

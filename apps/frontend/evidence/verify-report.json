@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:41:17.137Z",
+  "generatedAt": "2026-12-13T14:43:20.049Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -274,6 +274,11 @@
       "detail": "{\"ok\":true,\"id\":\"104\",\"pendingBefore\":1,\"pendingAfter\":3,\"activity\":\"Mock：草稿已标记「已提交 · 待读回」（本地模拟，未写入设备）\"}"
     },
     {
+      "name": "参数面板键盘：\"/\" 聚焦搜索，Esc 清空搜索并恢复列表",
+      "ok": true,
+      "detail": "{\"slashFocus\":true,\"filtered\":2,\"cleared\":{\"value\":\"\",\"rows\":15}}"
+    },
+    {
       "name": "校准页签显示待验收原因（不实现未验收布局）",
       "ok": true,
       "detail": "{\"view\":\"calibration\",\"hasReason\":true}"
@@ -349,8 +354,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 66,
-    "passed": 66,
+    "total": 67,
+    "passed": 67,
     "failed": 0
   }
 }

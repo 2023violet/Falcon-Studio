@@ -247,3 +247,9 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - `/`（无 Ctrl/Meta/Alt、焦点不在 input/textarea/contenteditable）→ 聚焦事件搜索框；搜索框 `aria-keyshortcuts="Slash"`。
 - 面板内 Esc 优先级：搜索框有内容 → 清空搜索（不关面板）；否则关闭面板并回焦触发按钮（与设备面板/轨道 Esc 策略一致：先处理更局部的语义）。
 
+### 7.11 第八轮补充：参数面板键盘（2026-12-13）
+
+- 焦点在参数面板内、非输入框、无 Ctrl/Meta/Alt 时按 `/` → 聚焦参数搜索（`aria-keyshortcuts="Slash"`）。
+- 参数搜索框内 Esc → 清空搜索并恢复列表（`stopPropagation`，不关闭其它面板）。
+- 行是 `role=button`（Enter/Space 展开详情），`Ctrl+Enter` 批量提交草稿（既有）；键盘流不改变任何写入门禁。
+
