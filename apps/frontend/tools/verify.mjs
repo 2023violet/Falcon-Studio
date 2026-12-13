@@ -1718,6 +1718,60 @@ async function main() {
     })()`);
     assert('参数面板收起：焦点从面板内移到工具栏「参数」按钮（不丢焦点）', focusRescue.insideBefore === true && focusRescue.paramsCollapsed === true && focusRescue.rescued === true, JSON.stringify(focusRescue));
 
+    // ── 波形交互性能预算：平移/缩放/游标/图例渲染耗时 + DOM 有界 ────────────
+    const perf = await evaluate(`(async () => {
+      window.__falcon.session.commands.restartReplay();
+      await new Promise((resolve) => setTimeout(resolve, 240));
+      const svg = document.querySelector('#viewHost .tracksvg');
+      const legend = document.querySelector('#viewHost .lgd');
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      const timeOnce = async (fn) => {
+        const start = performance.now();
+        fn();
+        await nextFrame();
+        return performance.now() - start;
+      };
+      const pans = [];
+      for (let i = 0; i < 10; i += 1) {
+        pans.push(await timeOnce(() => svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))));
+      }
+      const zooms = [];
+      for (let i = 0; i < 5; i += 1) {
+        zooms.push(await timeOnce(() => svg.dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true }))));
+      }
+      const cursors = [];
+      for (let i = 0; i < 5; i += 1) {
+        cursors.push(await timeOnce(() => svg.dispatchEvent(new KeyboardEvent('keydown', { key: ']', bubbles: true, cancelable: true }))));
+      }
+      const legendTimes = [];
+      for (let i = 0; i < 3; i += 1) legendTimes.push(await timeOnce(() => legend.click()));
+      legend.click(); // 复原图例（3 次切换后隐藏 → 第 4 次恢复）
+      svg.dispatchEvent(new KeyboardEvent('keydown', { key: '0', bubbles: true, cancelable: true }));
+      await nextFrame();
+      const paths = [...document.querySelectorAll('#viewHost .tracks svg path')];
+      const stats = {
+        paths: paths.filter((node) => (node.getAttribute('d') || '').length > 20).length,
+        pathChars: paths.reduce((sum, node) => sum + (node.getAttribute('d') || '').length, 0),
+        ticks: document.querySelectorAll('#viewHost .tracks .tick').length,
+      };
+      const max = (list) => Math.max(...list);
+      return {
+        pans,
+        zooms,
+        cursors,
+        legendTimes,
+        stats,
+        maxPan: max(pans),
+        sumPan: pans.reduce((sum, value) => sum + value, 0),
+        maxZoom: max(zooms),
+        maxCursor: max(cursors),
+        maxLegend: max(legendTimes),
+      };
+    })()`);
+    assert('性能：波形平移单次渲染 <120ms、10 次合计 <900ms', perf.maxPan < 120 && perf.sumPan < 900, JSON.stringify({ maxPan: Math.round(perf.maxPan), sumPan: Math.round(perf.sumPan) }));
+    assert('性能：缩放/游标/图例切换单次渲染 <140ms', perf.maxZoom < 140 && perf.maxCursor < 140 && perf.maxLegend < 140, JSON.stringify({ maxZoom: Math.round(perf.maxZoom), maxCursor: Math.round(perf.maxCursor), maxLegend: Math.round(perf.maxLegend) }));
+    assert('性能：波形 DOM 有界（路径 ≤40、路径总长 <3MB、刻度 ≤200）', perf.stats.paths <= 40 && perf.stats.pathChars < 3000000 && perf.stats.ticks <= 200, JSON.stringify(perf.stats));
+
     // ── 截图（真实 headless 渲染；先复位 Mock 回放播放头，避免长测试跑到缓冲区末尾） ─
     await evaluate(`(() => { window.__falcon.session.commands.restartReplay(); const t = document.getElementById('toast'); if (t) t.hidden = true; window.__falcon.theme.set('light'); return true; })()`);
     await sleep(250);
