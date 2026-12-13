@@ -21,6 +21,7 @@ import {
   PARAM_VERIFIED_COUNT,
   PARAM_TOTAL,
 } from '../../session/params-data.js';
+import { nextRovingIndex } from '../../core/roving.js';
 
 const dict = {
   zh: {
@@ -303,10 +304,25 @@ export function createParamsPanel(ctx) {
       const count = group.showCount === false ? '' : `<b>${group.count}</b>`;
       const titleKey = group.official ? 'ppOfficialNote' : group.derived ? 'ppDerivedGroupNote' : '';
       const title = titleKey ? ` title="${esc(i18n.t(titleKey))}"` : '';
-      return `<button class="pp-g" data-group="${group.id}" aria-pressed="${group.id === selectedGroup}"${title}>
+      const selected = group.id === selectedGroup;
+      return `<button class="pp-g" data-group="${group.id}" aria-pressed="${selected}" tabindex="${selected ? 0 : -1}"${title}>
         <span>${esc(i18n.t(group.labelKey))}</span>${count}
       </button>`;
     }).join('');
+  }
+
+  /** 选中参数组（点击/键盘共用）：重绘组树与列表；键盘触发时把焦点还给新选中项。 */
+  function selectGroup(groupId, { focus = false } = {}) {
+    if (selectedGroup !== groupId) {
+      selectedGroup = groupId;
+      expanded.clear();
+      renderTree();
+      renderList();
+    }
+    if (focus) {
+      const target = els.tree.querySelector(`button[data-group="${groupId}"]`);
+      if (target && typeof target.focus === 'function') target.focus();
+    }
   }
 
   // ── 行过滤（搜索跨全部已核对行；无搜索时按选中的组过滤） ───────────────────
@@ -556,11 +572,22 @@ export function createParamsPanel(ctx) {
     (event) => {
       const button = event.target.closest('button[data-group]');
       if (!button) return;
-      if (selectedGroup === button.dataset.group) return;
-      selectedGroup = button.dataset.group;
-      expanded.clear();
-      renderTree();
-      renderList();
+      selectGroup(button.dataset.group);
+    },
+    { signal },
+  );
+
+  // 组树方向键（roving tabindex）：↑/↓/Home/End 移动并选中参数组，与底部面板筛选 chips 同一实现
+  els.tree.addEventListener(
+    'keydown',
+    (event) => {
+      if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+      const buttons = Array.from(els.tree.querySelectorAll('button[data-group]'));
+      const current = buttons.indexOf(document.activeElement);
+      const nextIndex = nextRovingIndex(current, event.key, buttons.length);
+      if (nextIndex < 0) return;
+      event.preventDefault();
+      selectGroup(buttons[nextIndex].dataset.group, { focus: true });
     },
     { signal },
   );

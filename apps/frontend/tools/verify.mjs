@@ -827,6 +827,24 @@ async function main() {
     })()`);
     assert('参数面板键盘："/" 聚焦搜索，Esc 清空搜索并恢复列表', paramsKeys.slashFocus === true && paramsKeys.filtered > 0 && paramsKeys.filtered < 16 && paramsKeys.cleared.value === '' && paramsKeys.cleared.rows >= paramsKeys.filtered, JSON.stringify(paramsKeys));
 
+    // 参数组树方向键（roving tabindex，与底部面板 chips 共用 core/roving）
+    const treeKeys = await evaluate(`(async () => {
+      const panel = document.querySelector('#viewHost .parampanel');
+      const tree = panel.querySelector('[data-role="tree"]');
+      const buttons = () => [...tree.querySelectorAll('button[data-group]')];
+      const count = buttons().length;
+      const before = buttons().findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+      buttons()[before].focus();
+      tree.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const after = buttons().findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+      const focused = document.activeElement === buttons()[after];
+      const tabindexOk = buttons().filter((b) => b.tabIndex === 0).length === 1 && buttons()[after].tabIndex === 0;
+      const rows = panel.querySelectorAll('.pp-row[data-id]').length;
+      return { count, before, after, focused, tabindexOk, rows, label: buttons()[after]?.textContent?.trim() ?? '' };
+    })()`);
+    assert('参数组树方向键 roving：ArrowDown 选中下一组并聚焦（唯一 tabindex=0）', treeKeys.after === (treeKeys.before + 1) % treeKeys.count && treeKeys.focused === true && treeKeys.tabindexOk === true, JSON.stringify(treeKeys));
+
     // ── 校准页签：未验收布局不实现，给出原因 ─────────────────────────────
     const calibration = await evaluate(`(() => {
       window.__falcon.switchView('calibration');

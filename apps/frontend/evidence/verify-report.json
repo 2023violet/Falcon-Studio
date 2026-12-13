@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:48:30.726Z",
+  "generatedAt": "2026-12-13T14:53:15.671Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -284,6 +284,11 @@
       "detail": "{\"slashFocus\":true,\"filtered\":2,\"cleared\":{\"value\":\"\",\"rows\":15}}"
     },
     {
+      "name": "参数组树方向键 roving：ArrowDown 选中下一组并聚焦（唯一 tabindex=0）",
+      "ok": true,
+      "detail": "{\"count\":12,\"before\":1,\"after\":2,\"focused\":true,\"tabindexOk\":true,\"rows\":0,\"label\":\"电机模型7\"}"
+    },
+    {
       "name": "校准页签显示待验收原因（不实现未验收布局）",
       "ok": true,
       "detail": "{\"view\":\"calibration\",\"hasReason\":true}"
@@ -360,8 +365,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 68,
-    "passed": 68,
+    "total": 69,
+    "passed": 69,
     "failed": 0
   }
 }

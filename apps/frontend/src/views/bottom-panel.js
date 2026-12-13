@@ -407,19 +407,10 @@ export function buildRecordRow(record) {
 }
 
 /**
- * 筛选组方向键（roving）：返回应聚焦/选中的 chip 下标；非导航键返回 -1。
- * 左右/上下循环，Home/End 到两端；用于 4 个级别 chips 的键盘操作。
+ * 筛选组方向键（roving）：与 core/roving 共用实现；保留此导出以兼容既有测试/契约。
  */
-export function nextFilterIndex(currentIndex, key, count) {
-  if (!Number.isInteger(count) || count <= 0) return -1;
-  const idx =
-    Number.isInteger(currentIndex) && currentIndex >= 0 && currentIndex < count ? currentIndex : 0;
-  if (key === 'ArrowRight' || key === 'ArrowDown') return (idx + 1) % count;
-  if (key === 'ArrowLeft' || key === 'ArrowUp') return (idx - 1 + count) % count;
-  if (key === 'Home') return 0;
-  if (key === 'End') return count - 1;
-  return -1;
-}
+import { nextRovingIndex } from '../core/roving.js';
+export const nextFilterIndex = nextRovingIndex;
 
 /**
  * 事件筛选（级别 + 文本搜索）：纯函数，便于单元测试。

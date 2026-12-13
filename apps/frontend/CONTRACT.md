@@ -253,6 +253,12 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - 参数搜索框内 Esc → 清空搜索并恢复列表（`stopPropagation`，不关闭其它面板）。
 - 行是 `role=button`（Enter/Space 展开详情），`Ctrl+Enter` 批量提交草稿（既有）；键盘流不改变任何写入门禁。
 
+### 7.12 第十轮补充：roving 导航共用实现（2026-12-13）
+
+- 新增 `core/roving.js`：`nextRovingIndex(currentIndex, key, count)`——左右/上下循环、Home/End 到两端、非导航键返回 -1、非法下标按 0；零依赖、纯函数（单测）。
+- 使用方：底部面板筛选 chips（`nextFilterIndex` 作为兼容别名继续导出）、参数面板组树（↑/↓/Home/End 移动并选中，roving tabindex：选中项 0 其余 -1）。
+- 行为约束：键盘选中即生效（等价点击），重绘后把焦点还给新选中项；不改变数据/门禁语义。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。
