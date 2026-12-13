@@ -1049,7 +1049,7 @@ export function createBottomPanel(ctx) {
       const deviceDocked = document.body.classList.contains('dp-docked');
       if (deviceOpen && !deviceDocked) return;
       event.preventDefault();
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       close();
     }
   };

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T16:37:40.822Z",
+  "generatedAt": "2026-12-13T16:42:09.586Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -306,7 +306,7 @@
     {
       "name": "跟随键盘：F 恢复实时跟随（播放头继续推进），再按 F 暂停",
       "ok": true,
-      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.499999999999982},\"resumed\":{\"paused\":false,\"playhead\":9.89999999999998,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
+      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.599999999999982},\"resumed\":{\"paused\":false,\"playhead\":9.99999999999998,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
     },
     {
       "name": "图例可隐藏/恢复通道：aria-pressed 同步、曲线 visibility 切换、当前值显示 — 并说明",
@@ -412,6 +412,21 @@
       "name": "1280×800 英文文案不溢出（工具栏不横滚、无竖排）",
       "ok": true,
       "detail": "{\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false}"
+    },
+    {
+      "name": "窄屏组合：1280 设备面板仅覆盖（压挤禁用并给原因）、面板不溢出",
+      "ok": true,
+      "detail": "{\"overlay\":true,\"dpFits\":true,\"dockDisabled\":true,\"dockReason\":\"Squeeze layout needs viewport width ≥ 1440px; too narrow here, overlay only\",\"bpFits\":true,\"afterFirst\":{\"device\":false,\"bottom\":true},\"afterSecond\":{\"device\":false,\"bottom\":false},\"squeezed\":true,\"overflow\":false}"
+    },
+    {
+      "name": "窄屏组合：底部面板覆盖几何正确、Esc 先关设备再关底部",
+      "ok": true,
+      "detail": "{\"overlay\":true,\"dpFits\":true,\"dockDisabled\":true,\"dockReason\":\"Squeeze layout needs viewport width ≥ 1440px; too narrow here, overlay only\",\"bpFits\":true,\"afterFirst\":{\"device\":false,\"bottom\":true},\"afterSecond\":{\"device\":false,\"bottom\":false},\"squeezed\":true,\"overflow\":false}"
+    },
+    {
+      "name": "窄屏组合：深色英文下底部压挤可用且无水平溢出",
+      "ok": true,
+      "detail": "{\"squeezed\":true,\"overflow\":false}"
     },
     {
       "name": "1440×900 默认固定分屏（B 基线不受响应式影响）",
@@ -549,6 +564,7 @@
     "workbench-legend-hidden-light-1440x900.png",
     "workbench-draft-chip-light-1440x900.png",
     "workbench-light-1280x800.png",
+    "workbench-en-dark-1280x800.png",
     "workbench-en-light-1440x900.png",
     "device-panel-en-light-1440x900.png",
     "bottom-panel-events-en-light-1440x900.png",
@@ -557,8 +573,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 106,
-    "passed": 106,
+    "total": 109,
+    "passed": 109,
     "failed": 0
   }
 }

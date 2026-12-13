@@ -1303,6 +1303,62 @@ async function main() {
       return out;
     })()`);
     assert('1280×800 英文文案不溢出（工具栏不横滚、无竖排）', narrowEn.barNoScroll === true && narrowEn.noVerticalWrap === true && narrowEn.docOverflow === false, JSON.stringify(narrowEn));
+
+    // 窄屏 × 深色 × 英文组合：设备面板只能覆盖（压挤禁用给原因）、底部覆盖/压挤、Esc 层级
+    const narrowCombos = await evaluate(`(async () => {
+      window.__falcon.theme.set('dark');
+      window.__falcon.i18n.setLang('en');
+      await new Promise((resolve) => setTimeout(resolve, 320));
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      const dp = document.querySelector('#devicePanel .dp-panel');
+      const dpRect = dp.getBoundingClientRect();
+      const dockBtn = document.querySelector('#devicePanel .dp-dock');
+      const overlay = !document.body.classList.contains('dp-docked');
+      const dpFits = dpRect.left >= 0 && dpRect.right <= window.innerWidth + 1;
+      const dockDisabled = dockBtn ? dockBtn.disabled === true : false;
+      const dockReason = dockBtn ? dockBtn.getAttribute('title') || '' : '';
+      // 底部面板同时打开：设备面板覆盖式在上 → Esc 先关设备，再关底部
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      const bp = document.getElementById('bottomPanel');
+      const bpRect = bp.getBoundingClientRect();
+      const bpFits = bpRect.left >= 0 && bpRect.right <= window.innerWidth + 1 && Math.round(bpRect.height) === 240;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const afterFirst = { device: window.__falcon.isDevicePanelOpen(), bottom: window.__falcon.isBottomPanelOpen() };
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const afterSecond = { device: window.__falcon.isDevicePanelOpen(), bottom: window.__falcon.isBottomPanelOpen() };
+      // 1280 高度 800 ≥720：底部压挤可用
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const squeezeBtn = document.querySelector('#bottomPanel .bp-dock');
+      if (squeezeBtn && squeezeBtn.getAttribute('aria-pressed') !== 'true') squeezeBtn.click();
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      return {
+        overlay,
+        dpFits,
+        dockDisabled,
+        dockReason,
+        bpFits,
+        afterFirst,
+        afterSecond,
+        squeezed: document.body.classList.contains('bp-squeezed'),
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
+    })()`);
+    await capture(cdp, 'workbench-en-dark-1280x800.png', { width: 1280, height: 800 }, 'dark');
+    assert('窄屏组合：1280 设备面板仅覆盖（压挤禁用并给原因）、面板不溢出', narrowCombos.overlay === true && narrowCombos.dpFits === true && narrowCombos.dockDisabled === true && narrowCombos.dockReason.length > 0, JSON.stringify(narrowCombos));
+    assert('窄屏组合：底部面板覆盖几何正确、Esc 先关设备再关底部', narrowCombos.bpFits === true && narrowCombos.afterFirst.device === false && narrowCombos.afterFirst.bottom === true && narrowCombos.afterSecond.device === false && narrowCombos.afterSecond.bottom === false, JSON.stringify(narrowCombos));
+    assert('窄屏组合：深色英文下底部压挤可用且无水平溢出', narrowCombos.squeezed === true && narrowCombos.overflow === false, JSON.stringify({ squeezed: narrowCombos.squeezed, overflow: narrowCombos.overflow }));
+    await evaluate(`(async () => {
+      window.__falcon.closeBottomPanel();
+      window.__falcon.theme.set('light');
+      window.__falcon.i18n.setLang('zh');
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      return true;
+    })()`);
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(250);
     // 视口回到 1440 后重建工作台：≥1366 默认固定分屏（B 基线），截图与断言都按参考尺寸

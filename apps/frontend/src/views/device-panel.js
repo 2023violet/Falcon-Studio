@@ -1048,7 +1048,9 @@ export function createDevicePanel(ctx) {
       const bottomOpen = Boolean(bottom) && bottom.hidden === false;
       if (docked && bottomOpen) return;
       event.preventDefault();
-      event.stopPropagation();
+      // 同一 document 上还有底部面板的 Esc 监听：必须阻止同节点后续监听，
+      // 否则"一次 Esc 关两个面板"（2026-12-13 窄屏组合回归发现）
+      event.stopImmediatePropagation();
       close();
       return;
     }
