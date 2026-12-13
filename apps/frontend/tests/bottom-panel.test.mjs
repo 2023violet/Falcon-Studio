@@ -32,6 +32,7 @@ import {
   buildRecordRow,
   filterEvents,
   nextFilterIndex,
+  summarizeRecordings,
 } from '../src/views/bottom-panel.js';
 
 const SOURCE = readFileSync(new URL('../src/views/bottom-panel.js', import.meta.url), 'utf8');
@@ -249,6 +250,26 @@ test('nextFilterIndex：方向键循环 / Home / End / 非导航键', () => {
   assert.equal(nextFilterIndex(-1, 'ArrowRight', 4), 1, '非法当前下标按 0 处理后再移动');
   assert.equal(nextFilterIndex(0, 'Enter', 4), -1);
   assert.equal(nextFilterIndex(0, 'ArrowRight', 0), -1);
+});
+
+test('summarizeRecordings：条数/状态/累计时长/缺口（录制中不计入时长）', () => {
+  const list = [
+    { id: 'r1', status: 'completed', startedMockS: 1, endedMockS: 4, gapCount: 2 },
+    { id: 'r2', status: 'recording', startedMockS: 5, endedMockS: null, gapCount: 2 },
+    { id: 'r3', status: 'cancelled', startedMockS: 6, endedMockS: 6.5, gapCount: 2 },
+    { id: 'r4', status: 'weird', startedMockS: 7, endedMockS: 8, gapCount: 1 },
+  ];
+  assert.deepEqual(summarizeRecordings(list), {
+    total: 4,
+    recording: 1,
+    completed: 1,
+    cancelled: 1,
+    unknown: 1,
+    durationS: 4.5,
+    gaps: 7,
+  });
+  assert.deepEqual(summarizeRecordings(null), { total: 0, recording: 0, completed: 0, cancelled: 0, unknown: 0, durationS: 0, gaps: 0 });
+  assert.equal(summarizeRecordings([{}]).total, 1, '空对象也计入条数，但状态归 unknown');
 });
 
 test('i18n：新增筛选/搜索词条 zh/en 齐全', () => {

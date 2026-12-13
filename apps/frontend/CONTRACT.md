@@ -253,3 +253,39 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - 参数搜索框内 Esc → 清空搜索并恢复列表（`stopPropagation`，不关闭其它面板）。
 - 行是 `role=button`（Enter/Space 展开详情），`Ctrl+Enter` 批量提交草稿（既有）；键盘流不改变任何写入门禁。
 
+## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
+
+状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。
+
+### 8.1 候选文件格式（JSONL，schema v1）
+
+- 第一行 header，随后每行一个样本（或小批次），最后一行 footer。
+- header：
+  ```json
+  {"format":"falcon.record","version":1,"source":"mock|virtual|physical",
+   "device":{"protocolVersion":1,"firmware":"0.1.0","algorithmMode":15,"node":0},
+   "session":{"startedWallIso":"…","startedMockS":0.0,"sampleRateHz":1000,
+     "channels":[{"id":"pos","labelKey":"chPos","unit":"rad"}],
+     "gaps":[[900,951],[30500,30541]]},
+   "provenance":{"firmwareCommit":"f93e47a","mock":true}}
+  ```
+- 样本行：`{"seq":123,"t":0.123,"values":{"pos":1.0,"vel":5.0,"iq":0.25}}`
+- footer：`{"endedWallIso":"…","endedMockS":12.3,"samples":12300,"status":"completed|cancelled","gaps":2}`
+- 规则：样本只来自会话事实（不补造/不插值）；缺口在 header 显式登记（渲染断线的同一事实）；Mock 文件必须 `source=mock` 且 `provenance.mock=true`；checksum v1 不强制。
+
+### 8.2 前端会话接口（将来实现；当前仅契约）
+
+| 接口 | 语义 | Mock 现状 |
+| --- | --- | --- |
+| `session.recordings.open(id)` | 返回 `{metadata, reader}`；无文件时拒绝 `{accepted:false, reasonKey}` | 无文件 → 拒绝（UI 打开禁用+可见原因） |
+| `session.recordings.export(id, {format:'jsonl'})` | 导出到用户选择位置；返回 `{accepted, path?}` | 拒绝 `mockNoRecordFile`（UI 导出禁用+原因） |
+| `session.recordings.locate(id)` | 返回记录起点 `timeS`（只读导航，不依赖文件） | **已实现等价行为**：UI 直接 `scope:seek(startedMockS)` |
+
+记录页动作映射：打开=open、导出=export、定位=locate；`written=false` 时打开/导出禁用并显示原因（现状）。
+
+### 8.3 未决（须协议/后端负责人决定，前端不得先行实现）
+
+- 是否允许压缩/分片、checksum 算法、文件命名与存储位置、访问权限；
+- 录制中是否允许只读尾随打开；
+- 与固件存储（ID 48-51）/ DATA_LOG 能力的关系。
+

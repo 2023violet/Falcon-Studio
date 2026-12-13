@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:43:20.049Z",
+  "generatedAt": "2026-12-13T14:48:30.726Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -181,12 +181,17 @@
     {
       "name": "记录面板列出 Mock 记录且如实标注未写盘、文件动作禁用有可见原因",
       "ok": true,
-      "detail": "{\"row\":true,\"notWritten\":true,\"disabledActions\":4,\"locateEnabled\":true,\"pausedAfterLocate\":true,\"closed\":true}"
+      "detail": "{\"row\":true,\"notWritten\":true,\"disabledActions\":4,\"locateEnabled\":true,\"pausedAfterLocate\":true,\"summary\":\"共 2 条 · 完成 1 · 录制中 1 · 取消 0 · 累计 0.0 s · 缺口 4\",\"closed\":true}"
     },
     {
       "name": "记录「定位」不依赖文件：可用且点击后暂停跟随",
       "ok": true,
-      "detail": "{\"row\":true,\"notWritten\":true,\"disabledActions\":4,\"locateEnabled\":true,\"pausedAfterLocate\":true,\"closed\":true}"
+      "detail": "{\"row\":true,\"notWritten\":true,\"disabledActions\":4,\"locateEnabled\":true,\"pausedAfterLocate\":true,\"summary\":\"共 2 条 · 完成 1 · 录制中 1 · 取消 0 · 累计 0.0 s · 缺口 4\",\"closed\":true}"
+    },
+    {
+      "name": "记录页汇总行：条数/状态/累计时长/缺口可见",
+      "ok": true,
+      "detail": "共 2 条 · 完成 1 · 录制中 1 · 取消 0 · 累计 0.0 s · 缺口 4"
     },
     {
       "name": "英文界面底部面板无中文残留",
@@ -344,6 +349,7 @@
     "device-panel-light-1440x900.png",
     "device-panel-light-1280x800.png",
     "bottom-panel-filtered-light-1440x900.png",
+    "bottom-panel-records-light-1440x900.png",
     "bottom-panel-events-light-1440x900.png",
     "bottom-panel-events-dark-1440x900.png",
     "bottom-panel-events-light-1280x800.png",
@@ -354,8 +360,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 67,
-    "passed": 67,
+    "total": 68,
+    "passed": 68,
     "failed": 0
   }
 }

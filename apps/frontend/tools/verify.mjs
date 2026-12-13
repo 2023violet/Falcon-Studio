@@ -514,6 +514,7 @@ async function main() {
       const disabledActions = root ? [...root.querySelectorAll('[data-record-id] button')].filter((b) => b.disabled).length : 0;
       const locate = root ? [...root.querySelectorAll('[data-record-id] button')].find((b) => b.textContent.trim() === '定位') : null;
       const locateEnabled = Boolean(locate) && locate.disabled === false;
+      const summary = root ? root.querySelector('[data-ref="recordSummary"]')?.textContent ?? '' : '';
       if (locateEnabled) {
         window.__falcon.session.commands.setPaused(false);
         locate.click();
@@ -529,11 +530,27 @@ async function main() {
         disabledActions,
         locateEnabled,
         pausedAfterLocate,
+        summary,
         closed: window.__falcon.isBottomPanelOpen() === false,
       };
     })()`);
     assert('记录面板列出 Mock 记录且如实标注未写盘、文件动作禁用有可见原因', bottomRecords.row === true && bottomRecords.notWritten === true && bottomRecords.disabledActions >= 1 && bottomRecords.closed === true, JSON.stringify(bottomRecords));
     assert('记录「定位」不依赖文件：可用且点击后暂停跟随', bottomRecords.locateEnabled === true && bottomRecords.pausedAfterLocate === true, JSON.stringify(bottomRecords));
+    assert('记录页汇总行：条数/状态/累计时长/缺口可见', /共\s*\d+\s*条/.test(bottomRecords.summary) && /完成/.test(bottomRecords.summary) && /缺口/.test(bottomRecords.summary), bottomRecords.summary);
+    await evaluate(`(async () => {
+      // 截图前造一条有时长的记录（Mock 仅本地演示；不写盘），避免回放结束后 0.0 s 的观感
+      window.__falcon.session.commands.restartReplay();
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      window.__falcon.session.commands.setRecording(true);
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      window.__falcon.session.commands.setRecording(false);
+      window.__falcon.openBottomPanel('records');
+      await new Promise((resolve) => setTimeout(resolve, 240));
+      return true;
+    })()`);
+    await capture(cdp, 'bottom-panel-records-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    await evaluate(`window.__falcon.closeBottomPanel()`);
+    await sleep(140);
     await evaluate(`(() => {
       window.__falcon.session.commands.restartReplay();
       const toast = document.getElementById('toast');

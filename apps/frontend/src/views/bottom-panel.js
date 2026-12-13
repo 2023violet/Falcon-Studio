@@ -139,7 +139,8 @@ const I18N = {
 
     // ── 记录页 ──────────────────────────────────────────────────────────
     bpRecordsHint:
-      '记录仅本地演示：Mock 切片不写盘、不上传；打开/导出/定位均无文件可操作。',
+      '记录仅本地演示：Mock 切片不写盘、不上传；打开/导出无文件可操作，定位仅跳转视图（不依赖文件）。',
+    bpRecordsSummary: '共 {total} 条 · 完成 {completed} · 录制中 {recording} · 取消 {cancelled} · 累计 {duration} · 缺口 {gaps}',
     bpEmptyRecords: '本会话尚无记录',
     bpColName: '名称',
     bpColStart: '开始',
@@ -231,7 +232,9 @@ const I18N = {
 
     // ── records page ────────────────────────────────────────────────────
     bpRecordsHint:
-      'Records are local demos only: this Mock slice writes nothing and uploads nothing, so open/export/locate have no file to act on.',
+      'Records are local demos only: this Mock slice writes nothing and uploads nothing, so Open/Export have no file to act on; Locate only moves the view.',
+    bpRecordsSummary:
+      '{total} total · {completed} completed · {recording} recording · {cancelled} cancelled · {duration} recorded · {gaps} gaps',
     bpEmptyRecords: 'No recordings in this session yet',
     bpColName: 'Name',
     bpColStart: 'Start',
@@ -448,6 +451,26 @@ export function filterEvents(list, { severity = 'all', query = '' } = {}, textOf
   });
 }
 
+/**
+ * 记录汇总（纯函数）：条数 / 各状态计数 / 累计时长 / 缺口合计。
+ * 只统计列表里真实存在的记录；录制中的时长不计入累计（未完成，不虚构）。
+ */
+export function summarizeRecordings(list) {
+  const source = Array.isArray(list) ? list : [];
+  const summary = { total: 0, recording: 0, completed: 0, cancelled: 0, unknown: 0, durationS: 0, gaps: 0 };
+  for (const record of source) {
+    if (!record || typeof record !== 'object') continue;
+    summary.total += 1;
+    const status = RECORD_STATUS_KEYS[record.status] ? record.status : 'unknown';
+    summary[status] += 1;
+    const start = Number.isFinite(record.startedMockS) ? record.startedMockS : null;
+    const end = Number.isFinite(record.endedMockS) ? record.endedMockS : null;
+    if (start !== null && end !== null && end > start) summary.durationS += end - start;
+    if (Number.isFinite(record.gapCount)) summary.gaps += record.gapCount;
+  }
+  return summary;
+}
+
 /* ─────────────────────────── 视图 ─────────────────────────── */
 
 let panelSeq = 0;
@@ -570,6 +593,7 @@ export function createBottomPanel(ctx) {
     `<section class="bp-page" role="tabpanel" id="${uid}-page-records" data-page="records" ` +
     `aria-labelledby="${uid}-tab-records" data-ref="recordsPage" hidden>` +
     `<p class="bp-hint" data-i="bpRecordsHint"></p>` +
+    `<p class="bp-summary mono" data-ref="recordSummary"></p>` +
     `<div class="bp-scroll" data-ref="recordScroll">` +
     `<table class="bp-table bp-records-table">` +
     `<colgroup><col class="bp-col-name"><col class="bp-col-start"><col class="bp-col-dur">` +
@@ -894,6 +918,7 @@ export function createBottomPanel(ctx) {
         if (rowRefs.gaps) rowRefs.gaps.textContent = model.gapsText;
         if (rowRefs.duration && model.durationText !== null) rowRefs.duration.textContent = model.durationText;
       });
+      renderRecordSummary(list);
       updateCount();
       return;
     }
@@ -908,7 +933,21 @@ export function createBottomPanel(ctx) {
     refs.recordBody.replaceChildren(fragment);
     lastRecordSignature = signature;
     refs.recordEmpty.hidden = list.length > 0;
+    renderRecordSummary(list);
     updateCount();
+  };
+
+  const renderRecordSummary = (list) => {
+    if (!refs.recordSummary) return;
+    const summary = summarizeRecordings(list);
+    refs.recordSummary.textContent = tr('bpRecordsSummary', {
+      total: summary.total,
+      completed: summary.completed,
+      recording: summary.recording,
+      cancelled: summary.cancelled,
+      duration: formatMockSeconds(summary.durationS),
+      gaps: summary.gaps,
+    });
   };
 
   /* 录制中：1Hz 就地刷新样本/时长（不随 10Hz tick 重建；renderRecords 的签名未变时只改数字） */

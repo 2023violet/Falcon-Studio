@@ -426,3 +426,6 @@ body.bp-squeezed .stage{padding-bottom:252px}
 .bp-spacer{flex:1}
 .bp-search{font-size:11px;height:22px;width:200px;max-width:40%;padding:0 8px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text)}
 .bp-search:focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
+
+/* 记录汇总行（条数/状态/累计时长/缺口；mono 数字，不替代每行事实） */
+.bp-summary{margin:4px 12px 0;font-size:10px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
