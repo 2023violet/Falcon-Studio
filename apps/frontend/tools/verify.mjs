@@ -904,6 +904,48 @@ async function main() {
     })()`);
     assert('跟随键盘：F 恢复实时跟随（播放头继续推进），再按 F 暂停', followKeys.before.paused === true && followKeys.resumed.paused === false && followKeys.resumed.playhead > followKeys.before.playhead + 0.05 && followKeys.resumed.pressed === 'false' && /实时|Live/.test(followKeys.resumed.text) && followKeys.pausedAgain.paused === true && followKeys.pausedAgain.pressed === 'true' && /已暂停|Paused/.test(followKeys.pausedAgain.text), JSON.stringify(followKeys));
 
+    // 图例显示/隐藏通道：aria-pressed 同步、曲线隐藏、当前值不冒充数据（显示 — 并说明）
+    const legendToggle = await evaluate(`(async () => {
+      const head = document.querySelectorAll('#viewHost .track-head')[0];
+      const legend = head ? head.querySelector('.lgd') : null;
+      const path = document.querySelector('#viewHost .tracksvg path[data-channel="pos.measured"]');
+      const current = head ? head.querySelector('.track-cur b') : null;
+      if (!legend || !path || !current) return { ok: false };
+      const read = () => ({
+        pressed: legend.getAttribute('aria-pressed'),
+        label: legend.getAttribute('aria-label') || '',
+        off: legend.classList.contains('off'),
+        visibility: path.getAttribute('visibility'),
+        current: current.textContent,
+        currentTitle: current.getAttribute('title') || '',
+      });
+      const before = read();
+      legend.click();
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const hidden = read();
+      legend.click();
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const restored = read();
+      return { ok: true, before, hidden, restored };
+    })()`);
+    assert('图例可隐藏/恢复通道：aria-pressed 同步、曲线 visibility 切换、当前值显示 — 并说明', legendToggle.ok === true && legendToggle.before.pressed === 'true' && legendToggle.before.visibility === 'visible' && legendToggle.hidden.pressed === 'false' && legendToggle.hidden.visibility === 'hidden' && legendToggle.hidden.off === true && legendToggle.hidden.current === '—' && /隐藏/.test(legendToggle.hidden.currentTitle) && legendToggle.restored.pressed === 'true' && legendToggle.restored.visibility === 'visible' && legendToggle.restored.current !== '—', JSON.stringify(legendToggle));
+    // 证据截图：隐藏「反馈」通道（曲线消失、图例变淡、当前值 —），随后恢复
+    await evaluate(`(async () => {
+      const legends = [...document.querySelectorAll('#viewHost .track-head .lgd')];
+      const feedback = legends.find((node) => /反馈|Feedback/.test(node.textContent));
+      if (feedback) feedback.click();
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      return true;
+    })()`);
+    await capture(cdp, 'workbench-legend-hidden-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    await evaluate(`(async () => {
+      const legends = [...document.querySelectorAll('#viewHost .track-head .lgd')];
+      const feedback = legends.find((node) => /反馈|Feedback/.test(node.textContent));
+      if (feedback) feedback.click();
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      return true;
+    })()`);
+
     // ── 语言切换 ──────────────────────────────────────────────────────────
     const lang = await evaluate(`(async () => {
       const before = document.getElementById('tabWorkbench').textContent.trim();

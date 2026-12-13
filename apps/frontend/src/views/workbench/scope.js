@@ -114,6 +114,7 @@ const I18N = {
     'scope.legend.feedback': '反馈',
     'scope.legend.measured': '实测',
     'scope.legendToggle': '点击显示/隐藏',
+    'scope.channelHidden': '已隐藏：点击图例恢复显示',
     'scope.aria.pos': '位置轨道：实测位置，单位 rad',
     'scope.aria.vel': '速度轨道：目标与反馈，单位 rad/s，含数据缺口断线与尖峰',
     'scope.aria.iq': 'Iq 电流轨道：目标与实测，单位 A',
@@ -168,6 +169,7 @@ const I18N = {
     'scope.legend.feedback': 'Feedback',
     'scope.legend.measured': 'Measured',
     'scope.legendToggle': 'Click to show/hide',
+    'scope.channelHidden': 'Hidden: click the legend to show it again',
     'scope.aria.pos': 'Position track: measured position in rad',
     'scope.aria.vel': 'Velocity track: target and feedback in rad/s, with data gaps and spike',
     'scope.aria.iq': 'Iq current track: target and measured in A',
@@ -665,7 +667,11 @@ export function createScopeView(ctx) {
     };
 
     trackChannels.forEach((channel, index) => {
-      const legend = el('button', { cls: 'lgd', attrs: { type: 'button' }, titleKey: 'scope.legendToggle' });
+      const legend = el('button', {
+        cls: 'lgd',
+        attrs: { type: 'button', 'aria-pressed': 'true' },
+        titleKey: 'scope.legendToggle',
+      });
       const swatch = el('span', { cls: 'sw', attrs: { 'aria-hidden': 'true' } });
       swatch.style.setProperty('background', `var(${channel.colorToken})`);
       legend.appendChild(swatch);
@@ -724,6 +730,7 @@ export function createScopeView(ctx) {
 
     for (const channelState of state.channels) {
       const pathEl = svgNode('path', {
+        'data-channel': channelState.channel.id,
         fill: 'none',
         stroke: `var(${channelState.channel.colorToken})`,
         'stroke-width': 1.5,
@@ -1035,9 +1042,16 @@ export function createScopeView(ctx) {
       pathEl.setAttribute('visibility', 'visible');
     }
 
-    // 轨头当前值：视窗内最后一个有效样本，无则 “—”
+    // 轨头当前值：视窗内最后一个有效样本，无则 “—”；隐藏通道显示 “—” 并说明（不冒充无数据）
     for (const channelState of state.channels) {
-      channelState.currentEl.textContent = numOrDash(lastFiniteValue(channelState.channel, i0, i1), 2);
+      const hidden = hiddenChannels.has(channelState.channel.id);
+      if (hidden) {
+        channelState.currentEl.textContent = '—';
+        channelState.currentEl.title = t('scope.channelHidden');
+      } else {
+        channelState.currentEl.textContent = numOrDash(lastFiniteValue(channelState.channel, i0, i1), 2);
+        channelState.currentEl.title = '';
+      }
     }
   }
 
@@ -1149,6 +1163,7 @@ export function createScopeView(ctx) {
     recBtn.setAttribute('aria-pressed', String(recording));
     recBtn.setAttribute('title', t(recording ? 'scope.recStopTitle' : 'scope.recStartTitle'));
     paramBtn.setAttribute('aria-pressed', String(paramsMode !== 'collapsed'));
+    refreshLegendA11y();
 
     for (const button of durationButtons) {
       const duration = Number(button.dataset.dur);
@@ -1186,7 +1201,21 @@ export function createScopeView(ctx) {
         if (channelState.channel.id === channelId) channelState.legendEl.classList.toggle('off', hidden);
       }
     }
+    refreshLegendA11y();
     scheduleRender();
+  }
+
+  /** 图例按钮的可访问状态：aria-pressed = 显示中；aria-label = 通道名 + 动作提示。 */
+  function refreshLegendA11y() {
+    for (const trackState of trackStates.values()) {
+      for (const channelState of trackState.channels) {
+        const { channel, legendEl } = channelState;
+        if (!legendEl) continue;
+        const hidden = hiddenChannels.has(channel.id);
+        legendEl.setAttribute('aria-pressed', String(!hidden));
+        legendEl.setAttribute('aria-label', `${t(legendKey(channel.labelKey))} · ${t('scope.legendToggle')}`);
+      }
+    }
   }
 
   function beginCursorDrag(event, svgWrap) {

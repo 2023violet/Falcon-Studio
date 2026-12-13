@@ -299,6 +299,13 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - 「实时 / 已暂停」chip 是按钮：`aria-pressed` 同步，title 与 aria-label 均宣告**动作**（恢复实时跟随 / 暂停显示），不是纯状态词。
 - 语义不变：暂停只停**显示跟随**，采集/记录继续；平移/缩放/游标移动仍会自动暂停跟随；恢复后播放头继续推进（headless 验证 `playhead` 前进 >50ms）。
 
+### 7.19 第十七轮补充：图例显示/隐藏（2026-12-13）
+
+- 轨头图例为按钮（`aria-pressed` = 显示中，`aria-label` = 通道名 + 动作提示），点击/Enter/Space 切换通道可见性；会话内状态，不持久化。
+- 隐藏语义：曲线 `visibility=hidden`（不删除 DOM/数据）、图例 `.off` 变淡、轨头当前值显示 `—` 且 title 说明「已隐藏」，**不把隐藏伪装成无数据**；恢复后读数与曲线一起回来。
+- 数据来源不变：`telemetry.series` 只读，隐藏只影响绘制与读数展示；`data-channel` 属性用于测试/诊断定位（非业务契约）。
+- 语言切换时 aria-label 随 i18n 刷新（`refreshLegendA11y()` 由 `updateScopebarLabels()` 调用）。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。
