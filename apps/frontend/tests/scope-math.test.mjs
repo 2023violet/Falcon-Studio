@@ -26,6 +26,7 @@ import {
   clampWindow,
   decimateIndices,
   keyboardZoomWindow,
+  moveCursor,
   niceTickLabel,
   niceTicks,
   normalizeWindow,
@@ -423,4 +424,23 @@ test('centerWindowAt: 事件跳转把时间窗居中，并夹取到 0 / 60 s 端
   // 非法时刻保持原视窗（不伪造跳转）。
   assert.deepEqual(centerWindowAt(win, Number.NaN, 60), normalizeWindow(win, 60));
   assert.deepEqual(centerWindowAt(win, Number.POSITIVE_INFINITY, 60), normalizeWindow(win, 60));
+});
+
+// ── 游标键盘移动（2026-12-13 第十一轮） ────────────────────────────────
+test('moveCursor：T1/T2 步进、夹取 0..60、保持 T1 < T2', () => {
+  const start = { t1: 1.2, t2: 1.4 };
+  assert.deepEqual(moveCursor(start, 't1', 0.01, 60), { t1: 1.21, t2: 1.4 });
+  assert.deepEqual(moveCursor(start, 't1', -0.01, 60), { t1: 1.19, t2: 1.4 });
+  assert.deepEqual(moveCursor(start, 't2', 0.1, 60), { t1: 1.2, t2: 1.5 });
+  assert.deepEqual(moveCursor(start, 't2', -0.1, 60), { t1: 1.2, t2: 1.3 });
+  // 夹取：T1 不得越过 T2 - 1ms
+  assert.deepEqual(moveCursor({ t1: 1.399, t2: 1.4 }, 't1', 0.1, 60), { t1: 1.399, t2: 1.4 });
+  // T2 不得低于 T1 + 1ms
+  assert.deepEqual(moveCursor({ t1: 1.2, t2: 1.201 }, 't2', -0.1, 60), { t1: 1.2, t2: 1.201 });
+  // 边界 0 / 60
+  assert.deepEqual(moveCursor({ t1: 0, t2: 0.5 }, 't1', -1, 60), { t1: 0, t2: 0.5 });
+  assert.deepEqual(moveCursor({ t1: 59.5, t2: 60 }, 't2', 1, 60), { t1: 59.5, t2: 60 });
+  // 非法输入退化不抛错
+  const safe = moveCursor(null, 't1', 0.01, 60);
+  assert.ok(Number.isFinite(safe.t1) && Number.isFinite(safe.t2));
 });

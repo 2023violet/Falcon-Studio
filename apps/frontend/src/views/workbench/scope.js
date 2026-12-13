@@ -34,6 +34,7 @@ import {
   clampWindow,
   decimateIndices,
   keyboardZoomWindow,
+  moveCursor,
   niceTickLabel,
   niceTicks,
   normalizeWindow,
@@ -77,6 +78,8 @@ const Y_ZOOM_OUT = 1 / 0.85;
 const KEY_PAN_STEP = 0.1;
 const KEY_PAN_STEP_LARGE = 0.5;
 const KEY_ZOOM_IN = 0.8;
+const KEY_CURSOR_STEP = 0.01;
+const KEY_CURSOR_STEP_LARGE = 0.1;
 const KEY_ZOOM_OUT = 1.25;
 
 /** 本视图注入的 i18n key（只含本视图文案；labelKey 映射到 scope.* 命名空间，避免污染全局词条）。 */
@@ -117,7 +120,7 @@ const I18N = {
     'scope.kbAria.pos': '位置轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点',
     'scope.kbAria.vel': '速度轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点',
     'scope.kbAria.iq': 'Iq 轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点',
-    'scope.kbTitle': '键盘：←/→ 平移（Shift 50%）· +/− 缩放（窗中心）· 0 复位本轨 · Shift+0 复位视图 · Esc 取消焦点',
+    'scope.kbTitle': '键盘：←/→ 平移（Shift 50%）· +/− 缩放（窗中心）· 0 复位本轨 · Shift+0 复位视图 · [ ] 移动 T1 · ; \' 移动 T2（Shift 大步）· Esc 取消焦点',
     'scope.databarAria': '数据条：会话范围、缺口位置与缓冲统计',
     'scope.buffer': '缓冲',
     'scope.seq': '序列',
@@ -171,7 +174,7 @@ const I18N = {
     'scope.kbAria.pos': 'Position track (keyboard operable): Left/Right pan the time window by 10% (Shift 50%), +/= zoom in around the window centre, -/_ zoom out, 0 or Home reset this track Y axis, Shift+0 or End reset the whole view, Esc leave the track',
     'scope.kbAria.vel': 'Velocity track (keyboard operable): Left/Right pan the time window by 10% (Shift 50%), +/= zoom in around the window centre, -/_ zoom out, 0 or Home reset this track Y axis, Shift+0 or End reset the whole view, Esc leave the track',
     'scope.kbAria.iq': 'Iq track (keyboard operable): Left/Right pan the time window by 10% (Shift 50%), +/= zoom in around the window centre, -/_ zoom out, 0 or Home reset this track Y axis, Shift+0 or End reset the whole view, Esc leave the track',
-    'scope.kbTitle': 'Keys: Left/Right pan (Shift 50%) · +/− zoom around centre · 0 reset this track · Shift+0 reset view · Esc leave',
+    'scope.kbTitle': 'Keys: Left/Right pan (Shift 50%) · +/− zoom around centre · 0 reset this track · Shift+0 reset view · [ ] move T1 · ; \' move T2 (Shift larger) · Esc leave',
     'scope.databarAria': 'Data bar: session range, gap positions and buffer statistics',
     'scope.buffer': 'Buffer',
     'scope.seq': 'Seq',
@@ -1286,6 +1289,30 @@ export function createScopeView(ctx) {
    * - ←/→：平移 10% 窗宽（Shift 50%）；+/= 放大 ×0.8，-/_ 缩小 ×1.25（以窗中心为锚）；
    * - 0/Home：复位本轨 Y（等价双击）；Shift+0/End：复位整视图（等价「复位视图」）。
    */
+  /** 游标键映射：[ ] 移 T1（Shift 大步），; ' 移 T2（Shift 大步）；返回 null 表示非游标键。 */
+  function cursorKeyDelta(key) {
+    switch (key) {
+      case '[':
+        return { which: 't1', delta: -KEY_CURSOR_STEP };
+      case ']':
+        return { which: 't1', delta: KEY_CURSOR_STEP };
+      case '{':
+        return { which: 't1', delta: -KEY_CURSOR_STEP_LARGE };
+      case '}':
+        return { which: 't1', delta: KEY_CURSOR_STEP_LARGE };
+      case ';':
+        return { which: 't2', delta: -KEY_CURSOR_STEP };
+      case "'":
+        return { which: 't2', delta: KEY_CURSOR_STEP };
+      case ':':
+        return { which: 't2', delta: -KEY_CURSOR_STEP_LARGE };
+      case '"':
+        return { which: 't2', delta: KEY_CURSOR_STEP_LARGE };
+      default:
+        return null;
+    }
+  }
+
   function onTrackKeydown(event, state, container) {
     if (!event || event.defaultPrevented || hasSystemModifier(event)) return;
     const large = Boolean(event.shiftKey);
@@ -1324,6 +1351,17 @@ export function createScopeView(ctx) {
     if (event.key === 'End') {
       event.preventDefault();
       resetView();
+      return;
+    }
+    const cursorMove = cursorKeyDelta(event.key);
+    if (cursorMove) {
+      event.preventDefault();
+      const next = moveCursor(cursors, cursorMove.which, cursorMove.delta, sessionDurationS);
+      cursors.t1 = next.t1;
+      cursors.t2 = next.t2;
+      pauseFollowForInspection();
+      renderCursorChip();
+      scheduleRender();
       return;
     }
     if (event.key === 'Escape' || event.key === 'Esc') {

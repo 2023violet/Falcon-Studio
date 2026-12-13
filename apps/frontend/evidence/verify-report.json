@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:58:36.026Z",
+  "generatedAt": "2026-12-13T15:04:25.899Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -254,6 +254,11 @@
       "detail": "{\"label\":\"位置轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点\",\"tabindex\":\"0\",\"focused\":true,\"pausedAfterZoom\":true,\"pausedAfterPan\":true,\"pausedAfterSeek\":true}"
     },
     {
+      "name": "游标键盘：] 使 T1 +10ms、; 使 T2 −10ms（并暂停跟随）",
+      "ok": true,
+      "detail": "{\"before\":{\"t1\":1.2,\"t2\":1.4},\"afterT1\":{\"t1\":1.21,\"t2\":1.4},\"afterT2\":{\"t1\":1.21,\"t2\":1.39},\"paused\":true}"
+    },
+    {
       "name": "语言切换（zh→en→zh）且会话不重建",
       "ok": true,
       "detail": "{\"before\":\"工作台\",\"en\":\"Workbench\",\"back\":\"工作台\",\"langAttr\":\"en\",\"hasEnglishStatus\":true,\"cjkLeaks\":[],\"intentNotes\":[{\"text\":\"Button intent: disable · device readback: disable\",\"hidden\":true,\"inView\":true,\"rects\":0}]}"
@@ -375,8 +380,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 71,
-    "passed": 71,
+    "total": 72,
+    "passed": 72,
     "failed": 0
   }
 }

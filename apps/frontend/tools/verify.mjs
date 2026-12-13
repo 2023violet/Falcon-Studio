@@ -772,6 +772,35 @@ async function main() {
     assert('波形轨道可聚焦且有键盘操作说明', keyboard.tabindex === '0' && keyboard.focused === true && keyboard.label.length > 4, JSON.stringify(keyboard));
     assert('键盘缩放/平移即脱离实时跟随；scope:seek 跳转并暂停', keyboard.pausedAfterZoom === true && keyboard.pausedAfterPan === true && keyboard.pausedAfterSeek === true, JSON.stringify(keyboard));
 
+    // 游标键盘：轨道聚焦时 [ ] 移 T1、; ' 移 T2（10ms 步进；Shift 100ms）
+    const cursorKeys = await evaluate(`(async () => {
+      const svg = document.querySelector('#viewHost .tracksvg');
+      const chip = document.querySelector('#viewHost .cursor-chip');
+      const read = () => {
+        const text = chip ? chip.innerText : '';
+        const t1 = Number((text.match(/T1\\s+([\\d.]+)/) || [])[1]);
+        const t2 = Number((text.match(/T2\\s+([\\d.]+)/) || [])[1]);
+        return { t1, t2 };
+      };
+      svg.focus();
+      const before = read();
+      svg.dispatchEvent(new KeyboardEvent('keydown', { key: ']', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      const afterT1 = read();
+      svg.dispatchEvent(new KeyboardEvent('keydown', { key: ';', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      const afterT2 = read();
+      return {
+        before,
+        afterT1,
+        afterT2,
+        paused: window.__falcon.getSnapshot().control.paused,
+      };
+    })()`);
+    const t1Step = Math.abs(cursorKeys.afterT1.t1 - cursorKeys.before.t1 - 0.01);
+    const t2Step = Math.abs(cursorKeys.afterT2.t2 - cursorKeys.afterT1.t2 + 0.01);
+    assert('游标键盘：] 使 T1 +10ms、; 使 T2 −10ms（并暂停跟随）', t1Step < 0.0011 && t2Step < 0.0011 && cursorKeys.paused === true, JSON.stringify(cursorKeys));
+
     // ── 语言切换 ──────────────────────────────────────────────────────────
     const lang = await evaluate(`(async () => {
       const before = document.getElementById('tabWorkbench').textContent.trim();

@@ -418,3 +418,22 @@ export function niceTickLabel(value, step) {
     : Math.min(4, Math.ceil(-Math.log10(absStep)) + 1);
   return String(Number(value.toFixed(digits)));
 }
+
+/**
+ * 键盘移动游标（T1/T2）：保持 T1 < T2（最小间隔 minGapS），夹取到 0..durationS。
+ * which='t1' 时 T1 不得越过 T2-gap；which='t2' 时 T2 不得越过 T1+gap。
+ */
+export function moveCursor(cursors, which, deltaS, durationS, minGapS = 0.001) {
+  const total = Number.isFinite(durationS) && durationS > 0 ? durationS : 60;
+  const gap = Number.isFinite(minGapS) && minGapS > 0 ? minGapS : 0.001;
+  const round = (value) => Math.round(value * 1e6) / 1e6; // 避免 0.1 步进的浮点尾差
+  const t1 = Number.isFinite(cursors && cursors.t1) ? clampNumber(cursors.t1, 0, total) : 0;
+  const t2 = Number.isFinite(cursors && cursors.t2) ? clampNumber(cursors.t2, 0, total) : total;
+  const delta = Number.isFinite(deltaS) ? deltaS : 0;
+  if (which === 't1') {
+    const upper = Math.max(0, Math.min(total, t2 - gap));
+    return { t1: round(clampNumber(t1 + delta, 0, upper)), t2: round(t2) };
+  }
+  const lower = Math.min(total, Math.max(0, t1 + gap));
+  return { t1: round(t1), t2: round(clampNumber(t2 + delta, lower, total)) };
+}
