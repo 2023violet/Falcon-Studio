@@ -570,6 +570,82 @@ async function main() {
     await capture(cdp, 'bottom-panel-records-light-1440x900.png', { width: 1440, height: 900 }, 'light');
     await evaluate(`window.__falcon.closeBottomPanel()`);
     await sleep(140);
+
+    // 边界/压力回归：事件 200 上限、记录 50 上限、渲染耗时预算、筛选在满载下仍可用
+    const stress = await evaluate(`(async () => {
+      const session = window.__falcon.session;
+      // 灌事件：Mock 无传输时 STOP 每次都会产生一条拒绝事件（真实事件，非伪造）
+      for (let i = 0; i < 260; i += 1) session.commands.stop();
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      const eventsLen = session.events.list().length;
+      // 灌记录：快速开始/停止 55 次 → 记录有界 50
+      session.commands.restartReplay();
+      for (let i = 0; i < 55; i += 1) {
+        session.commands.setRecording(true);
+        session.commands.setRecording(false);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      const recordsLen = session.recordings.list().length;
+      const t0 = performance.now();
+      window.__falcon.openBottomPanel('events');
+      const eventsCost = performance.now() - t0;
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const root = document.getElementById('bottomPanel');
+      // 面板筛选状态在会话内粘滞（上一步可能停在 error），先回到「全部」再测满载行数
+      root.querySelector('.bp-chip[data-severity="all"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      const eventRows = root.querySelectorAll('tbody tr.bp-erow').length;
+      const eventCountText = root.querySelector('[data-ref="count"]').textContent;
+      const debug = {
+        activeTab: root.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab ?? '',
+        eventsNow: session.events.list().length,
+        eventBodyRows: root.querySelectorAll('tbody tr').length,
+      };
+      root.querySelector('.bp-chip[data-severity="error"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      const warnRows = root.querySelectorAll('tbody tr.bp-erow').length;
+      const warnExpected = session.events.list().filter((record) => record.severity === 'error').length;
+      const warnCountText = root.querySelector('[data-ref="count"]').textContent;
+      root.querySelector('.bp-chip[data-severity="all"]').click();
+      const t1 = performance.now();
+      window.__falcon.openBottomPanel('records');
+      const recordsCost = performance.now() - t1;
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const recordRows = root.querySelectorAll('tbody tr.bp-recrow[data-record-id]').length;
+      const recordCountText = root.querySelector('[data-ref="count"]').textContent;
+      const summary = root.querySelector('[data-ref="recordSummary"]').textContent;
+      window.__falcon.closeBottomPanel();
+      return { eventsLen, recordsLen, eventsCost: Math.round(eventsCost), recordsCost: Math.round(recordsCost), eventRows, eventCountText, warnRows, warnExpected, warnCountText, recordRows, recordCountText, summary, debug };
+    })()`);
+    assert('压力：事件有界 200、记录有界 50（不无限增长）', stress.eventsLen <= 200 && stress.eventsLen >= 190 && stress.recordsLen <= 50 && stress.recordsLen >= 45, JSON.stringify(stress));
+    assert('压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致', stress.eventRows === stress.eventsLen && stress.eventRows <= 200 && stress.recordsCost < 400 && stress.eventsCost < 800 && /共\s*\d+\s*条/.test(stress.eventCountText) && /共\s*\d+\s*条/.test(stress.recordCountText), JSON.stringify(stress));
+    assert('压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）', stress.warnRows === stress.warnExpected && new RegExp('共\\s*' + stress.warnExpected + '\\s*条').test(stress.warnCountText), JSON.stringify({ warnRows: stress.warnRows, warnExpected: stress.warnExpected, warnCountText: stress.warnCountText }));
+    assert('压力：记录汇总不虚增（条数 ≤ 上限 50）', /共\s*(?:[1-9]|[1-4]\d|50)\s*条/.test(stress.summary), stress.summary);
+
+    // 游标边界：夹取 0 与 T1<T2 最小间隔；seek 越界夹取 60s
+    const bounds = await evaluate(`(async () => {
+      const svg = document.querySelector('#viewHost .tracksvg');
+      const chip = document.querySelector('#viewHost .cursor-chip');
+      const read = () => {
+        const text = chip ? chip.innerText : '';
+        return {
+          t1: Number((text.match(/T1\\s+([\\d.]+)/) || [])[1]),
+          t2: Number((text.match(/T2\\s+([\\d.]+)/) || [])[1]),
+        };
+      };
+      svg.focus();
+      for (let i = 0; i < 400; i += 1) svg.dispatchEvent(new KeyboardEvent('keydown', { key: '[', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const atZero = read();
+      for (let i = 0; i < 400; i += 1) svg.dispatchEvent(new KeyboardEvent('keydown', { key: ';', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const atGap = read();
+      for (let i = 0; i < 700; i += 1) svg.dispatchEvent(new KeyboardEvent('keydown', { key: '"', bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      const atTop = read();
+      return { atZero, atGap, atTop };
+    })()`);
+    assert('游标边界：T1 夹取 0、T2 夹取 T1+1ms、T2 上限 60s（始终 T1<T2）', bounds.atZero.t1 === 0 && bounds.atGap.t1 === 0 && bounds.atGap.t2 > 0 && bounds.atGap.t2 <= 0.01 && bounds.atTop.t2 === 60 && bounds.atTop.t1 < bounds.atTop.t2, JSON.stringify(bounds));
     await evaluate(`(() => {
       window.__falcon.session.commands.restartReplay();
       const toast = document.getElementById('toast');

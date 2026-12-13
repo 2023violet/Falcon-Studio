@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T15:04:25.899Z",
+  "generatedAt": "2026-12-13T15:12:13.938Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -199,6 +199,31 @@
       "detail": "共 2 条 · 完成 1 · 录制中 1 · 取消 0 · 累计 0.0 s · 缺口 4"
     },
     {
+      "name": "压力：事件有界 200、记录有界 50（不无限增长）",
+      "ok": true,
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":5,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+    },
+    {
+      "name": "压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致",
+      "ok": true,
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":5,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+    },
+    {
+      "name": "压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）",
+      "ok": true,
+      "detail": "{\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\"}"
+    },
+    {
+      "name": "压力：记录汇总不虚增（条数 ≤ 上限 50）",
+      "ok": true,
+      "detail": "共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100"
+    },
+    {
+      "name": "游标边界：T1 夹取 0、T2 夹取 T1+1ms、T2 上限 60s（始终 T1<T2）",
+      "ok": true,
+      "detail": "{\"atZero\":{\"t1\":0,\"t2\":1.4},\"atGap\":{\"t1\":0,\"t2\":0.001},\"atTop\":{\"t1\":0,\"t2\":60}}"
+    },
+    {
       "name": "英文界面底部面板无中文残留",
       "ok": true,
       "detail": "[]"
@@ -211,7 +236,7 @@
     {
       "name": "记录页 1280×800 几何与事件页一致（240 高 / 左右 12 / 底 26）",
       "ok": true,
-      "detail": "{\"height\":240,\"left\":12,\"right\":1268,\"bottomGap\":26,\"activeTab\":\"records\",\"summary\":\"共 3 条 · 完成 3 · 录制中 0 · 取消 0 · 累计 1.2 s ·\"}"
+      "detail": "{\"height\":240,\"left\":12,\"right\":1268,\"bottomGap\":26,\"activeTab\":\"records\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s\"}"
     },
     {
       "name": "底部面板默认覆盖布局（默认不变）",
@@ -256,7 +281,7 @@
     {
       "name": "游标键盘：] 使 T1 +10ms、; 使 T2 −10ms（并暂停跟随）",
       "ok": true,
-      "detail": "{\"before\":{\"t1\":1.2,\"t2\":1.4},\"afterT1\":{\"t1\":1.21,\"t2\":1.4},\"afterT2\":{\"t1\":1.21,\"t2\":1.39},\"paused\":true}"
+      "detail": "{\"before\":{\"t1\":0,\"t2\":60},\"afterT1\":{\"t1\":0.01,\"t2\":60},\"afterT2\":{\"t1\":0.01,\"t2\":59.99},\"paused\":true}"
     },
     {
       "name": "语言切换（zh→en→zh）且会话不重建",
@@ -380,8 +405,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 72,
-    "passed": 72,
+    "total": 77,
+    "passed": 77,
     "failed": 0
   }
 }
