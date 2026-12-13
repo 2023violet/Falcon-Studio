@@ -325,6 +325,15 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
   4. 部分非法值 → 逐键清洗（合法键保留、非法键丢弃、非白名单键不进入）。
 - 语义边界：只持久化布局/视图偏好，不持久化设备事实、安全状态、草稿或数据。
 
+### 7.22 第二十轮补充：文档一致性审计（2026-12-13）
+
+- `tests/docs-consistency.test.mjs`（node:test，零依赖）锁定文档漂移：
+  1. evidence 报告 `## N.` 章节号连续（1..N，无跳号/重号）；
+  2. evidence **最后一个**「复验（实际运行）」的 `node --test` 与 `verify.mjs` 计数，必须与 `docs/status.md` 声明一致（status 是项目状态事实源）；
+  3. evidence 引用的截图文件必须存在于 `apps/frontend/evidence/`（无坏链；简写如 `a.png / -1280x800.png` 不作为独立文件）；
+  4. CONTRACT §7.x 与 §8.x 小节号连续，且 §8 草案存在。
+- 约定：每轮改动后若计数变化，先更新 evidence 最新小节与 status，再跑 `node --test`（审计会直接失败，防止"文档说 90、实际 86"这类漂移）。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。
