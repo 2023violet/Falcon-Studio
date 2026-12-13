@@ -409,3 +409,10 @@
   .bp-records-table .bp-col-file { width: 120px; }
   .bp-hint { font-size: 10px; }
 }
+
+/* ── 覆盖 / 压挤（默认覆盖；压挤时内容上移，波形变矮但不被遮挡）── */
+.bp-dock{font-size:10px;padding:2px 7px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text2);cursor:pointer;flex:none;margin-left:2px}
+.bp-dock:hover{background:var(--surface2,var(--surface));color:var(--text)}
+.bp-dock[aria-pressed="true"]{color:var(--brand);border-color:var(--brand);font-weight:600}
+.bp-dock:disabled{opacity:.55;cursor:not-allowed}
+body.bp-squeezed .stage{padding-bottom:252px}

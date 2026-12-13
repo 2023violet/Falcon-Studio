@@ -212,3 +212,8 @@ createBottomPanel(ctx) -> { root: HTMLElement, open(tab), close(), isOpen(), dis
 - 录制中数据以 1Hz 就地刷新（`renderRecords()` 签名未变时只更新数字单元格），不得随 10Hz tick 重建 DOM。
 - 底部面板回归覆盖：英文无中文残留、深色主题、1280×800 几何（左右 12 / 底 26 / 高 240 / 无溢出）。
 
+### 7.7 第四轮补充（2026-12-13）
+
+- 底部面板**覆盖/压挤**切换：默认覆盖（`body.bp-squeezed` 不存在）；压挤需 `innerHeight ≥ 720`，通过 `body.bp-squeezed .stage{padding-bottom:252px}` 让内容上移，不覆盖波形/数据条；关闭面板或高度不足自动复位。面板仍为 fixed 底部抽屉，两模式几何相同。
+- 回归断言：默认覆盖、压挤后 Iq 轨与数据条 bottom ≤ 面板 top、stage 高度 ≥400、切回恢复。
+

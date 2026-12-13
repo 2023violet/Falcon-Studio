@@ -78,6 +78,11 @@ const I18N = {
     bpTabEvents: '事件',
     bpTabRecords: '记录',
     bpClose: '关闭',
+    bpDockPush: '压挤',
+    bpDockOverlay: '覆盖',
+    bpDockPushTitle: '切换为压挤布局：内容上移，波形变矮但不被面板遮挡',
+    bpDockOverlayTitle: '恢复覆盖布局（默认：底部抽屉覆盖内容）',
+    bpDockUnavailable: '压挤布局需要窗口高度 ≥ 720px；当前高度不足，只能覆盖',
     bpCount: '共 {n} 条',
     bpUnknown: '未知',
     bpMockNote: 'Mock：事件与记录仅本地演示，不写盘、不上传',
@@ -155,6 +160,11 @@ const I18N = {
     bpTabEvents: 'Events',
     bpTabRecords: 'Records',
     bpClose: 'Close',
+    bpDockPush: 'Squeeze',
+    bpDockOverlay: 'Overlay',
+    bpDockPushTitle: 'Switch to squeeze layout: content moves up, the waveform gets shorter but stays uncovered',
+    bpDockOverlayTitle: 'Restore overlay layout (default: the bottom drawer covers content)',
+    bpDockUnavailable: 'Squeeze layout needs viewport height ≥ 720px; too short here, overlay only',
     bpCount: '{n} total',
     bpUnknown: 'Unknown',
     bpMockNote:
@@ -456,6 +466,7 @@ export function createBottomPanel(ctx) {
     `</div>` +
     `<span class="bp-src" data-i="bpSource"></span>` +
     `<span class="bp-count mono" data-ref="count" aria-live="polite"></span>` +
+    `<button type="button" class="bp-dock" data-ref="dockBtn" aria-pressed="false"></button>` +
     `<button type="button" class="bp-close" data-ref="close" data-i="bpClose" data-i-aria="bpClose"></button>` +
     `</div>` +
     `<div class="bp-b">` +
@@ -510,6 +521,47 @@ export function createBottomPanel(ctx) {
   const tabButtons = Array.from(root.querySelectorAll('[data-tab]'));
   const tablist = refs.tablist;
 
+  /* ── 覆盖 / 压挤（默认覆盖；压挤把内容上移，波形变矮但不被遮挡）── */
+  let squeezed = false;
+  const SQUEEZE_MIN_HEIGHT = 720;
+  function updateDockButton() {
+    const button = refs.dockBtn;
+    if (!button) return;
+    const tooShort = window.innerHeight < SQUEEZE_MIN_HEIGHT;
+    button.disabled = tooShort && !squeezed;
+    button.textContent = tr(squeezed ? 'bpDockOverlay' : 'bpDockPush');
+    button.setAttribute('aria-pressed', String(squeezed));
+    const titleKey = tooShort && !squeezed ? 'bpDockUnavailable' : squeezed ? 'bpDockOverlayTitle' : 'bpDockPushTitle';
+    button.title = tr(titleKey);
+    button.setAttribute('aria-label', tr(titleKey));
+  }
+  function setSqueezed(next) {
+    const want = Boolean(next) && window.innerHeight >= SQUEEZE_MIN_HEIGHT;
+    if (want === squeezed) {
+      updateDockButton();
+      return;
+    }
+    squeezed = want;
+    root.classList.toggle('bp-squeezed', squeezed);
+    document.body.classList.toggle('bp-squeezed', squeezed);
+    updateDockButton();
+  }
+  function resetSqueezed() {
+    squeezed = false;
+    root.classList.remove('bp-squeezed');
+    document.body.classList.remove('bp-squeezed');
+    updateDockButton();
+  }
+  const onWindowResize = () => {
+    if (!opened) {
+      updateDockButton();
+      return;
+    }
+    if (squeezed && window.innerHeight < SQUEEZE_MIN_HEIGHT) setSqueezed(false);
+    else updateDockButton();
+  };
+  window.addEventListener('resize', onWindowResize);
+
   /* ── 小工具 ── */
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -538,6 +590,7 @@ export function createBottomPanel(ctx) {
     root.querySelectorAll('[data-i-aria]').forEach((node) => {
       node.setAttribute('aria-label', tr(node.dataset.iAria));
     });
+    updateDockButton();
   };
 
   /* ── 数据读取（接口未就绪/抛错时退化为空，不阻塞页面） ── */
@@ -813,6 +866,10 @@ export function createBottomPanel(ctx) {
       close();
       return;
     }
+    if (event.target.closest('[data-ref="dockBtn"]')) {
+      setSqueezed(!squeezed);
+      return;
+    }
     const tabButton = event.target.closest('[data-tab]');
     if (tabButton) {
       setTab(tabButton.dataset.tab);
@@ -870,6 +927,7 @@ export function createBottomPanel(ctx) {
       renderRecords(true);
       root.hidden = false;
       root.classList.add('bp-open');
+      resetSqueezed();
       document.addEventListener('keydown', onDocKeydown, true);
     }
     setTab(requested);
@@ -885,6 +943,7 @@ export function createBottomPanel(ctx) {
     opened = false;
     root.classList.remove('bp-open');
     root.hidden = true;
+    resetSqueezed();
     if (recordingTimer) {
       clearInterval(recordingTimer);
       recordingTimer = null;
@@ -966,6 +1025,7 @@ export function createBottomPanel(ctx) {
     if (disposed) return;
     disposed = true;
     close({ silent: true });
+    window.removeEventListener('resize', onWindowResize);
     document.removeEventListener('keydown', onDocKeydown, true);
     root.removeEventListener('click', onRootClick);
     tablist.removeEventListener('keydown', onTablistKeydown);

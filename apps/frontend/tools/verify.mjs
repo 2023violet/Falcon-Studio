@@ -512,6 +512,50 @@ async function main() {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(280);
     await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+
+    // ── 底部面板覆盖 / 压挤切换（默认覆盖不变） ──────────────────────────
+    const squeeze = await evaluate(`(async () => {
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const root = document.getElementById('bottomPanel');
+      const btn = root ? root.querySelector('.bp-dock') : null;
+      const stage = document.getElementById('viewHost');
+      const before = {
+        body: document.body.classList.contains('bp-squeezed'),
+        pressed: btn ? btn.getAttribute('aria-pressed') : 'missing',
+        text: btn ? btn.textContent.trim() : '',
+      };
+      if (btn) btn.click();
+      await new Promise((resolve) => setTimeout(resolve, 240));
+      const panelRect = root.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      const iqTrack = document.querySelector('#viewHost .track[data-track="iq"]');
+      const iqRect = iqTrack ? iqTrack.getBoundingClientRect() : null;
+      const databar = document.querySelector('#viewHost .databar');
+      const databarRect = databar ? databar.getBoundingClientRect() : null;
+      const squeezed = {
+        body: document.body.classList.contains('bp-squeezed'),
+        pressed: btn ? btn.getAttribute('aria-pressed') : 'missing',
+        panelTop: Math.round(panelRect.top),
+        stageHeight: Math.round(stageRect.height),
+        contentBottom: Math.round(stageRect.bottom - parseFloat(getComputedStyle(stage).paddingBottom || '0')),
+        iqBottom: iqRect ? Math.round(iqRect.bottom) : null,
+        noOverlap: iqRect ? iqRect.bottom <= panelRect.top + 1 : false,
+        databarVisible: databarRect ? databarRect.height > 0 && databarRect.bottom <= panelRect.top + 1 : false,
+      };
+      if (btn) btn.click();
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const restored = { body: document.body.classList.contains('bp-squeezed'), stageHeight: Math.round(stage.getBoundingClientRect().height) };
+      return { before, squeezed, restored };
+    })()`);
+    assert('底部面板默认覆盖布局（默认不变）', squeeze.before.body === false && squeeze.before.pressed === 'false', JSON.stringify(squeeze.before));
+    assert('底部面板压挤：内容上移，波形与数据条不被遮挡', squeeze.squeezed.body === true && squeeze.squeezed.pressed === 'true' && squeeze.squeezed.noOverlap === true && squeeze.squeezed.databarVisible === true && squeeze.squeezed.stageHeight >= 400, JSON.stringify(squeeze.squeezed));
+    assert('底部面板切回覆盖后布局恢复', squeeze.restored.body === false, JSON.stringify(squeeze.restored));
+    await evaluate(`(() => { const btn = document.querySelector('#bottomPanel .bp-dock'); if (btn) btn.click(); return true; })()`);
+    await sleep(260);
+    await capture(cdp, 'bottom-panel-squeezed-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    await evaluate(`window.__falcon.closeBottomPanel()`);
+    await sleep(140);
     const dock = await evaluate(`(async () => {
       window.__falcon.openDevicePanel(document.getElementById('devChip'));
       await new Promise((resolve) => setTimeout(resolve, 150));

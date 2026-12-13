@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T13:40:54.221Z",
+  "generatedAt": "2026-12-13T13:52:14.565Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -174,6 +174,21 @@
       "detail": "{\"visible\":true,\"height\":240,\"left\":12,\"right\":1268,\"bottomGap\":26,\"fits\":true,\"closeVisible\":true,\"docOverflow\":false}"
     },
     {
+      "name": "底部面板默认覆盖布局（默认不变）",
+      "ok": true,
+      "detail": "{\"body\":false,\"pressed\":\"false\",\"text\":\"压挤\"}"
+    },
+    {
+      "name": "底部面板压挤：内容上移，波形与数据条不被遮挡",
+      "ok": true,
+      "detail": "{\"body\":true,\"pressed\":\"true\",\"panelTop\":634,\"stageHeight\":800,\"contentBottom\":622,\"iqBottom\":551,\"noOverlap\":true,\"databarVisible\":true}"
+    },
+    {
+      "name": "底部面板切回覆盖后布局恢复",
+      "ok": true,
+      "detail": "{\"body\":false,\"stageHeight\":800}"
+    },
+    {
       "name": "设备面板默认仍为覆盖布局（已批准路线 α 不变）",
       "ok": true,
       "detail": "{\"body\":false,\"paramsDisplay\":\"flex\",\"docked\":\"false\"}"
@@ -286,14 +301,15 @@
     "bottom-panel-events-light-1440x900.png",
     "bottom-panel-events-dark-1440x900.png",
     "bottom-panel-events-light-1280x800.png",
+    "bottom-panel-squeezed-light-1440x900.png",
     "device-panel-docked-light-1440x900.png",
     "workbench-light-1280x800.png",
     "workbench-light-1440x900.png",
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 55,
-    "passed": 55,
+    "total": 58,
+    "passed": 58,
     "failed": 0
   }
 }
