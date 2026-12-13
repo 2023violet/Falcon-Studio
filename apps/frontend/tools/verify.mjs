@@ -1312,6 +1312,105 @@ async function main() {
     }))()`);
     assert('清除偏好后回到默认布局（无全局布局类残留）', clearedPrefs.noParams === false && clearedPrefs.docked === false && clearedPrefs.squeezed === false, JSON.stringify(clearedPrefs));
 
+    // ── 偏好矩阵：显式改回默认值后重载仍按最后选择；窄屏响应式优先；损坏/非法存储退化 ──
+    const setMatrix = await evaluate(`(async () => {
+      window.__falcon.switchView('workbench');
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      // 先显式设成"非默认"组合
+      if (!document.getElementById('viewHost').classList.contains('no-params')) window.__falcon.bus.emit('params:toggle');
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      const dockOn = document.querySelector('#devicePanel .dp-dock');
+      if (dockOn && dockOn.getAttribute('aria-pressed') !== 'true') dockOn.click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      window.__falcon.closeDevicePanel();
+      window.__falcon.openBottomPanel('records');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const sqOn = document.querySelector('#bottomPanel .bp-dock');
+      if (sqOn && sqOn.getAttribute('aria-pressed') !== 'true') sqOn.click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      const nonDefault = window.__falcon.prefs.all();
+      // 再显式改回默认组合（用户最后一次选择应被记住）
+      if (document.getElementById('viewHost').classList.contains('no-params')) window.__falcon.bus.emit('params:toggle');
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      const dockOff = document.querySelector('#devicePanel .dp-dock');
+      if (dockOff && dockOff.getAttribute('aria-pressed') === 'true') dockOff.click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      window.__falcon.closeDevicePanel();
+      const sqOff = document.querySelector('#bottomPanel .bp-dock');
+      if (sqOff && sqOff.getAttribute('aria-pressed') === 'true') sqOff.click();
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      window.__falcon.closeBottomPanel();
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      window.__falcon.closeBottomPanel();
+      return { nonDefault, defaults: window.__falcon.prefs.all() };
+    })()`);
+    assert('偏好矩阵：显式设置四类偏好并改回默认（记录最后选择）', setMatrix.nonDefault.paramsMode === 'collapsed' && setMatrix.nonDefault.deviceDock === true && setMatrix.nonDefault.bottomSqueeze === true && setMatrix.nonDefault.bottomTab === 'records' && setMatrix.defaults.paramsMode === 'fixed' && setMatrix.defaults.deviceDock === false && setMatrix.defaults.bottomSqueeze === false && setMatrix.defaults.bottomTab === 'events', JSON.stringify(setMatrix));
+    await cdp.send('Page.reload', { ignoreCache: false });
+    await waitFor(async () => evaluate('Boolean(window.__falcon && window.__falcon.ready)'), { label: 'app ready after matrix reload', timeoutMs: 20000 });
+    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+    const matrixRestored = await evaluate(`(async () => {
+      const stage = document.getElementById('viewHost');
+      const paramsFixed = !stage.classList.contains('no-params');
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const deviceOverlay = !document.body.classList.contains('dp-docked');
+      window.__falcon.closeDevicePanel();
+      window.__falcon.openBottomPanel();
+      await new Promise((resolve) => setTimeout(resolve, 240));
+      const notSqueezed = !document.body.classList.contains('bp-squeezed');
+      const tab = document.querySelector('#bottomPanel [data-tab][aria-selected="true"]')?.dataset.tab ?? '';
+      window.__falcon.closeBottomPanel();
+      return { paramsFixed, deviceOverlay, notSqueezed, tab, prefs: window.__falcon.prefs.all() };
+    })()`);
+    assert('偏好矩阵：重载后按最后选择恢复（固定分屏 / 覆盖 / 不压挤 / 事件页签）', matrixRestored.paramsFixed === true && matrixRestored.deviceOverlay === true && matrixRestored.notSqueezed === true && matrixRestored.tab === 'events', JSON.stringify(matrixRestored));
+
+    // 窄屏：响应式默认优先于记忆（<1366 参数面板一律收起，且不覆盖用户偏好）
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await cdp.send('Page.reload', { ignoreCache: false });
+    await waitFor(async () => evaluate('Boolean(window.__falcon && window.__falcon.ready)'), { label: 'app ready at 1280', timeoutMs: 20000 });
+    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+    const narrowPrefs = await evaluate(`(() => ({
+      collapsed: document.getElementById('viewHost').classList.contains('no-params'),
+      paramsMode: window.__falcon.prefs.all().paramsMode,
+    }))()`);
+    assert('偏好×响应式：1280 重载后参数面板按响应式收起，偏好仍保留 fixed', narrowPrefs.collapsed === true && narrowPrefs.paramsMode === 'fixed', JSON.stringify(narrowPrefs));
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await cdp.send('Page.reload', { ignoreCache: false });
+    await waitFor(async () => evaluate('Boolean(window.__falcon && window.__falcon.ready)'), { label: 'app ready back at 1440', timeoutMs: 20000 });
+    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+    const widePrefs = await evaluate(`(() => ({ collapsed: document.getElementById('viewHost').classList.contains('no-params') }))()`);
+    assert('偏好×响应式：回到 1440 重载后恢复固定分屏（窄屏未覆盖偏好）', widePrefs.collapsed === false, JSON.stringify(widePrefs));
+
+    // 损坏 / 非法存储：静默退化为默认，不崩溃、不残留布局类
+    await evaluate(`localStorage.setItem('falcon.prefs.v1', '{broken json')`);
+    await cdp.send('Page.reload', { ignoreCache: false });
+    await waitFor(async () => evaluate('Boolean(window.__falcon && window.__falcon.ready)'), { label: 'app ready after corrupt prefs', timeoutMs: 20000 });
+    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+    const corrupt = await evaluate(`(() => ({
+      prefs: window.__falcon.prefs.all(),
+      noParams: document.getElementById('viewHost').classList.contains('no-params'),
+      docked: document.body.classList.contains('dp-docked'),
+      squeezed: document.body.classList.contains('bp-squeezed'),
+      errors: window.__falcon.errors.length,
+    }))()`);
+    assert('偏好：损坏 JSON 静默退化为默认且无未捕获错误', Object.keys(corrupt.prefs).length === 0 && corrupt.noParams === false && corrupt.docked === false && corrupt.squeezed === false && corrupt.errors === 0, JSON.stringify(corrupt));
+    await evaluate(`localStorage.setItem('falcon.prefs.v1', JSON.stringify({ paramsMode: 'collapsed', deviceDock: 'x', bottomSqueeze: 'yes', bottomTab: 'nope', evil: 1 }))`);
+    await cdp.send('Page.reload', { ignoreCache: false });
+    await waitFor(async () => evaluate('Boolean(window.__falcon && window.__falcon.ready)'), { label: 'app ready after invalid prefs', timeoutMs: 20000 });
+    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+    const invalid = await evaluate(`(() => ({
+      prefs: window.__falcon.prefs.all(),
+      keys: Object.keys(window.__falcon.prefs.all()).sort(),
+      noParams: document.getElementById('viewHost').classList.contains('no-params'),
+      docked: document.body.classList.contains('dp-docked'),
+      squeezed: document.body.classList.contains('bp-squeezed'),
+    }))()`);
+    assert('偏好：非法值逐项清洗、非白名单键不进入（只存布局/视图偏好）', invalid.prefs.paramsMode === 'collapsed' && invalid.keys.join(',') === 'paramsMode' && invalid.noParams === true && invalid.docked === false && invalid.squeezed === false, JSON.stringify(invalid));
+    await evaluate(`localStorage.removeItem('falcon.prefs.v1')`);
+
     // ── 控制台错误（排除 favicon） ────────────────────────────────────────
     const pageErrors = await evaluate('window.__falcon.errors');
     assert('无未捕获 JS 错误', Array.isArray(pageErrors) && pageErrors.length === 0, JSON.stringify(pageErrors));

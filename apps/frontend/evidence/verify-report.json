@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T15:40:57.567Z",
+  "generatedAt": "2026-12-13T15:47:02.307Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -201,12 +201,12 @@
     {
       "name": "压力：事件有界 200、记录有界 50（不无限增长）",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":7,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":8,\"recordsCost\":9,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":7,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":8,\"recordsCost\":9,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）",
@@ -296,12 +296,12 @@
     {
       "name": "跟随键盘：F 恢复实时跟随（播放头继续推进），再按 F 暂停",
       "ok": true,
-      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.699999999999982},\"resumed\":{\"paused\":false,\"playhead\":10.09999999999998,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
+      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.89999999999998},\"resumed\":{\"paused\":false,\"playhead\":10.29999999999998,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
     },
     {
       "name": "图例可隐藏/恢复通道：aria-pressed 同步、曲线 visibility 切换、当前值显示 — 并说明",
       "ok": true,
-      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"10.58\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"10.58\",\"currentTitle\":\"\"}}"
+      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.39\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.39\",\"currentTitle\":\"\"}}"
     },
     {
       "name": "语言切换（zh→en→zh）且会话不重建",
@@ -414,6 +414,36 @@
       "detail": "{\"noParams\":false,\"docked\":false,\"squeezed\":false}"
     },
     {
+      "name": "偏好矩阵：显式设置四类偏好并改回默认（记录最后选择）",
+      "ok": true,
+      "detail": "{\"nonDefault\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomTab\":\"records\",\"bottomSqueeze\":true},\"defaults\":{\"paramsMode\":\"fixed\",\"deviceDock\":false,\"bottomTab\":\"events\",\"bottomSqueeze\":false}}"
+    },
+    {
+      "name": "偏好矩阵：重载后按最后选择恢复（固定分屏 / 覆盖 / 不压挤 / 事件页签）",
+      "ok": true,
+      "detail": "{\"paramsFixed\":true,\"deviceOverlay\":true,\"notSqueezed\":true,\"tab\":\"events\",\"prefs\":{\"paramsMode\":\"fixed\",\"deviceDock\":false,\"bottomSqueeze\":false,\"bottomTab\":\"events\"}}"
+    },
+    {
+      "name": "偏好×响应式：1280 重载后参数面板按响应式收起，偏好仍保留 fixed",
+      "ok": true,
+      "detail": "{\"collapsed\":true,\"paramsMode\":\"fixed\"}"
+    },
+    {
+      "name": "偏好×响应式：回到 1440 重载后恢复固定分屏（窄屏未覆盖偏好）",
+      "ok": true,
+      "detail": "{\"collapsed\":false}"
+    },
+    {
+      "name": "偏好：损坏 JSON 静默退化为默认且无未捕获错误",
+      "ok": true,
+      "detail": "{\"prefs\":{},\"noParams\":false,\"docked\":false,\"squeezed\":false,\"errors\":0}"
+    },
+    {
+      "name": "偏好：非法值逐项清洗、非白名单键不进入（只存布局/视图偏好）",
+      "ok": true,
+      "detail": "{\"prefs\":{\"paramsMode\":\"collapsed\"},\"keys\":[\"paramsMode\"],\"noParams\":true,\"docked\":false,\"squeezed\":false}"
+    },
+    {
       "name": "无未捕获 JS 错误",
       "ok": true,
       "detail": "[]"
@@ -443,8 +473,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 84,
-    "passed": 84,
+    "total": 90,
+    "passed": 90,
     "failed": 0
   }
 }
