@@ -131,6 +131,7 @@ appbar 设备 chip 点开的 600px 抽屉（右侧锚定，避开左栏写面；
 - **状态播报**：视觉隐藏的 `#srStatus`（role=status、aria-live=polite、aria-atomic）只播报状态迁移（传输/设备/世代/记录/回放结束）；状态栏 100ms 刷新不设 aria-live，避免读屏刷屏；toast 用 role=status 播报操作反馈。
 - **焦点可见**：全局 `:focus-visible` 2px 实线轮廓；禁用态用可见原因而非仅 tooltip。
 - **减少动效**：`prefers-reduced-motion: reduce` 下全局关闭 transition 与 animation（面板升起/脉冲等），不牺牲功能。
+- **对比度（2026-12-13 第二十三轮）**：新增文本专用 token `--brand-text` / `--ok-text`（浅色 #B8420A / #17795A，深色 #FF8A4C / #4AD8A6），保证小字号强调文字在 surface/canvas 上 ≥4.5；填充/描边仍用 `--brand`/`--ok`（不改已批准基线）。headless 审计浅/深主题 token 对比度（文本 ≥4.5、图形 ≥3.0）。
 - **键盘完整**：波形（平移/缩放/游标/跟随）、参数组树 roving、事件筛选 chips roving、面板 `/` 搜索、Esc 分层、面板关闭回焦触发元素。
 
 ## 3. 图标集（自绘 · 零依赖）

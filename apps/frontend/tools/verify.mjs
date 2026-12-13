@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contrastRatio, parseColor } from './contrast.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const FRONTEND = normalize(join(here, '..'));
@@ -275,7 +276,12 @@ async function main() {
     assert('记录状态可达且状态栏同步', recording.on === 'recording' && /记录/.test(recording.status), `rec=${recording.on}`);
     const ratio = recording.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
     const rgb = ratio ? ratio.slice(1).map(Number) : [];
-    const brandOk = (rgb[0] === 245 && rgb[1] === 78 && rgb[2] === 0) || (rgb[0] === 255 && rgb[1] === 107 && rgb[2] === 36);
+    // 记录用品牌橙（填充 #F54E00 / 文本 a11y token #B8420A 浅色、#FF6B24 / #FF8A4C 深色）；危险红专属 STOP/危险动作
+    const brandOk =
+      (rgb[0] === 245 && rgb[1] === 78 && rgb[2] === 0) ||
+      (rgb[0] === 184 && rgb[1] === 66 && rgb[2] === 10) ||
+      (rgb[0] === 255 && rgb[1] === 107 && rgb[2] === 36) ||
+      (rgb[0] === 255 && rgb[1] === 138 && rgb[2] === 76);
     assert('记录使用品牌橙而非危险红（红色专属 STOP/危险动作）', brandOk, `color=${recording.color}`);
 
     // ── 设备面板（路线 α 抽屉） ───────────────────────────────────────────
@@ -1375,6 +1381,46 @@ async function main() {
     })()`);
     await cdp.send('Emulation.setEmulatedMedia', { features: [] });
     assert('减少动效：reduced-motion 下面板动画与按钮过渡均关闭', reduced.panelAnim === 'none' && (reduced.tbtnTransition === '0s' || /^0s/.test(reduced.tbtnTransition)), JSON.stringify(reduced));
+
+    // ── 对比度审计：浅/深主题的文本与图形 token 达 WCAG 阈值 ────────────────
+    const tokenLight = await evaluate(`(() => {
+      const read = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      const brandText = document.querySelector('#viewHost .pp-st.brand');
+      return {
+        tokens: Object.fromEntries(['--canvas','--surface','--muted','--text','--text2','--brand','--brand-text','--ok','--ok-text','--warn','--danger','--t1','--t2','--t3'].map((name) => [name, read(name)])),
+        appliedBrandText: brandText ? getComputedStyle(brandText).color : '',
+      };
+    })()`);
+    await evaluate(`window.__falcon.theme.set('dark')`);
+    await sleep(180);
+    const tokenDark = await evaluate(`(() => {
+      const read = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return Object.fromEntries(['--canvas','--surface','--muted','--text','--text2','--brand','--brand-text','--ok','--ok-text','--warn','--danger','--t1','--t2','--t3'].map((name) => [name, read(name)]));
+    })()`);
+    await evaluate(`window.__falcon.theme.set('light')`);
+    await sleep(180);
+    const contrastChecks = (tokens, themeName) => {
+      const rows = [
+        ['text/canvas', '--text', '--canvas', 7],
+        ['text2/canvas', '--text2', '--canvas', 4.5],
+        ['brand-text/surface', '--brand-text', '--surface', 4.5],
+        ['brand-text/canvas', '--brand-text', '--canvas', 4.5],
+        ['ok-text/surface', '--ok-text', '--surface', 4.5],
+        ['warn/surface', '--warn', '--surface', 4.5],
+        ['danger/surface', '--danger', '--surface', 4.5],
+        ['t1/surface', '--t1', '--surface', 3],
+        ['t2/surface', '--t2', '--surface', 3],
+        ['t3/surface', '--t3', '--surface', 3],
+      ];
+      return rows
+        .map(([label, fgVar, bgVar, min]) => ({ label: `${themeName}:${label}`, ratio: contrastRatio(tokens[fgVar], tokens[bgVar]), min }))
+        .filter((row) => !(row.ratio >= row.min));
+    };
+    const contrastFailures = [...contrastChecks(tokenLight.tokens, 'light'), ...contrastChecks(tokenDark, 'dark')];
+    assert('对比度：浅/深主题文本与图形 token 达 WCAG 阈值（文本 4.5 / 图形 3.0）', contrastFailures.length === 0, JSON.stringify(contrastFailures));
+    const appliedColor = parseColor(tokenLight.appliedBrandText);
+    const brandTextToken = parseColor(tokenLight.tokens['--brand-text']);
+    assert('对比度：品牌强调文字实际使用 --brand-text（而非低对比填充色）', Boolean(appliedColor && brandTextToken) && Math.abs(appliedColor.r - brandTextToken.r) < 0.01 && Math.abs(appliedColor.g - brandTextToken.g) < 0.01 && Math.abs(appliedColor.b - brandTextToken.b) < 0.01, JSON.stringify({ applied: tokenLight.appliedBrandText, token: tokenLight.tokens['--brand-text'] }));
 
     // ── 截图（真实 headless 渲染；先复位 Mock 回放播放头，避免长测试跑到缓冲区末尾） ─
     await evaluate(`(() => { window.__falcon.session.commands.restartReplay(); const t = document.getElementById('toast'); if (t) t.hidden = true; window.__falcon.theme.set('light'); return true; })()`);

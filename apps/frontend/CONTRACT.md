@@ -347,6 +347,15 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - **减少动效**：`@media (prefers-reduced-motion: reduce)` 全局关闭 `transition` 与 `animation`（此前只关 transition，靠各面板单独补 animation:none）；headless 用 CDP 模拟 reduce 断言 `animation-name:none`、`transition-duration:0s`。
 - **焦点可见**：全局 `:focus-visible` 2px 实线轮廓（含工具栏按钮、行、图例、搜索框），headless 断言聚焦后 `outline-style:solid`、宽度 ≥2px。
 
+### 7.25 第二十三轮补充：主题对比度（2026-12-13）
+
+- 新增文本专用 token（填充/描边仍用 `--brand`/`--ok`，避免改变已批准视觉基线）：
+  - 浅色 `--brand-text:#B8420A`（on surface 5.49、on canvas 5.12）、`--ok-text:#17795A`（5.36 / 4.99）；
+  - 深色 `--brand-text:#FF8A4C`（7.30 / 7.68）、`--ok-text:#4AD8A6`（9.47 / 9.96）。
+- 文本场景切换到文本 token：记录按钮、状态栏记录/已识别、参数状态（`pp-st.ok/brand`）、压挤/筛选按钮选中态、派生参数标记。
+- 审计工具 `tools/contrast.mjs`（仅测试用，不进入运行时）：`parseColor` / `relativeLuminance` / `contrastRatio`，单测覆盖 hex/rgb/rgba 与已知灰阶；`verify.mjs` 读取浅/深主题实际计算样式，断言文本 ≥4.5、图形（t1/t2/t3）≥3.0，并验证品牌文字实际使用 `--brand-text`。
+- 边界：对比度按 token 静态计算（不覆盖渐变/半透明叠加场景）；修改颜色 token 仍属设计基线变更，需负责人确认（本轮仅新增文本 token，未改基线值）。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。

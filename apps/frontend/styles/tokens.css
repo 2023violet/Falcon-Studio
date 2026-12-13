@@ -7,6 +7,8 @@
   --canvas:#F7F7F4; --surface:#FFFFFF; --muted:#F0EFEB; --border:#E6E5E0;
   --text:#26251E; --text2:#5A5852; --brand:#F54E00; --btn:#C73D00; --btn-t:#FFFFFF;
   --sel:#FCE5D7; --ok:#1F8A65; --warn:#9A6700; --danger:#B42335;
+  /* 文本专用（2026-12-13 a11y）：保证小字号文字对比度 ≥4.5，填充/描边仍用 --brand/--ok */
+  --brand-text:#B8420A; --ok-text:#17795A;
   --t1:#175CD3; --t2:#008C83; --t3:#8546D5; --grid:#ECEBE5; --focus:#175CD3;
   --shadow:0 4px 16px rgba(38,37,30,.08);
 }
@@ -14,6 +16,7 @@
   --canvas:#171717; --surface:#1C1C1C; --muted:#242424; --border:#343434;
   --text:#F1F0ED; --text2:#B7B5AF; --brand:#FF6B24; --btn:#FF6B24; --btn-t:#171717;
   --sel:#422A1D; --ok:#36C997; --warn:#E8B34F; --danger:#FF707D;
+  --brand-text:#FF8A4C; --ok-text:#4AD8A6;
   --t1:#409BFF; --t2:#26D4C2; --t3:#B875FF; --grid:#262626; --focus:#409BFF;
   --shadow:0 4px 16px rgba(0,0,0,.4);
 }

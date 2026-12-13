@@ -362,7 +362,7 @@ export function createParamsPanel(ctx) {
     const draftValue = hasDraft ? format.num(drafts.get(row.id), row.decimals) : '—';
     const readback = format.num(readbacks.get(row.id), row.decimals);
     const markers = [
-      row.derived ? `<span style="margin-left:4px;font-size:10px;color:var(--brand)">${esc(i18n.t('ppDerived'))}</span>` : '',
+      row.derived ? `<span style="margin-left:4px;font-size:10px;color:var(--brand-text)">${esc(i18n.t('ppDerived'))}</span>` : '',
       row.override ? `<span style="margin-left:4px;font-size:10px;color:var(--text2)">${esc(i18n.t('ppOverride'))}</span>` : '',
     ].join('');
     const title = `${row.id} ${row.name} · ${row.unit} · ${i18n.t('ppRange')} ${rangeText(row)} · ${i18n.t('ppPerm')} ${i18n.t('ppPermH0')}${
