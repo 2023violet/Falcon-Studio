@@ -154,3 +154,19 @@ test('事件有界：超过 200 条后只保留最新 200 条', () => {
     session.dispose();
   }
 });
+test('断开撤销使能，重连不自动恢复运动（behavior-contract）', async () => {
+  const session = createMockSession();
+  try {
+    session.commands.connect();
+    await wait(550);
+    session.commands.setEnabled(true);
+    assert.equal(session.getState().control.enabled, true);
+    session.commands.disconnect();
+    assert.equal(session.getState().control.enabled, false, '断开必须撤销使能');
+    session.commands.connect();
+    await wait(550);
+    assert.equal(session.getState().control.enabled, false, '重连不得自动恢复使能');
+  } finally {
+    session.dispose();
+  }
+});

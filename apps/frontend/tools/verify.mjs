@@ -1790,6 +1790,51 @@ async function main() {
     })()`);
     assert('参数面板收起：焦点从面板内移到工具栏「参数」按钮（不丢焦点）', focusRescue.insideBefore === true && focusRescue.paramsCollapsed === true && focusRescue.rescued === true, JSON.stringify(focusRescue));
 
+    // ── 用户旅程闭环：连接 → 使能 → 记录 → 停止 → 断开 → 重连（不自动恢复使能） ──
+    const journey = await evaluate(`(async () => {
+      const session = window.__falcon.session;
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      session.commands.disconnect();
+      await wait(300);
+      session.commands.connect();
+      await wait(950);
+      session.commands.restartReplay();
+      await wait(180);
+      session.commands.setEnabled(true);
+      await wait(240);
+      const enabled = session.getState().control.enabled;
+      session.commands.setRecording(true);
+      await wait(460);
+      const recStatus = session.getState().recording.status;
+      const recOnChip = Boolean(document.querySelector('#statusBar .sit.rec-on'));
+      session.commands.setRecording(false);
+      await wait(340);
+      const lastRec = session.recordings.list().at(-1);
+      const stopStatus = session.getState().recording.status;
+      session.commands.disconnect();
+      await wait(300);
+      const scope = document.querySelector('#viewHost .scope');
+      const stale = Boolean(scope?.classList.contains('is-stale'));
+      session.commands.connect();
+      await wait(950);
+      const afterReconnect = {
+        enabled: session.getState().control.enabled,
+        transport: session.getState().transport.status,
+        stale: Boolean(scope?.classList.contains('is-stale')),
+      };
+      return {
+        enabled,
+        recStatus,
+        recOnChip,
+        stopStatus,
+        written: lastRec ? lastRec.written : null,
+        recSamples: lastRec ? lastRec.samples : 0,
+        stale,
+        afterReconnect,
+      };
+    })()`);
+    assert('用户旅程：连接→使能→记录→停止→断开→重连状态闭环，且重连不自动恢复使能', journey.enabled === true && journey.recStatus === 'recording' && journey.recOnChip === true && journey.stopStatus === 'idle' && journey.written === false && journey.recSamples > 0 && journey.stale === true && journey.afterReconnect.enabled === false && journey.afterReconnect.transport === 'open' && journey.afterReconnect.stale === false, JSON.stringify(journey));
+
     // ── 波形交互性能预算：平移/缩放/游标/图例渲染耗时 + DOM 有界 ────────────
     const perf = await evaluate(`(async () => {
       window.__falcon.session.commands.restartReplay();

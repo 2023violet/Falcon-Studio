@@ -390,6 +390,8 @@ export function createMockSession() {
       // 断开时未完成的记录不能假装完成：标记 cancelled（Mock 不写盘）
       stopRecording('cancelled');
       state.recording = 'idle';
+      // 安全语义（behavior-contract）：断开即撤销使能，重连不自动恢复运动
+      state.enabled = false;
       state.transport = 'closed';
       state.deviceStatus = 'unidentified';
       state.ended = true; // 断开后不继续推进数据；不自动恢复运动/采集

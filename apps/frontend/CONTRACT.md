@@ -422,6 +422,12 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - 回归：CDP 模拟 `forced-colors: active`，断言媒体查询命中、圆点边框 solid ≥1px、选中态轮廓 solid ≥2px；测试后复位媒体模拟。
 - 说明：headless 模拟只验证 CSS 分支生效，真实 Windows 高对比度主题/DPI 仍需人工走查（DESIGN-01E 项）。
 
+### 7.35 第三十三轮补充：用户旅程闭环与断开安全语义（2026-12-13）
+
+- 修复安全语义缺陷：`disconnect()` 现在同时撤销使能（`enabled=false`）——此前断开后仍保留"已使能"，重连后会显示为已使能，违反 behavior-contract「重连和恢复不自动继续运动」。重连后必须由用户重新使能。
+- 端到端用户旅程回归（单块断言）：连接 → 使能 → 记录 → 停止（written=false、样本 >0）→ 断开（stale 横幅）→ 重连（transport=open、stale 清除、**enabled 保持 false**）。
+- 单测：`session-events.test.mjs` 新增"断开撤销使能，重连不自动恢复运动"。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。
