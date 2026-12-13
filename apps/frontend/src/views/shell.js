@@ -249,6 +249,14 @@ export function createShell(ctx, { onViewChange } = {}) {
     }, 4200);
   }
 
+  // 视图经 bus 请求 toast（如设备面板「复制摘要」的成功/失败反馈）
+  unsubs.push(
+    bus.on('toast:show', (payload) => {
+      if (!payload || !payload.text) return;
+      showToast(String(payload.text), payload.kind === 'ok' ? 'ok' : 'warn');
+    }),
+  );
+
   // ── 状态栏（稳定 DOM：状态每 100ms 更新，但元素不重建——否则焦点/aria-expanded 会被摧毁）──
   const statusRefs = {};
   function buildStatusItem(key, icon, { panel = '' } = {}) {

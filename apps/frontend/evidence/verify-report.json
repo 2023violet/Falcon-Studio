@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:53:15.671Z",
+  "generatedAt": "2026-12-13T14:58:36.026Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -144,6 +144,11 @@
       "detail": ""
     },
     {
+      "name": "设备面板可复制诊断摘要（成功/失败均有可见反馈）",
+      "ok": true,
+      "detail": "{\"label\":\"复制摘要\",\"visible\":true,\"text\":\"已复制诊断摘要（Mock）\"}"
+    },
+    {
       "name": "断开时数据可见地失效（横幅+降饱和），重连后恢复",
       "ok": true,
       "detail": "{\"active\":true,\"restored\":true}"
@@ -202,6 +207,11 @@
       "name": "底部面板 1280×800 几何正确（左右 12px、底 26px、高 240px、无溢出）",
       "ok": true,
       "detail": "{\"visible\":true,\"height\":240,\"left\":12,\"right\":1268,\"bottomGap\":26,\"fits\":true,\"closeVisible\":true,\"docOverflow\":false}"
+    },
+    {
+      "name": "记录页 1280×800 几何与事件页一致（240 高 / 左右 12 / 底 26）",
+      "ok": true,
+      "detail": "{\"height\":240,\"left\":12,\"right\":1268,\"bottomGap\":26,\"activeTab\":\"records\",\"summary\":\"共 3 条 · 完成 3 · 录制中 0 · 取消 0 · 累计 1.2 s ·\"}"
     },
     {
       "name": "底部面板默认覆盖布局（默认不变）",
@@ -365,8 +375,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 69,
-    "passed": 69,
+    "total": 71,
+    "passed": 71,
     "failed": 0
   }
 }

@@ -58,6 +58,17 @@ const I18N = {
     dpDockPushTitle: '切换为压挤布局：面板挤占右侧、参数面板临时收起，波形保持可见',
     dpDockOverlayTitle: '恢复覆盖布局（已批准路线 α：面板覆盖内容）',
     dpDockUnavailable: '压挤布局需要窗口宽度 ≥ 1440px；当前宽度不足，只能覆盖',
+    dpCopy: '复制摘要',
+    dpCopyTitle: '复制当前设备事实摘要（纯文本；Mock 标注；不含任何虚构值）',
+    dpCopyOk: '已复制诊断摘要（Mock）',
+    dpCopyFail: '复制失败：浏览器不允许剪贴板访问；摘要未复制',
+    dpDiagTitle: 'Falcon Studio — 设备诊断摘要（Mock · 仿真，非设备实测）',
+    dpDiagFooter: '事实来源：HELLO / CAPABILITY_READ / STATUS_READ / ID 48-51（Mock 会话）',
+    dpDiagSource: '数据来源',
+    dpDiagDevice: '设备状态',
+    dpDiagGen: '连接世代',
+    dpDiagGates: '门禁',
+    dpDiagStorage: '存储',
     dpStateUnidentified: '未连接',
     dpStateHandshaking: '握手中',
     dpStateIdentified: '已识别',
@@ -207,6 +218,17 @@ const I18N = {
     dpDockPushTitle: 'Switch to squeeze layout: the panel takes the right side, params collapse temporarily, waveform stays visible',
     dpDockOverlayTitle: 'Restore overlay layout (approved route α: panel covers content)',
     dpDockUnavailable: 'Squeeze layout needs viewport width ≥ 1440px; too narrow here, overlay only',
+    dpCopy: 'Copy summary',
+    dpCopyTitle: 'Copy the current device facts as plain text (Mock-labelled, no fabricated values)',
+    dpCopyOk: 'Diagnostics summary copied (Mock)',
+    dpCopyFail: 'Copy failed: the browser denied clipboard access; nothing was copied',
+    dpDiagTitle: 'Falcon Studio — device diagnostics summary (Mock · simulated, not a device measurement)',
+    dpDiagFooter: 'Receipts: HELLO / CAPABILITY_READ / STATUS_READ / ID 48-51 (Mock session)',
+    dpDiagSource: 'Data source',
+    dpDiagDevice: 'Device state',
+    dpDiagGen: 'Connection generation',
+    dpDiagGates: 'Gates',
+    dpDiagStorage: 'Storage',
     dpStateUnidentified: 'Not connected',
     dpStateHandshaking: 'Handshaking',
     dpStateIdentified: 'Identified',
@@ -351,6 +373,43 @@ const I18N = {
       'Receipts: HELLO / CAPABILITY_READ / STATUS_READ / ID 48-51 (Mock session)'
   }
 };
+
+/**
+ * 诊断摘要（纯函数，便于单元测试）：把设备面板事实整理成可复制文本行。
+ * 只使用会话快照中的真实字段；未识别/缺失一律 value=null（视图显示「未识别」，不填 0）。
+ * 门禁层保留协议结果码与 ok 标记（ok=false 时视图附 FAIL），不翻译技术码。
+ */
+export function buildDiagnosticsSummary(state) {
+  const safe = state && typeof state === 'object' ? state : {};
+  const device = safe.device && typeof safe.device === 'object' ? safe.device : {};
+  const identity = device.identity && typeof device.identity === 'object' ? device.identity : null;
+  const layers = device.gates && Array.isArray(device.gates.layers) ? device.gates.layers : [];
+  const storage = device.storage && typeof device.storage === 'object' ? device.storage : null;
+  const valueOrNull = (value) => (value === undefined || value === null || value === '' ? null : value);
+  const lines = [
+    { labelKey: 'dpDiagSource', value: 'Mock' },
+    { labelKey: 'dpTransport', value: valueOrNull(safe.transport && safe.transport.status) },
+    { labelKey: 'dpDiagDevice', value: valueOrNull(device.status) },
+    { labelKey: 'dpDiagGen', value: valueOrNull(safe.generation) },
+    { labelKey: 'dpName', value: valueOrNull(identity && identity.name) },
+    { labelKey: 'dpProtocolVer', value: valueOrNull(identity && identity.protocolVersion) },
+    { labelKey: 'dpFirmware', value: valueOrNull(identity && identity.firmware) },
+    { labelKey: 'dpAlgorithmMode', value: valueOrNull(identity && identity.algorithmMode) },
+    { labelKey: 'dpNode', value: valueOrNull(identity && identity.node) },
+    ...layers.map((layer) => ({
+      labelKey: layer && layer.labelKey ? layer.labelKey : 'dpDiagGates',
+      value: valueOrNull(layer && layer.code),
+      ok: Boolean(layer && layer.ok),
+    })),
+    {
+      labelKey: 'dpDiagStorage',
+      value: storage
+        ? `${storage.status ?? '—'} / ${storage.statusSource ?? '—'} / seq ${storage.sequence ?? '—'}`
+        : null,
+    },
+  ];
+  return { mock: true, lines };
+}
 
 export function createDevicePanel(ctx) {
   const session = ctx && ctx.session;
@@ -553,7 +612,9 @@ export function createDevicePanel(ctx) {
     `</div>` +
     `</section>` +
     `</div>` +
-    `<div class="dp-foot"><span data-i="dpFoot"></span></div>` +
+    `<div class="dp-foot"><span data-i="dpFoot"></span>` +
+    `<button type="button" class="dp-act dp-copy" data-ref="copyBtn" data-i="dpCopy" data-i-title="dpCopyTitle" data-i-aria="dpCopyTitle"></button>` +
+    `</div>` +
     `</div>`;
 
   const refs = {};
@@ -820,15 +881,42 @@ export function createDevicePanel(ctx) {
 
   /* ─────────────────────────── 交互 ─────────────────────────── */
 
-  const emit = (type) => {
+  const emit = (type, payload) => {
     if (bus && typeof bus.emit === 'function') {
       try {
-        bus.emit(type);
+        bus.emit(type, payload);
       } catch (_) {
         /* bus must never break the panel */
       }
     }
   };
+
+  /** 复制诊断摘要：成功/失败都给出可见反馈（失败不静默，也不假装已复制）。 */
+  async function copySummary() {
+    let state = {};
+    try {
+      state = session.getState() || {};
+    } catch (_) {
+      state = {};
+    }
+    const { lines } = buildDiagnosticsSummary(state);
+    const body = lines.map((line) => {
+      const value = line.value === null || line.value === undefined ? tr('dpUnidentified') : String(line.value);
+      const suffix = line.ok === false ? ' · FAIL' : '';
+      return `${tr(line.labelKey)}: ${value}${suffix}`;
+    });
+    const text = [tr('dpDiagTitle'), ...body, tr('dpDiagFooter')].join('\n');
+    let ok = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) {
+      ok = false;
+    }
+    emit('toast:show', { text: tr(ok ? 'dpCopyOk' : 'dpCopyFail'), kind: ok ? 'ok' : 'warn' });
+  }
 
   /* ── 覆盖 / 压挤（默认覆盖 = 已批准路线 α；压挤是可选布局，需 ≥1440px）── */
   function updateDockButton() {
@@ -918,6 +1006,10 @@ export function createDevicePanel(ctx) {
     }
     if (button === refs.dockBtn) {
       setDocked(!docked, { fromUser: true });
+      return;
+    }
+    if (button === refs.copyBtn) {
+      copySummary();
       return;
     }
     if (button === refs.calBtn) {

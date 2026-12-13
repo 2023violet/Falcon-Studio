@@ -367,6 +367,25 @@ async function main() {
     })()`);
     assert('评审辅助控件默认不进产品界面（?dev=1 才显示）', devGating === true);
 
+    // 设备面板「复制摘要」：成功或失败都必须有可见反馈（失败不静默）
+    const copySummary = await evaluate(`(async () => {
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const btn = document.querySelector('#devicePanel .dp-copy');
+      const label = btn ? btn.textContent.trim() : '';
+      if (btn) btn.click();
+      await new Promise((resolve) => setTimeout(resolve, 480));
+      const toast = document.getElementById('toast');
+      const result = {
+        label,
+        visible: Boolean(toast) && toast.hidden === false,
+        text: toast ? toast.textContent : '',
+      };
+      window.__falcon.closeDevicePanel();
+      return result;
+    })()`);
+    assert('设备面板可复制诊断摘要（成功/失败均有可见反馈）', /复制摘要/.test(copySummary.label) && copySummary.visible === true && /已复制|复制失败/.test(copySummary.text), JSON.stringify(copySummary));
+
     // 断开后数据本身必须可见地失效（横幅 + 降饱和），重连恢复
     const staleUi = await evaluate(`(async () => {
       window.__falcon.session.commands.disconnect();
@@ -616,6 +635,25 @@ async function main() {
     await capture(cdp, 'bottom-panel-events-light-1280x800.png', { width: 1280, height: 800 }, 'light');
     await evaluate(`window.__falcon.closeBottomPanel()`);
     await sleep(120);
+    // 记录页在 1280×800 的几何与事件页一致（同一面板几何，不因页签改变）
+    const recordsNarrow = await evaluate(`(async () => {
+      window.__falcon.openBottomPanel('records');
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const root = document.getElementById('bottomPanel');
+      const rect = root.getBoundingClientRect();
+      const summary = root.querySelector('[data-ref="recordSummary"]')?.textContent ?? '';
+      const result = {
+        height: Math.round(rect.height),
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        bottomGap: Math.round(window.innerHeight - rect.bottom),
+        activeTab: root.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab ?? '',
+        summary: summary.slice(0, 40),
+      };
+      window.__falcon.closeBottomPanel();
+      return result;
+    })()`);
+    assert('记录页 1280×800 几何与事件页一致（240 高 / 左右 12 / 底 26）', recordsNarrow.height === 240 && recordsNarrow.left === 12 && recordsNarrow.right === 1268 && recordsNarrow.bottomGap === 26 && recordsNarrow.activeTab === 'records', JSON.stringify(recordsNarrow));
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(280);
     await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');

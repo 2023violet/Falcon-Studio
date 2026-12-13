@@ -444,3 +444,16 @@ body.dp-docked #viewHost .parampanel{display:none}
 .dp-dock:hover{background:var(--surface2,var(--surface));color:var(--text)}
 .dp-dock[aria-pressed="true"]{color:var(--brand);border-color:var(--brand);font-weight:600}
 .dp-dock:disabled{opacity:.55;cursor:not-allowed}
+
+/* 页脚：来源声明 + 复制摘要（纯文本诊断；Mock 标注） */
+.dp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dp-copy {
+  flex: none;
+  height: 22px;
+  font-size: 10px;
+}
