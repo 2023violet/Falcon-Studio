@@ -428,6 +428,11 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
 - 端到端用户旅程回归（单块断言）：连接 → 使能 → 记录 → 停止（written=false、样本 >0）→ 断开（stale 横幅）→ 重连（transport=open、stale 清除、**enabled 保持 false**）。
 - 单测：`session-events.test.mjs` 新增"断开撤销使能，重连不自动恢复运动"。
 
+### 7.36 第三十四轮补充：收口（2026-12-13）
+
+- 第二轮 10 轮迭代完成；门禁：`node --test` 99/99、`node tools/verify.mjs` 123/123、审计 error 0/warn 0。
+- 收口摘要见证据报告 §43；后续改动仍须满足：零第三方依赖、不实现未验收布局、不虚构设备事实、每轮文档与计数同步。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。

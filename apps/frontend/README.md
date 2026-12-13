@@ -1,6 +1,6 @@
 # Falcon Studio — 前端（FOUNDATION-01F · Mock 垂直切片）
 
-状态：**切片实现中（2026-12-13 第二轮）**。这是第一个可运行的前端工程，用来把已批准的设计基线落成真实可交互代码；**不是**产品 Alpha，不连接任何真实设备。
+状态：**切片已收口（2026-12-13，34 轮迭代）**。这是第一个可运行的前端工程，用来把已批准的设计基线落成真实可交互代码；**不是**产品 Alpha，不连接任何真实设备。收口证据见 [前端切片报告](../../docs/evidence/2026-12-12-frontend-01f.md) §43。
 
 ## 1. 这是什么 / 不是什么
 
@@ -39,8 +39,8 @@ styles/bottom-panel.css 底部事件/记录面板样式
 src/core/             bus / i18n / theme / format / icons / prefs / roving（无业务）
 src/session/          Mock 会话 + 确定性合成遥测 + 参数 schema 数据 + 事件/记录事实流
 src/views/            shell / pending / device-panel / bottom-panel / workbench（control-column, params-panel, scope）
-tools/                serve.mjs（静态服务器）、verify.mjs（headless 验证）
-tests/                node:test 单元测试
+tools/                serve.mjs（静态服务器）、verify.mjs（headless 验证）、contrast.mjs / i18n-lint.mjs（仅测试用审计工具）
+tests/                node:test 单元测试（含 i18n/文档一致性与对比度/文本一致性审计）
 CONTRACT.md           本切片内部实现契约（模块 API / 所有权 / 红线）
 ```
 
