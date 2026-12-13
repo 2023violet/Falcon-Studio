@@ -1499,6 +1499,14 @@ export function createScopeView(ctx) {
     const mode = payload && typeof payload === 'object' ? payload.mode : payload;
     paramsMode = mode === 'collapsed' ? 'collapsed' : 'fixed';
     paramBtn.setAttribute('aria-pressed', String(paramsMode !== 'collapsed'));
+    // 收起时若焦点在参数面板内（行/搜索/组树），焦点会随 hidden 丢失 → 收到本轨工具栏的「参数」按钮
+    if (paramsMode === 'collapsed') {
+      const panel = document.querySelector('#viewHost .parampanel');
+      const active = document.activeElement;
+      if (panel && active && panel.contains(active) && typeof paramBtn.focus === 'function') {
+        paramBtn.focus();
+      }
+    }
   }) : null);
 
   // 底部事件面板点击事件行 → bus 'scope:seek'（CONTRACT §7.2）：

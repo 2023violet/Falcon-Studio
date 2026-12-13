@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T16:27:43.692Z",
+  "generatedAt": "2026-12-13T16:33:34.354Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -201,12 +201,12 @@
     {
       "name": "压力：事件有界 200、记录有界 50（不无限增长）",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":8,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":5,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":8,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":5,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）",
@@ -296,12 +296,12 @@
     {
       "name": "跟随键盘：F 恢复实时跟随（播放头继续推进），再按 F 暂停",
       "ok": true,
-      "detail": "{\"before\":{\"paused\":true,\"playhead\":10.29999999999998},\"resumed\":{\"paused\":false,\"playhead\":10.699999999999978,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
+      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.89999999999998},\"resumed\":{\"paused\":false,\"playhead\":10.399999999999979,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
     },
     {
       "name": "图例可隐藏/恢复通道：aria-pressed 同步、曲线 visibility 切换、当前值显示 — 并说明",
       "ok": true,
-      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"13.36\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"13.36\",\"currentTitle\":\"\"}}"
+      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.87\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.87\",\"currentTitle\":\"\"}}"
     },
     {
       "name": "语言切换（zh→en→zh）且会话不重建",
@@ -449,6 +449,21 @@
       "detail": "{\"applied\":\"rgb(184, 66, 10)\",\"token\":\"#B8420A\"}"
     },
     {
+      "name": "焦点管理：无正 tabindex（Tab 顺序即 DOM 顺序）且可聚焦元素充足",
+      "ok": true,
+      "detail": "{\"positive\":0,\"focusables\":376}"
+    },
+    {
+      "name": "设备面板焦点陷阱：打开聚焦首个控件、Tab 从末尾回首个、Shift+Tab 从首个回末尾",
+      "ok": true,
+      "detail": "{\"trap\":{\"count\":7,\"openedFocus\":true},\"trapWrap\":{\"wrapped\":true},\"trapShift\":{\"wrappedBack\":true}}"
+    },
+    {
+      "name": "参数面板收起：焦点从面板内移到工具栏「参数」按钮（不丢焦点）",
+      "ok": true,
+      "detail": "{\"insideBefore\":true,\"rescued\":true,\"paramsCollapsed\":true}"
+    },
+    {
       "name": "偏好持久化：重载后恢复参数面板收起",
       "ok": true,
       "detail": "{\"paramsCollapsed\":true,\"deviceDocked\":true,\"bottomSqueezed\":true,\"activeTab\":\"records\",\"prefsBefore\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"},\"prefs\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"}}"
@@ -527,8 +542,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 100,
-    "passed": 100,
+    "total": 103,
+    "passed": 103,
     "failed": 0
   }
 }

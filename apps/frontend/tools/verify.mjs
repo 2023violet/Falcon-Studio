@@ -1422,6 +1422,61 @@ async function main() {
     const brandTextToken = parseColor(tokenLight.tokens['--brand-text']);
     assert('对比度：品牌强调文字实际使用 --brand-text（而非低对比填充色）', Boolean(appliedColor && brandTextToken) && Math.abs(appliedColor.r - brandTextToken.r) < 0.01 && Math.abs(appliedColor.g - brandTextToken.g) < 0.01 && Math.abs(appliedColor.b - brandTextToken.b) < 0.01, JSON.stringify({ applied: tokenLight.appliedBrandText, token: tokenLight.tokens['--brand-text'] }));
 
+    // ── 焦点管理：无正 tabindex / 设备面板焦点陷阱 / 参数面板收起焦点救援 ──
+    const focusAudit = await evaluate(`(() => {
+      const positive = [...document.querySelectorAll('[tabindex]')].filter((el) => Number(el.getAttribute('tabindex')) > 0).length;
+      const focusables = document.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])').length;
+      return { positive, focusables };
+    })()`);
+    assert('焦点管理：无正 tabindex（Tab 顺序即 DOM 顺序）且可聚焦元素充足', focusAudit.positive === 0 && focusAudit.focusables > 50, JSON.stringify(focusAudit));
+    const trap = await evaluate(`(async () => {
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      const panel = document.getElementById('devicePanel');
+      const list = () => [...panel.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length > 0);
+      const focusables = list();
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const openedFocus = document.activeElement === panel.querySelector('[data-ref="closeBtn"]');
+      last.focus();
+      return { count: focusables.length, openedFocus };
+    })()`);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await sleep(180);
+    const trapWrap = await evaluate(`(() => {
+      const panel = document.getElementById('devicePanel');
+      const list = () => [...panel.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length > 0);
+      return { wrapped: document.activeElement === list()[0] };
+    })()`);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+    await sleep(180);
+    const trapShift = await evaluate(`(() => {
+      const panel = document.getElementById('devicePanel');
+      const list = () => [...panel.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length > 0);
+      const items = list();
+      return { wrappedBack: document.activeElement === items[items.length - 1] };
+    })()`);
+    assert('设备面板焦点陷阱：打开聚焦首个控件、Tab 从末尾回首个、Shift+Tab 从首个回末尾', trap.openedFocus === true && trapWrap.wrapped === true && trapShift.wrappedBack === true, JSON.stringify({ trap, trapWrap, trapShift }));
+    const focusRescue = await evaluate(`(async () => {
+      window.__falcon.closeDevicePanel();
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const panel = document.querySelector('#viewHost .parampanel');
+      const row = panel.querySelector('.pp-row[data-id]');
+      row.focus();
+      const insideBefore = panel.contains(document.activeElement);
+      panel.querySelector('[data-pmode="collapsed"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const active = document.activeElement;
+      const rescued = Boolean(active) && !panel.contains(active) && Boolean(active.closest('#viewHost .scopebar'));
+      const paramsCollapsed = document.getElementById('viewHost').classList.contains('no-params');
+      panel.querySelector('[data-pmode="fixed"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 240));
+      return { insideBefore, rescued, paramsCollapsed };
+    })()`);
+    assert('参数面板收起：焦点从面板内移到工具栏「参数」按钮（不丢焦点）', focusRescue.insideBefore === true && focusRescue.paramsCollapsed === true && focusRescue.rescued === true, JSON.stringify(focusRescue));
+
     // ── 截图（真实 headless 渲染；先复位 Mock 回放播放头，避免长测试跑到缓冲区末尾） ─
     await evaluate(`(() => { window.__falcon.session.commands.restartReplay(); const t = document.getElementById('toast'); if (t) t.hidden = true; window.__falcon.theme.set('light'); return true; })()`);
     await sleep(250);
