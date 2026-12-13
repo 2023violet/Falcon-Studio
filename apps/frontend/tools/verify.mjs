@@ -191,6 +191,26 @@ async function main() {
     assert('STOP 常驻可及', structure.stopButtons === 1);
     assert('无 undefined/NaN 文本', structure.textUndefined === false);
 
+    // ── 空态：新会话记录页无记录（与"有记录"区分，不伪造行） ───────────────
+    const emptyRecords = await evaluate(`(async () => {
+      window.__falcon.openBottomPanel('records');
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const root = document.getElementById('bottomPanel');
+      const empty = root.querySelector('[data-ref="recordEmpty"]');
+      const rows = root.querySelectorAll('tbody tr.bp-recrow').length;
+      const count = root.querySelector('[data-ref="count"]').textContent;
+      const summary = root.querySelector('[data-ref="recordSummary"]').textContent;
+      window.__falcon.closeBottomPanel();
+      return {
+        emptyVisible: Boolean(empty) && empty.hidden === false,
+        emptyText: empty ? empty.textContent : '',
+        rows,
+        count,
+        summary,
+      };
+    })()`);
+    assert('空态：新会话记录页显示"本会话尚无记录"、0 行、计数与汇总为 0', emptyRecords.emptyVisible === true && /尚无记录|No recordings/.test(emptyRecords.emptyText) && emptyRecords.rows === 0 && /共\s*0\s*条/.test(emptyRecords.count) && /共\s*0\s*条/.test(emptyRecords.summary), JSON.stringify(emptyRecords));
+
     // ── 2026-12-12 P0 视觉/可读性修复的回归断言 ───────────────────────────
     const polish = await evaluate(`(() => {
       const chip = document.querySelector('#viewHost .cursor-chip');
@@ -392,19 +412,28 @@ async function main() {
     })()`);
     assert('设备面板可复制诊断摘要（成功/失败均有可见反馈）', /复制摘要/.test(copySummary.label) && copySummary.visible === true && /已复制|复制失败/.test(copySummary.text), JSON.stringify(copySummary));
 
-    // 断开后数据本身必须可见地失效（横幅 + 降饱和），重连恢复
+    // 断开后数据本身必须可见地失效（横幅 + 降饱和），重连恢复；设备面板显示"未识别"而非占位 0
     const staleUi = await evaluate(`(async () => {
       window.__falcon.session.commands.disconnect();
       await new Promise((resolve) => setTimeout(resolve, 180));
       const scope = document.querySelector('#viewHost .scope');
       const banner = scope?.querySelector('.scope-stale');
       const active = Boolean(scope?.classList.contains('is-stale')) && Boolean(banner) && banner.hidden === false;
+      const bannerText = banner ? banner.textContent.trim() : '';
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      const panel = document.getElementById('devicePanel');
+      const panelText = panel ? panel.innerText : '';
+      const panelUnidentified = /未识别|Unidentified/.test(panelText);
+      const noFakeZero = !/协议版本\s*0|Protocol version\s*0/.test(panelText);
+      window.__falcon.closeDevicePanel();
       window.__falcon.session.commands.connect();
       await new Promise((resolve) => setTimeout(resolve, 750));
       const restored = Boolean(scope?.classList.contains('is-stale')) === false && (banner ? banner.hidden === true : false);
-      return { active, restored };
+      return { active, bannerText, panelUnidentified, noFakeZero, restored };
     })()`);
     assert('断开时数据可见地失效（横幅+降饱和），重连后恢复', staleUi.active === true && staleUi.restored === true, JSON.stringify(staleUi));
+    assert('未识别态：设备面板显示"未识别"，不伪造协议版本 0', staleUi.panelUnidentified === true && staleUi.noFakeZero === true, JSON.stringify(staleUi));
 
     // ── 第二轮：底部事件/记录面板 ─────────────────────────────────────────
     const bottomEvents = await evaluate(`(async () => {
@@ -1103,6 +1132,23 @@ async function main() {
       return { slashFocus, filtered, cleared };
     })()`);
     assert('参数面板键盘："/" 聚焦搜索，Esc 清空搜索并恢复列表', paramsKeys.slashFocus === true && paramsKeys.filtered > 0 && paramsKeys.filtered < 16 && paramsKeys.cleared.value === '' && paramsKeys.cleared.rows >= paramsKeys.filtered, JSON.stringify(paramsKeys));
+
+    // 空态：参数搜索无结果时给明确空态（不显示虚构行）
+    const paramsEmptySearch = await evaluate(`(async () => {
+      const panel = document.querySelector('#viewHost .parampanel');
+      const search = panel.querySelector('[data-role="search"]');
+      search.value = 'zzzz-no-such-param';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      const list = panel.querySelector('[data-role="list"]');
+      const text = list ? list.innerText : '';
+      const rows = panel.querySelectorAll('.pp-row[data-id]').length;
+      search.value = '';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      return { text, rows, restored: panel.querySelectorAll('.pp-row[data-id]').length };
+    })()`);
+    assert('空态：参数搜索无结果时给明确空态（不显示虚构行）', paramsEmptySearch.rows === 0 && /无匹配|No matching/.test(paramsEmptySearch.text) && paramsEmptySearch.restored > 0, JSON.stringify(paramsEmptySearch));
 
     // 参数组树方向键（roving tabindex，与底部面板 chips 共用 core/roving）
     const treeKeys = await evaluate(`(async () => {
