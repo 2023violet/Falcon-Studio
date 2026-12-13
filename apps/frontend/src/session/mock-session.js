@@ -19,7 +19,7 @@ const REVISION = 12; // 固件参数修订号（原型演示值，Mock 标注）
 const INITIAL_GENERATION = 2;
 
 const DEVICE_IDENTITY = Object.freeze({
-  name: 'FalconFOC 样机',
+  name: 'FalconFOC Proto',
   protocolVersion: 1,
   firmware: '0.1.0',
   algorithmMode: 15,
@@ -131,6 +131,14 @@ export function createMockSession() {
         freshMs: state.transport === 'open' ? 0 : null,
       },
       recording: { status: state.recording },
+      // Mock 合成读数（仅用于演示观察面；不是设备实测，UI 必须标注 Mock）
+      thermal: {
+        motorTempC: 35.0,
+        driverTempC: 38.0,
+        busVoltageV: 23.96,
+        source: 'mock',
+        simulated: true,
+      },
       generation: state.generation,
       revision: REVISION,
       lastCommand: state.lastCommand ? { ...state.lastCommand } : null,

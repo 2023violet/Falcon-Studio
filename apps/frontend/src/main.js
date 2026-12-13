@@ -19,7 +19,8 @@ const bus = createBus();
 const i18n = createI18n();
 const theme = createTheme();
 const session = createMockSession();
-const ctx = { bus, i18n, theme, format, icons, session };
+const devMode = new URLSearchParams(location.search).has('dev');
+const ctx = { bus, i18n, theme, format, icons, session, dev: devMode };
 
 const viewHost = document.getElementById('viewHost');
 const panelHost = document.getElementById('panelHost');

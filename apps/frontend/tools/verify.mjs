@@ -190,6 +190,36 @@ async function main() {
     assert('STOP 常驻可及', structure.stopButtons === 1);
     assert('无 undefined/NaN 文本', structure.textUndefined === false);
 
+    // ── 2026-12-12 P0 视觉/可读性修复的回归断言 ───────────────────────────
+    const polish = await evaluate(`(() => {
+      const chip = document.querySelector('#viewHost .cursor-chip');
+      const chipRect = chip ? chip.getBoundingClientRect() : null;
+      const plots = [...document.querySelectorAll('#viewHost .tracksvg')];
+      const chipOverlapsPlot = Boolean(chipRect) && plots.some((svg) => {
+        const r = svg.getBoundingClientRect();
+        return !(chipRect.bottom <= r.top || chipRect.top >= r.bottom);
+      });
+      const posTrack = document.querySelector('#viewHost .track[data-track="pos"]');
+      const yLabels = posTrack
+        ? [...posTrack.querySelectorAll('svg text')].map((node) => node.textContent.trim())
+        : [];
+      const leafText = [...document.querySelectorAll('#viewHost *')].filter(
+        (el) => el.children.length === 0 && (el.textContent || '').trim() && el.getClientRects().length > 0,
+      );
+      const fontSizes = [...new Set(leafText.map((el) => parseFloat(getComputedStyle(el).fontSize)))].sort((a, b) => a - b);
+      const thermal = ['motorTemp', 'driverTemp', 'busVoltage'].map((role) => {
+        const node = document.querySelector('#viewHost [data-role="' + role + '"]');
+        return node ? node.textContent.trim() : 'missing';
+      });
+      const cjk = leafText.filter((el) => /[\\u4e00-\\u9fff]/.test(el.textContent)).map((el) => el.textContent.trim().slice(0, 24));
+      return { chipPosition: chip ? getComputedStyle(chip).position : 'missing', chipOverlapsPlot, yLabels, fontSizes, thermal, cjkCount: cjk.length, cjkSample: cjk.slice(0, 6) };
+    })()`);
+    assert('光标读数条移出绘图区（不覆盖曲线）', polish.chipPosition === 'static' && polish.chipOverlapsPlot === false, JSON.stringify({ position: polish.chipPosition, overlaps: polish.chipOverlapsPlot }));
+    assert('Y 轴圆整刻度（含 0/20/40 类整步长）', polish.yLabels.includes('20') && polish.yLabels.includes('0'), polish.yLabels.join(' / '));
+    assert('字号刻度收敛（≤5 档且最小 ≥10px）', polish.fontSizes.length <= 5 && polish.fontSizes.every((size) => size >= 10), polish.fontSizes.join(', '));
+    assert('Mock 仿真读数点亮观察面（不全是 —）', polish.thermal.every((value) => value !== 'missing' && !value.startsWith('—')), polish.thermal.join(' | '));
+    const cjkBefore = polish.cjkCount;
+
     // ── 会话语义（Mock 显式 / 门禁 / 写入门槛） ───────────────────────────
     const sessionFacts = await evaluate(`(() => {
       const s = window.__falcon.getSnapshot();
@@ -233,12 +263,18 @@ async function main() {
     const recording = await evaluate(`(() => {
       window.__falcon.session.commands.setRecording(true);
       const on = window.__falcon.getSnapshot().recording.status;
-      const text = document.querySelector('#recBtn')?.textContent ?? '';
+      const recBtn = document.querySelector('#viewHost .scopebar .recbtn');
+      const color = recBtn ? getComputedStyle(recBtn).color : '';
+      const text = recBtn?.textContent ?? '';
       const status = document.querySelector('#statusBar')?.innerText ?? '';
       window.__falcon.session.commands.setRecording(false);
-      return { on, text, status };
+      return { on, color, text, status };
     })()`);
     assert('记录状态可达且状态栏同步', recording.on === 'recording' && /记录/.test(recording.status), `rec=${recording.on}`);
+    const ratio = recording.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    const rgb = ratio ? ratio.slice(1).map(Number) : [];
+    const brandOk = (rgb[0] === 245 && rgb[1] === 78 && rgb[2] === 0) || (rgb[0] === 255 && rgb[1] === 107 && rgb[2] === 36);
+    assert('记录使用品牌橙而非危险红（红色专属 STOP/危险动作）', brandOk, `color=${recording.color}`);
 
     // ── 设备面板（路线 α 抽屉） ───────────────────────────────────────────
     const panelOpen = await evaluate(`(() => {
@@ -274,6 +310,11 @@ async function main() {
     assert('Esc 关闭设备面板且焦点回到触发者', escClose.open === false && escClose.focusBack === true, JSON.stringify(escClose));
     const panelClosed = await evaluate(`window.__falcon.isDevicePanelOpen()`);
     assert('设备面板可关闭', panelClosed === false);
+
+    // 面板 1280×800 截图改变了视口；恢复到参考尺寸，避免后续断言/截图受窄宽响应式影响
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(300);
+    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
 
     // ── 设备三态 / 断开重连 / 面板内无校准发起（D3/D5） ──────────────────
     const panelStates = await evaluate(`(async () => {
@@ -313,6 +354,31 @@ async function main() {
     assert('连接：opening/handshaking → open/identified，世代递增', panelStates.hsTransport === 'opening' && panelStates.hsDevice === 'handshaking' && panelStates.onTransport === 'open' && panelStates.onDevice === 'identified' && panelStates.generation[1] === panelStates.generation[0] + 1, JSON.stringify(panelStates.generation));
     assert('面板内无校准发起（发起归校准页签）、无 Replay 来源', panelStates.hasCalStart === false && panelStates.hasReplay === false);
 
+    // 评审辅助（状态演示分段）默认隐藏，只有 ?dev=1 出现
+    const devGating = await evaluate(`(() => {
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      const panel = document.getElementById('devicePanel');
+      const seg = panel.querySelector('[data-ref="stateSeg"]');
+      const hidden = !seg || getComputedStyle(seg).display === 'none';
+      window.__falcon.closeDevicePanel();
+      return hidden;
+    })()`);
+    assert('评审辅助控件默认不进产品界面（?dev=1 才显示）', devGating === true);
+
+    // 断开后数据本身必须可见地失效（横幅 + 降饱和），重连恢复
+    const staleUi = await evaluate(`(async () => {
+      window.__falcon.session.commands.disconnect();
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      const scope = document.querySelector('#viewHost .scope');
+      const banner = scope?.querySelector('.scope-stale');
+      const active = Boolean(scope?.classList.contains('is-stale')) && Boolean(banner) && banner.hidden === false;
+      window.__falcon.session.commands.connect();
+      await new Promise((resolve) => setTimeout(resolve, 750));
+      const restored = Boolean(scope?.classList.contains('is-stale')) === false && (banner ? banner.hidden === true : false);
+      return { active, restored };
+    })()`);
+    assert('断开时数据可见地失效（横幅+降饱和），重连后恢复', staleUi.active === true && staleUi.restored === true, JSON.stringify(staleUi));
+
     // ── 语言切换 ──────────────────────────────────────────────────────────
     const lang = await evaluate(`(async () => {
       const before = document.getElementById('tabWorkbench').textContent.trim();
@@ -321,13 +387,19 @@ async function main() {
       const en = document.getElementById('tabWorkbench').textContent.trim();
       const langAttr = document.documentElement.lang;
       const status = document.querySelector('#statusBar')?.innerText ?? '';
+      const leakDetails = [...document.querySelectorAll('#viewHost *')].filter(
+        (el) => el.children.length === 0 && /[\\u4e00-\\u9fff]/.test(el.textContent || '') && el.getClientRects().length > 0,
+      ).map((el) => ({ role: el.dataset.i || el.closest('[data-role]')?.dataset.role || '', cls: el.className?.baseVal ?? el.className ?? '', text: el.textContent.trim().slice(0, 24) }));
+      const intentNotes = [...document.querySelectorAll('[data-role="intentNote"]')].map((el) => ({ text: el.textContent, hidden: el.hidden, inView: Boolean(el.closest('#viewHost')), rects: el.getClientRects().length }));
+      const cjkLeaks = leakDetails;
       window.__falcon.i18n.setLang('zh');
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       const back = document.getElementById('tabWorkbench').textContent.trim();
-      return { before, en, back, langAttr, hasEnglishStatus: /Transport|Device|Recording/i.test(status) };
+      return { before, en, back, langAttr, hasEnglishStatus: /Transport|Device|Recording/i.test(status), cjkLeaks, intentNotes };
     })()`);
     assert('语言切换（zh→en→zh）且会话不重建', lang.before === '工作台' && lang.en === 'Workbench' && lang.back === '工作台', JSON.stringify(lang));
     assert('英文状态下状态栏同步为英文', lang.hasEnglishStatus === true);
+    assert('英文界面无中文残留（含设备名）', lang.cjkLeaks.length === 0, JSON.stringify(lang.cjkLeaks));
 
     // ── 主题三态 ──────────────────────────────────────────────────────────
     const themes = await evaluate(`(() => {
@@ -350,6 +422,11 @@ async function main() {
       return { before, collapsed, hidden, expanded };
     })()`);
     assert('参数面板可收起/展开（波形占宽）', paramsToggle.before === false && paramsToggle.collapsed === true && paramsToggle.hidden === true && paramsToggle.expanded === true, JSON.stringify(paramsToggle));
+    const keyboardHint = await evaluate(`(() => {
+      const list = document.querySelector('#viewHost [data-role="list"]');
+      return { title: list?.title ?? '', body: document.querySelector('#viewHost .parampanel')?.innerText.includes('Ctrl+Enter') ?? false };
+    })()`);
+    assert('参数面板具备键盘流提示（Ctrl+Enter 提交全部草稿）', /Ctrl\+Enter/.test(keyboardHint.title), keyboardHint.title);
 
     // ── 校准页签：未验收布局不实现，给出原因 ─────────────────────────────
     const calibration = await evaluate(`(() => {
@@ -390,12 +467,25 @@ async function main() {
     assert('1280×800 轨道标题无字符级竖排', narrow.noVerticalWrap === true, `parts=${narrow.headParts}`);
     assert('1280×800 页面无水平溢出', narrow.docOverflow === false && narrow.stageOverflow === false, JSON.stringify(narrow));
     assert('1280×800 左栏可滚动（内容不被无提示裁掉）', narrow.colScrollable === true);
+    const compactDefault = await evaluate(`(() => {
+      const panel = document.querySelector('#viewHost .parampanel');
+      const stage = document.getElementById('viewHost');
+      return { hidden: panel ? panel.hidden : null, noParams: stage.classList.contains('no-params') };
+    })()`);
+    assert('1280×800 默认收起参数面板（波形占宽，手动可展开）', compactDefault.hidden === true && compactDefault.noParams === true, JSON.stringify(compactDefault));
     await evaluate(`(() => { window.__falcon.session.commands.restartReplay(); const t = document.getElementById('toast'); if (t) t.hidden = true; window.__falcon.theme.set('light'); return true; })()`);
     await sleep(200);
     await capture(cdp, 'workbench-light-1280x800.png', { width: 1280, height: 800 }, 'light');
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(250);
+    // 视口回到 1440 后重建工作台：≥1366 默认固定分屏（B 基线），截图与断言都按参考尺寸
+    await evaluate(`(() => { window.__falcon.switchView('workbench'); return true; })()`);
     await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+    const restoredLayout = await evaluate(`(() => {
+      const panel = document.querySelector('#viewHost .parampanel');
+      return { visible: Boolean(panel) && panel.hidden === false, noParams: document.getElementById('viewHost').classList.contains('no-params') };
+    })()`);
+    assert('1440×900 默认固定分屏（B 基线不受响应式影响）', restoredLayout.visible === true && restoredLayout.noParams === false, JSON.stringify(restoredLayout));
 
     // ── 截图（真实 headless 渲染；先复位 Mock 回放播放头，避免长测试跑到缓冲区末尾） ─
     await evaluate(`(() => { window.__falcon.session.commands.restartReplay(); const t = document.getElementById('toast'); if (t) t.hidden = true; window.__falcon.theme.set('light'); return true; })()`);

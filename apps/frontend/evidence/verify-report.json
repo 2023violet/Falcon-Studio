@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T07:52:45.439Z",
+  "generatedAt": "2026-12-13T08:22:55.643Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -32,6 +32,26 @@
       "name": "无 undefined/NaN 文本",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "光标读数条移出绘图区（不覆盖曲线）",
+      "ok": true,
+      "detail": "{\"position\":\"static\",\"overlaps\":false}"
+    },
+    {
+      "name": "Y 轴圆整刻度（含 0/20/40 类整步长）",
+      "ok": true,
+      "detail": "0 / 20 / 40"
+    },
+    {
+      "name": "字号刻度收敛（≤5 档且最小 ≥10px）",
+      "ok": true,
+      "detail": "10, 11, 12"
+    },
+    {
+      "name": "Mock 仿真读数点亮观察面（不全是 —）",
+      "ok": true,
+      "detail": "35.0 ℃ | 38.0 ℃ | 24.0 V"
     },
     {
       "name": "数据来源 = Mock 且显式标注仿真",
@@ -67,6 +87,11 @@
       "name": "记录状态可达且状态栏同步",
       "ok": true,
       "detail": "rec=recording"
+    },
+    {
+      "name": "记录使用品牌橙而非危险红（红色专属 STOP/危险动作）",
+      "ok": true,
+      "detail": "color=rgb(255, 107, 36)"
     },
     {
       "name": "设备面板可打开且可见（chip 触发）",
@@ -109,14 +134,29 @@
       "detail": ""
     },
     {
+      "name": "评审辅助控件默认不进产品界面（?dev=1 才显示）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "断开时数据可见地失效（横幅+降饱和），重连后恢复",
+      "ok": true,
+      "detail": "{\"active\":true,\"restored\":true}"
+    },
+    {
       "name": "语言切换（zh→en→zh）且会话不重建",
       "ok": true,
-      "detail": "{\"before\":\"工作台\",\"en\":\"Workbench\",\"back\":\"工作台\",\"langAttr\":\"en\",\"hasEnglishStatus\":true}"
+      "detail": "{\"before\":\"工作台\",\"en\":\"Workbench\",\"back\":\"工作台\",\"langAttr\":\"en\",\"hasEnglishStatus\":true,\"cjkLeaks\":[],\"intentNotes\":[{\"text\":\"Button intent: disable · device readback: disable\",\"hidden\":true,\"inView\":true,\"rects\":0}]}"
     },
     {
       "name": "英文状态下状态栏同步为英文",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "英文界面无中文残留（含设备名）",
+      "ok": true,
+      "detail": "[]"
     },
     {
       "name": "外观三态（dark/light/system）生效",
@@ -129,6 +169,11 @@
       "detail": "{\"before\":false,\"collapsed\":true,\"hidden\":true,\"expanded\":true}"
     },
     {
+      "name": "参数面板具备键盘流提示（Ctrl+Enter 提交全部草稿）",
+      "ok": true,
+      "detail": "Ctrl+Enter：提交全部草稿（仍受写入门槛约束）"
+    },
+    {
       "name": "校准页签显示待验收原因（不实现未验收布局）",
       "ok": true,
       "detail": "{\"view\":\"calibration\",\"hasReason\":true}"
@@ -136,22 +181,32 @@
     {
       "name": "1280×800 波形工具栏不裁切/不横向滚动（窄宽自适应）",
       "ok": true,
-      "detail": "{\"contained\":true,\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false,\"colScrollable\":true,\"stageOverflow\":false,\"barWidth\":428,\"kids\":8,\"headParts\":11,\"colMetrics\":{\"scrollHeight\":680,\"clientHeight\":680}}"
+      "detail": "{\"contained\":true,\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false,\"colScrollable\":true,\"stageOverflow\":false,\"barWidth\":908,\"kids\":9,\"headParts\":14,\"colMetrics\":{\"scrollHeight\":680,\"clientHeight\":680}}"
     },
     {
       "name": "1280×800 轨道标题无字符级竖排",
       "ok": true,
-      "detail": "parts=11"
+      "detail": "parts=14"
     },
     {
       "name": "1280×800 页面无水平溢出",
       "ok": true,
-      "detail": "{\"contained\":true,\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false,\"colScrollable\":true,\"stageOverflow\":false,\"barWidth\":428,\"kids\":8,\"headParts\":11,\"colMetrics\":{\"scrollHeight\":680,\"clientHeight\":680}}"
+      "detail": "{\"contained\":true,\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false,\"colScrollable\":true,\"stageOverflow\":false,\"barWidth\":908,\"kids\":9,\"headParts\":14,\"colMetrics\":{\"scrollHeight\":680,\"clientHeight\":680}}"
     },
     {
       "name": "1280×800 左栏可滚动（内容不被无提示裁掉）",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "1280×800 默认收起参数面板（波形占宽，手动可展开）",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"noParams\":true}"
+    },
+    {
+      "name": "1440×900 默认固定分屏（B 基线不受响应式影响）",
+      "ok": true,
+      "detail": "{\"visible\":true,\"noParams\":false}"
     },
     {
       "name": "无未捕获 JS 错误",
@@ -173,8 +228,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 32,
-    "passed": 32,
+    "total": 43,
+    "passed": 43,
     "failed": 0
   }
 }

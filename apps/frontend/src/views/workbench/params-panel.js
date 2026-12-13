@@ -59,7 +59,7 @@ const dict = {
     ppGateRowReason: '已使能：写入需 DISABLED + INHIBIT 确认 —— 提交 / 默认禁用，读回可用，草稿编辑不受限',
     ppGateRowOpen: '未使能：提交 / 默认可用；写入门槛仍以固件回执为准',
     ppGateLocked: '已使能 · 提交 / 默认 / 保存禁用：写入需 DISABLED + INHIBIT 确认',
-    ppGateOpen: '未使能 · 可写入（门槛仍以固件回执为准）',
+    ppGateOpen: '未使能 · 本地门槛满足（写入仍以固件回执为准）',
     ppGateUnknown: '门禁未知 · 禁止写入（无回执不猜）',
     ppSubmit: '提交',
     ppSubmitMockTitle: 'Mock：本地模拟提交，不写入设备',
@@ -87,7 +87,9 @@ const dict = {
     ppMockSave: 'Mock：本地模拟保存完成（未持久化到设备）',
     ppEmptyGroup: '本组 {count} 项均未在本切片核对——不显示虚构行',
     ppEmptySearch: '无匹配的已核对参数',
-    ppVerifiedNote: '已核对 {verified} / {total} · 其余 {missing} 项未内置，不显示虚构行',
+    ppVerifiedNote: '已核对 {verified} / {total}',
+    ppVerifiedTitle: '本切片只内置固件 schema @ f93e47a 中已核对的 {verified} 行；其余 {missing} 项不显示虚构行',
+    ppBatchHint: 'Ctrl+Enter：提交全部草稿（仍受写入门槛约束）',
     ppGroupVerified: '{verified} / {total} 已核对',
     ppTuningHeader: '整定（官方控制设置的调参子集）· 已核对 {n} 项',
     ppOfficialNote: '官方组：固件契约设计 §3 正式分组',
@@ -139,7 +141,7 @@ const dict = {
     ppGateRowReason: 'Enabled: writing requires DISABLED + INHIBIT confirmation — submit / default are disabled, readback stays available, draft editing is not gated',
     ppGateRowOpen: 'Not enabled: submit / default are available; the write gate still follows firmware ACKs',
     ppGateLocked: 'Enabled · submit / default / save disabled: writing requires DISABLED + INHIBIT confirmation',
-    ppGateOpen: 'Not enabled · writes available (gate still follows firmware ACKs)',
+    ppGateOpen: 'Not enabled · local gate satisfied (writes still follow firmware ACKs)',
     ppGateUnknown: 'Gate unknown · writes disabled (no guessing without an ACK)',
     ppSubmit: 'Submit',
     ppSubmitMockTitle: 'Mock: local submit simulation, no device write',
@@ -167,7 +169,9 @@ const dict = {
     ppMockSave: 'Mock: local save simulated (not persisted to a device)',
     ppEmptyGroup: 'None of this group’s {count} parameters are verified in this slice — no fabricated rows',
     ppEmptySearch: 'No matching verified parameters',
-    ppVerifiedNote: 'Verified {verified} / {total} · {missing} not bundled; no fabricated rows',
+    ppVerifiedNote: 'Verified {verified} / {total}',
+    ppVerifiedTitle: 'Only {verified} verified rows from firmware schema @ f93e47a are bundled; the other {missing} are never fabricated',
+    ppBatchHint: 'Ctrl+Enter: submit all drafts (still subject to the write gate)',
     ppGroupVerified: '{verified} / {total} verified',
     ppTuningHeader: 'Tuning (tuning subset of official control settings) · {n} verified',
     ppOfficialNote: 'Official group: formal grouping from firmware contract design §3',
@@ -211,10 +215,10 @@ export function createParamsPanel(ctx) {
       <span data-i="ppTitle"></span>
       <div class="seg pp-states" role="group" data-role="modeSeg" data-i-aria="ppModeAria">
         <button data-pmode="fixed" aria-pressed="true" data-i="ppModeFixed" data-i-title="ppModeFixedTitle"></button>
-        <button data-pmode="float" aria-pressed="false" disabled data-i="ppModeFloat" data-i-title="ppFloatReason"></button>
+        <button data-pmode="float" aria-pressed="false" disabled data-i="ppModeFloat" data-i-title="ppFloatReason" aria-describedby="pp-float-reason"></button>
         <button data-pmode="collapsed" aria-pressed="false" data-i="ppModeCollapsed" data-i-title="ppModeCollapsedTitle"></button>
       </div>
-      <span class="pp-meta" data-i="ppFloatUnavailable"></span>
+      <span class="sr-only" id="pp-float-reason" data-i="ppFloatReason"></span>
     </div>
     <div class="pp-body">
       <div class="pp-tree" role="group" data-role="tree" data-i-aria="ppTreeAria"></div>
@@ -336,8 +340,8 @@ export function createParamsPanel(ctx) {
     const draftValue = hasDraft ? format.num(drafts.get(row.id), row.decimals) : '—';
     const readback = format.num(readbacks.get(row.id), row.decimals);
     const markers = [
-      row.derived ? `<span style="margin-left:4px;font-size:9.5px;color:var(--brand)">${esc(i18n.t('ppDerived'))}</span>` : '',
-      row.override ? `<span style="margin-left:4px;font-size:9.5px;color:var(--text2)">${esc(i18n.t('ppOverride'))}</span>` : '',
+      row.derived ? `<span style="margin-left:4px;font-size:10px;color:var(--brand)">${esc(i18n.t('ppDerived'))}</span>` : '',
+      row.override ? `<span style="margin-left:4px;font-size:10px;color:var(--text2)">${esc(i18n.t('ppOverride'))}</span>` : '',
     ].join('');
     const title = `${row.id} ${row.name} · ${row.unit} · ${i18n.t('ppRange')} ${rangeText(row)} · ${i18n.t('ppPerm')} ${i18n.t('ppPermH0')}${
       row.derived ? ` · ${i18n.t('ppDerived')}` : ''
@@ -447,11 +451,14 @@ export function createParamsPanel(ctx) {
   }
 
   function renderVerifiedNote() {
-    els.verifiedNote.textContent = i18n.tf('ppVerifiedNote', {
+    const vars = {
       verified: PARAM_VERIFIED_COUNT,
       total: PARAM_TOTAL,
       missing: PARAM_TOTAL - PARAM_VERIFIED_COUNT,
-    });
+    };
+    els.verifiedNote.textContent = i18n.tf('ppVerifiedNote', vars);
+    els.verifiedNote.title = i18n.tf('ppVerifiedTitle', vars);
+    els.list.title = i18n.t('ppBatchHint');
   }
 
   function renderModeSeg() {
@@ -539,7 +546,7 @@ export function createParamsPanel(ctx) {
       if (!PANEL_MODES.includes(next)) return;
       panelMode = next;
       renderModeSeg();
-      bus.emit('params:mode', { mode: panelMode });
+      bus.emit('params:mode', { mode: panelMode, user: true });
     },
     { signal },
   );
@@ -598,6 +605,12 @@ export function createParamsPanel(ctx) {
   els.list.addEventListener(
     'keydown',
     (event) => {
+      // 键盘流：Ctrl/Cmd+Enter 提交全部草稿（逐项仍受写入门槛约束）
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        for (const id of [...drafts.keys()]) handleAction('submit', id);
+        return;
+      }
       const input = event.target.closest('input[data-draft-id]');
       if (input) {
         if (event.key === 'Enter') {

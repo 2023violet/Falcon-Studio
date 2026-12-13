@@ -53,20 +53,21 @@ const dict = {
     ccMotorTemp: '电机温度',
     ccDriverTemp: '驱动温度',
     ccBusVoltage: '母线电压',
-    ccNoThermal: 'Mock：会话不提供温度 / 母线电压遥测——显示 —，不填 0',
+    ccNoThermal: 'Mock 会话无温度 / 母线电压遥测（显示 —，不填 0）',
     ccThermalTitle: 'Mock 遥测不提供该读数；不显示 0 冒充事实',
+    ccThermalMockTitle: 'Mock 合成读数（仿真），非设备实测',
     ccSaveZero: '保存零点',
     ccClearFault: '清除故障',
     ccNoDeviceActionTitle: 'Mock 不提供设备级动作：需固件权限与显式授权，本切片不伪造回执',
-    ccMockNoDeviceAction: 'Mock 不提供设备级动作（不接触真实传输）',
+    ccMockNoDeviceAction: 'Mock：设备级动作不可用',
     ccCmdOut: '命令下发',
     ccSendMit: '单发 MIT 帧',
     ccSendTitle: 'Mock：不接触真实传输',
     ccContinuous: '连续',
     ccContTitle: '连续下发：Mock 按 UI tick 仿真节流且不接触真实传输；真实租约 2500 μs 由固件执行',
-    ccLeaseNote: '租约 2500 μs · Mock：不接触真实传输',
+    ccLeaseNote: '租约 2500 μs · 由固件执行',
     ccReadback: '回读',
-    ccActivityIdle: 'Mock：单发 / 连续均不接触真实传输',
+    ccActivityIdle: 'Mock 会话：命令仅记录意图',
     ccActivitySent: 'Mock：已记录命令意图（未发送）',
     ccActivityRejected: 'Mock：命令未被会话接受——{reason}',
     ccModeRejected: 'Mock：模式切换未被会话接受——{reason}',
@@ -113,20 +114,21 @@ const dict = {
     ccMotorTemp: 'Motor temp',
     ccDriverTemp: 'Driver temp',
     ccBusVoltage: 'Bus voltage',
-    ccNoThermal: 'Mock: the session provides no temperature / bus-voltage telemetry — shows —, never 0',
+    ccNoThermal: 'Mock session has no temperature / bus-voltage telemetry (shows —, never 0)',
     ccThermalTitle: 'Not provided by the Mock telemetry; 0 is never substituted for an unknown fact',
+    ccThermalMockTitle: 'Mock synthetic reading (simulated), not a device measurement',
     ccSaveZero: 'Save zero',
     ccClearFault: 'Clear fault',
     ccNoDeviceActionTitle: 'No device-level actions in Mock: requires firmware permission and explicit authorization; this slice never fakes an ACK',
-    ccMockNoDeviceAction: 'No device-level actions in Mock (no real transport)',
+    ccMockNoDeviceAction: 'Mock: device-level actions unavailable',
     ccCmdOut: 'Command output',
     ccSendMit: 'Send MIT frame',
     ccSendTitle: 'Mock: no real transport',
     ccContinuous: 'Continuous',
     ccContTitle: 'Continuous send: Mock throttles on the UI tick and never touches a real transport; the real 2500 μs lease is enforced by firmware',
-    ccLeaseNote: 'Lease 2500 μs · Mock: no real transport',
+    ccLeaseNote: 'Lease 2500 μs · enforced by firmware',
     ccReadback: 'Readback',
-    ccActivityIdle: 'Mock: single / continuous sends never touch a real transport',
+    ccActivityIdle: 'Mock session: commands record intent only',
     ccActivitySent: 'Mock: command intent recorded (not sent)',
     ccActivityRejected: 'Mock: command not accepted by the session — {reason}',
     ccModeRejected: 'Mock: mode change not accepted — {reason}',
@@ -349,32 +351,33 @@ export function createControlColumn(ctx) {
     });
     const differs = readbackEnabled !== null && enabledIntent !== readbackEnabled;
     els.intentNote.hidden = !differs;
-    if (differs) {
-      els.intentNote.textContent = enableRejectReasonKey
-        ? i18n.tf('ccEnableRejected', { reason: reasonText(enableRejectReasonKey) })
-        : i18n.tf('ccIntentMismatch', {
-            intent: i18n.t(enabledIntent ? 'ccIntentEnable' : 'ccIntentDisable'),
-            readback: i18n.t(readbackEnabled ? 'ccIntentEnable' : 'ccIntentDisable'),
-          });
-    }
+    // 文案始终按当前语言生成（切语言后不残留旧语言）；差异时才显示
+    els.intentNote.textContent = enableRejectReasonKey
+      ? i18n.tf('ccEnableRejected', { reason: reasonText(enableRejectReasonKey) })
+      : i18n.tf('ccIntentMismatch', {
+          intent: i18n.t(enabledIntent ? 'ccIntentEnable' : 'ccIntentDisable'),
+          readback: i18n.t(readbackEnabled ? 'ccIntentEnable' : 'ccIntentDisable'),
+        });
   }
 
   function renderThermal(stateSnapshot) {
-    // session 契约（CONTRACT §2）没有温度/母线电压字段；若 lead 后续提供 state.thermal 则自动点亮，
-    // 缺省一律「—」+ 可见 Mock 说明（禁止 0 冒充未识别）。
+    // Mock 会话提供显式标注的合成读数（用于演示观察面）；无读数时仍显示「—」+ 可见说明，禁止 0 冒充。
     const thermal = stateSnapshot?.thermal ?? stateSnapshot?.device?.thermal ?? null;
     const readings = [
       [els.motorTemp, thermal?.motorTempC],
       [els.driverTemp, thermal?.driverTempC],
       [els.busVoltage, thermal?.busVoltageV],
     ];
+    const titleKey = thermal?.simulated || thermal?.source === 'mock' ? 'ccThermalMockTitle' : 'ccThermalTitle';
     let any = false;
     for (const [node, value] of readings) {
       if (Number.isFinite(value)) {
         any = true;
         node.textContent = `${value.toFixed(1)} ${node === els.busVoltage ? 'V' : '℃'}`;
+        node.setAttribute('title', i18n.t(titleKey));
       } else {
         node.textContent = '—';
+        node.setAttribute('title', i18n.t('ccThermalTitle'));
       }
     }
     els.thermalNote.hidden = any;

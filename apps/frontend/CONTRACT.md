@@ -129,4 +129,11 @@ export function createXView(ctx) -> { root: HTMLElement, dispose(): void }
 | 6 | i18n 命名空间 | 各模块 `i18n.extend` 注入自己的 key（`scope.*`、参数面板/控制栏各自前缀、设备面板 `dp*`）；`i18n.tf` 支持 `{n}` 占位符。STOP 拒绝原因等会话 reasonKey 归 shell 词条。 |
 | 7 | 窄宽自适应 | 波形视图用容器查询（`container-type:inline-size`，容器=波形列宽）：<520px 时工具栏换行、轨道读数收纳；不引入 JS 断点，依赖 Chromium ≥105（Chrome/Edge/WebView2 evergreen）。 |
 | 8 | 依赖边界 | 全程零第三方依赖；`node:test` 为 Node 内置、Chrome 为验证工具，不是产品依赖。Future React/Vite/Tauri 属 ARCH-01 决定，本切片不预判。 |
+| 9 | 评审辅助门控 | `?dev=1` 时 `ctx.dev = true`；设备面板「状态（演示）」分段与说明只在该模式显示（`.dp-no-demo` 隐藏），产品界面不得出现 D/Q 评审编号。 |
+| 10 | Mock 遥测 | `state.thermal = {motorTempC, driverTempC, busVoltageV, source:'mock', simulated:true}`；控制栏优先展示并标注「Mock 合成读数（仿真），非设备实测」，无读数才显示「—」+ 原因。 |
+| 11 | 颜色语义 | 红色专属 STOP/危险动作；记录/录制用品牌橙（`.tbtn.recbtn.on`），状态栏记录项同色。禁止两者共用危险红。 |
+| 12 | 光标读数条 | `.cursor-chip` 为轴与数据条之间的静态 22px 读数条（CSS `order:4`，数据条 `order:5`），不得再用绝对定位浮层覆盖绘图区；容器 <520px 时仅保留 T1/T2/Δt。 |
+| 13 | 响应式默认 | 视口 ≥1366 默认固定分屏（B 基线）；<1366 默认收起参数面板；用户手动切换（`params:mode` 带 `user:true` / `params:toggle`）后 `manual=true`，resize 不再自动覆盖；监听在 dispose 移除。 |
+| 14 | hidden 权威 | 全局 `[hidden]{display:none!important}`（shell.css）。组件类里的 `display` 不得覆盖 hidden；收起/隐藏状态必须真正不占位、不可读。 |
+| 15 | i18n 动态文案 | 含插值的文案（如「按钮意图…设备回读…」）必须在每次语言切换时按当前语言重新生成，不能只在状态变化时生成；`data-i` 只用于静态叶子。 |
 

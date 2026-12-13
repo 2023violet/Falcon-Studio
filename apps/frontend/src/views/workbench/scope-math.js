@@ -341,3 +341,34 @@ export function axisTicks(start, duration, step) {
   }
   return ticks;
 }
+
+/**
+ * Y 轴「圆整」刻度：步长取 1 / 2 / 2.5 / 5 × 10^n，返回落在 [lo, hi] 内的刻度值。
+ * 目的：仪器类界面用整步长（如 0/20/40）而不是 range/4 得到的 46/34/22/10/-2。
+ */
+export function niceTicks(lo, hi, maxTicks = 4) {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || !(hi > lo)) return [];
+  const target = Math.max(2, Math.min(10, Math.floor(maxTicks)));
+  const rawStep = (hi - lo) / target;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const normalized = rawStep / magnitude;
+  const niceNormalized = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
+  const step = niceNormalized * magnitude;
+  const first = Math.ceil(lo / step - 1e-9) * step;
+  const ticks = [];
+  for (let value = first; value <= hi + step * 1e-9; value += step) {
+    ticks.push(Number(value.toFixed(10)));
+    if (ticks.length > 20) break;
+  }
+  return ticks;
+}
+
+/** 刻度标签：按步长决定有效位，去掉无意义尾零（20 而非 20.0）。 */
+export function niceTickLabel(value, step) {
+  if (!Number.isFinite(value)) return '—';
+  const absStep = Math.abs(Number.isFinite(step) && step !== 0 ? step : 1);
+  const digits = absStep >= 1
+    ? (Number.isInteger(absStep) ? 0 : 1)
+    : Math.min(4, Math.ceil(-Math.log10(absStep)) + 1);
+  return String(Number(value.toFixed(digits)));
+}

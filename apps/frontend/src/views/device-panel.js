@@ -62,7 +62,7 @@ const I18N = {
     dpResultCode: '结果码',
 
     dpGConn: '连接配置',
-    dpGConnSub: '设备语境唯一写面 · 断开/重连 = 新世代，不恢复运动（D5）',
+    dpGConnSub: '设备语境唯一写面 · 断开 / 重连 = 新世代，不恢复运动',
     dpSource: '来源',
     dpSourceMock: 'Mock',
     dpSourceVirtual: 'Virtual Motor',
@@ -103,7 +103,7 @@ const I18N = {
     dpSegIdentifiedBlockedTitle: '已连接；如需重连请先「断开」',
 
     dpGIdentity: '身份与来源',
-    dpGIdentitySub: 'Q1 我连的是什么 / 可信吗 · HELLO 回执（D2）',
+    dpGIdentitySub: '设备是谁、从哪来（Mock）',
     dpDeviceSource: '设备来源',
     dpName: '名称',
     dpProtocolVer: '协议版本',
@@ -117,7 +117,7 @@ const I18N = {
     dpAlgoSupports: '算法掩码 15：CURRENT/VELOCITY/POSITION/IMPEDANCE 全支持',
 
     dpGCaps: '能力位',
-    dpGCapsSub: 'Q2 它能做什么 · CAPABILITY_READ 回执（D2）',
+    dpGCapsSub: '能做什么（协议声明的能力位）',
     dpCap0: '输出锁定',
     dpCap1: 'RAM 策略参数',
     dpCap2: '轮询遥测',
@@ -143,7 +143,7 @@ const I18N = {
     dpEmptyCaps: '未识别——握手后显示',
 
     dpGGates: '门禁与运行状态',
-    dpGGatesSub: 'Q3 为什么现在不能动 · STATUS_READ 回执 · 分层不混（D4）',
+    dpGGatesSub: '为什么现在不能动 · 分层不混',
     dpGateEnable: '使能 / INHIBIT',
     dpGateRun: '运行门禁',
     dpGateLock: '输出锁定',
@@ -173,12 +173,12 @@ const I18N = {
     dpProtocolCodes: '协议拒绝码',
     dpCodeNotCalibratedText: '换相组或 ADC 零点未就绪时，ARM/START 返回此码',
     dpCodeOutputLockedText: '输出锁定设备拒绝 ARM/START 时报告此码',
-    dpCalHint: '校准发起归「校准」页签；本面板只保留门禁事实（D5）。',
+    dpCalHint: '校准发起归「校准」页签；本面板只保留门禁事实。',
     dpCalHintBtn: '打开校准页签',
     dpEmptyGates: '未识别——握手后显示',
 
     dpGStorage: '存储与固件',
-    dpGStorageSub: 'Q4 配置与数据安全吗 · ID 48-51 / FW-01 条件项（D2）',
+    dpGStorageSub: '配置与数据安全 · FW-01 条件项',
     dpStoreStatus: '存储状态',
     dpStoreSeq: '记录序号',
     dpStoreUnavailable: '不可用（ID 48）',
@@ -191,7 +191,7 @@ const I18N = {
     dpFwNote: '固件版本来自 CAPABILITY_READ 的版本三字节回执。',
     dpEmptyStorage: '未识别——连接后显示存储状态',
     dpFoot:
-      'Mock · 仿真 · 不接触真实传输。事实来源：HELLO / CAPABILITY_READ / STATUS_READ / ID 48-51。'
+      '事实来源：HELLO / CAPABILITY_READ / STATUS_READ / ID 48-51（Mock 会话）'
   },
   en: {
     dpTitle: 'Device',
@@ -206,7 +206,7 @@ const I18N = {
     dpResultCode: 'Result code',
 
     dpGConn: 'Connection',
-    dpGConnSub: 'Sole write surface in device context · disconnect/reconnect = new generation, no motion restored (D5)',
+    dpGConnSub: 'Sole write surface in device context · disconnect/reconnect = new generation, no motion restored',
     dpSource: 'Source',
     dpSourceMock: 'Mock',
     dpSourceVirtual: 'Virtual Motor',
@@ -248,7 +248,7 @@ const I18N = {
     dpSegIdentifiedBlockedTitle: 'Already connected; disconnect first to reconnect',
 
     dpGIdentity: 'Identity & source',
-    dpGIdentitySub: 'Q1 What am I connected to / can I trust it · HELLO receipt (D2)',
+    dpGIdentitySub: 'What it is and where it comes from (Mock)',
     dpDeviceSource: 'Device source',
     dpName: 'Name',
     dpProtocolVer: 'Protocol version',
@@ -263,7 +263,7 @@ const I18N = {
     dpAlgoSupports: 'Algorithm mask 15: CURRENT/VELOCITY/POSITION/IMPEDANCE all supported',
 
     dpGCaps: 'Capabilities',
-    dpGCapsSub: 'Q2 What can it do · CAPABILITY_READ receipt (D2)',
+    dpGCapsSub: 'What it can do (protocol capability bits)',
     dpCap0: 'Output lock',
     dpCap1: 'RAM policy params',
     dpCap2: 'Polled telemetry',
@@ -289,7 +289,7 @@ const I18N = {
     dpEmptyCaps: 'Unidentified — shown after handshaking',
 
     dpGGates: 'Gates & runtime',
-    dpGGatesSub: 'Q3 Why can’t it move now · STATUS_READ receipt · layers kept separate (D4)',
+    dpGGatesSub: 'Why it cannot move now · layers kept separate',
     dpGateEnable: 'Enable / INHIBIT',
     dpGateRun: 'Motion gate',
     dpGateLock: 'Output lock',
@@ -320,12 +320,12 @@ const I18N = {
     dpProtocolCodes: 'Protocol refusal codes',
     dpCodeNotCalibratedText: 'Returned by ARM/START when the commutation group or ADC zero is not ready',
     dpCodeOutputLockedText: 'Reported when an output-locked device refuses ARM/START',
-    dpCalHint: 'Calibration start lives in the Calibration tab; this panel keeps gate facts only (D5).',
+    dpCalHint: 'Calibration start lives in the Calibration tab; this panel keeps gate facts only.',
     dpCalHintBtn: 'Open Calibration tab',
     dpEmptyGates: 'Unidentified — shown after handshaking',
 
     dpGStorage: 'Storage & firmware',
-    dpGStorageSub: 'Q4 Is configuration/data safe · ID 48-51 / FW-01 condition (D2)',
+    dpGStorageSub: 'Configuration & data safety · FW-01 condition',
     dpStoreStatus: 'Storage status',
     dpStoreSeq: 'Record sequence',
     dpStoreUnavailable: 'Unavailable (ID 48)',
@@ -338,7 +338,7 @@ const I18N = {
     dpFwNote: 'Firmware version comes from the CAPABILITY_READ version triple receipt.',
     dpEmptyStorage: 'Unidentified — storage shown after connection',
     dpFoot:
-      'Mock · simulated · no real transport. Facts from HELLO / CAPABILITY_READ / STATUS_READ / ID 48-51.'
+      'Receipts: HELLO / CAPABILITY_READ / STATUS_READ / ID 48-51 (Mock session)'
   }
 };
 
@@ -389,6 +389,7 @@ export function createDevicePanel(ctx) {
   root.className = 'dp-overlay';
   root.hidden = true;
   root.dataset.status = 'unidentified';
+  root.classList.toggle('dp-no-demo', !(ctx && ctx.dev));
 
   const groupHead = (id, titleKey, subKey, receiptHtml) =>
     `<h3 class="dp-group-h" id="${id}">` +

@@ -99,7 +99,7 @@
 .dp-gen {
   font-family: ui-monospace, Consolas, "Cascadia Mono", monospace;
   font-weight: 400;
-  font-size: 10.5px;
+  font-size:11px;
 }
 .dp-close {
   margin-left: 10px;
@@ -153,7 +153,7 @@
 }
 .dp-fsub {
   font-weight: 400;
-  font-size: 9.5px;
+  font-size:10px;
   color: var(--text2);
 }
 .dp-receipt {
@@ -162,12 +162,12 @@
   align-items: center;
   gap: 4px;
   font-weight: 400;
-  font-size: 9.5px;
+  font-size:10px;
   color: var(--text2);
 }
 .dp-code {
   font-family: ui-monospace, Consolas, "Cascadia Mono", monospace;
-  font-size: 9.5px;
+  font-size:10px;
   font-weight: 600;
   padding: 0 4px;
   border: 1px solid var(--border);
@@ -202,12 +202,12 @@
 }
 .dp-note {
   margin: 2px 0 4px;
-  font-size: 10.5px;
+  font-size:11px;
   line-height: 1.5;
   color: var(--text2);
 }
 .dp-hint {
-  font-size: 10.5px;
+  font-size:11px;
   color: var(--text2);
 }
 .dp-empty {
@@ -249,7 +249,7 @@
 .dp-seg button {
   height: 24px;
   padding: 0 9px;
-  font-size: 10.5px;
+  font-size:11px;
   color: var(--text2);
   background: var(--surface);
   white-space: nowrap;
@@ -296,7 +296,7 @@
   padding: 0;
   border: none;
   background: none;
-  font-size: 10.5px;
+  font-size:11px;
   color: var(--btn);
   text-align: left;
   text-decoration: underline;
@@ -346,7 +346,7 @@
 }
 .dp-capstate {
   margin-left: auto;
-  font-size: 10.5px;
+  font-size:11px;
   color: var(--text2);
   white-space: nowrap;
 }
@@ -359,7 +359,7 @@
   width: 36px;
   text-align: right;
   font-family: ui-monospace, Consolas, "Cascadia Mono", monospace;
-  font-size: 9.5px;
+  font-size:10px;
   color: var(--text2);
 }
 
@@ -390,7 +390,7 @@
 }
 .dp-greason {
   color: var(--text2);
-  font-size: 10.5px;
+  font-size:11px;
   line-height: 1.45;
 }
 .dp-gsrc {
@@ -425,3 +425,8 @@
     width: calc(100vw - 24px);
   }
 }
+
+/* 评审辅助（状态演示分段/说明）仅在 ?dev=1 时可见：评审语言不进产品界面 */
+.dp-overlay.dp-no-demo [data-i="dpStateDemo"],
+.dp-overlay.dp-no-demo [data-ref="stateSeg"],
+.dp-overlay.dp-no-demo [data-i="dpStateDemoNote"]{display:none!important}

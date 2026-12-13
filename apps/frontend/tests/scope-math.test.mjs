@@ -23,6 +23,8 @@ import {
   axisTicks,
   clampWindow,
   decimateIndices,
+  niceTickLabel,
+  niceTicks,
   normalizeWindow,
   sampleRange,
   selectStride,
@@ -298,4 +300,30 @@ test('可见区间样本范围与极值扫描（自动范围）', () => {
   assert.equal(visibleExtent([], 0, 10), null);
   // 常量序列是有效范围（起点为零不是 NaN）。
   assert.deepEqual(visibleExtent([new Float64Array(10)], 0, 10), { lo: 0, hi: 0 });
+});
+
+// ── Y 轴圆整刻度（2026-12-12 可读性修复） ──────────────────────────────
+test('niceTicks: 位置轨 -2..46 得到整步长刻度（0/20/40 类）', () => {
+  const ticks = niceTicks(-2, 46, 4);
+  assert.ok(ticks.length >= 2 && ticks.length <= 6, `ticks=${ticks}`);
+  assert.ok(ticks.includes(0), `刻度必须包含 0：${ticks}`);
+  const step = ticks[1] - ticks[0];
+  assert.ok([1, 2, 2.5, 5, 10, 20, 25, 50].some((v) => Math.abs(step - v) < 1e-9), `步长应圆整：${step}`);
+  assert.ok(ticks.every((v, i) => i === 0 || Math.abs((v - ticks[i - 1]) - step) < 1e-9));
+});
+
+test('niceTicks: 速度轨 -8..10 与电流轨 -6..6 步长圆整且落在范围内', () => {
+  for (const [lo, hi] of [[-8, 10], [-6, 6], [0, 1], [0.001, 0.005]]) {
+    const ticks = niceTicks(lo, hi, 4);
+    assert.ok(ticks.length > 0, `range ${lo}..${hi} 应有刻度`);
+    assert.ok(ticks.every((v) => v >= lo - 1e-9 && v <= hi + 1e-9), `${lo}..${hi} 刻度越界：${ticks}`);
+  }
+});
+
+test('niceTickLabel: 整步长不带尾零，小数步长保留有效位', () => {
+  assert.equal(niceTickLabel(20, 20), '20');
+  assert.equal(niceTickLabel(0, 20), '0');
+  assert.equal(niceTickLabel(0.5, 0.5), '0.5');
+  assert.equal(niceTickLabel(-2.5, 2.5), '-2.5');
+  assert.equal(niceTickLabel(NaN, 1), '—');
 });

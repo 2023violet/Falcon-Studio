@@ -22,6 +22,8 @@ import {
   clampNumber,
   clampWindow,
   decimateIndices,
+  niceTickLabel,
+  niceTicks,
   normalizeWindow,
   sampleRange,
   selectStride,
@@ -72,6 +74,7 @@ const I18N = {
     'scope.stopRec': '停止记录',
     'scope.recStartTitle': 'Mock：仅演示状态，不写盘',
     'scope.recStopTitle': 'Mock：仅演示状态，不写盘 · 点击停止记录',
+    'scope.staleDisconnected': '已断开 · 数据不再刷新（不得当作实时）',
     'scope.durGroup': '视窗预设',
     'scope.resetView': '复位视图',
     'scope.resetTitle': '复位时间窗与各轨 Y 轴',
@@ -119,6 +122,7 @@ const I18N = {
     'scope.stopRec': 'Stop recording',
     'scope.recStartTitle': 'Mock: demo state only, nothing written to disk',
     'scope.recStopTitle': 'Mock: demo state only, nothing written to disk · click to stop recording',
+    'scope.staleDisconnected': 'Disconnected · data not refreshing (not live)',
     'scope.durGroup': 'Window preset',
     'scope.resetView': 'Reset view',
     'scope.resetTitle': 'Reset time window and all track Y axes',
@@ -272,11 +276,22 @@ const SCOPE_CSS = `
 .scope[data-scope-view="v1"] .track-head .name,
 .scope[data-scope-view="v1"] .track-head .unit,
 .scope[data-scope-view="v1"] .track-head .lgd{flex:none}
+/* 断开/过期：数据本身可见地失效（横幅 + 曲线降饱和），避免把冻结数据当实时 */
+.scope[data-scope-view="v1"] .scope-stale{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;
+  display:none;align-items:center;gap:6px;padding:2px 9px;border:1px solid var(--warn);border-radius:4px;
+  background:var(--surface);color:var(--warn);font-size:11px;font-weight:600;white-space:nowrap}
+.scope[data-scope-view="v1"].is-stale .scope-stale{display:inline-flex}
+.scope[data-scope-view="v1"].is-stale .tracksvg{opacity:.4}
 @container (max-width:520px){
   .scope[data-scope-view="v1"] .scopebar{flex-wrap:wrap;row-gap:4px;overflow:visible}
   .scope[data-scope-view="v1"] .scopebar .spacer{display:none}
   .scope[data-scope-view="v1"] .track-head{gap:6px;padding:0 8px}
   .scope[data-scope-view="v1"] .track-head .track-cur{display:none}
+}
+@container (max-width:520px){
+  /* 窄宽只保留 T1/T2/Δt，Δω/ΔIq 仍可从轨头读数与波形读到 */
+  .scope[data-scope-view="v1"] .cursor-chip .cc-dw,
+  .scope[data-scope-view="v1"] .cursor-chip .cc-diq{display:none}
 }`;
 
 /** 缺口区间规范化：只保留 [i0, i1) 形式的有效区间，升序。 */
@@ -357,6 +372,7 @@ export function createScopeView(ctx) {
   let atEnd = readAtEnd();
   let paused = false;
   let recording = false;
+  let disconnected = false;
   let paramsMode = 'fixed';
   const hiddenChannels = new Set();
   const trackStates = new Map();
@@ -454,7 +470,7 @@ export function createScopeView(ctx) {
   ]);
 
   const recTxt = el('span', { i18n: 'scope.record' });
-  const recBtn = el('button', { cls: 'tbtn primary', attrs: { type: 'button' } });
+  const recBtn = el('button', { cls: 'tbtn recbtn', attrs: { type: 'button' } });
   recBtn.innerHTML = iconMarkup('rec');
   recBtn.appendChild(recTxt);
 
@@ -681,21 +697,21 @@ export function createScopeView(ctx) {
     el('span', { text: ' ' }),
     el('span', { i18n: 'scope.sec' }),
   ]));
-  cursorChip.appendChild(el('span', { cls: 'mono' }, [
+  cursorChip.appendChild(el('span', { cls: 'mono cc-dt' }, [
     el('span', { i18n: 'scope.dt' }),
     el('span', { text: ' ' }),
     chipDt,
     el('span', { text: ' ' }),
     el('span', { i18n: 'scope.ms' }),
   ]));
-  cursorChip.appendChild(el('span', { cls: 'mono' }, [
+  cursorChip.appendChild(el('span', { cls: 'mono cc-dw' }, [
     el('span', { i18n: 'scope.dw' }),
     el('span', { text: ' ' }),
     chipDw,
     el('span', { text: ' ' }),
     chipDwUnit,
   ]));
-  cursorChip.appendChild(el('span', { cls: 'mono' }, [
+  cursorChip.appendChild(el('span', { cls: 'mono cc-diq' }, [
     el('span', { i18n: 'scope.diq' }),
     el('span', { text: ' ' }),
     chipDiq,
@@ -703,8 +719,15 @@ export function createScopeView(ctx) {
     chipIqUnit,
   ]));
 
-  tracksEl.appendChild(databar);
+  // 数据来源失效横幅（断开后数据冻结：必须让数据本身可见地“过期”，不只靠状态栏）
+  const staleBanner = el('div', { cls: 'scope-stale', attrs: { role: 'status', 'aria-live': 'polite' } });
+  const staleBannerText = el('span', { i18n: 'scope.staleDisconnected' });
+  staleBanner.appendChild(staleBannerText);
+  tracksEl.appendChild(staleBanner);
+
+  // 光标读数条在数据条之前（CSS order 兜底），不再覆盖绘图区
   tracksEl.appendChild(cursorChip);
+  tracksEl.appendChild(databar);
   root.appendChild(scopebar);
   root.appendChild(tracksEl);
 
@@ -784,13 +807,20 @@ export function createScopeView(ctx) {
     const xOfSample = (index) => timeToX(index / sampleRateHz, windowState, width, PAD.l, PAD.r);
     const { lo, hi } = state.range;
 
-    // 网格 + Y 轴刻度标签
+    // 网格 + Y 轴刻度标签：整步长（1/2/2.5/5×10^n），零线单独加重（仪器读数习惯）
     const gridNodes = [];
-    for (let k = 0; k <= 4; k += 1) {
-      const value = lo + (hi - lo) * (k / 4);
+    const yTicks = niceTicks(lo, hi, 4);
+    const tickStep = yTicks.length > 1 ? yTicks[1] - yTicks[0] : (hi - lo) || 1;
+    for (const value of yTicks) {
       const y = valueToY(value, lo, hi, height, PAD.t, PAD.b);
+      const isZero = Math.abs(value) < 1e-9;
       gridNodes.push(svgNode('line', {
-        x1: PAD.l, y1: y, x2: width - PAD.r, y2: y, stroke: 'var(--grid)',
+        x1: PAD.l,
+        y1: y,
+        x2: width - PAD.r,
+        y2: y,
+        stroke: isZero ? 'var(--text2)' : 'var(--grid)',
+        opacity: isZero ? 0.28 : 1,
       }));
       gridNodes.push(svgNode('text', {
         x: PAD.l - 5,
@@ -799,7 +829,18 @@ export function createScopeView(ctx) {
         'font-size': 10,
         fill: 'var(--text2)',
         'font-family': 'ui-monospace,Consolas,monospace',
-      }, rangeLabel(value, hi - lo)));
+      }, niceTickLabel(value, tickStep)));
+    }
+    // 范围跨越 0 但刻度未落在 0 时，仍画出零线作为参考
+    if (lo < 0 && hi > 0 && !yTicks.some((value) => Math.abs(value) < 1e-9)) {
+      gridNodes.push(svgNode('line', {
+        x1: PAD.l,
+        y1: valueToY(0, lo, hi, height, PAD.t, PAD.b),
+        x2: width - PAD.r,
+        y2: valueToY(0, lo, hi, height, PAD.t, PAD.b),
+        stroke: 'var(--text2)',
+        opacity: 0.28,
+      }));
     }
     state.gridGroup.replaceChildren(...gridNodes);
 
@@ -987,6 +1028,8 @@ export function createScopeView(ctx) {
     );
 
     setI18nText(recTxt, recording ? 'scope.stopRec' : 'scope.record');
+    recBtn.classList.toggle('on', recording);
+    recBtn.setAttribute('aria-pressed', String(recording));
     recBtn.setAttribute('title', t(recording ? 'scope.recStopTitle' : 'scope.recStartTitle'));
     paramBtn.setAttribute('aria-pressed', String(paramsMode !== 'collapsed'));
 
@@ -1099,8 +1142,18 @@ export function createScopeView(ctx) {
     }
 
     const factor = event.deltaY < 0 ? WHEEL_ZOOM_IN : WHEEL_ZOOM_OUT;
+    // 实时跟随时窗口末缘每拍被拉回，缩放锚点会被覆盖：时间缩放即视为“检视”，先脱离跟随
+    pauseFollowForInspection();
     windowState = zoomWindowAt(windowState, anchorTime, factor, sessionDurationS);
     scheduleRender();
+  }
+
+  /** 检视操作（时间缩放）自动脱离实时跟随；恢复由「实时」钮完成。 */
+  function pauseFollowForInspection() {
+    if (paused) return;
+    if (session && session.commands && typeof session.commands.setPaused === 'function') {
+      session.commands.setPaused(true);
+    }
   }
 
   function resetView() {
@@ -1195,6 +1248,13 @@ export function createScopeView(ctx) {
     if (!state || typeof state !== 'object') return;
     paused = Boolean(state.control && state.control.paused);
     recording = Boolean(state.recording && state.recording.status === 'recording');
+    disconnected = Boolean(state.transport && state.transport.status && state.transport.status !== 'open');
+  }
+
+  /** 断开/过期时让数据本身可见地失效（dim + 横幅），不只依赖状态栏一行小字。 */
+  function applyStaleUI() {
+    root.classList.toggle('is-stale', disconnected);
+    staleBanner.hidden = !disconnected;
   }
 
   function followPlayhead() {
@@ -1220,6 +1280,8 @@ export function createScopeView(ctx) {
     if (disposed) return;
     const wasPaused = paused;
     syncFromState(state);
+    applyStaleUI();
+    updateScopebarLabels(); // 状态变化立即反映实时/记录按压态（不等下一次 tick）
     if (wasPaused && !paused) followPlayhead();
     scheduleRender();
   }
@@ -1238,6 +1300,7 @@ export function createScopeView(ctx) {
 
   // ── 启动 ──
   syncFromState(readState());
+  applyStaleUI();
   // 实时未暂停时启动即对齐播放头：新会话 playhead=2.4 s 时窗口正好是原型初始 [0.4, 2.4)；
   // 若视图在会话已回放结束后重建，窗口也会如实停在缓冲区末尾（配合“Mock 回放结束”）。
   if (!paused) followPlayhead();
