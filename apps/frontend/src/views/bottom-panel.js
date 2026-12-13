@@ -144,7 +144,8 @@ const I18N = {
     bpActionsOpen: '打开',
     bpActionsExport: '导出',
     bpActionsLocate: '定位',
-    bpActionsBlocked: 'Mock 切片不写盘：无记录文件可打开、导出或定位（仅本地演示）。',
+    bpActionsLocateTitle: '定位到记录起点（暂停跟随、波形居中；不依赖记录文件）',
+    bpActionsBlocked: 'Mock 切片不写盘：无记录文件可打开或导出；「定位」只跳转视图，不依赖文件。',
   },
   en: {
     // ── panel chrome ────────────────────────────────────────────────────
@@ -221,8 +222,9 @@ const I18N = {
     bpActionsOpen: 'Open',
     bpActionsExport: 'Export',
     bpActionsLocate: 'Locate',
+    bpActionsLocateTitle: 'Jump to the recording start (pauses follow, centres waveform; needs no file)',
     bpActionsBlocked:
-      'Mock slice writes no file: no recording file to open, export or locate (local demo only).',
+      'Mock slice writes no file: no recording file to open or export; Locate only moves the view and needs no file.',
   },
 };
 
@@ -355,6 +357,7 @@ export function buildRecordRow(record) {
   else fileKey = 'bpFileUnknown';
   return {
     id: typeof record.id === 'string' && record.id !== '' ? record.id : '—',
+    startMockS: started,
     startText: started === null ? '—' : formatMockSeconds(started),
     durationText:
       started !== null && ended !== null ? formatMockSeconds(Math.max(0, ended - started)) : null,
@@ -365,7 +368,9 @@ export function buildRecordRow(record) {
     statusKey: RECORD_STATUS_KEYS[knownStatus] || 'bpUnknown',
     written: record.written === true,
     fileKey,
+    // 打开/导出依赖记录文件（Mock 不写盘 → 禁用）；定位只依赖记录起点时间，可独立可用
     actionsDisabled: true,
+    locateEnabled: started !== null,
     reasonKey: 'bpActionsBlocked',
   };
 }
@@ -398,6 +403,7 @@ export function createBottomPanel(ctx) {
   let cachedRecords = [];
   let lastEventSeqs = [];
   let lastRecordSignature = null;
+  let recordingTimer = null;
   const recordRowRefs = new Map();
 
   /* ── i18n 辅助：缺失 key 回退字典，再回退裸 key（透明暴露，不伪造文案） ── */
@@ -659,14 +665,25 @@ export function createBottomPanel(ctx) {
     const actionsTd = document.createElement('td');
     actionsTd.colSpan = 7;
     const actionsWrap = el('div', 'bp-actions-row');
-    ['bpActionsOpen', 'bpActionsExport', 'bpActionsLocate'].forEach((key) => {
+    ['bpActionsOpen', 'bpActionsExport'].forEach((key) => {
       const button = el('button', 'bp-actbtn', tr(key));
       button.type = 'button';
       button.disabled = true; // Mock 不写盘：无文件可操作
       button.title = tr(model.reasonKey);
       actionsWrap.append(button);
     });
-    // 可见原因（不是仅 tooltip）
+    // 定位不依赖文件：跳到记录起点（暂停跟随、波形居中），Mock 下也可用
+    const locate = el('button', 'bp-actbtn', tr('bpActionsLocate'));
+    locate.type = 'button';
+    locate.disabled = model.locateEnabled !== true;
+    locate.title = tr(model.locateEnabled ? 'bpActionsLocateTitle' : 'bpActionsBlocked');
+    locate.setAttribute('aria-label', tr(model.locateEnabled ? 'bpActionsLocateTitle' : 'bpActionsBlocked'));
+    locate.addEventListener('click', () => {
+      if (!Number.isFinite(model.startMockS)) return;
+      bus.emit('scope:seek', { timeS: model.startMockS });
+    });
+    actionsWrap.append(locate);
+    // 可见原因（不是仅 tooltip）：只解释文件类动作，定位可用性单独说明
     actionsWrap.append(el('span', 'bp-actions-reason', tr(model.reasonKey)));
     actionsTd.append(actionsWrap);
     actions.append(actionsTd);
@@ -722,6 +739,7 @@ export function createBottomPanel(ctx) {
   const renderRecords = (force) => {
     const list = readRecords();
     cachedRecords = list;
+    syncRecordingTicker();
     const signature = recordSignature(list);
     if (!force && signature === lastRecordSignature && recordRowRefs.size === list.length) {
       list.forEach((record) => {
@@ -748,6 +766,20 @@ export function createBottomPanel(ctx) {
     lastRecordSignature = signature;
     refs.recordEmpty.hidden = list.length > 0;
     updateCount();
+  };
+
+  /* 录制中：1Hz 就地刷新样本/时长（不随 10Hz tick 重建；renderRecords 的签名未变时只改数字） */
+  const syncRecordingTicker = () => {
+    const active = opened && cachedRecords.some((record) => record.status === 'recording');
+    if (active && !recordingTimer) {
+      recordingTimer = setInterval(() => {
+        if (disposed || !opened) return;
+        renderRecords();
+      }, 1000);
+    } else if (!active && recordingTimer) {
+      clearInterval(recordingTimer);
+      recordingTimer = null;
+    }
   };
 
   const updateCount = () => {
@@ -853,6 +885,10 @@ export function createBottomPanel(ctx) {
     opened = false;
     root.classList.remove('bp-open');
     root.hidden = true;
+    if (recordingTimer) {
+      clearInterval(recordingTimer);
+      recordingTimer = null;
+    }
     document.removeEventListener('keydown', onDocKeydown, true);
     const target = returnFocus;
     returnFocus = null;

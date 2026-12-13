@@ -670,7 +670,12 @@ export function createScopeView(ctx) {
 
     const svgWrap = el('div', {
       cls: 'tracksvg',
-      attrs: { tabindex: '0', role: 'group' },
+      attrs: {
+        tabindex: '0',
+        role: 'group',
+        // 供辅助技术宣告快捷键（实际处理仍在 keydown；组合键/未处理键不劫持）
+        'aria-keyshortcuts': 'ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight + = - _ 0 Home Shift+0 End',
+      },
       ariaKey: trackKbAriaKey(track.id),
       titleKey: 'scope.kbTitle',
     });

@@ -422,6 +422,14 @@ async function main() {
       const text = root ? root.innerText : '';
       const row = root ? root.querySelector('[data-record-id]') : null;
       const disabledActions = root ? [...root.querySelectorAll('[data-record-id] button')].filter((b) => b.disabled).length : 0;
+      const locate = root ? [...root.querySelectorAll('[data-record-id] button')].find((b) => b.textContent.trim() === '定位') : null;
+      const locateEnabled = Boolean(locate) && locate.disabled === false;
+      if (locateEnabled) {
+        window.__falcon.session.commands.setPaused(false);
+        locate.click();
+        await new Promise((resolve) => setTimeout(resolve, 140));
+      }
+      const pausedAfterLocate = window.__falcon.getSnapshot().control.paused;
       window.__falcon.session.commands.setRecording(false);
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await new Promise((resolve) => setTimeout(resolve, 120));
@@ -429,10 +437,13 @@ async function main() {
         row: Boolean(row),
         notWritten: /未写盘/.test(text),
         disabledActions,
+        locateEnabled,
+        pausedAfterLocate,
         closed: window.__falcon.isBottomPanelOpen() === false,
       };
     })()`);
-    assert('记录面板列出 Mock 记录且如实标注未写盘、动作禁用有可见原因', bottomRecords.row === true && bottomRecords.notWritten === true && bottomRecords.disabledActions >= 1 && bottomRecords.closed === true, JSON.stringify(bottomRecords));
+    assert('记录面板列出 Mock 记录且如实标注未写盘、文件动作禁用有可见原因', bottomRecords.row === true && bottomRecords.notWritten === true && bottomRecords.disabledActions >= 1 && bottomRecords.closed === true, JSON.stringify(bottomRecords));
+    assert('记录「定位」不依赖文件：可用且点击后暂停跟随', bottomRecords.locateEnabled === true && bottomRecords.pausedAfterLocate === true, JSON.stringify(bottomRecords));
     await evaluate(`(() => {
       window.__falcon.session.commands.restartReplay();
       const toast = document.getElementById('toast');
@@ -448,7 +459,59 @@ async function main() {
     })()`);
     await sleep(120);
 
-    // ── 第二轮：设备面板压挤布局（默认覆盖不变） ─────────────────────────
+    // ── 底部面板：英文无残留 / 深色 / 1280×800 几何 ──────────────────────
+    const bottomEn = await evaluate(`(async () => {
+      window.__falcon.i18n.setLang('en');
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const root = document.getElementById('bottomPanel');
+      const cjk = root
+        ? [...root.querySelectorAll('*')].filter(
+            (el) => el.children.length === 0 && /[\\u4e00-\\u9fff]/.test(el.textContent || '') && el.getClientRects().length > 0,
+          ).map((el) => el.textContent.trim().slice(0, 20))
+        : ['missing'];
+      window.__falcon.closeBottomPanel();
+      window.__falcon.i18n.setLang('zh');
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      return { cjk };
+    })()`);
+    assert('英文界面底部面板无中文残留', bottomEn.cjk.length === 0, JSON.stringify(bottomEn.cjk));
+
+    await evaluate(`window.__falcon.theme.set('dark')`);
+    await sleep(150);
+    await evaluate(`window.__falcon.openBottomPanel('events')`);
+    await sleep(220);
+    await capture(cdp, 'bottom-panel-events-dark-1440x900.png', { width: 1440, height: 900 }, 'dark');
+    await evaluate(`window.__falcon.closeBottomPanel()`);
+    await sleep(120);
+
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await sleep(280);
+    await evaluate(`window.__falcon.theme.set('light')`);
+    await evaluate(`window.__falcon.openBottomPanel('events')`);
+    await sleep(220);
+    const bottomNarrow = await evaluate(`(() => {
+      const root = document.getElementById('bottomPanel');
+      const rect = root.getBoundingClientRect();
+      const close = root.querySelector('[data-ref="close"]');
+      return {
+        visible: root.hidden === false && rect.height > 0,
+        height: Math.round(rect.height),
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        bottomGap: Math.round(window.innerHeight - rect.bottom),
+        fits: rect.left >= 0 && rect.right <= window.innerWidth && rect.bottom <= window.innerHeight,
+        closeVisible: Boolean(close) && close.getClientRects().length > 0,
+        docOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
+    })()`);
+    assert('底部面板 1280×800 几何正确（左右 12px、底 26px、高 240px、无溢出）', bottomNarrow.visible === true && bottomNarrow.height === 240 && bottomNarrow.left === 12 && bottomNarrow.right === 1268 && bottomNarrow.bottomGap === 26 && bottomNarrow.fits === true && bottomNarrow.closeVisible === true && bottomNarrow.docOverflow === false, JSON.stringify(bottomNarrow));
+    await capture(cdp, 'bottom-panel-events-light-1280x800.png', { width: 1280, height: 800 }, 'light');
+    await evaluate(`window.__falcon.closeBottomPanel()`);
+    await sleep(120);
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(280);
+    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
     const dock = await evaluate(`(async () => {
       window.__falcon.openDevicePanel(document.getElementById('devChip'));
       await new Promise((resolve) => setTimeout(resolve, 150));
@@ -568,6 +631,29 @@ async function main() {
       return { title: list?.title ?? '', body: document.querySelector('#viewHost .parampanel')?.innerText.includes('Ctrl+Enter') ?? false };
     })()`);
     assert('参数面板具备键盘流提示（Ctrl+Enter 提交全部草稿）', /Ctrl\+Enter/.test(keyboardHint.title), keyboardHint.title);
+
+    // 键盘流真实可用：编辑草稿 → Ctrl+Enter → 进入「已提交·待读回」（仍受写入门槛约束）
+    const batchSubmit = await evaluate(`(async () => {
+      const panel = document.querySelector('#viewHost .parampanel');
+      const row = panel ? panel.querySelector('.pp-row[data-id]') : null;
+      if (!row) return { ok: false, reason: 'no row' };
+      const id = row.dataset.id;
+      row.click();
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      const input = panel.querySelector('input[data-draft-id="' + id + '"]');
+      if (!input) return { ok: false, reason: 'no draft input' };
+      input.value = '123.4';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      const pendingBefore = panel.querySelectorAll('.pp-st.brand').length;
+      const list = panel.querySelector('[data-role="list"]');
+      list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const pendingAfter = panel.querySelectorAll('.pp-st.brand').length;
+      const activity = panel.querySelector('[data-role="footerActivity"]')?.textContent?.trim() ?? '';
+      return { ok: true, id, pendingBefore, pendingAfter, activity };
+    })()`);
+    assert('参数键盘流：Ctrl+Enter 提交草稿并进入待读回', batchSubmit.ok === true && batchSubmit.pendingAfter > batchSubmit.pendingBefore, JSON.stringify(batchSubmit));
 
     // ── 校准页签：未验收布局不实现，给出原因 ─────────────────────────────
     const calibration = await evaluate(`(() => {

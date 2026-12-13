@@ -204,5 +204,11 @@ createBottomPanel(ctx) -> { root: HTMLElement, open(tab), close(), isOpen(), dis
 - `bottom.open(tab, trigger?)` 第二参用于关闭后焦点回退；`window.__falcon.openBottomPanel(tab)` 走 `bus.emit('bottom-panel:open')`（与状态栏同路径），保证 aria-expanded 同步。
 - **压挤布局**：`body.dp-docked` + `#devicePanel.dp-docked`；仅 `innerWidth ≥ 1440` 可用；压挤时 `aria-modal=false`、遮罩隐藏、Tab 不劫持；关闭/窗口变窄自动复位。默认仍是覆盖（路线 α）。
 - **缺口时间格式**：`evGapKnown` 的 from/to 以 2 位小数显示（41 样本 ≈ 0.041 s，1 位小数会显示成「30.5–30.5」看似零宽缺口）。
-- **波形键盘**：键位表见 design-system §2.9；`scope:seek` 载荷接受 number 或纯数字字符串，非法载荷忽略不抛错；键盘缩放/平移/seek 均暂停跟随（`control.paused=true`）。
+- **波形键盘**：键位表见 design-system §2.9；`scope:seek` 载荷接受 number 或纯数字字符串，非法载荷忽略不抛错；键盘缩放/平移/seek 均暂停跟随（`control.paused=true`）。轨道容器带 `aria-keyshortcuts`；Esc 优先级见 design-system §2.9（先退轨道焦点，再关面板）。
+
+### 7.6 第三轮补充（2026-12-13）
+
+- 记录「定位」语义：`locateEnabled = Number.isFinite(record.startedMockS)`；点击 `bus.emit('scope:seek', { timeS: startedMockS })`，不关闭面板、不依赖记录文件。`打开/导出` 仍因 `written=false` 禁用，可见原因只解释文件类动作。
+- 录制中数据以 1Hz 就地刷新（`renderRecords()` 签名未变时只更新数字单元格），不得随 10Hz tick 重建 DOM。
+- 底部面板回归覆盖：英文无中文残留、深色主题、1280×800 几何（左右 12 / 底 26 / 高 240 / 无溢出）。
 

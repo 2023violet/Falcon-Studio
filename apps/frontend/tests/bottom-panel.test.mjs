@@ -329,6 +329,8 @@ test('记录行模型：written=false → 未写盘（Mock）；动作禁用且�
   assert.equal(completed.fileKey, 'bpNotWritten');
   assert.equal(completed.actionsDisabled, true);
   assert.equal(completed.reasonKey, 'bpActionsBlocked');
+  assert.equal(completed.startMockS, 2.4);
+  assert.equal(completed.locateEnabled, true, '定位只依赖记录起点，Mock 下也应可用');
   assert.ok(I18N.zh[completed.fileKey].includes('未写盘'), '文件列必须如实写「未写盘」');
 
   // 录制中：结束时间未知 → 时长显示进行中（不显示 0 冒充）
