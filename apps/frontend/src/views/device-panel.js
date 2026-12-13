@@ -53,6 +53,11 @@ const I18N = {
     dpTitle: '设备',
     dpSim: '仿真',
     dpClose: '关闭',
+    dpDockPush: '压挤',
+    dpDockOverlay: '覆盖',
+    dpDockPushTitle: '切换为压挤布局：面板挤占右侧、参数面板临时收起，波形保持可见',
+    dpDockOverlayTitle: '恢复覆盖布局（已批准路线 α：面板覆盖内容）',
+    dpDockUnavailable: '压挤布局需要窗口宽度 ≥ 1440px；当前宽度不足，只能覆盖',
     dpStateUnidentified: '未连接',
     dpStateHandshaking: '握手中',
     dpStateIdentified: '已识别',
@@ -197,6 +202,11 @@ const I18N = {
     dpTitle: 'Device',
     dpSim: 'Simulated',
     dpClose: 'Close',
+    dpDockPush: 'Squeeze',
+    dpDockOverlay: 'Overlay',
+    dpDockPushTitle: 'Switch to squeeze layout: the panel takes the right side, params collapse temporarily, waveform stays visible',
+    dpDockOverlayTitle: 'Restore overlay layout (approved route α: panel covers content)',
+    dpDockUnavailable: 'Squeeze layout needs viewport width ≥ 1440px; too narrow here, overlay only',
     dpStateUnidentified: 'Not connected',
     dpStateHandshaking: 'Handshaking',
     dpStateIdentified: 'Identified',
@@ -360,6 +370,8 @@ export function createDevicePanel(ctx) {
   let disposed = false;
   let returnFocus = null;
   let lastStatus = 'unidentified';
+  let docked = false;
+  const DOCK_MIN_WIDTH = 1440;
   const unsubs = [];
 
   const tr = (key) => {
@@ -439,6 +451,7 @@ export function createDevicePanel(ctx) {
     `<span class="dp-src">Mock · <span class="dp-tag" data-i="dpSim"></span></span>` +
     `<span class="dp-statechip"><span class="dp-led" data-ref="stateLed" aria-hidden="true"></span>` +
     `<span data-ref="stateText"></span><span class="dp-gen" data-ref="genText"></span></span>` +
+    `<button type="button" class="dp-act dp-dock" data-ref="dockBtn" aria-pressed="false"></button>` +
     `<button type="button" class="dp-close" data-ref="closeBtn" data-i="dpClose"></button>` +
     `</div>` +
     `<div class="dp-b">` +
@@ -801,6 +814,7 @@ export function createDevicePanel(ctx) {
     root.querySelectorAll('[data-i-aria]').forEach((el) => {
       el.setAttribute('aria-label', tr(el.dataset.iAria));
     });
+    updateDockButton();
   };
 
   /* ─────────────────────────── 交互 ─────────────────────────── */
@@ -814,6 +828,51 @@ export function createDevicePanel(ctx) {
       }
     }
   };
+
+  /* ── 覆盖 / 压挤（默认覆盖 = 已批准路线 α；压挤是可选布局，需 ≥1440px）── */
+  function updateDockButton() {
+    if (!refs.dockBtn) return;
+    const tooNarrow = window.innerWidth < DOCK_MIN_WIDTH;
+    refs.dockBtn.disabled = tooNarrow && !docked;
+    refs.dockBtn.dataset.i = docked ? 'dpDockOverlay' : 'dpDockPush';
+    refs.dockBtn.textContent = tr(docked ? 'dpDockOverlay' : 'dpDockPush');
+    refs.dockBtn.setAttribute('aria-pressed', String(docked));
+    const titleKey = tooNarrow && !docked ? 'dpDockUnavailable' : docked ? 'dpDockOverlayTitle' : 'dpDockPushTitle';
+    refs.dockBtn.title = tr(titleKey);
+    refs.dockBtn.setAttribute('aria-label', tr(titleKey));
+  }
+
+  function setDocked(next) {
+    const want = Boolean(next) && window.innerWidth >= DOCK_MIN_WIDTH;
+    if (want === docked) {
+      updateDockButton();
+      return;
+    }
+    docked = want;
+    root.classList.toggle('dp-docked', docked);
+    document.body.classList.toggle('dp-docked', docked);
+    if (refs.panel) refs.panel.setAttribute('aria-modal', String(!docked));
+    updateDockButton();
+    emit('device-panel:dock');
+  }
+
+  function resetDock() {
+    docked = false;
+    root.classList.remove('dp-docked');
+    document.body.classList.remove('dp-docked');
+    if (refs.panel) refs.panel.setAttribute('aria-modal', 'true');
+    updateDockButton();
+  }
+
+  const onWindowResize = () => {
+    if (!opened) {
+      updateDockButton();
+      return;
+    }
+    if (docked && window.innerWidth < DOCK_MIN_WIDTH) setDocked(false);
+    else updateDockButton();
+  };
+  window.addEventListener('resize', onWindowResize);
 
   const connect = () => {
     if (commands && typeof commands.connect === 'function') commands.connect();
@@ -854,6 +913,10 @@ export function createDevicePanel(ctx) {
       close();
       return;
     }
+    if (button === refs.dockBtn) {
+      setDocked(!docked);
+      return;
+    }
     if (button === refs.calBtn) {
       emit('tab:calibrate');
       close();
@@ -890,6 +953,8 @@ export function createDevicePanel(ctx) {
       close();
       return;
     }
+    // 压挤布局是非模态（可继续操作波形）：不劫持 Tab 焦点
+    if (docked) return;
     if (event.key !== 'Tab') return;
     const focusable = getFocusable();
     if (!focusable.length) {
@@ -920,6 +985,7 @@ export function createDevicePanel(ctx) {
     returnFocus = trigger instanceof HTMLElement ? trigger : active instanceof HTMLElement ? active : null;
     root.hidden = false;
     root.classList.add('dp-open');
+    resetDock();
     render();
     emit('device-panel:open');
     const first = refs.closeBtn && refs.closeBtn.getClientRects().length > 0 ? refs.closeBtn : getFocusable()[0];
@@ -933,6 +999,7 @@ export function createDevicePanel(ctx) {
     opened = false;
     root.classList.remove('dp-open');
     root.hidden = true;
+    resetDock();
     document.removeEventListener('keydown', onDocKeydown, true);
     const target = returnFocus;
     returnFocus = null;
@@ -970,6 +1037,7 @@ export function createDevicePanel(ctx) {
     disposed = true;
     close({ silent: true });
     document.removeEventListener('keydown', onDocKeydown, true);
+    window.removeEventListener('resize', onWindowResize);
     root.removeEventListener('click', onRootClick);
     unsubs.forEach((off) => {
       if (typeof off === 'function') {

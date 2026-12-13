@@ -137,3 +137,72 @@ export function createXView(ctx) -> { root: HTMLElement, dispose(): void }
 | 14 | hidden 权威 | 全局 `[hidden]{display:none!important}`（shell.css）。组件类里的 `display` 不得覆盖 hidden；收起/隐藏状态必须真正不占位、不可读。 |
 | 15 | i18n 动态文案 | 含插值的文案（如「按钮意图…设备回读…」）必须在每次语言切换时按当前语言重新生成，不能只在状态变化时生成；`data-i` 只用于静态叶子。 |
 
+## 7. 第二轮接口（2026-12-13：设备面板压挤 / 波形键盘 / 事件·记录底部面板）
+
+### 7.1 会话事件与记录（lead 实现，`mock-session.js`）
+
+```js
+session.events = {
+  list(): EventRecord[],          // 按发生顺序（旧→新），最多 200 条（有界）
+  subscribe(fn): () => void       // 新事件时回调 fn(record)
+}
+EventRecord = {
+  seq: number,
+  kind: 'transport'|'device'|'control'|'command'|'recording'|'data'|'system',
+  severity: 'info'|'warn'|'error',
+  key: string,                    // i18n key（由视图翻译，如 'evTransportOpen'）
+  params?: object,                // 占位符参数
+  mockTimeS: number,              // Mock 回放时间（用于点击跳到波形）
+  wallIso: string,
+  generation: number,
+  code?: string                   // 协议结果码（BAD_STATE / OUTPUT_LOCKED / …），可选
+}
+
+session.recordings = {
+  list(): RecordingRecord[],      // 旧→新，最多 50 条
+  subscribe(fn): () => void
+}
+RecordingRecord = {
+  id: string, startedMockS: number, endedMockS: number|null,
+  status: 'recording'|'completed'|'cancelled',
+  samples: number, gapCount: number,
+  written: false                  // Mock 不写盘，UI 必须如实呈现
+}
+```
+
+事件产生点（最低要求）：会话启动、连接请求/握手完成/断开、模式切换、使能/失能（含拒绝与原因码）、单发命令、STOP 被拒绝、设备级动作被拒绝、记录开始/结束、回放结束、已知数据缺口（启动时各一条 info）。
+
+### 7.2 新增 bus 事件
+
+| 事件 | 载荷 | 发出者 | 处理者 |
+| --- | --- | --- | --- |
+| `bottom-panel:open` | `{tab:'events'\|'records'}` | shell 状态栏按钮 | main → bottom-panel.open(tab) |
+| `bottom-panel:close` | — | bottom-panel | main/shell 同步 aria-expanded |
+| `scope:seek` | `{timeS:number}` | bottom-panel 事件行 | scope：暂停跟随 + 窗口居中到该时刻 |
+
+### 7.3 视图契约
+
+```js
+createBottomPanel(ctx) -> { root: HTMLElement, open(tab), close(), isOpen(), dispose() }
+```
+
+- 底部面板固定在状态栏之上（`bottom:26px`），高度 240px，`z-index:45`（低于菜单 50、设备面板 60）；两页签「事件 / 记录」；Esc 关闭；关闭后焦点回到触发按钮。
+- 事件行可点击（带 `mockTimeS`）→ `bus.emit('scope:seek', {timeS})`；记录行动作（打开/导出/定位）在 Mock 下禁用并给出**可见**原因（不写盘、无文件）。
+- 文案全部 i18n；来源与「Mock 不写盘/不上传」必须显式；颜色不作唯一级别载体（级别配文字）。
+
+### 7.4 第二轮文件所有权
+
+| Owner | 文件 |
+| --- | --- |
+| D（底部面板） | `src/views/bottom-panel.js`、`styles/bottom-panel.css`、`tests/bottom-panel.test.mjs` |
+| E（波形键盘） | `src/views/workbench/scope.js`、`src/views/workbench/scope-math.js`、`tests/scope-math.test.mjs`（追加） |
+| Lead | `src/session/mock-session.js`（事件/记录）、`src/views/shell.js`（状态栏入口）、`src/main.js`（接线）、`src/views/device-panel.js`（压挤切换）、`styles/device-panel.css`、`styles/shell.css`、`tools/verify.mjs`、文档 |
+
+### 7.5 集成约束（第二轮落地，2026-12-13）
+
+- **状态栏稳定 DOM**：7 个条目在启动时建一次，之后只就地改文本/tone/title/aria-expanded；禁止 `innerHTML` 整体重建（每 100ms 重建会摧毁焦点与 aria-expanded，导致"关闭后焦点回触发按钮"失败）。入口按钮 `[data-panel]` 点击时 emit `{tab, trigger}`。
+- `bottom.open(tab, trigger?)` 第二参用于关闭后焦点回退；`window.__falcon.openBottomPanel(tab)` 走 `bus.emit('bottom-panel:open')`（与状态栏同路径），保证 aria-expanded 同步。
+- **压挤布局**：`body.dp-docked` + `#devicePanel.dp-docked`；仅 `innerWidth ≥ 1440` 可用；压挤时 `aria-modal=false`、遮罩隐藏、Tab 不劫持；关闭/窗口变窄自动复位。默认仍是覆盖（路线 α）。
+- **缺口时间格式**：`evGapKnown` 的 from/to 以 2 位小数显示（41 样本 ≈ 0.041 s，1 位小数会显示成「30.5–30.5」看似零宽缺口）。
+- **波形键盘**：键位表见 design-system §2.9；`scope:seek` 载荷接受 number 或纯数字字符串，非法载荷忽略不抛错；键盘缩放/平移/seek 均暂停跟随（`control.paused=true`）。
+

@@ -1,10 +1,10 @@
 # Falcon Studio — 前端（FOUNDATION-01F · Mock 垂直切片）
 
-状态：**切片实现中（2026-12-12）**。这是第一个可运行的前端工程，用来把已批准的设计基线落成真实可交互代码；**不是**产品 Alpha，不连接任何真实设备。
+状态：**切片实现中（2026-12-13 第二轮）**。这是第一个可运行的前端工程，用来把已批准的设计基线落成真实可交互代码；**不是**产品 Alpha，不连接任何真实设备。
 
 ## 1. 这是什么 / 不是什么
 
-**是**：零第三方依赖、无构建步骤的浏览器前端（Chrome / Edge / WebView2 直接运行），用 Mock 会话驱动「工作台 + 全局设备面板」，遵循：
+**是**：零第三方依赖、无构建步骤的浏览器前端（Chrome / Edge / WebView2 直接运行），用 Mock 会话驱动「工作台 + 全局设备面板 + 底部事件/记录面板」，遵循：
 
 - [DESIGN.md](../../DESIGN.md) —— 视觉 token 唯一权威
 - [设计系统基线](../../docs/product/design-system.md) —— 组件形态、布局骨架、i18n/状态规则
@@ -12,7 +12,9 @@
 - [行为契约](../../docs/architecture/behavior-contract.md) —— 状态/数据/安全语义
 - 已批准原型：工作台 B 固定分屏（`docs/product/design-01c2/workbench-b-split.html`）、全局设备面板路线 α（`docs/product/design-01c2/device-panel.html`）
 
-**不是**：产品发布；Virtual Motor（真实 wire 协议进程）；Replay；物理设备证据；生产技术栈决定（ARCH-01 / D-02 仍未决）。
+已实现要点：B 固定分屏（≥1366）/窄宽自动收起参数面板、参数写入门槛与三态、门禁三层、Mock 合成遥测与缺口断线、记录语义（品牌橙，红色专属危险）、Y 轴圆整刻度、光标读数条、断线数据可见失效、**波形键盘操作**（←/→ 平移、+/- 缩放、0 复位）、**底部事件/记录面板**（可点事件跳波形）、**设备面板覆盖/压挤切换**、中英双语与浅深主题。
+
+**不是**：产品发布；Virtual Motor（真实 wire 协议进程）；Replay；物理设备证据；生产技术栈决定（ARCH-01 / D-02 仍未决）。Mock 明确不写盘、不上传；事件与记录只存在于当前会话内存。
 
 ## 2. 快速开始
 
@@ -32,10 +34,11 @@ index.html            应用外壳骨架（appbar / 页签 / stage / 状态栏 /
 styles/tokens.css     设计 token（浅/深，来源 DESIGN.md §2，从已批准原型提取）
 styles/app.css        已批准原型组件样式（布局骨架/控件/波形/参数面板）
 styles/shell.css      外壳补充样式（设备 chip 按钮化、待验收提示、toast）
-styles/device-panel.css 全局设备面板样式
+styles/device-panel.css 全局设备面板样式（含覆盖/压挤布局）
+styles/bottom-panel.css 底部事件/记录面板样式
 src/core/             bus / i18n / theme / format / icons（无业务）
-src/session/          Mock 会话 + 确定性合成遥测 + 参数 schema 数据
-src/views/            shell / pending / device-panel / workbench（control-column, params-panel, scope）
+src/session/          Mock 会话 + 确定性合成遥测 + 参数 schema 数据 + 事件/记录事实流
+src/views/            shell / pending / device-panel / bottom-panel / workbench（control-column, params-panel, scope）
 tools/                serve.mjs（静态服务器）、verify.mjs（headless 验证）
 tests/                node:test 单元测试
 CONTRACT.md           本切片内部实现契约（模块 API / 所有权 / 红线）
@@ -48,6 +51,8 @@ CONTRACT.md           本切片内部实现契约（模块 API / 所有权 / 红
 - **安全语义**：STOP 常驻；Mock 无真实传输 → 如实拒绝并提示，绝不宣称已停止；设备级动作（保存零点/清除故障）禁用并给出原因。
 - **写入门槛**：参数「提交/默认/保存」在设备已使能时禁用并显示原因（DISABLED + INHIBIT），读回始终可用，本地草稿编辑不受限。
 - **数据可信**：缺口断线（无跨缺口连线）、尖峰可见、未知值显示 `—` 不显示 0、暂停显示 ≠ 停止采集、记录状态仅为 Mock 演示（不写盘）。
+- **事件/记录只在本会话内存**：有界（200 事件 / 50 记录）、Mock 不写盘不上传；事件面板可点事件跳转波形（暂停跟随 + 居中）；记录面板动作禁用并给可见原因。
+- **键盘可达**：波形轨道可聚焦，←/→ 平移、+/- 缩放、0/Home 复位（见 design-system §2.9）；底部面板与设备面板可 Esc 关闭并回焦触发元素。
 - **切换不重建**：语言/主题切换不重建设备会话、不清草稿（design-system §4）。
 - **未验收不实现**：校准页布局仍待负责人逐区反馈 → 页签显示明确原因与去向，不伪造页面。
 

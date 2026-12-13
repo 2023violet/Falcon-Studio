@@ -1,0 +1,411 @@
+/* ═══ 底部「事件 / 记录」面板 — 固定于状态栏之上（bottom:26px），高 240px，z-index:45
+   依据：CONTRACT.md §7.3 视图契约；ia-research.md 方案 B（诊断/记录 P0 面板化）；
+   design-system.md §2/§4/§5（颜色不作唯一载体、i18n 叶子、禁用给可见原因、hidden 权威）。
+   所有颜色走 styles/tokens.css 的 var(--*)；红色专属危险动作，记录用品牌橙（不在本面板使用危险红）。 ═══ */
+
+/* 固定底部几何：状态栏（26px）上方，左右各留 12px；层级低于菜单(50)与设备面板(60) */
+.bp-panel {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 26px;
+  height: 240px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  color: var(--text);
+}
+/* hidden 必须权威（组件 display 会覆盖 UA 的 [hidden]） */
+.bp-panel[hidden],
+.bp-page[hidden],
+.bp-empty[hidden] {
+  display: none !important;
+}
+.bp-panel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.bp-panel :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+/* 从状态栏上方出现（≤150ms；减少动画偏好下关闭） */
+.bp-panel.bp-open {
+  animation: bp-rise 140ms ease-out;
+}
+@keyframes bp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-panel.bp-open {
+    animation: none;
+  }
+}
+
+/* ── 头部：页签（左）+ 来源 chip + 计数 + 关闭（右） ── */
+.bp-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 8px 0 4px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+.bp-tabs {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  gap: 2px;
+}
+.bp-tab {
+  height: 100%;
+  padding: 0 14px;
+  font-size: 12px;
+  color: var(--text2);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.bp-tab:hover {
+  color: var(--text);
+  background: var(--muted);
+}
+.bp-tab[aria-selected="true"] {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom-color: var(--brand);
+}
+.bp-src {
+  font-size: 11px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.bp-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bp-close {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--text2);
+  flex: none;
+  white-space: nowrap;
+}
+.bp-close:hover {
+  background: var(--muted);
+  color: var(--text);
+}
+
+/* ── 主体 / 页 / 滚动区 ── */
+.bp-b {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bp-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.bp-hint {
+  flex: none;
+  padding: 4px 12px;
+  font-size: 10px;
+  color: var(--text2);
+  border-bottom: 1px solid var(--grid);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.bp-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.bp-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+/* ── 表格：紧凑工程表（表头吸顶，数值列 mono/tabular） ── */
+.bp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  table-layout: fixed;
+}
+.bp-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 24px;
+  padding: 0 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text2);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-table td {
+  height: 24px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--grid);
+  color: var(--text);
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-mono {
+  font-family: ui-monospace, Consolas, "Cascadia Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.bp-na {
+  color: var(--text2);
+}
+
+/* 事件列宽：时间 / 类别 / 级别 / 事件(自适应) / 世代 */
+.bp-events-table .bp-col-time { width: 76px; }
+.bp-events-table .bp-col-kind { width: 64px; }
+.bp-events-table .bp-col-sev { width: 72px; }
+.bp-events-table .bp-col-gen { width: 60px; }
+
+/* ── 事件行：可跳转行给指针与键盘（时间列是真实按钮） ── */
+.bp-erow.bp-seekable {
+  cursor: pointer;
+}
+.bp-erow.bp-seekable:hover {
+  background: var(--muted);
+}
+.bp-timebtn {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 11px;
+  color: var(--t1);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-timebtn:hover {
+  color: var(--text);
+}
+.bp-td-kind {
+  color: var(--text2);
+}
+.bp-td-gen {
+  color: var(--text2);
+}
+
+/* 级别：文字 + 圆点（颜色辅助，不作唯一载体） */
+.bp-sev {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.bp-sev i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text2);
+  flex: none;
+}
+.bp-sev--info i {
+  background: var(--text2);
+}
+.bp-sev--warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+.bp-sev--warn i {
+  background: var(--warn);
+}
+.bp-sev--error {
+  color: var(--danger);
+  font-weight: 600;
+}
+.bp-sev--error i {
+  background: var(--danger);
+}
+.bp-sev--unknown i {
+  background: var(--border);
+}
+
+/* 事件文字：参数用 mono 小字；缺参数保留占位符（透明暴露） */
+.bp-td-event {
+  white-space: normal;
+}
+.bp-event-text {
+  display: inline;
+  line-height: 1.35;
+}
+.bp-param {
+  font-size: 10px;
+  color: var(--text);
+}
+.bp-param--missing {
+  color: var(--warn);
+}
+.bp-code {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── 记录表：名称 / 开始 / 时长 / 样本 / 缺口 / 状态 / 文件 ── */
+.bp-records-table .bp-col-name { width: 110px; }
+.bp-records-table .bp-col-start { width: 74px; }
+.bp-records-table .bp-col-dur { width: 74px; }
+.bp-records-table .bp-col-samples { width: 82px; }
+.bp-records-table .bp-col-gaps { width: 56px; }
+.bp-records-table .bp-col-status { width: 84px; }
+.bp-records-table .bp-col-file { width: 140px; }
+.bp-recrow td {
+  border-bottom: none;
+}
+.bp-td-file {
+  color: var(--text2);
+}
+
+/* 状态：文字 + 圆点；录制中用品牌橙（记录语义，非危险红） */
+.bp-recstatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.bp-recstatus i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+  flex: none;
+}
+.bp-recstatus--recording {
+  color: var(--brand);
+  font-weight: 600;
+}
+.bp-recstatus--recording i {
+  background: var(--brand);
+}
+.bp-recstatus--completed {
+  color: var(--ok);
+}
+.bp-recstatus--completed i {
+  background: var(--ok);
+}
+.bp-recstatus--cancelled {
+  color: var(--text2);
+}
+.bp-recstatus--cancelled i {
+  background: var(--border);
+}
+.bp-recstatus--unknown {
+  color: var(--text2);
+}
+
+/* 动作行：禁用按钮 + 可见原因（不是仅 tooltip） */
+.bp-arow td {
+  height: auto;
+  padding: 0 8px 5px;
+  border-bottom: 1px solid var(--grid);
+  white-space: normal;
+}
+.bp-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bp-actbtn {
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 10px;
+  color: var(--text2);
+}
+.bp-actbtn:disabled {
+  opacity: 0.6;
+  cursor: help;
+}
+.bp-actions-reason {
+  font-size: 10px;
+  color: var(--text2);
+  line-height: 1.4;
+}
+
+/* ── 空态 / 页脚 Mock 声明 ── */
+.bp-empty {
+  padding: 18px 12px;
+  font-size: 12px;
+  color: var(--text2);
+  text-align: center;
+}
+.bp-foot {
+  flex: none;
+  border-top: 1px solid var(--border);
+  padding: 5px 12px;
+  font-size: 10px;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 窄视口：收紧列宽，保证七个记录列不被截断到不可读 */
+@media (max-width: 900px) {
+  .bp-records-table .bp-col-name { width: 96px; }
+  .bp-records-table .bp-col-file { width: 120px; }
+  .bp-hint { font-size: 10px; }
+}

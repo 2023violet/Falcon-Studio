@@ -12,6 +12,7 @@ import { createShell } from './views/shell.js';
 import { createWorkbenchView } from './views/workbench/workbench.js';
 import { createPendingView } from './views/pending.js';
 import { createDevicePanel } from './views/device-panel.js';
+import { createBottomPanel } from './views/bottom-panel.js';
 
 const diagnostics = { errors: [], ready: false, view: null };
 
@@ -53,6 +54,12 @@ panelHost.append(panel.root);
 bus.on('device-panel:open', ({ trigger } = {}) => panel.open(trigger));
 bus.on('tab:calibrate', () => switchView('calibration'));
 
+// 底部「事件 / 记录」面板：状态栏入口经 bus 打开（诊断与记录 P0 形态）
+const bottom = createBottomPanel(ctx);
+document.body.append(bottom.root);
+bus.on('bottom-panel:open', ({ tab, trigger } = {}) => bottom.open(tab, trigger));
+bus.on('bottom-panel:close', () => bottom.close());
+
 switchView(location.hash === '#calibration' ? 'calibration' : 'workbench');
 
 // 验证/调试入口：只读诊断 + 测试用控制面，不构成对外 API
@@ -70,6 +77,9 @@ window.__falcon = {
   openDevicePanel: (trigger) => panel.open(trigger),
   closeDevicePanel: () => panel.close(),
   isDevicePanelOpen: () => panel.isOpen(),
+  openBottomPanel: (tab) => bus.emit('bottom-panel:open', { tab }),
+  closeBottomPanel: () => bottom.close(),
+  isBottomPanelOpen: () => bottom.isOpen(),
   getSnapshot: () => session.getState(),
 };
 diagnostics.ready = true;

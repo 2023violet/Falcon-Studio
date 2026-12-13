@@ -9,6 +9,7 @@
  * - 缺口把序列切成多段且段边界精确等于缺口边界（缺口宽 41 样本仍然可见）；
  * - 视窗夹取（0 / 60 s 端、最小 / 最大时长、零时长）；
  * - 滚轮缩放锚定后鼠标处时间不变；
+ * - 键盘平移 / 窗中心缩放 / 事件跳转定位（0 / 60 s 端夹取、平移量精确 10%/50%、中心锚点）；
  * - 轴刻度步长随窗口时长变化。
  */
 import test from 'node:test';
@@ -21,11 +22,14 @@ import {
   TARGET_POINTS,
   axisTickStep,
   axisTicks,
+  centerWindowAt,
   clampWindow,
   decimateIndices,
+  keyboardZoomWindow,
   niceTickLabel,
   niceTicks,
   normalizeWindow,
+  panWindow,
   sampleRange,
   selectStride,
   splitByGaps,
@@ -326,4 +330,97 @@ test('niceTickLabel: 整步长不带尾零，小数步长保留有效位', () =>
   assert.equal(niceTickLabel(0.5, 0.5), '0.5');
   assert.equal(niceTickLabel(-2.5, 2.5), '-2.5');
   assert.equal(niceTickLabel(NaN, 1), '—');
+});
+
+// ── 键盘可达性纯函数（第二轮 P1：轨道键盘平移/缩放 + 事件跳转定位） ──────────
+/** 浮点近似断言（平移/缩放涉及非二进制精确比例）。 */
+function assertClose(actual, expected, message, eps = 1e-9) {
+  assert.ok(Math.abs(actual - expected) < eps, `${message}：期望 ${expected}，实际 ${actual}`);
+}
+
+test('panWindow: 平移量精确为窗宽的 10% / 50%，两端夹取且窗宽不变', () => {
+  // 10 s 窗（整数比例）：10% = 1 s，50% = 5 s，平移量必须精确。
+  const win = { start: 10, duration: 10 };
+  assert.deepEqual(panWindow(win, 0.1, 60), { start: 11, duration: 10 });
+  assert.deepEqual(panWindow(win, 0.5, 60), { start: 15, duration: 10 });
+  assert.deepEqual(panWindow(win, -0.1, 60), { start: 9, duration: 10 });
+  assert.deepEqual(panWindow(win, -0.5, 60), { start: 5, duration: 10 });
+
+  // 实际初始视窗（2 s 窗）：10% = 0.2 s，窗宽不变。
+  const small = panWindow({ start: 1.2, duration: 2 }, 0.1, 60);
+  assertClose(small.start, 1.4, '2 s 窗右移 10%');
+  assert.equal(small.duration, 2);
+
+  // 0 s 端夹取：窗宽不变，起点不越界、不回绕。
+  assert.deepEqual(panWindow({ start: 0, duration: 2 }, -0.1, 60), { start: 0, duration: 2 });
+  assert.deepEqual(panWindow({ start: 0, duration: 2 }, -0.5, 60), { start: 0, duration: 2 });
+  assert.deepEqual(panWindow({ start: 0.05, duration: 2 }, -0.5, 60), { start: 0, duration: 2 });
+
+  // 60 s 端夹取：起点最多到 totalS - duration。
+  assert.deepEqual(panWindow({ start: 58, duration: 2 }, 0.1, 60), { start: 58, duration: 2 });
+  assert.deepEqual(panWindow({ start: 30, duration: 20 }, 0.5, 60), { start: 40, duration: 20 });
+  assert.deepEqual(panWindow({ start: 40, duration: 20 }, 0.5, 60), { start: 40, duration: 20 });
+
+  // 整窗（60 s）无处可平移。
+  assert.deepEqual(panWindow({ start: 0, duration: 60 }, 0.5, 60), { start: 0, duration: 60 });
+
+  // 非法输入不抛错：非有限平移量视为零平移，非法窗按 normalizeWindow 处理。
+  assert.deepEqual(panWindow(win, Number.NaN, 60), panWindow(win, 0, 60));
+  assert.deepEqual(panWindow(win, 0, 60), win);
+  const invalid = panWindow(undefined, 0.1, 60);
+  assert.ok(invalid.start >= 0 && invalid.start + invalid.duration <= 60);
+});
+
+test('keyboardZoomWindow: 以窗中心为锚缩放，时长夹到 [0.02, 60] s', () => {
+  // 中心 15 s 的 10 s 窗：×0.8 / ×1.25 后窗中心不变。
+  const win = { start: 10, duration: 10 };
+  const zoomIn = keyboardZoomWindow(win, 0.8, 60);
+  assert.equal(zoomIn.duration, 8);
+  assertClose(zoomIn.start, 11, '×0.8 起点');
+  assertClose(zoomIn.start + zoomIn.duration / 2, 15, '×0.8 窗中心不变');
+
+  const zoomOut = keyboardZoomWindow(win, 1.25, 60);
+  assert.equal(zoomOut.duration, 12.5);
+  assertClose(zoomOut.start, 8.75, '×1.25 起点');
+  assertClose(zoomOut.start + zoomOut.duration / 2, 15, '×1.25 窗中心不变');
+
+  // 同一窗连续放大/缩小可往返（未触发夹取时）。
+  const roundTrip = keyboardZoomWindow(keyboardZoomWindow(win, 0.8, 60), 1.25, 60);
+  assertClose(roundTrip.start, win.start, '缩放往返起点');
+  assertClose(roundTrip.duration, win.duration, '缩放往返时长');
+
+  // 最小 / 最大时长夹取：0.02 s 再放大仍为 0.02；60 s 再缩小仍为 60。
+  assert.equal(keyboardZoomWindow({ start: 0, duration: MIN_WINDOW_S }, 0.8, 60).duration, MIN_WINDOW_S);
+  assert.equal(keyboardZoomWindow({ start: 0, duration: MAX_WINDOW_S }, 1.25, 60).duration, MAX_WINDOW_S);
+
+  // 贴边窗口：窗宽按因子变化，窗口始终落在 [0, 60]（中心允许被夹取偏移）。
+  const atStart = keyboardZoomWindow({ start: 0, duration: 2 }, 0.8, 60);
+  assertClose(atStart.duration, 1.6, '贴左缩放窗宽');
+  assert.ok(atStart.start >= 0, '贴左缩放起点不越界');
+  const nearEnd = keyboardZoomWindow({ start: 58, duration: 2 }, 1.25, 60);
+  assertClose(nearEnd.duration, 2.5, '贴右缩放窗宽');
+  assert.ok(
+    nearEnd.start >= 0 && nearEnd.start + nearEnd.duration <= 60 + 1e-9,
+    '贴右缩放窗口不越界',
+  );
+});
+
+test('centerWindowAt: 事件跳转把时间窗居中，并夹取到 0 / 60 s 端', () => {
+  const win = { start: 10, duration: 2 };
+  assert.deepEqual(centerWindowAt(win, 30, 60), { start: 29, duration: 2 });
+  assert.deepEqual(centerWindowAt(win, 0, 60), { start: 0, duration: 2 }); // 起点夹到 0
+  assert.deepEqual(centerWindowAt(win, 60, 60), { start: 58, duration: 2 }); // 末缘夹到 60
+  assert.deepEqual(centerWindowAt(win, -5, 60), { start: 0, duration: 2 });
+  assert.deepEqual(centerWindowAt(win, 58.5, 60), { start: 57.5, duration: 2 });
+
+  // 跳转只移动窗口、不改变缩放：任意合法时刻窗宽不变，窗口始终在 0..60。
+  for (const timeS of [0, 1.5, 17.25, 30, 59.999]) {
+    const next = centerWindowAt({ start: 20, duration: 5 }, timeS, 60);
+    assert.equal(next.duration, 5);
+    assert.ok(next.start >= 0 && next.start + next.duration <= 60 + 1e-9, `timeS=${timeS} 越界`);
+  }
+
+  // 非法时刻保持原视窗（不伪造跳转）。
+  assert.deepEqual(centerWindowAt(win, Number.NaN, 60), normalizeWindow(win, 60));
+  assert.deepEqual(centerWindowAt(win, Number.POSITIVE_INFINITY, 60), normalizeWindow(win, 60));
 });

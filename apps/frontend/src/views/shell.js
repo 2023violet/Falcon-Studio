@@ -39,6 +39,9 @@ const shellDict = {
     recIdle: '记录 空闲',
     recOn: '记录 进行中（Mock）',
     recTitle: '本切片不写盘：记录状态仅为 Mock 交互演示',
+    recPanelTitle: '打开记录面板（Mock：不写盘、无文件可操作）',
+    events: '事件',
+    eventsPanelTitle: '打开事件面板：连接 / 门禁 / 命令 / 记录事实流（Mock）',
     sampling: '轮询 1 kHz · Mock',
     samplingTitle: '协议事实：TELEMETRY_STREAM 不支持，首版按轮询设计；此数值为 Mock 会话参数',
     statusRegion: '链路与数据状态',
@@ -87,6 +90,9 @@ const shellDict = {
     recIdle: 'Recording idle',
     recOn: 'Recording (Mock)',
     recTitle: 'No file written in this slice: recording state is a Mock interaction demo',
+    recPanelTitle: 'Open recordings panel (Mock: nothing written, no file to act on)',
+    events: 'Events',
+    eventsPanelTitle: 'Open events panel: transport / gates / commands / recording facts (Mock)',
     sampling: 'Polling 1 kHz · Mock',
     samplingTitle: 'Protocol fact: TELEMETRY_STREAM is NOT_SUPPORTED; v1 is polling-based. Value is a Mock session parameter',
     statusRegion: 'Link and data status',
@@ -243,10 +249,45 @@ export function createShell(ctx, { onViewChange } = {}) {
     }, 4200);
   }
 
-  // ── 状态栏 ──────────────────────────────────────────────────────────────
-  function sit(icon, text, { tone = '', title = '' } = {}) {
-    const titleAttr = title ? ` title="${title.replaceAll('"', '&quot;')}"` : '';
-    return `<span class="sit ${tone}"${titleAttr}>${icons.svg(icon, 12)}<span>${text}</span></span>`;
+  // ── 状态栏（稳定 DOM：状态每 100ms 更新，但元素不重建——否则焦点/aria-expanded 会被摧毁）──
+  const statusRefs = {};
+  function buildStatusItem(key, icon, { panel = '' } = {}) {
+    const node = document.createElement(panel ? 'button' : 'span');
+    if (panel) {
+      node.type = 'button';
+      node.className = 'sit sitbtn';
+      node.dataset.panel = panel;
+      node.setAttribute('aria-expanded', 'false');
+    } else {
+      node.className = 'sit';
+    }
+    node.innerHTML = `${icons.svg(icon, 12)}<span class="sit-t"></span>`;
+    statusRefs[key] = { node, text: node.querySelector('.sit-t') };
+    return node;
+  }
+  statusBar.replaceChildren(
+    buildStatusItem('link', 'link'),
+    buildStatusItem('device', 'check'),
+    buildStatusItem('gen', 'layer'),
+    buildStatusItem('data', 'clock'),
+    buildStatusItem('rec', 'rec', { panel: 'records' }),
+    buildStatusItem('events', 'warn', { panel: 'events' }),
+    buildStatusItem('sampling', 'pulse'),
+  );
+
+  function setStatus(key, text, { tone = '', title = '' } = {}) {
+    const ref = statusRefs[key];
+    if (!ref) return;
+    if (ref.text.textContent !== text) ref.text.textContent = text;
+    ref.node.classList.toggle('ok', tone === 'ok');
+    ref.node.classList.toggle('stale', tone === 'stale');
+    ref.node.classList.toggle('rec-on', tone === 'rec-on');
+    if (ref.node.title !== title) ref.node.title = title;
+  }
+
+  function eventAlertCount() {
+    const list = typeof session.events?.list === 'function' ? session.events.list() : [];
+    return list.filter((record) => record.severity && record.severity !== 'info').length;
   }
 
   function renderStatus() {
@@ -262,24 +303,40 @@ export function createShell(ctx, { onViewChange } = {}) {
       : s.data.ended
         ? i18n.t('dataEnded')
         : i18n.tf('dataReplay', { t: format.num(s.data.playheadS, 1) });
+    const alerts = eventAlertCount();
 
-    const items = [
-      sit('link', i18n.t(transportKey), {
-        tone: connected ? 'ok' : transport === 'opening' ? 'stale' : '',
-        title: transport,
-      }),
-      sit('check', s.device.status === 'identified' ? i18n.t('devIdentified') : s.device.status === 'handshaking' ? i18n.t('devHandshaking') : i18n.t('devUnidentified'), { tone: deviceTone }),
-      sit('layer', i18n.tf('generation', { n: s.generation }), { title: i18n.t('generationTitleAccent') }),
-      sit('clock', dataText, { tone: connected ? (s.data.ended ? 'stale' : '') : 'stale', title: connected ? '' : i18n.t('dataStaleNotice') }),
-      sit('rec', s.recording.status === 'recording' ? i18n.t('recOn') : i18n.t('recIdle'), {
-        tone: s.recording.status === 'recording' ? 'rec-on' : '',
-        title: i18n.t('recTitle'),
-      }),
-      sit('pulse', i18n.t('sampling'), { title: i18n.t('samplingTitle') }),
-    ];
-
-    statusBar.innerHTML = items.join('');
+    setStatus('link', i18n.t(transportKey), {
+      tone: connected ? 'ok' : transport === 'opening' ? 'stale' : '',
+      title: transport,
+    });
+    setStatus('device', s.device.status === 'identified' ? i18n.t('devIdentified') : s.device.status === 'handshaking' ? i18n.t('devHandshaking') : i18n.t('devUnidentified'), { tone: deviceTone });
+    setStatus('gen', i18n.tf('generation', { n: s.generation }), { title: i18n.t('generationTitleAccent') });
+    setStatus('data', dataText, { tone: connected ? (s.data.ended ? 'stale' : '') : 'stale', title: connected ? '' : i18n.t('dataStaleNotice') });
+    setStatus('rec', s.recording.status === 'recording' ? i18n.t('recOn') : i18n.t('recIdle'), {
+      tone: s.recording.status === 'recording' ? 'rec-on' : '',
+      title: i18n.t('recPanelTitle'),
+    });
+    setStatus('events', `${i18n.t('events')}${alerts > 0 ? ` ${alerts}` : ''}`, {
+      tone: alerts > 0 ? 'stale' : '',
+      title: i18n.t('eventsPanelTitle'),
+    });
+    setStatus('sampling', i18n.t('sampling'), { title: i18n.t('samplingTitle') });
   }
+
+  /** 底部面板开合时同步入口 aria-expanded（面板由 main 创建，事件经 bus 广播）。 */
+  function syncPanelTriggers({ open = false, tab = '' } = {}) {
+    for (const [key, panel] of [['rec', 'records'], ['events', 'events']]) {
+      statusRefs[key].node.setAttribute('aria-expanded', String(open && tab === panel));
+    }
+  }
+
+  statusBar.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-panel]');
+    if (!trigger) return;
+    bus.emit('bottom-panel:open', { tab: trigger.dataset.panel, trigger });
+  });
+  unsubs.push(bus.on('bottom-panel:open', ({ tab } = {}) => syncPanelTriggers({ open: true, tab })));
+  unsubs.push(bus.on('bottom-panel:close', () => syncPanelTriggers({ open: false })));
 
   function renderDeviceChip() {
     const s = session.getState();

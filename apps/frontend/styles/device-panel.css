@@ -430,3 +430,17 @@
 .dp-overlay.dp-no-demo [data-i="dpStateDemo"],
 .dp-overlay.dp-no-demo [data-ref="stateSeg"],
 .dp-overlay.dp-no-demo [data-i="dpStateDemoNote"]{display:none!important}
+
+/* ── 压挤布局（可选；默认仍是已批准路线 α 的覆盖抽屉）────────────────
+   仅当视口 ≥1440 且用户点「压挤」时启用：面板挤占右侧、参数面板临时收起、
+   波形保留可见（docked 非模态，Tab 不困在面板内）。 */
+.dp-overlay.dp-docked .dp-scrim{display:none}
+.dp-overlay.dp-docked{pointer-events:none}
+.dp-overlay.dp-docked .dp-panel{pointer-events:auto}
+body.dp-docked .stage{padding-right:624px}
+body.dp-docked #viewHost{grid-template-columns:340px minmax(0,1fr)}
+body.dp-docked #viewHost .parampanel{display:none}
+.dp-dock{font-size:10px;padding:2px 7px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text2);cursor:pointer;flex:none}
+.dp-dock:hover{background:var(--surface2,var(--surface));color:var(--text)}
+.dp-dock[aria-pressed="true"]{color:var(--brand);border-color:var(--brand);font-weight:600}
+.dp-dock:disabled{opacity:.55;cursor:not-allowed}

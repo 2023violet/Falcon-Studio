@@ -65,6 +65,98 @@ export function createMockSession() {
   let tickTimer = null;
   let disposed = false;
 
+  // ── 事件与记录（CONTRACT §7.1）：Mock 会话内的有界事实流，不写盘、不上传 ──────────
+  const MAX_EVENTS = 200;
+  const MAX_RECORDINGS = 50;
+  const eventListeners = new Set();
+  const recordingListeners = new Set();
+  const events = [];
+  const recordings = [];
+  let eventSeq = 0;
+  let recordingSeq = 0;
+  let activeRecording = null;
+  let lastLoggedCommand = null;
+
+  function pushEvent({ kind, severity = 'info', key, params, code, mockTimeS }) {
+    if (disposed) return null;
+    const record = {
+      seq: ++eventSeq,
+      kind,
+      severity,
+      key,
+      ...(params ? { params: { ...params } } : {}),
+      mockTimeS: Number.isFinite(mockTimeS) ? mockTimeS : state.playheadS,
+      wallIso: new Date().toISOString(),
+      generation: state.generation,
+      ...(code ? { code } : {}),
+    };
+    events.push(record);
+    if (events.length > MAX_EVENTS) events.splice(0, events.length - MAX_EVENTS);
+    for (const fn of [...eventListeners]) {
+      try {
+        fn(record);
+      } catch (_) {
+        /* 订阅者异常不得影响会话 */
+      }
+    }
+    return record;
+  }
+
+  function notifyRecordings() {
+    for (const fn of [...recordingListeners]) {
+      try {
+        fn();
+      } catch (_) {
+        /* 订阅者异常不得影响会话 */
+      }
+    }
+  }
+
+  function recordingSnapshot(record) {
+    const endS = record.endedMockS == null ? state.playheadS : record.endedMockS;
+    return {
+      ...record,
+      samples: Math.max(0, Math.round((endS - record.startedMockS) * SAMPLE_RATE_HZ)),
+      gapCount: telemetryData.gaps.length,
+    };
+  }
+
+  function startRecording() {
+    const record = {
+      id: `mock-rec-${++recordingSeq}`,
+      startedMockS: state.playheadS,
+      endedMockS: null,
+      status: 'recording',
+      samples: 0,
+      gapCount: telemetryData.gaps.length,
+      written: false,
+    };
+    activeRecording = record;
+    recordings.push(record);
+    if (recordings.length > MAX_RECORDINGS) recordings.splice(0, recordings.length - MAX_RECORDINGS);
+    pushEvent({ kind: 'recording', key: 'evRecordingStarted', params: { id: record.id } });
+    notifyRecordings();
+  }
+
+  function stopRecording(reason = 'completed') {
+    if (!activeRecording) return;
+    activeRecording.endedMockS = state.playheadS;
+    activeRecording.status = reason === 'cancelled' ? 'cancelled' : 'completed';
+    const finished = recordingSnapshot(activeRecording);
+    const id = activeRecording.id;
+    activeRecording = null;
+    pushEvent({
+      kind: 'recording',
+      severity: reason === 'cancelled' ? 'warn' : 'info',
+      key: reason === 'cancelled' ? 'evRecordingCancelled' : 'evRecordingStopped',
+      params:
+        reason === 'cancelled'
+          ? { id }
+          : { id, durationS: Math.max(0, (finished.endedMockS ?? state.playheadS) - finished.startedMockS) },
+    });
+    notifyRecordings();
+  }
+
   function buildCapabilities() {
     return {
       raw: '63 + 64 + 128',
@@ -165,6 +257,7 @@ export function createMockSession() {
       if (state.playheadS >= DURATION_S) {
         state.playheadS = DURATION_S;
         state.ended = true;
+        pushEvent({ kind: 'data', severity: 'warn', key: 'evReplayEnded' });
         emitState(); // 回放结束必须显式（不假装仍在实时）
       }
       emitTick();
@@ -180,28 +273,45 @@ export function createMockSession() {
       if (!MODE_IDS.includes(mode)) return reject('invalidMode');
       if (noTransport()) return reject('noTransport');
       state.mode = mode;
+      pushEvent({ kind: 'control', key: 'evModeChanged', params: { mode: String(mode).toUpperCase() } });
       emitState();
       return accept();
     },
 
     setEnabled(next) {
-      if (noTransport()) return reject('noTransport');
-      if (state.deviceStatus !== 'identified') return reject('deviceUnidentified');
+      if (noTransport()) {
+        pushEvent({ kind: 'control', severity: 'error', key: 'evEnableRejected', params: { code: 'NO_TRANSPORT' }, code: 'NO_TRANSPORT' });
+        return reject('noTransport');
+      }
+      if (state.deviceStatus !== 'identified') {
+        pushEvent({ kind: 'control', severity: 'error', key: 'evEnableRejected', params: { code: 'DEVICE_UNIDENTIFIED' }, code: 'DEVICE_UNIDENTIFIED' });
+        return reject('deviceUnidentified');
+      }
       if (next === state.enabled) return accept({ unchanged: true });
-      if (next && state.outputLocked) return reject('outputLocked');
+      if (next && state.outputLocked) {
+        pushEvent({ kind: 'control', severity: 'error', key: 'evEnableRejected', params: { code: 'OUTPUT_LOCKED' }, code: 'OUTPUT_LOCKED' });
+        return reject('outputLocked');
+      }
       state.enabled = Boolean(next);
+      pushEvent({ kind: 'control', key: state.enabled ? 'evEnabled' : 'evDisabled' });
       emitState();
       return accept();
     },
 
     setPaused(next) {
+      const changed = state.paused !== Boolean(next);
       state.paused = Boolean(next);
+      if (changed) pushEvent({ kind: 'control', key: state.paused ? 'evPaused' : 'evResumed' });
       emitState();
       return accept();
     },
 
     setRecording(next) {
-      state.recording = next ? 'recording' : 'idle';
+      const want = Boolean(next);
+      const isRecording = state.recording === 'recording';
+      state.recording = want ? 'recording' : 'idle';
+      if (want && !isRecording) startRecording();
+      else if (!want && isRecording) stopRecording();
       emitState();
       return accept();
     },
@@ -211,19 +321,32 @@ export function createMockSession() {
       if (noTransport()) return reject('noTransport');
       if (state.deviceStatus !== 'identified') return reject('deviceUnidentified');
       state.lastCommand = { kind: 'mit', values: { ...values }, atS: state.playheadS };
+      // 连续下发 10Hz 不刷屏：相同值 1s 内只记一条事件
+      const signature = JSON.stringify(values);
+      const quiet =
+        lastLoggedCommand &&
+        lastLoggedCommand.signature === signature &&
+        state.playheadS - lastLoggedCommand.atS < 1;
+      if (!quiet) {
+        pushEvent({ kind: 'command', key: 'evCommandSent', params: { mode: String(state.mode).toUpperCase() } });
+        lastLoggedCommand = { signature, atS: state.playheadS };
+      }
       emitState();
       return accept({ values: { ...values } });
     },
 
     /** 设备级动作在 Mock 下不可用：如实拒绝，不伪造成功（PRD MOT-01 / DIA-01）。 */
     clearFault() {
+      pushEvent({ kind: 'device', severity: 'warn', key: 'evDeviceActionRejected', params: { action: 'clearFault' } });
       return reject('mockNoDeviceAction');
     },
     saveZero() {
+      pushEvent({ kind: 'device', severity: 'warn', key: 'evDeviceActionRejected', params: { action: 'saveZero' } });
       return reject('mockNoDeviceAction');
     },
     /** STOP：Mock 没有真实传输，不能宣称已发送或已停止。 */
     stop() {
+      pushEvent({ kind: 'command', severity: 'error', key: 'evStopRejected', params: { code: 'NO_TRANSPORT' }, code: 'NO_TRANSPORT' });
       return reject('mockStopNoTransport');
     },
 
@@ -241,6 +364,7 @@ export function createMockSession() {
       if (handshakeTimer) clearTimeout(handshakeTimer);
       state.transport = 'opening';
       state.deviceStatus = 'handshaking';
+      pushEvent({ kind: 'transport', key: 'evConnectRequested' });
       emitState();
       handshakeTimer = setTimeout(() => {
         handshakeTimer = null;
@@ -248,6 +372,7 @@ export function createMockSession() {
         state.transport = 'open';
         state.deviceStatus = 'identified';
         state.generation += 1; // 重连 = 新连接世代（行为契约）
+        pushEvent({ kind: 'device', key: 'evDeviceIdentified', params: { generation: state.generation } });
         emitState();
       }, HANDSHAKE_MS);
       return accept({ pending: true });
@@ -258,15 +383,31 @@ export function createMockSession() {
         clearTimeout(handshakeTimer);
         handshakeTimer = null;
       }
+      // 断开时未完成的记录不能假装完成：标记 cancelled（Mock 不写盘）
+      stopRecording('cancelled');
+      state.recording = 'idle';
       state.transport = 'closed';
       state.deviceStatus = 'unidentified';
       state.ended = true; // 断开后不继续推进数据；不自动恢复运动/采集
+      pushEvent({ kind: 'transport', severity: 'warn', key: 'evDisconnected' });
       emitState();
       return accept();
     },
   };
 
   tickTimer = setInterval(loop, TICK_MS);
+
+  // 初始事实：会话就绪 + 已知数据缺口（缺口是数据信任语义的一部分，启动即登记）
+  pushEvent({ kind: 'system', key: 'evSessionReady' });
+  for (const [i0, i1] of telemetryData.gaps) {
+    pushEvent({
+      kind: 'data',
+      severity: 'warn',
+      key: 'evGapKnown',
+      params: { from: i0 / SAMPLE_RATE_HZ, to: i1 / SAMPLE_RATE_HZ },
+      mockTimeS: i0 / SAMPLE_RATE_HZ,
+    });
+  }
 
   return {
     source: Object.freeze({ kind: 'mock', label: 'Mock', simulated: true }),
@@ -291,6 +432,28 @@ export function createMockSession() {
       isAtEnd: () => state.ended,
     },
     commands,
+    /** 事件流（有界 200 条；旧→新；订阅仅在新事件时回调）。 */
+    events: {
+      list: () =>
+        events.map((record) => ({
+          ...record,
+          ...(record.params ? { params: { ...record.params } } : {}),
+        })),
+      subscribe(fn) {
+        if (typeof fn !== 'function') return () => {};
+        eventListeners.add(fn);
+        return () => eventListeners.delete(fn);
+      },
+    },
+    /** 记录列表（Mock 不写盘：written 恒为 false；旧→新）。 */
+    recordings: {
+      list: () => recordings.map(recordingSnapshot),
+      subscribe(fn) {
+        if (typeof fn !== 'function') return () => {};
+        recordingListeners.add(fn);
+        return () => recordingListeners.delete(fn);
+      },
+    },
     dispose() {
       disposed = true;
       if (tickTimer) clearInterval(tickTimer);
@@ -299,6 +462,8 @@ export function createMockSession() {
       handshakeTimer = null;
       stateListeners.clear();
       tickListeners.clear();
+      eventListeners.clear();
+      recordingListeners.clear();
     },
   };
 }

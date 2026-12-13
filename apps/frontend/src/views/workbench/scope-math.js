@@ -2,7 +2,7 @@
  * 波形视图纯数学层（零 DOM、零依赖）。
  *
  * 提供：时间↔像素映射、显示抽稀步长、缺口分段、抽稀保峰、Y 轴范围锚定缩放、
- * 视窗夹取与锚定缩放、坐标轴刻度选择。
+ * 视窗夹取与锚定缩放、键盘平移/缩放/跳转定位、坐标轴刻度选择。
  * 由 scope.js（渲染/交互）与 tests/scope-math.test.mjs（node --test）共用；
  * 本文件不得出现任何 DOM/浏览器 API，也不得 import 任何模块。
  *
@@ -83,6 +83,52 @@ export function zoomWindowAt(win, anchorT, factor, totalS) {
   const ratio = (anchor - base.start) / base.duration;
   const start = anchor - ratio * duration;
   return normalizeWindow({ start, duration }, totalS);
+}
+
+/**
+ * 时间窗平移：按窗宽比例移动起点（负值向左/过去，正值向右/未来），窗宽不变，
+ * 起点夹到 [0, totalS - duration]（0 / 60 s 端不回绕、不越界）。
+ * 键盘 ←/→ 使用：deltaFraction = ∓0.1（Shift 时 ∓0.5）。
+ * @param {{start?:number,duration?:number}} win
+ * @param {number} deltaFraction 以窗宽为单位的平移量
+ * @param {number} totalS 会话时长（秒）
+ * @returns {{start:number,duration:number}}
+ */
+export function panWindow(win, deltaFraction, totalS) {
+  const base = normalizeWindow(win, totalS);
+  const fraction = isFiniteNumber(deltaFraction) ? deltaFraction : 0;
+  return normalizeWindow(
+    { start: base.start + fraction * base.duration, duration: base.duration },
+    totalS,
+  );
+}
+
+/**
+ * 把时间窗居中到指定时刻（事件面板点击跳转 / scope:seek 使用），窗宽不变，
+ * 起点夹到 [0, totalS - duration]。非法时刻保持原视窗（不伪造跳转）。
+ * @param {{start?:number,duration?:number}} win
+ * @param {number} timeS 目标时刻（秒）
+ * @param {number} totalS 会话时长（秒）
+ * @returns {{start:number,duration:number}}
+ */
+export function centerWindowAt(win, timeS, totalS) {
+  const base = normalizeWindow(win, totalS);
+  const center = isFiniteNumber(timeS) ? timeS : base.start + base.duration / 2;
+  return normalizeWindow({ start: center - base.duration / 2, duration: base.duration }, totalS);
+}
+
+/**
+ * 键盘缩放：以当前窗中心为锚（与滚轮的“鼠标位置锚定”区分），
+ * factor < 1 放大（时长变短），factor > 1 缩小；时长夹到 [MIN_WINDOW_S, maxWindowDuration]。
+ * 贴边时归一化会夹取起点（窗宽仍然正确，锚点允许偏移——不越出 0..totalS）。
+ * @param {{start?:number,duration?:number}} win
+ * @param {number} factor 缩放因子
+ * @param {number} totalS 会话时长（秒）
+ * @returns {{start:number,duration:number}}
+ */
+export function keyboardZoomWindow(win, factor, totalS) {
+  const base = normalizeWindow(win, totalS);
+  return zoomWindowAt(base, base.start + base.duration / 2, factor, totalS);
 }
 
 /**

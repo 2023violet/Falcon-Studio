@@ -186,7 +186,7 @@ async function main() {
     assert('三列结构（左栏 + 参数面板 + 波形）', structure.views === 3, `views=${structure.views}`);
     assert('三轨波形存在', structure.tracks === 3 && structure.trackSvgs === 3, `tracks=${structure.tracks} svg=${structure.trackSvgs}`);
     assert('波形路径已绘制', structure.paths >= 4, `paths=${structure.paths}`);
-    assert('状态栏六项', structure.statusItems === 6, `items=${structure.statusItems}`);
+    assert('状态栏六项 + 事件入口', structure.statusItems === 7, `items=${structure.statusItems}`);
     assert('STOP 常驻可及', structure.stopButtons === 1);
     assert('无 undefined/NaN 文本', structure.textUndefined === false);
 
@@ -378,6 +378,147 @@ async function main() {
       return { active, restored };
     })()`);
     assert('断开时数据可见地失效（横幅+降饱和），重连后恢复', staleUi.active === true && staleUi.restored === true, JSON.stringify(staleUi));
+
+    // ── 第二轮：底部事件/记录面板 ─────────────────────────────────────────
+    const bottomEvents = await evaluate(`(async () => {
+      const trigger = document.querySelector('#statusBar [data-panel="events"]');
+      trigger.click();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const root = document.getElementById('bottomPanel');
+      const visible = Boolean(root) && root.hidden === false && root.getClientRects().length > 0;
+      const openNow = window.__falcon.isBottomPanelOpen();
+      const rows = root ? root.querySelectorAll('[data-seek-time]').length : 0;
+      const expanded = trigger.getAttribute('aria-expanded');
+      const seekRow = root ? root.querySelector('[data-seek-time]') : null;
+      let pausedAfterSeek = null;
+      if (seekRow) {
+        seekRow.click();
+        await new Promise((resolve) => setTimeout(resolve, 140));
+        pausedAfterSeek = window.__falcon.getSnapshot().control.paused;
+      }
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return {
+        open: openNow,
+        visible,
+        rows,
+        expanded,
+        pausedAfterSeek,
+        closed: window.__falcon.isBottomPanelOpen() === false,
+        expandedAfter: trigger.getAttribute('aria-expanded'),
+        focusBack: document.activeElement === trigger,
+        rootId: root ? root.id : '',
+      };
+    })()`);
+    assert('事件面板可打开且列出事件（可点事件跳转并暂停跟随）', bottomEvents.open === true && bottomEvents.visible === true && bottomEvents.rows >= 2 && bottomEvents.expanded === 'true' && bottomEvents.pausedAfterSeek === true, JSON.stringify(bottomEvents));
+    assert('事件面板 Esc 关闭、aria-expanded 复位、焦点回触发按钮', bottomEvents.closed === true && bottomEvents.expandedAfter === 'false' && bottomEvents.focusBack === true, JSON.stringify(bottomEvents));
+
+    const bottomRecords = await evaluate(`(async () => {
+      window.__falcon.session.commands.setRecording(true);
+      const trigger = document.querySelector('#statusBar [data-panel="records"]');
+      trigger.click();
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      const root = document.getElementById('bottomPanel');
+      const text = root ? root.innerText : '';
+      const row = root ? root.querySelector('[data-record-id]') : null;
+      const disabledActions = root ? [...root.querySelectorAll('[data-record-id] button')].filter((b) => b.disabled).length : 0;
+      window.__falcon.session.commands.setRecording(false);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      return {
+        row: Boolean(row),
+        notWritten: /未写盘/.test(text),
+        disabledActions,
+        closed: window.__falcon.isBottomPanelOpen() === false,
+      };
+    })()`);
+    assert('记录面板列出 Mock 记录且如实标注未写盘、动作禁用有可见原因', bottomRecords.row === true && bottomRecords.notWritten === true && bottomRecords.disabledActions >= 1 && bottomRecords.closed === true, JSON.stringify(bottomRecords));
+    await evaluate(`(() => {
+      window.__falcon.session.commands.restartReplay();
+      const toast = document.getElementById('toast');
+      if (toast) toast.hidden = true;
+      document.querySelector('#statusBar [data-panel="events"]').click();
+      return true;
+    })()`);
+    await sleep(240);
+    await capture(cdp, 'bottom-panel-events-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    await evaluate(`(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      return true;
+    })()`);
+    await sleep(120);
+
+    // ── 第二轮：设备面板压挤布局（默认覆盖不变） ─────────────────────────
+    const dock = await evaluate(`(async () => {
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const panel = document.getElementById('devicePanel');
+      const dockBtn = panel ? panel.querySelector('.dp-dock') : null;
+      const params = document.querySelector('#viewHost .parampanel');
+      const scopeSvg = document.querySelector('#viewHost .tracksvg');
+      const before = { body: document.body.classList.contains('dp-docked'), paramsDisplay: getComputedStyle(params).display, docked: dockBtn ? dockBtn.getAttribute('aria-pressed') : 'missing' };
+      dockBtn.click();
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      const docked = {
+        body: document.body.classList.contains('dp-docked'),
+        paramsDisplay: getComputedStyle(params).display,
+        waveformWidth: Math.round(scopeSvg.getBoundingClientRect().width),
+        panelVisible: panel.getClientRects().length > 0,
+        ariaModal: panel.querySelector('.dp-panel').getAttribute('aria-modal'),
+        pressed: dockBtn.getAttribute('aria-pressed'),
+      };
+      dockBtn.click();
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      const restored = { body: document.body.classList.contains('dp-docked'), paramsDisplay: getComputedStyle(params).display };
+      window.__falcon.closeDevicePanel();
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      return { before, docked, restored };
+    })()`);
+    assert('设备面板默认仍为覆盖布局（已批准路线 α 不变）', dock.before.body === false && dock.before.paramsDisplay === 'flex', JSON.stringify(dock.before));
+    assert('压挤布局：参数面板收起、波形保留可见、面板非模态', dock.docked.body === true && dock.docked.paramsDisplay === 'none' && dock.docked.waveformWidth > 300 && dock.docked.panelVisible === true && dock.docked.ariaModal === 'false' && dock.docked.pressed === 'true', JSON.stringify(dock.docked));
+    assert('压挤切回覆盖后参数面板恢复', dock.restored.body === false && dock.restored.paramsDisplay === 'flex', JSON.stringify(dock.restored));
+    await evaluate(`(async () => {
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const btn = document.querySelector('#devicePanel .dp-dock');
+      if (btn) btn.click();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return true;
+    })()`);
+    await capture(cdp, 'device-panel-docked-light-1440x900.png', { width: 1440, height: 900 }, 'light');
+    await evaluate(`(async () => {
+      const btn = document.querySelector('#devicePanel .dp-dock');
+      if (btn) btn.click();
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      window.__falcon.closeDevicePanel();
+      return true;
+    })()`);
+    await sleep(120);
+
+    // ── 第二轮：波形键盘可达 + 事件跳转 ─────────────────────────────────
+    const keyboard = await evaluate(`(async () => {
+      const svg = document.querySelector('#viewHost .tracksvg');
+      const label = svg ? svg.getAttribute('aria-label') || '' : '';
+      const tabindex = svg ? svg.getAttribute('tabindex') : null;
+      if (svg) svg.focus();
+      const focused = document.activeElement === svg;
+      const zoomKey = new KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true });
+      if (svg) svg.dispatchEvent(zoomKey);
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const pausedAfterZoom = window.__falcon.getSnapshot().control.paused;
+      const panKey = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+      if (svg) svg.dispatchEvent(panKey);
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const pausedAfterPan = window.__falcon.getSnapshot().control.paused;
+      window.__falcon.session.commands.setPaused(false);
+      window.__falcon.bus.emit('scope:seek', { timeS: 30 });
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const pausedAfterSeek = window.__falcon.getSnapshot().control.paused;
+      window.__falcon.session.commands.setPaused(false);
+      return { label, tabindex, focused, pausedAfterZoom, pausedAfterPan, pausedAfterSeek };
+    })()`);
+    assert('波形轨道可聚焦且有键盘操作说明', keyboard.tabindex === '0' && keyboard.focused === true && keyboard.label.length > 4, JSON.stringify(keyboard));
+    assert('键盘缩放/平移即脱离实时跟随；scope:seek 跳转并暂停', keyboard.pausedAfterZoom === true && keyboard.pausedAfterPan === true && keyboard.pausedAfterSeek === true, JSON.stringify(keyboard));
 
     // ── 语言切换 ──────────────────────────────────────────────────────────
     const lang = await evaluate(`(async () => {

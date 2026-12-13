@@ -14,17 +14,30 @@
  * - 暂停只停“窗口跟随”，不停止采集：坐标/统计/已接收填充照常更新；
  * - 实时未暂停时窗口末缘跟随 getPlayhead()；到缓冲区末尾如实显示 Mock 回放结束。
  *
+ * 键盘可达（第二轮 P1，experience.md「组件必须独立可体验状态」/「键盘导航、焦点可见」）：
+ * - 每条轨道的 .tracksvg 是 tabindex=0 的 role="group"：←/→ 平移时间窗（Shift 50%），
+ *   +/= 以窗中心放大、-/_ 缩小，0/Home 复位本轨 Y，Shift+0/End 复位整视图，Esc 取消焦点；
+ * - 监听器只挂在该容器上（焦点在其中才生效），只对已处理键 preventDefault，
+ *   带 Ctrl/Alt/Meta 的组合键保留给浏览器/系统，不劫持页面快捷键；
+ * - 键盘与鼠标共用同一份 windowState/trackStates，不移动 DOM 焦点，不重建 DOM。
+ *
+ * bus 'scope:seek'（CONTRACT §7.2）：底部事件面板点击事件行时暂停跟随、窗口居中到该时刻并重绘；
+ * 与键盘/鼠标共用同一窗口状态，dispose 时解除订阅。
+ *
  * 零依赖：只用标准浏览器 API；纯数学在 ./scope-math.js（可被 node --test 直接测试）。
  */
 import {
   axisTickStep,
   axisTicks,
+  centerWindowAt,
   clampNumber,
   clampWindow,
   decimateIndices,
+  keyboardZoomWindow,
   niceTickLabel,
   niceTicks,
   normalizeWindow,
+  panWindow,
   sampleRange,
   selectStride,
   splitByGaps,
@@ -59,6 +72,12 @@ const WHEEL_ZOOM_IN = 0.8;
 const WHEEL_ZOOM_OUT = 1.25;
 const Y_ZOOM_IN = 0.85;
 const Y_ZOOM_OUT = 1 / 0.85;
+
+/** 键盘平移量（窗宽比例）：默认 10%，Shift 50%；键盘缩放因子与滚轮一致（×0.8 / ×1.25）。 */
+const KEY_PAN_STEP = 0.1;
+const KEY_PAN_STEP_LARGE = 0.5;
+const KEY_ZOOM_IN = 0.8;
+const KEY_ZOOM_OUT = 1.25;
 
 /** 本视图注入的 i18n key（只含本视图文案；labelKey 映射到 scope.* 命名空间，避免污染全局词条）。 */
 const I18N = {
@@ -95,6 +114,10 @@ const I18N = {
     'scope.aria.pos': '位置轨道：实测位置，单位 rad',
     'scope.aria.vel': '速度轨道：目标与反馈，单位 rad/s，含数据缺口断线与尖峰',
     'scope.aria.iq': 'Iq 电流轨道：目标与实测，单位 A',
+    'scope.kbAria.pos': '位置轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点',
+    'scope.kbAria.vel': '速度轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点',
+    'scope.kbAria.iq': 'Iq 轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点',
+    'scope.kbTitle': '键盘：←/→ 平移（Shift 50%）· +/− 缩放（窗中心）· 0 复位本轨 · Shift+0 复位视图 · Esc 取消焦点',
     'scope.databarAria': '数据条：会话范围、缺口位置与缓冲统计',
     'scope.buffer': '缓冲',
     'scope.seq': '序列',
@@ -143,6 +166,10 @@ const I18N = {
     'scope.aria.pos': 'Position track: measured position in rad',
     'scope.aria.vel': 'Velocity track: target and feedback in rad/s, with data gaps and spike',
     'scope.aria.iq': 'Iq current track: target and measured in A',
+    'scope.kbAria.pos': 'Position track (keyboard operable): Left/Right pan the time window by 10% (Shift 50%), +/= zoom in around the window centre, -/_ zoom out, 0 or Home reset this track Y axis, Shift+0 or End reset the whole view, Esc leave the track',
+    'scope.kbAria.vel': 'Velocity track (keyboard operable): Left/Right pan the time window by 10% (Shift 50%), +/= zoom in around the window centre, -/_ zoom out, 0 or Home reset this track Y axis, Shift+0 or End reset the whole view, Esc leave the track',
+    'scope.kbAria.iq': 'Iq track (keyboard operable): Left/Right pan the time window by 10% (Shift 50%), +/= zoom in around the window centre, -/_ zoom out, 0 or Home reset this track Y axis, Shift+0 or End reset the whole view, Esc leave the track',
+    'scope.kbTitle': 'Keys: Left/Right pan (Shift 50%) · +/− zoom around centre · 0 reset this track · Shift+0 reset view · Esc leave',
     'scope.databarAria': 'Data bar: session range, gap positions and buffer statistics',
     'scope.buffer': 'Buffer',
     'scope.seq': 'Seq',
@@ -174,6 +201,13 @@ const TRACK_ARIA_KEYS = {
   iq: 'scope.aria.iq',
 };
 
+/** trackId → 可聚焦绘图容器（键盘入口）aria-label i18n key（含键位说明）。 */
+const TRACK_KB_ARIA_KEYS = {
+  pos: 'scope.kbAria.pos',
+  vel: 'scope.kbAria.vel',
+  iq: 'scope.kbAria.iq',
+};
+
 /** telemetry channel.labelKey → 图例/读数 i18n key。 */
 const LEGEND_KEYS = {
   target: 'scope.legend.target',
@@ -189,6 +223,10 @@ function trackAriaKey(trackId) {
   return TRACK_ARIA_KEYS[trackId] || `scope.aria.${trackId}`;
 }
 
+function trackKbAriaKey(trackId) {
+  return TRACK_KB_ARIA_KEYS[trackId] || `scope.kbAria.${trackId}`;
+}
+
 function legendKey(labelKey) {
   return LEGEND_KEYS[labelKey] || `scope.legend.${labelKey}`;
 }
@@ -199,6 +237,40 @@ function isFiniteNumber(value) {
 
 function isPositiveNumber(value) {
   return isFiniteNumber(value) && value > 0;
+}
+
+/** 带 Ctrl/Alt/Meta 的组合键保留给浏览器/系统（如 Ctrl+/- 页面缩放、Alt+← 后退）；不劫持。 */
+function hasSystemModifier(event) {
+  return Boolean(event && (event.ctrlKey || event.metaKey || event.altKey));
+}
+
+/** 0 键：Shift+0 在 US 布局上 key 为 ')'，因此同时看物理 code。 */
+function isZeroKey(event) {
+  return event.key === '0'
+    || event.key === ')'
+    || event.code === 'Digit0'
+    || event.code === 'Numpad0';
+}
+
+/** +/= 键：主键盘未按 Shift 的 '=' 与 Shift 的 '+'，以及小键盘 Add。 */
+function isPlusKey(event) {
+  return event.key === '+' || event.key === '=' || event.code === 'NumpadAdd';
+}
+
+/** -/_ 键：主键盘 '-' 与 Shift 的 '_'，以及小键盘 Subtract。 */
+function isMinusKey(event) {
+  return event.key === '-' || event.key === '_' || event.code === 'NumpadSubtract';
+}
+
+/** scope:seek 载荷解析：只接受有限数值（或纯数字字符串），非法载荷不跳转、不抛错。 */
+function readSeekTime(payload) {
+  const raw = payload && typeof payload === 'object' ? payload.timeS : payload;
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : Number.NaN;
+  if (typeof raw === 'string' && raw.trim() !== '') {
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : Number.NaN;
+  }
+  return Number.NaN;
 }
 
 /** 创建普通元素：class / 文案 / data-i 系列 / 属性 / 内联样式 / 子节点。 */
@@ -267,6 +339,9 @@ function durationLabel(seconds) {
  */
 const SCOPE_CSS = `
 .scope[data-scope-view="v1"]{container-type:inline-size}
+/* 每条轨道绘图容器可聚焦（键盘平移/缩放入口）：内描边焦点环，避免被相邻轨道边界裁切；
+   全局 :focus-visible 仍然保留，此处只让轨道这个大面积容器上的焦点环更清晰可见。 */
+.scope[data-scope-view="v1"] .tracksvg:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .scope[data-scope-view="v1"] .track-head{min-width:0}
 .scope[data-scope-view="v1"] .track-head .name,
 .scope[data-scope-view="v1"] .track-head .unit,
@@ -593,7 +668,12 @@ export function createScopeView(ctx) {
     head.appendChild(currentWrap);
     trackEl.appendChild(head);
 
-    const svgWrap = el('div', { cls: 'tracksvg' });
+    const svgWrap = el('div', {
+      cls: 'tracksvg',
+      attrs: { tabindex: '0', role: 'group' },
+      ariaKey: trackKbAriaKey(track.id),
+      titleKey: 'scope.kbTitle',
+    });
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('role', 'img');
     svg.dataset.iAria = trackAriaKey(track.id);
@@ -629,6 +709,8 @@ export function createScopeView(ctx) {
 
     listen(svgWrap, 'pointerdown', (event) => beginCursorDrag(event, svgWrap));
     listen(svgWrap, 'dblclick', () => resetTrackRange(state));
+    // 键盘只在焦点位于本轨道容器时处理（监听挂在容器自身，不挂 document/window）。
+    listen(svgWrap, 'keydown', (event) => onTrackKeydown(event, state, svgWrap));
 
     trackStates.set(state.id, state);
     tracksEl.insertBefore(trackEl, axisEl);
@@ -1156,6 +1238,75 @@ export function createScopeView(ctx) {
     }
   }
 
+  // ── 键盘（焦点位于某条轨道绘图容器时生效；与鼠标共用 windowState/trackStates） ──
+  /** 平移时间窗（键盘 ←/→）：视作检视，先脱离实时跟随。 */
+  function panWindowByFraction(deltaFraction) {
+    pauseFollowForInspection();
+    windowState = panWindow(windowState, deltaFraction, sessionDurationS);
+    scheduleRender();
+  }
+
+  /** 以窗中心缩放时间窗（键盘 +/-）：视作检视，先脱离实时跟随。 */
+  function zoomWindowByKeyboard(factor) {
+    pauseFollowForInspection();
+    windowState = keyboardZoomWindow(windowState, factor, sessionDurationS);
+    scheduleRender();
+  }
+
+  /**
+   * 轨道键盘操作。只处理下列键并在处理时 preventDefault，其余键原样放行（不劫持页面快捷键）；
+   * 不移动 DOM 焦点（Esc 例外：按 aria 说明取消本组焦点）。
+   * - ←/→：平移 10% 窗宽（Shift 50%）；+/= 放大 ×0.8，-/_ 缩小 ×1.25（以窗中心为锚）；
+   * - 0/Home：复位本轨 Y（等价双击）；Shift+0/End：复位整视图（等价「复位视图」）。
+   */
+  function onTrackKeydown(event, state, container) {
+    if (!event || event.defaultPrevented || hasSystemModifier(event)) return;
+    const large = Boolean(event.shiftKey);
+
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      panWindowByFraction(-(large ? KEY_PAN_STEP_LARGE : KEY_PAN_STEP));
+      return;
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      panWindowByFraction(large ? KEY_PAN_STEP_LARGE : KEY_PAN_STEP);
+      return;
+    }
+    if (isPlusKey(event)) {
+      event.preventDefault();
+      zoomWindowByKeyboard(KEY_ZOOM_IN);
+      return;
+    }
+    if (isMinusKey(event)) {
+      event.preventDefault();
+      zoomWindowByKeyboard(KEY_ZOOM_OUT);
+      return;
+    }
+    if (isZeroKey(event)) {
+      event.preventDefault();
+      if (event.shiftKey) resetView();
+      else resetTrackRange(state);
+      return;
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      resetTrackRange(state);
+      return;
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      resetView();
+      return;
+    }
+    if (event.key === 'Escape' || event.key === 'Esc') {
+      // Esc 取消本组焦点：就地收口，不再冒出到页面级 Esc（面板/菜单）处理器。
+      event.preventDefault();
+      event.stopPropagation();
+      if (container && typeof container.blur === 'function') container.blur();
+    }
+  }
+
   function resetView() {
     windowState = normalizeWindow(INITIAL_WINDOW, sessionDurationS);
     for (const state of trackStates.values()) state.range = { ...state.baseRange };
@@ -1241,6 +1392,18 @@ export function createScopeView(ctx) {
     const mode = payload && typeof payload === 'object' ? payload.mode : payload;
     paramsMode = mode === 'collapsed' ? 'collapsed' : 'fixed';
     paramBtn.setAttribute('aria-pressed', String(paramsMode !== 'collapsed'));
+  }) : null);
+
+  // 底部事件面板点击事件行 → bus 'scope:seek'（CONTRACT §7.2）：
+  // 跳转即检视 —— 暂停跟随（与滚轮/缺口刻度同一命令面），窗口居中到该时刻并在 0..sessionDurationS 内夹取。
+  // 与键盘/鼠标共用同一 windowState；dispose 时随 addDisposer 解除订阅。
+  addDisposer(bus && typeof bus.on === 'function' ? bus.on('scope:seek', (payload) => {
+    if (disposed) return;
+    const timeS = readSeekTime(payload);
+    if (!Number.isFinite(timeS)) return; // 非法载荷保持原视窗，不伪造跳转
+    pauseFollowForInspection();
+    windowState = centerWindowAt(windowState, timeS, sessionDurationS);
+    scheduleRender();
   }) : null);
 
   // ── 会话/语言订阅 ──
