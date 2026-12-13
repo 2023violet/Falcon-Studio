@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T16:49:16.544Z",
+  "generatedAt": "2026-12-13T16:58:46.132Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -226,12 +226,12 @@
     {
       "name": "压力：事件有界 200、记录有界 50（不无限增长）",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":19,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":5,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":19,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":4,\"recordsCost\":5,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）",
@@ -242,6 +242,21 @@
       "name": "压力：记录汇总不虚增（条数 ≤ 上限 50）",
       "ok": true,
       "detail": "共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100"
+    },
+    {
+      "name": "幂等：双击重连只产生一次连接请求（世代 +1、事件 +1）",
+      "ok": true,
+      "detail": "{\"gen\":5,\"transport\":\"open\",\"connectRequests\":1}"
+    },
+    {
+      "name": "幂等：重复断开只记一次事件；重复开始/停止记录各只生效一次",
+      "ok": true,
+      "detail": "{\"afterDisc\":{\"transport\":\"closed\",\"disconnects\":1},\"recordingNow\":\"recording\",\"duringStatus\":\"recording\",\"afterRec\":{\"status\":\"idle\",\"startedEvents\":1,\"latestStatus\":\"completed\",\"count\":50,\"before\":50}}"
+    },
+    {
+      "name": "面板快速开关 6 次：最终关闭、无重复 toast 节点、无水平溢出",
+      "ok": true,
+      "detail": "{\"open\":false,\"toastNodes\":1,\"docOverflow\":false}"
     },
     {
       "name": "游标边界：T1 夹取 0、T2 夹取 T1+1ms、T2 上限 60s（始终 T1<T2）",
@@ -461,7 +476,7 @@
     {
       "name": "英文设备面板：面板与头部不横向溢出",
       "ok": true,
-      "detail": "{\"panelOverflow\":false,\"headerOverflow\":false,\"title\":\"DeviceMock · SimulatedIdentified · Generation #4\"}"
+      "detail": "{\"panelOverflow\":false,\"headerOverflow\":false,\"title\":\"DeviceMock · SimulatedIdentified · Generation #6\"}"
     },
     {
       "name": "英文底部面板：面板/筛选行不横向溢出、页签不截断",
@@ -588,8 +603,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 112,
-    "passed": 112,
+    "total": 115,
+    "passed": 115,
     "failed": 0
   }
 }

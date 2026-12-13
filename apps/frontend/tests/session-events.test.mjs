@@ -49,6 +49,17 @@ test('未连接时使能请求被拒 → evEnableRejected(NO_TRANSPORT)', () => 
 test('连接 → 握手完成事件带世代；断开 → warn 事件', async () => {
   const session = createMockSession();
   try {
+    // Mock 初始即已连接：重复 connect 幂等（不重置握手、不重复记请求）
+    const before = session.events.list().length;
+    const unchanged = session.commands.connect();
+    assert.equal(unchanged.accepted, true);
+    assert.equal(unchanged.unchanged, true);
+    assert.equal(session.events.list().length, before, '已连接时重复 connect 不应新增事件');
+    session.commands.disconnect();
+    const closed = session.events.list().at(-1);
+    assert.equal(closed.key, 'evDisconnected');
+    assert.equal(closed.severity, 'warn');
+    // 重连：请求 → 握手完成，世代 +1
     session.commands.connect();
     const opening = session.events.list().at(-1);
     assert.equal(opening.key, 'evConnectRequested');
@@ -56,10 +67,6 @@ test('连接 → 握手完成事件带世代；断开 → warn 事件', async ()
     const identified = session.events.list().find((e) => e.key === 'evDeviceIdentified');
     assert.ok(identified, '应有握手完成事件');
     assert.equal(identified.params.generation, session.getState().generation);
-    session.commands.disconnect();
-    const closed = session.events.list().at(-1);
-    assert.equal(closed.key, 'evDisconnected');
-    assert.equal(closed.severity, 'warn');
   } finally {
     session.dispose();
   }

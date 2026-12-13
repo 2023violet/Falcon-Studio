@@ -385,6 +385,13 @@ export function filterEvents(list, {severity:'all'|'info'|'warn'|'error', query:
   - 设备来源「Virtual Motor / 物理设备」→ `#<uid>-src-note`（来源说明段落）。
 - 回归：headless 断言禁用按钮的 `aria-describedby` 目标存在且文本非空；并修正测试自身因 renderList 重建 DOM 导致的 stale row 引用问题（按 id 重新查询）。
 
+### 7.30 第二十八轮补充：重复/并发操作幂等（2026-12-13）
+
+- `connect()`：已在 `open`/`opening` 时重复调用返回 `{unchanged:true}`，不重置握手、不重复记 `evConnectRequested`、不重复递增世代（双击重连 = 一次连接）。
+- `disconnect()`：已 `closed` + `unidentified` 时重复调用返回 `{unchanged:true}`，不重复记 `evDisconnected`。
+- `setRecording` / `setEnabled` / `setPaused` 本就按状态比较幂等；`sendSetpoint` 同值 1s 内去重。
+- 回归：事件订阅计数（不依赖有界缓冲长度）断言双击重连只 1 次请求、重复断开只 1 次事件、重复开始/停止记录各只生效一次；面板快速开关 6 次后最终关闭、无重复 toast 节点、无水平溢出、传输状态一致。
+
 ## 8. 记录文件格式（前端草案，**未批准**，2026-12-13）
 
 状态：**候选草案**，需后端/协议负责人批准后才能实现；当前前端 Mock **不写盘**、不提供文件（`written` 恒 `false`，打开/导出禁用并给可见原因）。本节只定义将来接真实记录时的前端接口与文件字段，避免 UI 先造出假格式；未批准前不得实现写盘/导出。

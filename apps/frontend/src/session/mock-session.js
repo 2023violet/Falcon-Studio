@@ -361,6 +361,8 @@ export function createMockSession() {
 
     connect() {
       if (disposed) return reject('disposed');
+      // 幂等：已打开/握手中重复请求不重置握手、不重复记事件（双击重连不应制造两条连接记录）
+      if (state.transport === 'open' || state.transport === 'opening') return accept({ unchanged: true });
       if (handshakeTimer) clearTimeout(handshakeTimer);
       state.transport = 'opening';
       state.deviceStatus = 'handshaking';
@@ -379,6 +381,8 @@ export function createMockSession() {
     },
 
     disconnect() {
+      // 幂等：已断开时重复请求不重复记事件
+      if (state.transport === 'closed' && state.deviceStatus === 'unidentified') return accept({ unchanged: true });
       if (handshakeTimer) {
         clearTimeout(handshakeTimer);
         handshakeTimer = null;

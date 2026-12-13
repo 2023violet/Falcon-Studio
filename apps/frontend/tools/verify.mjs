@@ -719,6 +719,65 @@ async function main() {
     assert('压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）', stress.warnRows === stress.warnExpected && new RegExp('共\\s*' + stress.warnExpected + '\\s*条').test(stress.warnCountText), JSON.stringify({ warnRows: stress.warnRows, warnExpected: stress.warnExpected, warnCountText: stress.warnCountText }));
     assert('压力：记录汇总不虚增（条数 ≤ 上限 50）', /共\s*(?:[1-9]|[1-4]\d|50)\s*条/.test(stress.summary), stress.summary);
 
+    // ── 重复/并发操作健壮性：幂等（不重复事件/记录）、面板快速开关、无残留 ──
+    const idempotency = await evaluate(`(async () => {
+      const session = window.__falcon.session;
+      const seen = [];
+      const unsub = session.events.subscribe((record) => seen.push(record.key));
+      const keys = (key) => seen.filter((item) => item === key).length;
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      // 从已断开状态开始：双击重连只应产生一次连接请求、世代 +1
+      session.commands.disconnect();
+      await wait(260);
+      seen.length = 0;
+      const genBefore = session.getState().generation;
+      session.commands.connect();
+      session.commands.connect();
+      await wait(950);
+      const afterConnect = { gen: session.getState().generation, transport: session.getState().transport.status, connectRequests: keys('evConnectRequested') };
+      // 重复断开：第二次无操作
+      seen.length = 0;
+      session.commands.disconnect();
+      session.commands.disconnect();
+      await wait(260);
+      const afterDisc = { transport: session.getState().transport.status, disconnects: keys('evDisconnected') };
+      // 重复开始/停止记录：各只生效一次（记录列表有界，用最新一条状态判断）
+      const recordsBefore = session.recordings.list().length;
+      session.commands.setRecording(true);
+      session.commands.setRecording(true);
+      await wait(340);
+      const duringRec = session.recordings.list().at(-1);
+      const recordingNow = session.getState().recording.status;
+      session.commands.setRecording(false);
+      session.commands.setRecording(false);
+      await wait(320);
+      const lastRec = session.recordings.list().at(-1);
+      const afterRec = {
+        status: session.getState().recording.status,
+        startedEvents: keys('evRecordingStarted'),
+        latestStatus: lastRec ? lastRec.status : 'missing',
+        count: session.recordings.list().length,
+        before: recordsBefore,
+      };
+      // 面板快速开关 6 次：最终关闭、不残留多份 toast 节点
+      for (let i = 0; i < 6; i += 1) {
+        window.__falcon.openBottomPanel('events');
+        window.__falcon.closeBottomPanel();
+      }
+      await wait(240);
+      const panelChurn = {
+        open: window.__falcon.isBottomPanelOpen(),
+        toastNodes: document.querySelectorAll('.toast').length,
+        docOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
+      session.commands.connect();
+      await wait(950);
+      unsub();
+      return { genBefore, afterConnect, afterDisc, recordingNow, duringStatus: duringRec ? duringRec.status : 'missing', afterRec, panelChurn, transportNow: session.getState().transport.status };
+    })()`);
+    assert('幂等：双击重连只产生一次连接请求（世代 +1、事件 +1）', idempotency.afterConnect.gen === idempotency.genBefore + 1 && idempotency.afterConnect.transport === 'open' && idempotency.afterConnect.connectRequests === 1, JSON.stringify(idempotency.afterConnect));
+    assert('幂等：重复断开只记一次事件；重复开始/停止记录各只生效一次', idempotency.afterDisc.transport === 'closed' && idempotency.afterDisc.disconnects === 1 && idempotency.recordingNow === 'recording' && idempotency.duringStatus === 'recording' && idempotency.afterRec.status === 'idle' && idempotency.afterRec.startedEvents === 1 && idempotency.afterRec.latestStatus === 'completed' && idempotency.afterRec.count <= 50, JSON.stringify({ afterDisc: idempotency.afterDisc, recordingNow: idempotency.recordingNow, duringStatus: idempotency.duringStatus, afterRec: idempotency.afterRec }));
+    assert('面板快速开关 6 次：最终关闭、无重复 toast 节点、无水平溢出', idempotency.panelChurn.open === false && idempotency.panelChurn.toastNodes === 1 && idempotency.panelChurn.docOverflow === false && idempotency.transportNow === 'open', JSON.stringify(idempotency.panelChurn));
     // 游标边界：夹取 0 与 T1<T2 最小间隔；seek 越界夹取 60s
     const bounds = await evaluate(`(async () => {
       const svg = document.querySelector('#viewHost .tracksvg');
@@ -816,6 +875,7 @@ async function main() {
       return true;
     })()`);
     await sleep(120);
+
 
     // ── 底部面板：英文无残留 / 深色 / 1280×800 几何 ──────────────────────
     const bottomEn = await evaluate(`(async () => {
