@@ -1,25 +1,23 @@
 # Project Status
 
-基线日期：2026-11-27。
+基线日期：2026-12-12。
 
 | 项目 | 状态 |
 | --- | --- |
 | 项目名 | Falcon Studio，用户已采用 |
 | FOUNDATION-00 | 初始文档已交付；[历史收尾报告](evidence/2026-11-26-foundation-closeout.md) |
-| FOUNDATION-00B / Skill integration | [非 UI 地基补全](evidence/2026-11-27-foundation-completion.md)：需求细化、行为契约、验收矩阵及 Skill 执行草案已提交供审阅；原版脚本、工作区初始化和 Gate 待执行 |
-| 应用代码 / 构建 / CI | 正式应用尚不存在；[TECH-01 实验](../labs/tech-01/README.md) 已实现部分数据路径和跨语言管道记录实验 |
-| 技术栈 | 候选；[TECH-01C 跨语言实验](evidence/2026-11-26-tech-01c.md) 已完成；[离线 Chromium Canvas 复验](evidence/2026-11-27-tech-01-canvas-probe.md) 已运行，目标桌面、Rust/Tauri、MCAP、GPU 仍未裁决 |
-| DESIGN-01 | [视觉基调](../DESIGN.md)（浅/深）已确认；波形工作区布局已收敛（两块 340+flex，负责人确认）；[设计系统基线](product/design-system.md) 建立（v6 原型全量交互回归通过，§2.6 含参数面板三态与数值列规则）；[产品形态 IA 已批准并修订](product/design-01c2/ia-research.md)（**两页签：工作台/校准 + appbar 全局设备面板**，2026-11-29 修订）；[工作台三态探索已确认](product/design-01c2/README.md)（B 固定分屏默认）；[设备页达标定义 D1–D9 已批准](product/design-01c2/device-research.md)，[全局设备面板探索稿已交付](product/design-01c2/device-panel.html)待逐条验收；[校准页调研已批准 + 探索稿已交付](product/design-01c2/calibration-research.md)（设计面两页签齐备） |
-| 固件支持 | [固定版本文档核查](architecture/device-compatibility.md)，未实现 Host 适配 |
+| FOUNDATION-00B / Skill integration | [非 UI 地基补全](evidence/2026-11-27-foundation-completion.md)：需求细化、行为契约、验收矩阵及 Skill 执行草案已提交；原版脚本已安装实跑，全仓审计与各工作区初始化见对应报告 |
+| 应用代码 | **首个前端工程已可运行**（2026-12-12）：[apps/frontend](../apps/frontend/README.md) 零第三方依赖 Mock 切片——工作台 B 固定分屏（左栏控制 + 参数面板 + 三轨波形）+ 全局设备面板，含 i18n/浅深主题/门禁/写入门槛/STOP 语义；证据见[前端切片报告](evidence/2026-12-12-frontend-01f.md)。后端核心、桌面壳、生成契约、真实传输尚不存在 |
+| 技术栈 | 候选；**TECH-01 已过止损期（2026-12-11），`.decision-tech-01` 待负责人裁定暂停/归档**；D-01/D-02 未决。前端零依赖是临时边界，不冻结生产栈 |
+| DESIGN-01 | [视觉基调](../DESIGN.md)（浅/深）与[设计系统基线](product/design-system.md)已确认；[IA 已批准](product/design-01c2/ia-research.md)（两页签 + appbar 全局设备面板，2026-11-29）；[工作台 B 固定分屏已确认](product/design-01c2/README.md)；[设备面板 D1–D9 已批准](product/design-01c2/device-research.md)、探索稿已交付**待 D9 逐条验收**；[校准页调研已批准](product/design-01c2/calibration-research.md)、探索稿 v2 **待逐区反馈**（布局未验收 → 未实现） |
+| 固件支持 | [固定版本文档核查](architecture/device-compatibility.md)（@ f93e47a）；未实现 Host 适配。2026-12-12 上游仓库不可访问，未能复核 |
 | 真实硬件与安全 | 未验收；不具备物理控制发布资格 |
 | 许可 / 商标 / 发行 | 待决策；无正式版本 |
 
-## 当前下一步与独立设计交接
+## 当前下一步
 
-**非 UI 主线（TECH-01 已过闸启动）**：原版 Skill（deciding-and-executing 6.0.0 / closing-out 2.3.0，固定提交 12e4c99）已安装并实跑验证；全仓 audit.py 已执行（error 0）；`.decision-tech-01/` 工作区已 init 并导入 [决策卡](engineering/tech-01/decision-card.md) 与 [计划](engineering/tech-01/plan.json)，check 全过（0 errors）；**Gate AB 已于 2026-11-29 经负责人确认通过**（脚本 events.jsonl 记录）。当前步骤 = 步骤 1「确定参考机并执行最小 WebView/native 能力探测」——参考机定夺待负责人（本机 i5-10200H/Win10 为候选）；目标桌面环境与依赖审批（D-01/D-02）仍未决；不以更多替代实验关闭正式技术门禁。完成 TECH-01 后才进入 ARCH-01。
+1. **前端切片已交付**（[证据](evidence/2026-12-12-frontend-01f.md)）：`node --test` 37/37、headless 运行验证 32/32、审计 error 0。待负责人：①设备面板 **D9 逐条验收**；②校准页探索稿 v2 **逐区反馈**（决定何时实现校准页）；③是否把浮动参数面板纳入下一轮；④是否导入参数 schema 全量 113 行（需上游仓库访问或生成表）。
+2. **TECH-01 止损待裁定**：工作区已到止损期限 2026-12-11，`de.py status` 的 next 为 null，需负责人对照决策卡决定「暂停受阻步骤 / 返回方向计划 / 另定验证环境」或「止损归档」；`ARCH-01` 未启动，D-01/D-02 仍阻塞正式技术门禁。
+3. **既有未决**：非 UI 需求细化、参考机定夺（本机 i5-10200H/Win10 候选）、实验依赖审批；具体未决事项、角色与关闭条件见[开发计划 §6](engineering/roadmap.md)。
 
-**UI 设计进展：** [DESIGN-01C1](product/design-brief.md) 波形工作区布局经多轮迭代收敛（复盘→五区→两块→控件化→数据条→图标→更多菜单，过程见 [design-01c1](product/design-01c1/README.md) 与 [复盘](product/design-01c1/retrospective.md)）；[设计系统基线](product/design-system.md) 建立并约束后续页面。负责人确立页面流程"调研→探索→讨论→开发"；[IA 调研](product/design-01c2/ia-research.md) 完成并获批准（三页签工作台形态，六工作区提案留档），工作台布局探索中；原整定页首轮出图布局作废留档（参数行语义已入设计系统 §2.6）。
-
-需要负责人确认的事项：非 UI 需求细化、TECH-01 决策草案及计划、实际目标机器和实验依赖；具体未决事项、角色和关闭条件见 [开发计划 §6](engineering/roadmap.md)。未获得硬件不阻塞无硬件研发。
-
-后续每个里程碑完成时就地更新本文，证据放在对应报告或提交中；不在此堆积历史和重复路线。
+跨会话前端阶段应在负责人确认后按 `deciding-and-executing` 标准档建工作区并过 Gate AB；本次切片为轻量档，不替代 ARCH-01/TECH-01 门禁。后续每个里程碑完成时就地更新本文，证据放在对应报告或提交中。

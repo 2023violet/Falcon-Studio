@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Falcon Studio — FOUNDATION-01F Mock slice</title>
+<!-- 设计 token 唯一权威：DESIGN.md §2；组件形态：docs/product/design-system.md -->
+<link rel="stylesheet" href="./styles/tokens.css">
+<link rel="stylesheet" href="./styles/app.css">
+<link rel="stylesheet" href="./styles/shell.css">
+<link rel="stylesheet" href="./styles/device-panel.css">
+</head>
+<body>
+
+<!-- 自绘图标集：16px 网格 · 1.4px 笔画 · fill none（零依赖，spec: design-system §3） -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.6"/><circle cx="8" cy="8" r="0.9"/><path d="M8 1.6v2.1M8 12.3v2.1M1.6 8h2.1M12.3 8h2.1M3.5 3.5l1.5 1.5M11.2 11.2l1.5 1.5M12.5 3.5 11 5M5 11.2l-1.5 1.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M12.4 3.6 11 5M5 11l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.2 9.8A5.8 5.8 0 0 1 6.2 2.8 5.8 5.8 0 1 0 13.2 9.8z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8.5" rx="1.5"/><path d="M6 14.2h4"/></symbol>
+  <symbol id="i-chevd" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+  <symbol id="i-chevr" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.2 9.8 9.8 6.2"/><path d="M4.2 11.8 2.6 10.2a2.3 2.3 0 0 1 0-3.2l1.6-1.6"/><path d="M11.8 4.2l1.6 1.6a2.3 2.3 0 0 1 0 3.2l-1.6 1.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M5.4 8.2l1.9 1.9 3.3-3.9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.6V8l2.4 1.6"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 16 16"><path d="M1.5 8h2.6l1.4-3 2.2 6 1.4-3h4.4"/></symbol>
+  <symbol id="i-layer" viewBox="0 0 16 16"><path d="M8 2.2l5.8 2.9L8 8 2.2 5.1z"/><path d="M2.2 10.4 8 13.3l5.8-2.9"/></symbol>
+  <symbol id="i-zero" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.6"/><path d="M8 1.2v3M8 11.8v3M1.2 8h3M11.8 8h3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.2 14.4 13.4H1.6z"/><path d="M8 6.4v3.1"/><path d="M8 11.3v0.1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5.2 3.4v9.2l7.2-4.6z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M2.8 9.6a5.4 5.4 0 1 1 1.6 3.2"/><path d="M2.6 13.6v-3.4h3.4"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 16 16"><path d="M8 2.5v11"/><path d="M5.5 5 8 2.5 10.5 5"/><path d="M5.5 11 8 13.5 10.5 11"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 16 16"><path d="M2.2 5.8V2.2h3.6M10.2 2.2h3.6v3.6M13.8 10.2v3.6h-3.6M5.8 13.8H2.2v-3.6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 16 16"><path d="M5 1.4h6L14.6 5v6L11 14.6H5L1.4 11V5z"/><rect x="5.6" y="5.6" width="4.8" height="4.8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<header class="appbar">
+  <span class="wordmark">Falcon Studio</span>
+  <button class="devchip" id="devChip" aria-haspopup="dialog" aria-controls="devicePanel" title="">
+    <span class="dot" id="devDot" aria-hidden="true"></span>
+    <b id="devChipName">—</b>
+    <span class="src" id="devChipSrc"><span class="tag" data-i="mockTag">Mock</span> · <span data-i="sim">仿真</span></span>
+  </button>
+  <span class="spacer"></span>
+  <button class="stopbtn" id="stopBtn">
+    <svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-stop"/></svg>STOP
+  </button>
+  <a class="iconbtn" href="https://github.com/2023violet/Falcon-Studio" target="_blank" rel="noopener"
+     title="打开 GitHub 仓库 github.com/2023violet/Falcon-Studio" aria-label="GitHub 仓库">
+    <svg class="ic" width="15" height="15" aria-hidden="true"><use href="#i-github"/></svg>
+  </a>
+  <button class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="moreMenu" aria-haspopup="true">
+    <span data-i="more">更多</span>
+  </button>
+</header>
+
+<div class="menu" id="moreMenu" role="menu" aria-label="更多">
+  <div class="menu-row">
+    <span class="lbl" data-i="appearance">外观</span>
+    <span class="spacer"></span>
+    <div class="triseg" role="group" aria-label="外观" id="themeTri">
+      <button data-mode="dark" title="" aria-label="dark"><svg class="ic" width="14" height="14"><use href="#i-moon"/></svg></button>
+      <button data-mode="system" aria-pressed="true" title="" aria-label="system"><svg class="ic" width="14" height="14"><use href="#i-monitor"/></svg></button>
+      <button data-mode="light" title="" aria-label="light"><svg class="ic" width="14" height="14"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+  <div class="menu-row">
+    <span class="lbl" data-i="language">语言</span>
+    <span class="spacer"></span>
+    <div class="langseg" role="group" aria-label="语言" id="langSeg">
+      <button data-lang="zh" aria-pressed="true">中文</button>
+      <button data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <button class="prefrow" id="prefsRow" disabled title="">
+    <svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-gear"/></svg>
+    <span data-i="prefs">偏好设置…</span>
+    <span class="spacer"></span>
+    <span class="tag-disabled" data-i="notImplemented">未实现</span>
+  </button>
+</div>
+
+<nav class="tabsbar" aria-label="功能选择">
+  <button class="ws" id="tabWorkbench" data-view="workbench" aria-current="page" data-i="tabWorkbench">工作台</button>
+  <button class="ws" id="tabCalibration" data-view="calibration" data-i="tabCal">校准</button>
+  <span class="wheelhint" data-i="wheelHint">滚轮缩放 X · Ctrl+滚轮缩放 Y · 拖动光标 · 双击复位该轨</span>
+</nav>
+
+<main class="stage" id="viewHost"></main>
+
+<footer class="status" id="statusBar" aria-label="链路与数据状态"></footer>
+
+<div id="panelHost"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

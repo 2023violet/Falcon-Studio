@@ -1,0 +1,19 @@
+/* 设计 token —— 唯一权威为 DESIGN.md §2（已批准视觉方向；HEX 为候选数值，待逐色确认）。
+   本文件内容自已批准原型 docs/product/design-01c2/workbench-b-split.html 提取（负责人确认的 v6 基线），
+   与 DESIGN.md 语义 token 的对应：canvas/surface/surface-muted(→--muted)/border/text/text-secondary(→--text2)/
+   brand/selection-bg(→--sel)/primary-button(→--btn)/success(→--ok)/warning(→--warn)/danger/trace-1..3(→--t1..t3)。
+   规范：颜色不作唯一状态载体（DESIGN.md §2）；修改需决策记录，不得由单个实现任务隐式改基线。 */
+:root{
+  --canvas:#F7F7F4; --surface:#FFFFFF; --muted:#F0EFEB; --border:#E6E5E0;
+  --text:#26251E; --text2:#5A5852; --brand:#F54E00; --btn:#C73D00; --btn-t:#FFFFFF;
+  --sel:#FCE5D7; --ok:#1F8A65; --warn:#9A6700; --danger:#B42335;
+  --t1:#175CD3; --t2:#008C83; --t3:#8546D5; --grid:#ECEBE5; --focus:#175CD3;
+  --shadow:0 4px 16px rgba(38,37,30,.08);
+}
+[data-theme=dark]{
+  --canvas:#171717; --surface:#1C1C1C; --muted:#242424; --border:#343434;
+  --text:#F1F0ED; --text2:#B7B5AF; --brand:#FF6B24; --btn:#FF6B24; --btn-t:#171717;
+  --sel:#422A1D; --ok:#36C997; --warn:#E8B34F; --danger:#FF707D;
+  --t1:#409BFF; --t2:#26D4C2; --t3:#B875FF; --grid:#262626; --focus:#409BFF;
+  --shadow:0 4px 16px rgba(0,0,0,.4);
+}

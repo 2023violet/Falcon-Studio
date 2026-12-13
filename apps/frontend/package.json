@@ -1,0 +1,15 @@
+{
+  "name": "@falcon-studio/frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Falcon Studio 前端 — FOUNDATION-01F Mock 垂直切片（零第三方依赖，无构建步骤）",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node --test",
+    "verify": "node tools/verify.mjs"
+  }
+}

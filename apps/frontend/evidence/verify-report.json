@@ -1,0 +1,180 @@
+{
+  "generatedAt": "2026-12-13T07:52:45.439Z",
+  "url": "http://127.0.0.1:4399/apps/frontend/",
+  "chromeVersion": "Chrome/158.0.8127.108",
+  "assertions": [
+    {
+      "name": "三列结构（左栏 + 参数面板 + 波形）",
+      "ok": true,
+      "detail": "views=3"
+    },
+    {
+      "name": "三轨波形存在",
+      "ok": true,
+      "detail": "tracks=3 svg=3"
+    },
+    {
+      "name": "波形路径已绘制",
+      "ok": true,
+      "detail": "paths=5"
+    },
+    {
+      "name": "状态栏六项",
+      "ok": true,
+      "detail": "items=6"
+    },
+    {
+      "name": "STOP 常驻可及",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无 undefined/NaN 文本",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "数据来源 = Mock 且显式标注仿真",
+      "ok": true,
+      "detail": "Mock · 仿真"
+    },
+    {
+      "name": "设备事实来自协议基线（协议 1 / 固件 0.1.0 / 能力 63+64+128）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "门禁三层齐全",
+      "ok": true,
+      "detail": "layers=3"
+    },
+    {
+      "name": "使能生效且 INHIBIT 随之撤销（会话语义）",
+      "ok": true,
+      "detail": "enabled=true inhibit=false"
+    },
+    {
+      "name": "参数写入门槛随使能关闭（提交/默认/保存禁用并可读原因）",
+      "ok": true,
+      "detail": "disabled=0→1 gate=\"已使能 · 提交 / 默认 / 保存禁用：写入需 DISABLED + INHIBIT 确认\""
+    },
+    {
+      "name": "STOP 请求如实拒绝并给出可见反馈",
+      "ok": true,
+      "detail": "STOP 未生效：Mock 无真实传输"
+    },
+    {
+      "name": "记录状态可达且状态栏同步",
+      "ok": true,
+      "detail": "rec=recording"
+    },
+    {
+      "name": "设备面板可打开且可见（chip 触发）",
+      "ok": true,
+      "detail": "{\"open\":true,\"exists\":true,\"visible\":true,\"fits\":true,\"scrollable\":true,\"width\":600,\"role\":\"dialog\",\"ariaModal\":\"true\",\"focusInside\":true}"
+    },
+    {
+      "name": "设备面板在视口内且可滚动（600px 右锚抽屉，D6 密度）",
+      "ok": true,
+      "detail": "width=600 fits=true scroll=true"
+    },
+    {
+      "name": "设备面板为 dialog 且焦点进入面板",
+      "ok": true,
+      "detail": "role=dialog focus=true"
+    },
+    {
+      "name": "Esc 关闭设备面板且焦点回到触发者",
+      "ok": true,
+      "detail": "{\"open\":false,\"focusBack\":true}"
+    },
+    {
+      "name": "设备面板可关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "断开：传输/设备分层且未识别字段不占位 0",
+      "ok": true,
+      "detail": "{\"hasCalStart\":false,\"hasReplay\":false,\"fakeZero\":false,\"offTransport\":\"closed\",\"offDevice\":\"unidentified\",\"hsTransport\":\"opening\",\"hsDevice\":\"handshaking\",\"onTransport\":\"open\",\"onDevice\":\"identified\",\"generation\":[2,3],\"showsUnidentified\":true,\"showsFirmware\":true}"
+    },
+    {
+      "name": "连接：opening/handshaking → open/identified，世代递增",
+      "ok": true,
+      "detail": "[2,3]"
+    },
+    {
+      "name": "面板内无校准发起（发起归校准页签）、无 Replay 来源",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "语言切换（zh→en→zh）且会话不重建",
+      "ok": true,
+      "detail": "{\"before\":\"工作台\",\"en\":\"Workbench\",\"back\":\"工作台\",\"langAttr\":\"en\",\"hasEnglishStatus\":true}"
+    },
+    {
+      "name": "英文状态下状态栏同步为英文",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "外观三态（dark/light/system）生效",
+      "ok": true,
+      "detail": "{\"dark\":\"dark\",\"light\":\"light\",\"system\":\"dark\"}"
+    },
+    {
+      "name": "参数面板可收起/展开（波形占宽）",
+      "ok": true,
+      "detail": "{\"before\":false,\"collapsed\":true,\"hidden\":true,\"expanded\":true}"
+    },
+    {
+      "name": "校准页签显示待验收原因（不实现未验收布局）",
+      "ok": true,
+      "detail": "{\"view\":\"calibration\",\"hasReason\":true}"
+    },
+    {
+      "name": "1280×800 波形工具栏不裁切/不横向滚动（窄宽自适应）",
+      "ok": true,
+      "detail": "{\"contained\":true,\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false,\"colScrollable\":true,\"stageOverflow\":false,\"barWidth\":428,\"kids\":8,\"headParts\":11,\"colMetrics\":{\"scrollHeight\":680,\"clientHeight\":680}}"
+    },
+    {
+      "name": "1280×800 轨道标题无字符级竖排",
+      "ok": true,
+      "detail": "parts=11"
+    },
+    {
+      "name": "1280×800 页面无水平溢出",
+      "ok": true,
+      "detail": "{\"contained\":true,\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false,\"colScrollable\":true,\"stageOverflow\":false,\"barWidth\":428,\"kids\":8,\"headParts\":11,\"colMetrics\":{\"scrollHeight\":680,\"clientHeight\":680}}"
+    },
+    {
+      "name": "1280×800 左栏可滚动（内容不被无提示裁掉）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无未捕获 JS 错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无控制台错误/异常",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "consoleErrors": [],
+  "screenshots": [
+    "device-panel-light-1440x900.png",
+    "device-panel-light-1280x800.png",
+    "workbench-light-1280x800.png",
+    "workbench-light-1440x900.png",
+    "workbench-dark-1440x900.png"
+  ],
+  "summary": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0
+  }
+}

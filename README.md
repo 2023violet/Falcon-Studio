@@ -8,7 +8,7 @@ Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发
 
 ## 当前状态
 
-见 [项目状态与下一步](docs/status.md)。本仓库尚未交付可运行应用；不提供虚构的安装、构建或使用命令。
+见 [项目状态与下一步](docs/status.md)。首个前端工程已可运行（Mock 切片，零第三方依赖）：[apps/frontend](apps/frontend/README.md)（`node tools/serve.mjs` 后打开 `http://127.0.0.1:4399/apps/frontend/`；不连接真实设备，不是产品发布）。后端、桌面壳与正式技术栈尚未落地，不提供虚构的安装或发布命令。
 
 ## 文档导航
 
@@ -27,6 +27,7 @@ Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发
 | [设备与协议基线](docs/architecture/device-compatibility.md) | 已核实固件能力及限制 |
 | [研发与验证规范](docs/engineering/workflow.md) | Agent 协作、质量门禁、性能验证 |
 | [开发计划](docs/engineering/roadmap.md) | 里程碑、依赖、并行任务、退出条件 |
+| [前端工程](apps/frontend/README.md) | 首个可运行前端（Mock 切片）：运行/测试/验证命令与边界 |
 | [技术决策记录](docs/decisions/2026-11-26-foundation.md) | 初始选择的理由及未验证假设 |
 | [AGENTS.md](AGENTS.md) | Agent 必读规则 |
 
