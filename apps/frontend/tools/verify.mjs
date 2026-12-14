@@ -1545,6 +1545,68 @@ async function main() {
     })()`);
     assert('1440×900 默认固定分屏（B 基线不受响应式影响）', restoredLayout.visible === true && restoredLayout.noParams === false, JSON.stringify(restoredLayout));
 
+    // ── 状态转换稳定性：resize 释放压挤；语言/主题切换保留面板状态、查询与焦点 ──
+    const dockedStart = await evaluate(`(async () => {
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const dockBtn = document.querySelector('#devicePanel .dp-dock');
+      if (dockBtn && dockBtn.getAttribute('aria-pressed') !== 'true') dockBtn.click();
+      await new Promise((resolve) => setTimeout(resolve, 320));
+      return { docked: document.body.classList.contains('dp-docked'), open: window.__falcon.isDevicePanelOpen() };
+    })()`);
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await sleep(420);
+    const dockedNarrow = await evaluate(`(() => ({
+      docked: document.body.classList.contains('dp-docked'),
+      open: window.__falcon.isDevicePanelOpen(),
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      dockDisabled: Boolean(document.querySelector('#devicePanel .dp-dock')?.disabled),
+    }))()`);
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(420);
+    const dockedBack = await evaluate(`(async () => {
+      const result = { docked: document.body.classList.contains('dp-docked'), open: window.__falcon.isDevicePanelOpen() };
+      window.__falcon.closeDevicePanel();
+      await new Promise((resolve) => setTimeout(resolve, 240));
+      // 语言切换：底部面板打开 + 搜索词 + 焦点应全部保留
+      window.__falcon.openBottomPanel('events');
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const root = document.getElementById('bottomPanel');
+      const search = root.querySelector('.bp-search');
+      search.focus();
+      search.value = 'stop';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      window.__falcon.i18n.setLang('en');
+      await new Promise((resolve) => setTimeout(resolve, 320));
+      const afterEn = {
+        open: window.__falcon.isBottomPanelOpen(),
+        tab: root.querySelector('[aria-selected="true"]')?.dataset.tab ?? '',
+        query: root.querySelector('.bp-search').value,
+        focusInSearch: document.activeElement === root.querySelector('.bp-search'),
+      };
+      window.__falcon.i18n.setLang('zh');
+      await new Promise((resolve) => setTimeout(resolve, 320));
+      const afterZh = {
+        open: window.__falcon.isBottomPanelOpen(),
+        query: root.querySelector('.bp-search').value,
+        focusInSearch: document.activeElement === root.querySelector('.bp-search'),
+      };
+      // 主题切换：面板状态保留
+      window.__falcon.theme.set('dark');
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const dark = { open: window.__falcon.isBottomPanelOpen(), theme: document.documentElement.dataset.theme ?? '' };
+      window.__falcon.theme.set('light');
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      window.__falcon.closeBottomPanel();
+      // 清掉本轮写入的布局偏好（deviceDock），避免影响后续"覆盖式默认"断言
+      if (window.__falcon.prefs && typeof window.__falcon.prefs.clear === 'function') window.__falcon.prefs.clear();
+      return { ...result, afterEn, afterZh, dark, closed: window.__falcon.isBottomPanelOpen() === false };
+    })()`);
+    assert('状态转换：1440 压挤 → 缩到 1280 自动释放为覆盖（面板保持打开、不溢出），回宽屏后不自动重新压挤', dockedStart.docked === true && dockedStart.open === true && dockedNarrow.docked === false && dockedNarrow.open === true && dockedNarrow.overflow === false && dockedNarrow.dockDisabled === true && dockedBack.docked === false && dockedBack.open === true, JSON.stringify({ dockedStart, dockedNarrow, dockedBack: { docked: dockedBack.docked, open: dockedBack.open } }));
+    assert('状态转换：语言切换保留底部面板打开、页签与搜索词，焦点仍在搜索框', dockedBack.afterEn.open === true && dockedBack.afterEn.tab === 'events' && dockedBack.afterEn.query === 'stop' && dockedBack.afterEn.focusInSearch === true && dockedBack.afterZh.open === true && dockedBack.afterZh.query === 'stop' && dockedBack.afterZh.focusInSearch === true, JSON.stringify({ afterEn: dockedBack.afterEn, afterZh: dockedBack.afterZh }));
+    assert('状态转换：主题切换保留底部面板状态，切换后仍可关闭', dockedBack.dark.open === true && dockedBack.dark.theme === 'dark' && dockedBack.closed === true, JSON.stringify({ dark: dockedBack.dark, closed: dockedBack.closed }));
+
     // ── 英文布局回归（长文案不溢出/不截断）+ 英文/深色证据截图 ──────────────
     await evaluate(`window.__falcon.i18n.setLang('en')`);
     await sleep(300);
