@@ -459,6 +459,42 @@ async function main() {
     })()`);
     assert('设备面板可复制诊断摘要（成功/失败均有可见反馈）', /复制摘要/.test(copySummary.label) && copySummary.visible === true && /已复制|复制失败/.test(copySummary.text), JSON.stringify(copySummary));
 
+    // Toast 行为：重复触发复用同一节点并刷新计时、不抢焦点、不遮挡 STOP、自动消失
+    const toastBehavior = await evaluate(`(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      window.__falcon.openDevicePanel(document.getElementById('devChip'));
+      await wait(220);
+      const panel = document.getElementById('devicePanel');
+      const copyBtn = panel.querySelector('[data-ref="copyBtn"]');
+      copyBtn.focus();
+      const focusBefore = document.activeElement === copyBtn;
+      copyBtn.click();
+      await wait(140);
+      const toast = document.getElementById('toast');
+      const first = {
+        visible: toast.hidden === false,
+        text: toast.textContent,
+        kind: toast.dataset.kind,
+        nodes: document.querySelectorAll('.toast').length,
+      };
+      copyBtn.click();
+      await wait(140);
+      const second = {
+        text: toast.textContent,
+        visible: toast.hidden === false,
+        focusStillCopy: document.activeElement === copyBtn,
+      };
+      const toastRect = toast.getBoundingClientRect();
+      const stopRect = document.getElementById('stopBtn').getBoundingClientRect();
+      const overlapsStop = !(toastRect.bottom <= stopRect.top || toastRect.top >= stopRect.bottom || toastRect.right <= stopRect.left || toastRect.left >= stopRect.right);
+      const inViewport = toastRect.left >= 0 && toastRect.right <= window.innerWidth + 1 && toastRect.bottom <= window.innerHeight + 1;
+      window.__falcon.closeDevicePanel();
+      await wait(4600);
+      const autoHidden = toast.hidden === true;
+      return { focusBefore, first, second, overlapsStop, inViewport, autoHidden, toastNodes: document.querySelectorAll('.toast').length };
+    })()`);
+    assert('Toast：重复触发复用同一节点并刷新计时、不抢焦点、不遮挡 STOP、4.2s 后自动消失', toastBehavior.focusBefore === true && toastBehavior.first.visible === true && ['ok', 'warn'].includes(toastBehavior.first.kind) && toastBehavior.first.nodes === 1 && toastBehavior.second.visible === true && toastBehavior.second.text === toastBehavior.first.text && toastBehavior.second.focusStillCopy === true && toastBehavior.overlapsStop === false && toastBehavior.inViewport === true && toastBehavior.autoHidden === true && toastBehavior.toastNodes === 1, JSON.stringify(toastBehavior));
+
     // 断开后数据本身必须可见地失效（横幅 + 降饱和），重连恢复；设备面板显示"未识别"而非占位 0
     const staleUi = await evaluate(`(async () => {
       window.__falcon.session.commands.disconnect();

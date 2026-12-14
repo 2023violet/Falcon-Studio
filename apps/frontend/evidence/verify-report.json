@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T00:45:57.420Z",
+  "generatedAt": "2026-12-14T00:49:04.544Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -164,6 +164,11 @@
       "detail": "{\"label\":\"复制摘要\",\"visible\":true,\"text\":\"已复制诊断摘要（Mock）\"}"
     },
     {
+      "name": "Toast：重复触发复用同一节点并刷新计时、不抢焦点、不遮挡 STOP、4.2s 后自动消失",
+      "ok": true,
+      "detail": "{\"focusBefore\":true,\"first\":{\"visible\":true,\"text\":\"已复制诊断摘要（Mock）\",\"kind\":\"ok\",\"nodes\":1},\"second\":{\"text\":\"已复制诊断摘要（Mock）\",\"visible\":true,\"focusStillCopy\":true},\"overlapsStop\":false,\"inViewport\":true,\"autoHidden\":true,\"toastNodes\":1}"
+    },
+    {
       "name": "断开时数据可见地失效（横幅+降饱和），重连后恢复",
       "ok": true,
       "detail": "{\"active\":true,\"bannerText\":\"已断开 · 数据不再刷新（不得当作实时）\",\"panelUnidentified\":true,\"noFakeZero\":true,\"restored\":true}"
@@ -226,12 +231,12 @@
     {
       "name": "压力：事件有界 200、记录有界 50（不无限增长）",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":8,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":7,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":8,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":7,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）",
@@ -336,12 +341,12 @@
     {
       "name": "跟随键盘：F 恢复实时跟随（播放头继续推进），再按 F 暂停",
       "ok": true,
-      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.699999999999982},\"resumed\":{\"paused\":false,\"playhead\":10.09999999999998,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
+      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.599999999999982},\"resumed\":{\"paused\":false,\"playhead\":9.99999999999998,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
     },
     {
       "name": "图例可隐藏/恢复通道：aria-pressed 同步、曲线 visibility 切换、当前值显示 — 并说明",
       "ok": true,
-      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"10.58\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"10.58\",\"currentTitle\":\"\"}}"
+      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"10.41\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"10.41\",\"currentTitle\":\"\"}}"
     },
     {
       "name": "语言切换（zh→en→zh）且会话不重建",
@@ -566,12 +571,12 @@
     {
       "name": "性能：波形平移单次渲染 <120ms、10 次合计 <900ms",
       "ok": true,
-      "detail": "{\"maxPan\":35,\"sumPan\":318}"
+      "detail": "{\"maxPan\":35,\"sumPan\":310}"
     },
     {
       "name": "性能：缩放/游标/图例切换单次渲染 <140ms",
       "ok": true,
-      "detail": "{\"maxZoom\":35,\"maxCursor\":35,\"maxLegend\":35}"
+      "detail": "{\"maxZoom\":33,\"maxCursor\":34,\"maxLegend\":34}"
     },
     {
       "name": "性能：波形 DOM 有界（路径 ≤40、路径总长 <3MB、刻度 ≤200）",
@@ -658,8 +663,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 126,
-    "passed": 126,
+    "total": 127,
+    "passed": 127,
     "failed": 0
   }
 }
