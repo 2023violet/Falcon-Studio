@@ -1987,6 +1987,48 @@ async function main() {
     assert('性能：缩放/游标/图例切换单次渲染 <140ms', perf.maxZoom < 140 && perf.maxCursor < 140 && perf.maxLegend < 140, JSON.stringify({ maxZoom: Math.round(perf.maxZoom), maxCursor: Math.round(perf.maxCursor), maxLegend: Math.round(perf.maxLegend) }));
     assert('性能：波形 DOM 有界（路径 ≤40、路径总长 <3MB、刻度 ≤200）', perf.stats.paths <= 40 && perf.stats.pathChars < 3000000 && perf.stats.ticks <= 200, JSON.stringify(perf.stats));
 
+    // ── 高频切换稳定性：视图/主题/语言各 10 次，不泄漏 DOM、不重置会话 ──────
+    const churn = await evaluate(`(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const snapshot = () => ({
+        tracks: document.querySelectorAll('#viewHost .tracks .track').length,
+        paths: document.querySelectorAll('#viewHost .tracks svg path').length,
+        statusbars: document.querySelectorAll('#statusBar').length,
+        toastNodes: document.querySelectorAll('.toast').length,
+        events: window.__falcon.session.events.list().length,
+        transport: window.__falcon.session.getState().transport.status,
+      });
+      const baseline = snapshot();
+      for (let i = 0; i < 10; i += 1) {
+        window.__falcon.switchView('calibration');
+        await wait(40);
+        window.__falcon.switchView('workbench');
+        await wait(40);
+      }
+      for (let i = 0; i < 10; i += 1) {
+        window.__falcon.theme.set(i % 2 === 0 ? 'dark' : 'light');
+        await wait(20);
+      }
+      for (let i = 0; i < 10; i += 1) {
+        window.__falcon.i18n.setLang(i % 2 === 0 ? 'en' : 'zh');
+        await wait(20);
+      }
+      window.__falcon.theme.set('light');
+      window.__falcon.i18n.setLang('zh');
+      await wait(320);
+      return {
+        baseline,
+        after: snapshot(),
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        paramsVisible: (() => {
+          const panel = document.querySelector('#viewHost .parampanel');
+          return Boolean(panel) && panel.hidden === false;
+        })(),
+      };
+    })()`);
+    assert('高频切换 10 次视图/主题/语言：波形 DOM 不泄漏（3 轨、路径有界、单状态栏/toast），页面不溢出', churn.after.tracks === 3 && churn.after.paths <= 40 && churn.after.statusbars === 1 && churn.after.toastNodes === 1 && churn.overflow === false && churn.paramsVisible === true, JSON.stringify({ baseline: churn.baseline, after: churn.after, overflow: churn.overflow }));
+    assert('高频切换不重置会话：传输保持打开、事件流未清零', churn.after.transport === 'open' && churn.after.events >= churn.baseline.events, JSON.stringify({ baselineEvents: churn.baseline.events, afterEvents: churn.after.events, transport: churn.after.transport }));
+
     // ── 截图（真实 headless 渲染；先复位 Mock 回放播放头，避免长测试跑到缓冲区末尾） ─
     await evaluate(`(() => { window.__falcon.session.commands.restartReplay(); const t = document.getElementById('toast'); if (t) t.hidden = true; window.__falcon.theme.set('light'); return true; })()`);
     await sleep(250);

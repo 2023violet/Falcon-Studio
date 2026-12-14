@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T00:49:04.544Z",
+  "generatedAt": "2026-12-14T00:51:59.281Z",
   "url": "http://127.0.0.1:4399/apps/frontend/",
   "chromeVersion": "Chrome/158.0.8127.108",
   "assertions": [
@@ -231,12 +231,12 @@
     {
       "name": "压力：事件有界 200、记录有界 50（不无限增长）",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":7,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":8,\"recordsCost\":9,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致",
       "ok": true,
-      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":5,\"recordsCost\":7,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":8,\"recordsCost\":9,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
     },
     {
       "name": "压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）",
@@ -341,12 +341,12 @@
     {
       "name": "跟随键盘：F 恢复实时跟随（播放头继续推进），再按 F 暂停",
       "ok": true,
-      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.599999999999982},\"resumed\":{\"paused\":false,\"playhead\":9.99999999999998,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
+      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.89999999999998},\"resumed\":{\"paused\":false,\"playhead\":10.29999999999998,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
     },
     {
       "name": "图例可隐藏/恢复通道：aria-pressed 同步、曲线 visibility 切换、当前值显示 — 并说明",
       "ok": true,
-      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"10.41\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"10.41\",\"currentTitle\":\"\"}}"
+      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.39\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.39\",\"currentTitle\":\"\"}}"
     },
     {
       "name": "语言切换（zh→en→zh）且会话不重建",
@@ -571,17 +571,27 @@
     {
       "name": "性能：波形平移单次渲染 <120ms、10 次合计 <900ms",
       "ok": true,
-      "detail": "{\"maxPan\":35,\"sumPan\":310}"
+      "detail": "{\"maxPan\":35,\"sumPan\":315}"
     },
     {
       "name": "性能：缩放/游标/图例切换单次渲染 <140ms",
       "ok": true,
-      "detail": "{\"maxZoom\":33,\"maxCursor\":34,\"maxLegend\":34}"
+      "detail": "{\"maxZoom\":35,\"maxCursor\":34,\"maxLegend\":34}"
     },
     {
       "name": "性能：波形 DOM 有界（路径 ≤40、路径总长 <3MB、刻度 ≤200）",
       "ok": true,
       "detail": "{\"paths\":5,\"pathChars\":36774,\"ticks\":2}"
+    },
+    {
+      "name": "高频切换 10 次视图/主题/语言：波形 DOM 不泄漏（3 轨、路径有界、单状态栏/toast），页面不溢出",
+      "ok": true,
+      "detail": "{\"baseline\":{\"tracks\":3,\"paths\":5,\"statusbars\":1,\"toastNodes\":1,\"events\":200,\"transport\":\"open\"},\"after\":{\"tracks\":3,\"paths\":5,\"statusbars\":1,\"toastNodes\":1,\"events\":200,\"transport\":\"open\"},\"overflow\":false}"
+    },
+    {
+      "name": "高频切换不重置会话：传输保持打开、事件流未清零",
+      "ok": true,
+      "detail": "{\"baselineEvents\":200,\"afterEvents\":200,\"transport\":\"open\"}"
     },
     {
       "name": "偏好持久化：重载后恢复参数面板收起",
@@ -663,8 +673,8 @@
     "workbench-dark-1440x900.png"
   ],
   "summary": {
-    "total": 127,
-    "passed": 127,
+    "total": 129,
+    "passed": 129,
     "failed": 0
   }
 }
