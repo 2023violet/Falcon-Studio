@@ -1,0 +1,162 @@
+# Falcon Studio — Gen 2 前端设计预览
+
+> 状态（2026-12-16）：**设计提案 + 可运行原型，待负责人评审**。分支 `design/studio-gen2`。
+> 仅 Mock 数据；不连接真实设备、不打开串口、不产生物理输出；不是产品 Alpha，不构成体验或安全验收。
+> 设计概念、信息架构与评审边界见 [Gen 2 设计提案](../../docs/design/gen2/README.md)；命令、截图与未验证项见 [验证记录](../../docs/design/gen2/verification.md)。
+
+Falcon Studio Gen 2 是一次前端重设计：把一次调试变成**可复现的工程记录**。工作台把动作放在**阳极氧化深色控制台**（Arm / Start / Target / Envelope / Fault），把观察放在**暖纸信号场**（实时三轨 Scope、读数带、Annotation），把证据留在 Record 与可下载的 CSV / JSON 中。视觉与组件细节见 [设计系统提案](../../docs/design/gen2/design-system.md)。
+
+本目录**零第三方运行时依赖**：原生 ES Modules、手写 CSS、Canvas 2D Scope、内联 SVG 图标、Mock 会话。无构建步骤。
+
+## 运行
+
+环境：Windows + Node.js ≥ 22（本次验证使用 Node v24.24.0）、Chrome（默认 `C:\Program Files\Google\Chrome\Application\chrome.exe`）。无需 `npm install`。
+
+```powershell
+cd apps/studio
+npm run serve          # 或 node tools/serve.mjs [port]；默认 http://127.0.0.1:4400/
+```
+
+打开 `http://127.0.0.1:4400/`。也可以直接打开 `index.html`？**不可以**：它是 ES Module，需要静态服务器。
+
+### 测试与验证
+
+```powershell
+npm test               # node --test；38 项单元测试（Mock 仿真、参数/i18n、会话状态机、导出）
+npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与 evidence/verify-report.json
+```
+
+`tools/verify.mjs` 可用 `node tools/verify.mjs [baseUrl]` 指定已启动的服务；环境变量 `CHROME_PATH` 可替换 Chrome 路径，`CDP_PORT` 可替换调试端口（默认 9347）。若 4400 上没有服务，脚本会自行启动一个并在结束时关闭；若已有服务则复用。验证包含截图、3 个真实下载、剪贴板读取、断言与运行时错误检查。
+
+**最近一次真实运行**（2026-12-16）：`npm test` 38/38 通过；`npm run verify` 298/298 断言通过、35 张截图、3 个下载、0 控制台错误、0 HTTP ≥400。详见 [verification.md](../../docs/design/gen2/verification.md) 与 [verify-report.json](evidence/verify-report.json)。
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `index.html`、`src/main.js` | 入口；`window.__falconStudio` 仅作验证与评审句柄 |
+| `src/app.js` | 应用状态、会话安装、事件委托、覆盖层、命令面板、场景、下载/剪贴板、渲染与定时刷新 |
+| `src/session/mock-bench.js` | MockBench：可确定性推进的状态机（ARM/START/STOP、模式、故障、缺口、校准、P-014 计划、重连、采集、存储序号） |
+| `src/session/sim.js`、`seed-runs.js` | 确定性 Mock 被控对象/采样、80 Hz 推导、阶段波形、两条示例记录 |
+| `src/data/parameters.js` | 由 `tools/sync-parameters.mjs` 生成的 122 项参数模块（Hollow-Gimbal @ f528d65，**勿手改**） |
+| `src/data/mock-readback.js` | Mock 读回初值（Store seq 15、手动 60 Hz 增益、锁定镜像状态等；**不是**设备默认值） |
+| `src/core/` | 格式化、i18n（zh/en，1054 键对齐）、事件文本、图标、主题、导出 |
+| `src/views/` | `connect`、`bench`、`tune`、`calibrate`、`record` |
+| `src/overlays/` | 设备档案、参数台账、P-014 计划、采集回放、Falcon 助手、命令面板、设置 |
+| `src/ui/scope.js` | 自绘 Canvas Scope：实时/回放/校准三用；缺口断线并标注；光标、缩放、平移 |
+| `styles/` | `tokens.css` → `base.css` → `shell.css` / `scope.css` / `views.css` / `overlays.css` |
+| `tools/` | `serve.mjs`、`verify.mjs`、`sync-parameters.mjs` |
+| `tests/` | `node --test` 单元测试（`sim`、`parameters-i18n`、`session`、`export`） |
+| `evidence/` | 真实验证生成的 35 张截图、`verify-report.json`、运行日志；不要手改 PNG/report |
+
+`evidence/tmp/`、`.tmp-chrome-profile/` 被忽略；`evidence/` 顶层 PNG 与 report 是提交的证据。改动 UI 后请重新运行验证，勿只替换单张图。
+
+## 场景与操作指南
+
+打开即连接页。`Enter` 进入虚拟实验台；无真实设备选项（UART Board 与 Replay 如实标注为不可用/示例）。
+
+**命令面板**：`Ctrl / ⌘ + K` 打开；`↑ ↓` 移动、`Enter` 执行、`Esc` 关闭。面板内「场景」可快照式加载：
+
+| 场景 | 加载后的状态 | 用途 |
+| --- | --- | --- |
+| 运行中 / 60 Hz | Arm + Start 已回执，目标 3 rad/s，稳态观察为 bad | 观察实时 Scope、Annotation、Falcon |
+| 过流故障 | 输出锁存 `OVER_CURRENT`（bit 9），目标保留，Start/Arm 不可用 | 故障与 STOP/清除 |
+| 手工增益 | 进入 Tune，`velocity-bandwidth = 0`，手动 60 Hz 增益 | 手动/自动推导对照 |
+| CAL-8 补偿表被拒绝 | CAL-8 已完成但被拒绝（一致度 0.49，旧表保留），停留 Calibrate | 展示真实 Board1 的拒绝语义 |
+| CAL-9 运行中 | CAL-9 编码器线性化中途 | 阶段进度/取消/中止 |
+| 遥测缺口 | 运行中注入 180 ms 缺口 | 断线不桥接、无故障、Annotation 仍在 |
+| 计划 P-014 已完成 | 80 Hz 已写入 RAM、未保存，进入 Tune | 计划结果/未保存状态 |
+| 重置 | 新 Mock 会话，回 Bench | 清空草稿/序号回到 15 |
+
+### 1. 观察与运动（Bench）
+
+1. 连接页按 `Enter`（或点击「进入实验台」）。
+2. 在左侧深色控制台点击 **Arm 输出**：先出现 pending，300 ms 后回执 `armed`；此时才出现 **Start 运行**。
+3. 点击 **Start 运行**：pending 后进入 `running`，Scope 出现阶跃、电流响应与位置斜坡；约 2.08 s 稳态窗后出现读数与 Annotation。
+4. 开关：`暂停视图` 只暂停绘制/显示，不停止采样；`3s/5s/10s` 切换窗口；`光标` 后在图上单击放置 T1/T2（第三次重置），Shift 单击可只放 A；`← →` 平移、`+ / -` 缩放、`P` 暂停、`Home` 复位；`记录` 开始/停止采集。
+5. 故障场景：控制台出现 `OVER_CURRENT` 锁定卡片，Arm/Start 与模式切换被禁，STOP 仍可用；清除故障需 pending 回执，回到 disabled 后必须重新 Arm/Start。
+6. 缺口场景：Scope 在缺口处断线并显示「缺测 0.18 s」标记；无故障、Annotation 仍基于剩余稳态样本计算。
+7. 重连（设备档案 → 重新连接）：进入 pending；约 520 ms 后世代 +1，输出强制 disabled，**不会自动恢复运动**，计划/校准取消，记录被收尾；之后必须重新 Arm/Start。
+
+### 2. 整定与 P-014 计划（Tune / Plan）
+
+- **手动 ⇄ 自动**：Tune 左侧切换模式。手动时 `velocity-bandwidth = 0` 生效，使用手动增益字段；自动时拖动带宽（例如 80 Hz）即推导 kp/ki/position-kp 并形成草稿（当前 4 项：108、69、70、71）。手动/自动互转会按规则保留或清除对应草稿。
+- **写入 RAM**：只有 `disabled` 且无 pending、无运行中计划/校准时可用；先看到「待写入的变更」diff，再「写入 RAM」。**写入 RAM ≠ 保存到设备**。
+- **保存到设备**：输出必须 disabled；保存后存储序号递增（15 → 16…），状态栏与 Tune/Calibrate/Device 中的序号同步。
+- **计划 P-014**：从 Tune 打开计划（或 Falcon/命令面板），阅读边界（0.5/1/3/6 rad/s；不含 15 rad/s 高速守卫；计划不保存）、勾选授权后执行。运行约 5.6 s，共 5 步；结果模态显示 60 Hz 2/4、80 Hz 4/4（**仅 Mock 仿真**）、已写入 RAM 的 4 项变更，可导出 `falcon-P-014-mock-plan.json` 或在记录中查看。
+- **STOP 取消计划**：运行中按 STOP（或计划弹层内的取消）会取消计划：保持 60 Hz RAM、输出 disabled、不写入任何变更、不保存；结果/提示如实说明「计划已停止」。
+
+### 3. 参数台账与写入门禁
+
+- 命令面板或 Tune →「参数台账」。122 项全部只读镜像 + 可写项草稿；搜索 `velocity`、`带宽` 或按分组筛选。
+- 编辑值不会直接写设备；空白/非数值显示行内错误；越界按参数边界夹取并提示；只读/锁定项不可编辑（例如带宽 > 0 时自动推导的增益、电流环在电流带宽草稿下由 104 推导的 64–67）。
+- 有草稿时 `保存到设备` 被禁并说明原因；`写入 RAM` 必须输出 disabled（且无其他阻塞），成功后草稿清空、产生「已写入 RAM、未保存」状态；随后才能保存存储序号。
+- 放弃草稿不写 RAM。
+
+### 4. 校准（Calibrate）
+
+- 左侧阶段轨：CAL-1…5、CAL-7 为已完成；CAL-9（编码器线性化）与 CAL-8（齿槽补偿）为就绪。**顺序：先 CAL-9，后 CAL-8**。
+- 开始前必须手动确认「转轴周围无障碍」；另要求输出未使能、有效换相组、本上电 ADC 零点等（CAL-8 还要求速度增益 > 0，CAL-9 要求 ≥ 2 对极）。不满足时 CTA 禁用并显示原因。
+- 运行/暂停视图中可见进度百分比、阶段进度条、阶段物理行为说明、阶段轨迹（电流/转子行程或速度/Iq）、取消阶段。
+- 结果：CAL-9 Mock 成功（128 节点、一致度 0.88）后写入 RAM 并产生「未保存的标定结果」；可保存到设备（序号递增）。
+- **CAL-8 默认 Mock 路径为成功**（一致度 0.82）；这是为演练“扫描-结果-保存”UI 的虚拟场景，**不是硬件结论**。加载「CAL-8 补偿表被拒绝」场景可体验真实 Board1 语义：一致度 0.49、表被拒、旧表保留、不产生可保存结果，保存保持禁用。
+- STOP/取消：中止当前阶段，不产生结果、不置未保存标记；阶段回 ready。注意：真实设备上 STOP 回执不等于功率级已物理关断；本预览只模拟 UI 语义。
+
+### 5. 记录、采集与导出（Record）
+
+- 三条运行：R-042（当前实时会话）、R-041（示例、只读）、R-040（示例、只读）。左侧选择运行，中间为事实/故事线/协议回执，右侧为采集与参数变更。
+- 示例运行导出禁用并解释「示例记录为只读」。
+- 实时会话中可在 Bench 或 Record 的工具栏点击「记录」开始录音，再停止；片段保存为采集，可在 Record 右侧「查看」打开只读回放（含时间轴与缺口），并导出 CSV。
+- 下载均为真实浏览器下载：`falcon-R-042-capture-<n>-mock.csv`、`falcon-R-042-mock-run.json`、`falcon-P-014-mock-plan.json`。CSV 头部显式 `source=mock`、采样率、单位、窗口、样本与缺口数，行内 `source=mock`；JSON 包含 schema、来源、故事、协议回执、变更、采集样本与 notes。
+- 采集回放图的横轴以采集起点为 0；上方事实条给绝对窗口与缺口数。
+
+### 6. 其他覆盖层
+
+- **Falcon 助手**（顶栏 ✦ Falcon）：只读的脚本化观察与建议；可提问（脚本化回答）、查看证据、打开 P-014 计划；不发起运动、不写参数，不假装是模型。证据不足/边界在抽屉内说明。
+- **设备档案**：身份/来源、输出与三层门禁、存储状态；操作按钮（重新连接/断开/复制摘要）在首屏；断开结束录制（如有）并丢弃当前 Mock 会话、回到连接页（无自动续跑）；重连生成新世代并使输出 disabled；复制摘要使用真实剪贴板，失败有失败提示（若权限拒绝）。
+- **命令面板 / 设置**：设置含浅色/深色/跟随系统、简体中文/English、快捷键与预览声明；`Ctrl/⌘ + K` 调出命令面板；主题与语言写入 `localStorage`。
+- **Falcon 标注**：基于最近 2.0 s 稳态窗的码值；bad 时提示「低速纹波高于复核带」，可打开计划或 Falcon。
+
+## 键盘与指针
+
+- `Enter`（连接页）：进入虚拟实验台。
+- `Ctrl / ⌘ + K`：命令面板；`↑ ↓` 选择、`Enter` 执行、`Esc` 关闭。
+- `Esc`：关闭面板/抽屉、清除 Scope 光标。
+- Scope（获得焦点时）：`← →` 平移、`+ / -` 缩放、`P` 暂停视图、`Home` 复位。
+- `T1 / T2`：光标模式下单击放置；Shift 单击只放 A；第三次单击复位。
+- STOP：始终在顶栏，不随覆盖层变暗而失效。
+
+## Mock 边界（务必阅读）
+
+1. **所有数据都是 Mock**：设备、遥测、参数读回、回执、故障、校准结果、计划结果、示例记录、Falcon 回答、协议回执均为确定性生成。无真实串口/WebTransport/WebView2/Rust 后端/模型调用。
+2. **设计预览不是设备证据**：80 Hz 的 4/4 是 Mock 被控对象仿真；真实 Board1 当前是**锁定镜像**（ARM/START 会被 `OUTPUT_LOCKED` 拒绝、不能驱动）、无故障、存储序号 15，保存的是 60 Hz 手动增益（kp 0.016114 / ki 1.5187 / pos 47.12，velocity-bandwidth 0），60/80 Hz 低速仍未达到目标（60 Hz 2/4，80 Hz 4/4 只是仿真），且 80 Hz 距 100 Hz 失稳仅 1.25 倍。Mock **有意允许 Arm/Start 并默认让 CAL-8 成功**，以便演示运动、STOP、故障与校准结果 UI；设备档案也标注“Mock 模拟解锁虚拟台架”。这些不代表 Board1 可运动或 CAL-8 可用。详见 [固件/领域审计](../../docs/design/gen2/audit-hollow-gimbal.md) 与 [验证边界](../../docs/design/gen2/verification.md)。
+3. **真实 CAL-8 被拒（一致度 0.49，峰值 44.5 mA；旧表保留，未写入新表），CAL-9 从未上板**。Mock 默认的 CAL-8 成功只是虚拟流程演练；被拒场景才是对真实语义的对齐。
+4. **未实现**：FAST_RECORD（0x58/0x59）、基线/惯量重跑、CAN/MIT 页面、诊断/升级页、参数写回真实设备、任何形式的后端持久化、Agent 运行时/审批后端、append-only 持久账本、采集文件写盘（导出为浏览器下载快照）。
+5. **未验证**：真实键鼠人因走查、读屏/完整键盘顺序审计、对比度数值审计、150%/200% DPI、<1280 窄窗、触摸、长中英文极端压力、性能/内存基准、Chrome 之外的浏览器、WebView2 壳内运行。所有截图来自 Chrome headless，不是人工验收。
+6. **授权是 UI 语义演示**：P-014 勾选、校准确认、写入门禁用于展示产品原则，不构成安全控制或合规审批。真实运动授权需要固件/后端/硬件安全链路。
+
+## 已知限制与设计风险
+
+- 信息密度高，字号偏小（7–10 px 的 eyebrow/单位/表格在 1440×900 可读，但不等同于通过无障碍验收）；见 [design-system.md](../../docs/design/gen2/design-system.md) 的可读性风险。
+- 暖纸 + 深色台架 + 衬线显示字体的方案偏离 DESIGN.md 的候选色值/neutral 方向，属于**待批准的设计提案**，不是已批准 token。
+- 运行时状态在刷新后回到初始 Mock 会话（仅主题/语言持久化）；没有真实账号、文件系统或恢复。
+- 不提供 <1280 px 的移动/窄窗布局；1440、1280、1920 为已取证尺寸。
+- 覆盖率不代表体验验收；体验质量仍待负责人按 `docs/product/experience.md` 用真实任务评审。
+
+## 参数来源与再生成
+
+`src/data/parameters.js` 由 `Hollow-Gimbal/firmware/at32f415/parameters.json` 单向生成：
+
+```powershell
+node tools/sync-parameters.mjs [--source <Hollow-Gimbal path>]
+```
+
+当前快照：`tune/velocity-loop` @ `f528d659bde9fb85ad61984bfe2b657580de70a7`（短 `f528d65`），122 项、schema 1、表指纹 `0xCD9961E4`。字段权威在固件 JSON；分组与显示元数据由脚本添加。**不要手改生成文件**；运行时不依赖上游仓库。Mock 读回单独在 `src/data/mock-readback.js`，不冒充设备默认值。
+
+## 评审入口
+
+- [Gen 2 设计提案](../../docs/design/gen2/README.md)：概念、IA、交互模型、Agent-native 原则、与 Hollow-Gimbal 对照、范围与未验证边界。
+- [设计系统提案](../../docs/design/gen2/design-system.md)：tokens、双表面、组件、动效、可达性与偏离项。
+- [验证记录](../../docs/design/gen2/verification.md)：命令、实际结果、截图索引、修复记录与未验证项。
+- [调研输入](../../docs/design/gen2/frontier-notes.md)、[Gen1 评审](../../docs/design/gen2/gen1-critique.md)、[领域审计](../../docs/design/gen2/audit-hollow-gimbal.md)。
+- 证据：[verify-report.json](evidence/verify-report.json)、[截图目录](evidence/)。

@@ -1,0 +1,1731 @@
+{
+  "generatedAt": "2026-12-16T17:34:00.921Z",
+  "url": "http://127.0.0.1:4400/",
+  "node": "v24.24.0",
+  "chromeVersion": "Chrome/158.0.8127.108",
+  "viewports": {
+    "default": [
+      1440,
+      900
+    ],
+    "extra": [
+      [
+        1280,
+        800
+      ],
+      [
+        1920,
+        1080
+      ]
+    ]
+  },
+  "assertions": [
+    {
+      "name": "boot: connect screen loads with no boot errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "connect: Virtual Motor is the primary source",
+      "ok": true,
+      "detail": "进入实验台"
+    },
+    {
+      "name": "connect: UART Board is honestly marked unavailable in the preview",
+      "ok": true,
+      "detail": "NOT IN PREVIEW / EXAMPLE"
+    },
+    {
+      "name": "connect: Replay is visibly an example with no send path and explains itself",
+      "ok": true,
+      "detail": "NOT IN PREVIEW / EXAMPLE"
+    },
+    {
+      "name": "connect: no horizontal overflow at 1440",
+      "ok": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "i18n connect-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout connect 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout connect 1440: [data-focus-key=\"connect-enter\"] visible",
+      "ok": true,
+      "detail": "{\"w\":113,\"h\":36,\"top\":344,\"bottom\":380,\"in\":true}"
+    },
+    {
+      "name": "layout connect 1440: .connect-title visible",
+      "ok": true,
+      "detail": "{\"w\":668,\"h\":168,\"top\":264,\"bottom\":432,\"in\":true}"
+    },
+    {
+      "name": "layout connect 1440: .connect-facts visible",
+      "ok": true,
+      "detail": "{\"w\":668,\"h\":41,\"top\":668,\"bottom\":710,\"in\":true}"
+    },
+    {
+      "name": "theme: cycle light → dark",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "connect: language toggle switches to English",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n connect-en: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "focus: Enter moves focus to the workspace view, not the brand button",
+      "ok": true,
+      "detail": "{\"tag\":\"DIV\",\"view\":\"bench\",\"isBrand\":false}"
+    },
+    {
+      "name": "bench: starts disabled in manual 60 Hz-equivalent state",
+      "ok": true,
+      "detail": "{\"output\":\"disabled\",\"bw\":0,\"kp\":0.016114}"
+    },
+    {
+      "name": "bench: Mock source is named in the status bar",
+      "ok": true,
+      "detail": "Mock · Virtual bench no transport Gen 08 Mock trace 100 Hz Output · Disabled Faults none Control · Operator 存储序号 15 设计预览"
+    },
+    {
+      "name": "i18n bench-idle-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout bench idle 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout bench idle 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout bench idle 1440: [data-focus-key=\"mode-velocity\"] visible",
+      "ok": true,
+      "detail": "{\"w\":168,\"h\":53,\"top\":192,\"bottom\":245,\"in\":true}"
+    },
+    {
+      "name": "layout bench idle 1440: .annotation visible",
+      "ok": true,
+      "detail": "{\"w\":1022,\"h\":81,\"top\":777,\"bottom\":858,\"in\":true}"
+    },
+    {
+      "name": "layout bench idle 1440: .readout-band visible",
+      "ok": true,
+      "detail": "{\"w\":1022,\"h\":112,\"top\":72,\"bottom\":184,\"in\":true}"
+    },
+    {
+      "name": "layout bench idle 1440: [data-act=\"arm\"] visible",
+      "ok": true,
+      "detail": "{\"w\":214,\"h\":42,\"top\":763,\"bottom\":805,\"in\":true}"
+    },
+    {
+      "name": "layout bench idle 1280: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1280/1280 vw=1280"
+    },
+    {
+      "name": "layout bench idle 1280: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1187,\"top\":12,\"right\":1262,\"bottom\":46}"
+    },
+    {
+      "name": "layout bench idle 1280: [data-act=\"arm\"] visible",
+      "ok": true,
+      "detail": "{\"w\":172,\"h\":42,\"top\":663,\"bottom\":705,\"in\":true}"
+    },
+    {
+      "name": "layout bench idle 1280: .annotation visible",
+      "ok": true,
+      "detail": "{\"w\":903,\"h\":81,\"top\":677,\"bottom\":758,\"in\":true}"
+    },
+    {
+      "name": "layout bench idle 1280: .readout-band visible",
+      "ok": true,
+      "detail": "{\"w\":903,\"h\":107,\"top\":72,\"bottom\":179,\"in\":true}"
+    },
+    {
+      "name": "STOP with disabled output: no state change, honest feedback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ARM: request is pending before a receipt arrives",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ARM: Start becomes available only after the armed receipt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ARM: resolves to armed without motion",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "observation: 3 rad/s on manual 60 Hz is outside the review band",
+      "ok": true,
+      "detail": "{\"severity\":\"bad\",\"sigma\":0.2403916928239837,\"band\":0.15000000000000002,\"speed\":3,\"samples\":201,\"from\":5.35,\"to\":7.35,\"pct\":8.013056427466124}"
+    },
+    {
+      "name": "bench running: live Mock waveform + readout + Falcon plan suggestion",
+      "ok": true,
+      "detail": "{\"samples\":735,\"canvas\":\"988x452\",\"annotationBad\":true,\"planBtn\":true}"
+    },
+    {
+      "name": "bench running: readout shows measured speed, target and deviation",
+      "ok": true,
+      "detail": "READOUT VELOCITY · 速度 运行中 MOCK TRACE 速度 · 实测 2.506 rad/s 目标 3.000 rad/s · 偏差 −0.494 rad/s 位置 · 实测 6.29 rad 电流 · Iq 0.026 A 母线 12.05 V"
+    },
+    {
+      "name": "i18n bench-running-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout bench running 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout bench running 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout bench running 1440: [data-focus-key=\"mode-velocity\"] visible",
+      "ok": true,
+      "detail": "{\"w\":168,\"h\":53,\"top\":192,\"bottom\":245,\"in\":true}"
+    },
+    {
+      "name": "layout bench running 1440: .annotation visible",
+      "ok": true,
+      "detail": "{\"w\":1022,\"h\":81,\"top\":777,\"bottom\":858,\"in\":true}"
+    },
+    {
+      "name": "layout bench running 1440: .readout-band visible",
+      "ok": true,
+      "detail": "{\"w\":1022,\"h\":112,\"top\":72,\"bottom\":184,\"in\":true}"
+    },
+    {
+      "name": "layout bench running 1280: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1280/1280 vw=1280"
+    },
+    {
+      "name": "layout bench running 1280: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1187,\"top\":12,\"right\":1262,\"bottom\":46}"
+    },
+    {
+      "name": "layout bench running 1280: .annotation visible",
+      "ok": true,
+      "detail": "{\"w\":903,\"h\":81,\"top\":677,\"bottom\":758,\"in\":true}"
+    },
+    {
+      "name": "layout bench running 1280: .readout-band visible",
+      "ok": true,
+      "detail": "{\"w\":903,\"h\":107,\"top\":72,\"bottom\":179,\"in\":true}"
+    },
+    {
+      "name": "layout bench running 1280: .scope-canvas-wrap visible",
+      "ok": true,
+      "detail": "{\"w\":871,\"h\":358,\"top\":281,\"bottom\":639,\"in\":true}"
+    },
+    {
+      "name": "layout bench running 1920: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1920/1920 vw=1920"
+    },
+    {
+      "name": "layout bench running 1920: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1827,\"top\":12,\"right\":1902,\"bottom\":46}"
+    },
+    {
+      "name": "layout bench running 1920: .annotation visible",
+      "ok": true,
+      "detail": "{\"w\":1486,\"h\":81,\"top\":957,\"bottom\":1038,\"in\":true}"
+    },
+    {
+      "name": "layout bench running 1920: .readout-band visible",
+      "ok": true,
+      "detail": "{\"w\":1486,\"h\":112,\"top\":72,\"bottom\":184,\"in\":true}"
+    },
+    {
+      "name": "layout bench running 1920: .scope-canvas-wrap visible",
+      "ok": true,
+      "detail": "{\"w\":1454,\"h\":633,\"top\":286,\"bottom\":919,\"in\":true}"
+    },
+    {
+      "name": "mode lock: Bench mode tiles disabled while output is active",
+      "ok": true,
+      "detail": "{\"disabled\":true,\"title\":\"输出激活时模式锁定——先停止输出。\",\"mode\":\"velocity\"}"
+    },
+    {
+      "name": "mode lock: tile explains the lock",
+      "ok": true,
+      "detail": "输出激活时模式锁定——先停止输出。"
+    },
+    {
+      "name": "STOP: supersedes running state with a pending request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STOP: output becomes disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STOP supersedes a pending ARM request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mode lock: switching works again after STOP",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tune: opens in manual mode with no drafts",
+      "ok": true,
+      "detail": "{\"bw\":0,\"manualPressed\":\"true\",\"diffs\":0,\"applyDisabled\":true,\"saveDisabled\":true}"
+    },
+    {
+      "name": "tune: Apply/Save disabled without drafts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n tune-manual-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout tune manual 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout tune manual 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout tune manual 1440: [data-act=\"tune-apply\"] visible",
+      "ok": true,
+      "detail": "{\"w\":93,\"h\":31,\"top\":798,\"bottom\":829,\"in\":true}"
+    },
+    {
+      "name": "layout tune manual 1440: [data-act=\"tune-save\"] visible",
+      "ok": true,
+      "detail": "{\"w\":99,\"h\":31,\"top\":798,\"bottom\":829,\"in\":true}"
+    },
+    {
+      "name": "layout tune manual 1440: [data-act=\"tune-mode-auto\"] visible",
+      "ok": true,
+      "detail": "{\"w\":77,\"h\":26,\"top\":250,\"bottom\":276,\"in\":true}"
+    },
+    {
+      "name": "layout tune manual 1440: .review-card visible",
+      "ok": true,
+      "detail": "{\"w\":1005,\"h\":197,\"top\":661,\"bottom\":858,\"in\":true}"
+    },
+    {
+      "name": "tune auto: manual 60 Hz equivalent → auto 60 Hz with derived gains (4 drafts)",
+      "ok": true,
+      "detail": "[\"108=60\",\"69=0.01611\",\"70=1.51876\",\"71=47.12389\"]"
+    },
+    {
+      "name": "tune slider: live input updates bandwidth readout and draft",
+      "ok": true,
+      "detail": "{\"readout\":\"80\",\"draft\":80}"
+    },
+    {
+      "name": "tune auto 80 Hz: four staged changes, derived gains match the plan candidate",
+      "ok": true,
+      "detail": "[\"108=80\",\"69=0.021486\",\"70=2.700014\",\"71=47.12389\"]"
+    },
+    {
+      "name": "tune auto 80 Hz: review lists 108 + 69 + 70 + 71",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n tune-auto80-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout tune auto 80 staged 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout tune auto 80 staged 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout tune auto 80 staged 1440: [data-act=\"tune-apply\"] visible",
+      "ok": true,
+      "detail": "{\"w\":93,\"h\":31,\"top\":798,\"bottom\":829,\"in\":true}"
+    },
+    {
+      "name": "layout tune auto 80 staged 1440: [data-act=\"tune-save\"] visible",
+      "ok": true,
+      "detail": "{\"w\":99,\"h\":31,\"top\":798,\"bottom\":829,\"in\":true}"
+    },
+    {
+      "name": "layout tune auto 80 staged 1440: .review-card visible",
+      "ok": true,
+      "detail": "{\"w\":1005,\"h\":274,\"top\":584,\"bottom\":858,\"in\":true}"
+    },
+    {
+      "name": "tune manual: switching back stages the 80 Hz-equivalent manual gains and 0 Hz without silently discarding",
+      "ok": true,
+      "detail": "[\"69=0.02149\",\"70=2.70001\",\"71=47.12389\"]"
+    },
+    {
+      "name": "tune discard: returns to clean manual 60 state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "plan setup: opens from Falcon annotation in setup state",
+      "ok": true,
+      "detail": "{\"status\":\"setup\",\"title\":\"低速守卫测试 · 80 Hz 候选\"}"
+    },
+    {
+      "name": "plan setup: 4 change rows (60 → 80 Hz and derived gains)",
+      "ok": true,
+      "detail": "#108 velocity-bandwidth 0 80 Hz | #069 velocity-kp 0.016114 0.021486 A/(rad/s) | #070 velocity-ki 1.5187 2.7000 A/rad | #071 position-kp 47.120 47.124 1/s"
+    },
+    {
+      "name": "plan setup: position-kp row shows the real 47.120 → 47.124 change",
+      "ok": true,
+      "detail": "#071 position-kp 47.120 47.124 1/s"
+    },
+    {
+      "name": "plan setup: run button disabled until explicit authorization",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n plan-setup-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout plan setup 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout plan setup 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":757}"
+    },
+    {
+      "name": "layout plan setup 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout plan setup 1440: [data-change=\"plan-auth\"] visible",
+      "ok": true,
+      "detail": "{\"w\":15,\"h\":15,\"top\":651,\"bottom\":666,\"in\":true}"
+    },
+    {
+      "name": "layout plan setup 1440: [data-focus-key=\"plan-authorize\"] visible",
+      "ok": true,
+      "detail": "{\"w\":99,\"h\":34,\"top\":686,\"bottom\":720,\"in\":true}"
+    },
+    {
+      "name": "layout plan setup 1440: [data-focus-key=\"plan-export\"] visible",
+      "ok": true,
+      "detail": "{\"w\":118,\"h\":34,\"top\":686,\"bottom\":720,\"in\":true}"
+    },
+    {
+      "name": "plan running: progress and disarm are visible",
+      "ok": true,
+      "detail": "{\"step\":0,\"pct\":8,\"output\":\"disabled\",\"progressBar\":\"8%\"}"
+    },
+    {
+      "name": "layout plan running 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout plan running 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":608}"
+    },
+    {
+      "name": "layout plan running 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout plan running 1440: [data-act=\"plan-cancel\"] visible",
+      "ok": true,
+      "detail": "{\"w\":88,\"h\":36,\"top\":556,\"bottom\":592,\"in\":true}"
+    },
+    {
+      "name": "layout plan running 1440: .plan-progress visible",
+      "ok": true,
+      "detail": "{\"w\":874,\"h\":8,\"top\":265,\"bottom\":273,\"in\":true}"
+    },
+    {
+      "name": "plan result: 4/4 pass at 80 Hz (Mock simulation), baseline 2/4",
+      "ok": true,
+      "detail": "[{\"speed\":0.5,\"after\":0.029,\"pass\":true},{\"speed\":1,\"after\":0.053,\"pass\":true},{\"speed\":3,\"after\":0.145,\"pass\":true},{\"speed\":6,\"after\":0.253,\"pass\":true}]"
+    },
+    {
+      "name": "plan result: 80 Hz + derived gains written to RAM, not saved, target restored, output disabled",
+      "ok": true,
+      "detail": "{\"bw\":80,\"target\":3,\"output\":\"disabled\",\"unsaved\":true,\"saveSeq\":15}"
+    },
+    {
+      "name": "plan result: title and 4 result rows rendered",
+      "ok": true,
+      "detail": "80 Hz 候选通过低速复核规则"
+    },
+    {
+      "name": "plan result: applied changes are formatted with names/units, not raw float tails",
+      "ok": true,
+      "detail": "velocity-kp 0.016114 → 0.021486 A/(rad/s) velocity-ki 1.5187 → 2.7000 A/rad position-kp 47.120 → 47.124 1/s velocity-bandwidth 0 → 80 Hz"
+    },
+    {
+      "name": "plan result: applied list is labelled as already written, not pending",
+      "ok": true,
+      "detail": "已写入 RAM 的变更"
+    },
+    {
+      "name": "i18n plan-result-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout plan result 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout plan result 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":515}"
+    },
+    {
+      "name": "layout plan result 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout plan result 1440: [data-focus-key=\"plan-done\"] visible",
+      "ok": true,
+      "detail": "{\"w\":65,\"h\":34,\"top\":465,\"bottom\":499,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1440: [data-focus-key=\"plan-review-tuning\"] visible",
+      "ok": true,
+      "detail": "{\"w\":88,\"h\":34,\"top\":465,\"bottom\":499,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1440: [data-focus-key=\"plan-export\"] visible",
+      "ok": true,
+      "detail": "{\"w\":118,\"h\":34,\"top\":465,\"bottom\":499,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1440: [data-focus-key=\"plan-open-record\"] visible",
+      "ok": true,
+      "detail": "{\"w\":110,\"h\":34,\"top\":465,\"bottom\":499,\"in\":true}"
+    },
+    {
+      "name": "plan export: JSON download has schema, authorization, 4 changes and 4/4 evaluation",
+      "ok": true,
+      "detail": "falcon-P-014-mock-plan.json (3326 B)"
+    },
+    {
+      "name": "plan export: scope and non-save caveats are explicit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout plan result 1280: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1280/1280 vw=1280"
+    },
+    {
+      "name": "layout plan result 1280: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":166,\"top\":76,\"right\":1114,\"bottom\":515}"
+    },
+    {
+      "name": "layout plan result 1280: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1187,\"top\":12,\"right\":1262,\"bottom\":46}"
+    },
+    {
+      "name": "layout plan result 1280: [data-focus-key=\"plan-done\"] visible",
+      "ok": true,
+      "detail": "{\"w\":65,\"h\":34,\"top\":465,\"bottom\":499,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1280: [data-focus-key=\"plan-export\"] visible",
+      "ok": true,
+      "detail": "{\"w\":118,\"h\":34,\"top\":465,\"bottom\":499,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1280: [data-focus-key=\"plan-review-tuning\"] visible",
+      "ok": true,
+      "detail": "{\"w\":88,\"h\":34,\"top\":465,\"bottom\":499,\"in\":true}"
+    },
+    {
+      "name": "tune: applied 80 Hz auto state is unsaved in RAM with Save enabled",
+      "ok": true,
+      "detail": "{\"auto\":\"true\",\"bw\":80,\"diffs\":0,\"saveDisabled\":false}"
+    },
+    {
+      "name": "tune: auto/manual switch remains available while idle",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n tune-applied-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout tune applied 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout tune applied 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout tune applied 1440: [data-act=\"tune-save\"] visible",
+      "ok": true,
+      "detail": "{\"w\":99,\"h\":31,\"top\":798,\"bottom\":829,\"in\":true}"
+    },
+    {
+      "name": "layout tune applied 1440: .review-card visible",
+      "ok": true,
+      "detail": "{\"w\":1005,\"h\":197,\"top\":661,\"bottom\":858,\"in\":true}"
+    },
+    {
+      "name": "tune save: store sequence advances to 16, unsaved clears, review resets",
+      "ok": true,
+      "detail": "{\"saveSeq\":16,\"rev\":15,\"unsaved\":false,\"diffs\":0,\"saveDisabled\":true}"
+    },
+    {
+      "name": "ledger: opens with all 122 parameters read back from the Mock snapshot",
+      "ok": true,
+      "detail": "{\"rows\":122,\"total\":\"122 / 122 项 Mock 读回镜像；— 表示本 Mock 未读取该诊断，不代表 0。参数名与说明保留固件源文。\"}"
+    },
+    {
+      "name": "ledger: search receives initial focus",
+      "ok": true,
+      "detail": "ledger-search"
+    },
+    {
+      "name": "i18n ledger-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout ledger 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout ledger 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":594,\"top\":58,\"right\":1440,\"bottom\":900}"
+    },
+    {
+      "name": "layout ledger 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout ledger 1440: [data-focus-key=\"ledger-search\"] visible",
+      "ok": true,
+      "detail": "{\"w\":809,\"h\":33,\"top\":183,\"bottom\":216,\"in\":true}"
+    },
+    {
+      "name": "layout ledger 1440: [data-focus-key=\"ledger-apply\"] visible",
+      "ok": true,
+      "detail": "{\"w\":86,\"h\":31,\"top\":860,\"bottom\":891,\"in\":true}"
+    },
+    {
+      "name": "layout ledger 1440: [data-focus-key=\"ledger-save\"] visible",
+      "ok": true,
+      "detail": "{\"w\":91,\"h\":31,\"top\":860,\"bottom\":891,\"in\":true}"
+    },
+    {
+      "name": "ledger: search narrows the 122 rows to the velocity-related set",
+      "ok": true,
+      "detail": "69, 70, 71, 72, 106, 107, 108, 18, 149, 130"
+    },
+    {
+      "name": "ledger: derived gains are locked while auto bandwidth > 0",
+      "ok": true,
+      "detail": "{\"disabled\":true,\"lockNote\":true}"
+    },
+    {
+      "name": "i18n ledger-open-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger: blank editable value shows an inline error and stages nothing",
+      "ok": true,
+      "detail": "请输入有限数值。"
+    },
+    {
+      "name": "ledger: editing velocity-bandwidth stages auto-derived gains; Save blocked until apply/discard",
+      "ok": true,
+      "detail": "{\"drafts\":[\"108=60\"],\"changes\":[69,70,108]}"
+    },
+    {
+      "name": "ledger discard: RAM readback untouched (still 80 Hz)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "calibrate: defaults to CAL-9 encoder LUT with run blocked until shaft confirmation",
+      "ok": true,
+      "detail": "[\"输出未使能 满足\",\"换相组有效 满足\",\"本次上电 ADC 零点就绪 满足\"]"
+    },
+    {
+      "name": "i18n cal9-setup-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout calibrate setup 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout calibrate setup 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout calibrate setup 1440: [data-focus-key=\"cal-ack\"] visible",
+      "ok": true,
+      "detail": "{\"w\":15,\"h\":15,\"top\":460,\"bottom\":475,\"in\":true}"
+    },
+    {
+      "name": "layout calibrate setup 1440: [data-focus-key=\"cal-run\"] visible",
+      "ok": true,
+      "detail": "{\"w\":177,\"h\":32,\"top\":491,\"bottom\":523,\"in\":true}"
+    },
+    {
+      "name": "layout calibrate setup 1440: [data-act=\"cal-select\"][data-stage=\"cogging\"] visible",
+      "ok": true,
+      "detail": "{\"w\":298,\"h\":64,\"top\":432,\"bottom\":496,\"in\":true}"
+    },
+    {
+      "name": "layout calibrate setup 1280: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1280/1280 vw=1280"
+    },
+    {
+      "name": "layout calibrate setup 1280: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1187,\"top\":12,\"right\":1262,\"bottom\":46}"
+    },
+    {
+      "name": "layout calibrate setup 1280: [data-focus-key=\"cal-ack\"] visible",
+      "ok": true,
+      "detail": "{\"w\":15,\"h\":15,\"top\":458,\"bottom\":473,\"in\":true}"
+    },
+    {
+      "name": "layout calibrate setup 1280: [data-focus-key=\"cal-run\"] visible",
+      "ok": true,
+      "detail": "{\"w\":177,\"h\":32,\"top\":489,\"bottom\":521,\"in\":true}"
+    },
+    {
+      "name": "calibration CAL-9: running progress, elapsed time and phase are visible",
+      "ok": true,
+      "detail": "{\"state\":\"running\",\"elapsed\":1.5,\"fill\":\"31.25%\",\"phase\":\"正向扫掠 · 3/6\"}"
+    },
+    {
+      "name": "calibration CAL-9: header percentage stays in sync with the run (not stuck at 0%)",
+      "ok": true,
+      "detail": "31%"
+    },
+    {
+      "name": "i18n cal9-running-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout calibrate running 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout calibrate running 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout calibrate running 1440: [data-act=\"cal-cancel\"] visible",
+      "ok": true,
+      "detail": "{\"w\":87,\"h\":32,\"top\":344,\"bottom\":376,\"in\":true}"
+    },
+    {
+      "name": "layout calibrate running 1440: .scope-card visible",
+      "ok": true,
+      "detail": "{\"w\":601,\"h\":360,\"top\":230,\"bottom\":590,\"in\":true}"
+    },
+    {
+      "name": "calibration CAL-9: completes in Mock with VALID LUT, consistency 0.88, 128 knots, trace evidence",
+      "ok": true,
+      "detail": "{\"status\":\"VALID\",\"consistency\":0.88,\"knots\":128,\"peak\":0.0042}"
+    },
+    {
+      "name": "calibration CAL-9: result banner visible; save becomes available",
+      "ok": true,
+      "detail": "有效表已写入 RAM 编码器修正表有效并已存入 RAM；ID 157 已置 1，重新初始化后生效。"
+    },
+    {
+      "name": "i18n cal9-done-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout calibrate done 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout calibrate done 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout calibrate done 1440: [data-focus-key=\"cal-save\"] visible",
+      "ok": true,
+      "detail": "{\"w\":93,\"h\":30,\"top\":802,\"bottom\":832,\"in\":true}"
+    },
+    {
+      "name": "layout calibrate done 1440: .result-banner visible",
+      "ok": true,
+      "detail": "{\"w\":425,\"h\":48,\"top\":634,\"bottom\":681,\"in\":true}"
+    },
+    {
+      "name": "calibration save: store sequence advances to 17, calUnsaved clears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "palette: Ctrl+K opens, search focused, all four groups and scenario items present",
+      "ok": true,
+      "detail": "{\"items\":25,\"groups\":[\"前往\",\"台架动作\",\"Falcon\",\"原型状态 · Mock\"]}"
+    },
+    {
+      "name": "i18n palette-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout palette 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout palette 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":405,\"top\":73,\"right\":1035,\"bottom\":593}"
+    },
+    {
+      "name": "layout palette 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout palette 1440: #palette-input visible",
+      "ok": true,
+      "detail": "{\"w\":547,\"h\":28,\"top\":84,\"bottom\":112,\"in\":true}"
+    },
+    {
+      "name": "layout palette 1440: .palette-item.is-active visible",
+      "ok": true,
+      "detail": "{\"w\":616,\"h\":35,\"top\":156,\"bottom\":191,\"in\":true}"
+    },
+    {
+      "name": "CAL-8 scenario: table refused with consistency 0.49, status register 3, previous table kept, store seq unchanged",
+      "ok": true,
+      "detail": "{\"status\":\"INCONSISTENT\",\"consistency\":0.49,\"peak\":0.0445,\"table\":\"previous-kept\"}"
+    },
+    {
+      "name": "CAL-8 refused: no saveable calibration result is staged and Save stays disabled",
+      "ok": true,
+      "detail": "{\"unsaved\":false,\"saveDisabled\":true}"
+    },
+    {
+      "name": "CAL-8 refused: header progress reads — instead of a misleading 0%",
+      "ok": true,
+      "detail": "—"
+    },
+    {
+      "name": "CAL-8 scenario: failure banner explains rejection; trace is present",
+      "ok": true,
+      "detail": "补偿表被拒绝——旧表保留 正反两次扫掠的形状不一致（一致度 0.49，低于 0.50）。补偿表未写入，之前的状态保持不变。裸转子上可能是扫掠时粘滞或打滑。 这不是安全故障；输出保持抑制。不会自动重试——请检查实验台后手动重试。"
+    },
+    {
+      "name": "i18n cal8-refused-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout cal8 refused 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout cal8 refused 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout cal8 refused 1440: .result-banner--fail visible",
+      "ok": true,
+      "detail": "{\"w\":425,\"h\":79,\"top\":634,\"bottom\":712,\"in\":true}"
+    },
+    {
+      "name": "layout cal8 refused 1440: [data-act=\"cal-select\"][data-stage=\"cogging\"] visible",
+      "ok": true,
+      "detail": "{\"w\":298,\"h\":64,\"top\":432,\"bottom\":496,\"in\":true}"
+    },
+    {
+      "name": "plan STOP: cancels before apply, keeps RAM at 60 Hz, output disabled, overlay shows cancelled notice",
+      "ok": true,
+      "detail": "{\"status\":\"cancelled\",\"applied\":false,\"reason\":\"stop\",\"bw\":0,\"target\":3,\"output\":\"disabled\",\"overlay\":\"plan\",\"notice\":\"已停止 计划已停止。未写入任何调参变更；输出已回到未使能。\"}"
+    },
+    {
+      "name": "i18n plan-stopped-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout plan stopped 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout plan stopped 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":250,\"top\":89,\"right\":1190,\"bottom\":817}"
+    },
+    {
+      "name": "layout plan stopped 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout plan stopped 1440: [data-focus-key=\"plan-close-top\"] visible",
+      "ok": true,
+      "detail": "{\"w\":28,\"h\":28,\"top\":108,\"bottom\":136,\"in\":true}"
+    },
+    {
+      "name": "layout plan stopped 1440: .plan-notice visible",
+      "ok": true,
+      "detail": "{\"w\":895,\"h\":45,\"top\":177,\"bottom\":222,\"in\":true}"
+    },
+    {
+      "name": "Falcon: explains the observation from deterministic Mock evidence and suggests the P-014 80 Hz plan",
+      "ok": true,
+      "detail": "{\"title\":\"低速纹波超出复核带\",\"plan\":\"低速守卫测试 · 80 Hz 候选\"}"
+    },
+    {
+      "name": "Falcon: context names session, signal count and Mock trace scope",
+      "ok": true,
+      "detail": "正在读取 · Session 8 · 3 路信号 · Mock 波形 DESIGN PREVIEW"
+    },
+    {
+      "name": "Falcon: close icon renders (btn-icon padding fix)",
+      "ok": true,
+      "detail": "18px"
+    },
+    {
+      "name": "i18n falcon-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout falcon 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout falcon 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":978,\"top\":58,\"right\":1440,\"bottom\":900}"
+    },
+    {
+      "name": "layout falcon 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout falcon 1440: [data-focus-key=\"falcon-close\"] visible",
+      "ok": true,
+      "detail": "{\"w\":29,\"h\":29,\"top\":70,\"bottom\":99,\"in\":true}"
+    },
+    {
+      "name": "layout falcon 1440: [data-focus-key=\"falcon-open-plan\"] visible",
+      "ok": true,
+      "detail": "{\"w\":86,\"h\":32,\"top\":553,\"bottom\":585,\"in\":true}"
+    },
+    {
+      "name": "layout falcon 1440: [data-input=\"falcon-input\"] visible",
+      "ok": true,
+      "detail": "{\"w\":356,\"h\":35,\"top\":675,\"bottom\":710,\"in\":true}"
+    },
+    {
+      "name": "Falcon: scripted \"why\" prompt answers with explicit scripted/not-a-model label",
+      "ok": true,
+      "detail": "纹波意味着什么 脚本化预览 速度纹波是稳态转速围绕指令的快速偏差。它会让云台画面抖动、让位置环看到虚假的速度参考，并降低摩擦/齿槽补偿的可比性。这里用 σ（2 s 窗标准差）量化它；低于复核带说明当前指令下转速更稳定，不等于整机控制品质已验"
+    },
+    {
+      "name": "plan ↔ Falcon: closing a plan opened from Falcon returns to the Falcon drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n settings-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout settings 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout settings 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":410,\"top\":92,\"right\":1030,\"bottom\":610}"
+    },
+    {
+      "name": "layout settings 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout settings 1440: [data-focus-key=\"settings-close\"] visible",
+      "ok": true,
+      "detail": "{\"w\":32,\"h\":32,\"top\":108,\"bottom\":140,\"in\":true}"
+    },
+    {
+      "name": "layout settings 1440: [data-focus-key=\"settings-theme-dark\"] visible",
+      "ok": true,
+      "detail": "{\"w\":57,\"h\":29,\"top\":195,\"bottom\":224,\"in\":true}"
+    },
+    {
+      "name": "layout settings 1440: [data-focus-key=\"settings-lang-en\"] visible",
+      "ok": true,
+      "detail": "{\"w\":53,\"h\":29,\"top\":257,\"bottom\":286,\"in\":true}"
+    },
+    {
+      "name": "i18n bench-dark-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout bench dark 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout bench dark 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout bench dark 1440: .annotation visible",
+      "ok": true,
+      "detail": "{\"w\":1022,\"h\":81,\"top\":777,\"bottom\":858,\"in\":true}"
+    },
+    {
+      "name": "layout bench dark 1440: .readout-band visible",
+      "ok": true,
+      "detail": "{\"w\":1022,\"h\":112,\"top\":72,\"bottom\":184,\"in\":true}"
+    },
+    {
+      "name": "English: workspace chrome, console and annotation switch language",
+      "ok": true,
+      "detail": "Skip to main content Falcon Studio GEN 2 · DESIGN PREVIEW Bench Tune Calibrate Record Falc"
+    },
+    {
+      "name": "i18n bench-en: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout bench EN 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout bench EN 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout bench EN 1440: .annotation visible",
+      "ok": true,
+      "detail": "{\"w\":1022,\"h\":81,\"top\":777,\"bottom\":858,\"in\":true}"
+    },
+    {
+      "name": "layout bench EN 1440: .readout-band visible",
+      "ok": true,
+      "detail": "{\"w\":1022,\"h\":112,\"top\":72,\"bottom\":184,\"in\":true}"
+    },
+    {
+      "name": "i18n tune-en: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n calibrate-en: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n record-en: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme/language: restored to light + Chinese",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "device: dossier names Mock source, firmware 2.0.0, protocol and three permission layers",
+      "ok": true,
+      "detail": "DEVICE DOSSIER FalconFOC 02 Mock profile · Virtual Motor · 会话 8 · 世代 8 · 主站 100 Hz 运行中 闭环运行中 操作 重新连接 断开 复制摘要 重连会建立新世代并保持"
+    },
+    {
+      "name": "device: close icon renders and reconnect/copy actions are in the first screen",
+      "ok": true,
+      "detail": "18px · at 98"
+    },
+    {
+      "name": "i18n device-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout device 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout device 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":954,\"top\":58,\"right\":1440,\"bottom\":900}"
+    },
+    {
+      "name": "layout device 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout device 1440: [data-focus-key=\"device-close\"] visible",
+      "ok": true,
+      "detail": "{\"w\":29,\"h\":29,\"top\":70,\"bottom\":99,\"in\":true}"
+    },
+    {
+      "name": "layout device 1440: [data-focus-key=\"device-reconnect\"] visible",
+      "ok": true,
+      "detail": "{\"w\":80,\"h\":32,\"top\":229,\"bottom\":261,\"in\":true}"
+    },
+    {
+      "name": "layout device 1440: [data-focus-key=\"device-copy\"] visible",
+      "ok": true,
+      "detail": "{\"w\":80,\"h\":32,\"top\":229,\"bottom\":261,\"in\":true}"
+    },
+    {
+      "name": "reconnect: pending request visible with spinner state",
+      "ok": true,
+      "detail": "{\"pending\":\"reconnect\",\"output\":\"running\",\"label\":\"重连中…\"}"
+    },
+    {
+      "name": "reconnect: a new generation arrives and motion does NOT resume",
+      "ok": true,
+      "detail": "{\"gen\":9,\"output\":\"disabled\",\"pending\":null,\"obs\":null}"
+    },
+    {
+      "name": "reconnect: still disabled after further ticks (no hidden auto-resume)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "device copy: gives a clear copied/failed feedback toast",
+      "ok": true,
+      "detail": "已重连 · 世代 9 · 输出未使能 | 设备摘要已复制"
+    },
+    {
+      "name": "device copy: clipboard contains the Mock dossier header",
+      "ok": true,
+      "detail": "463 chars"
+    },
+    {
+      "name": "fault: over-current scenario latches output fault and blocks ARM/mode change",
+      "ok": true,
+      "detail": "{\"fault\":{\"code\":\"OVER_CURRENT\",\"bit\":9},\"modeDisabled\":true,\"clearDisabled\":false}"
+    },
+    {
+      "name": "fault: STOP stays enabled; fault card explains the latched state",
+      "ok": true,
+      "detail": "保护已锁存 · 故障位 BIT 9 OVER_CURRENT 输出已抑制。确认原因消失后再清除锁存故障。"
+    },
+    {
+      "name": "i18n bench-fault-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout bench fault 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout bench fault 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout bench fault 1440: [data-act=\"clear-fault\"] visible",
+      "ok": true,
+      "detail": "{\"w\":116,\"h\":42,\"top\":763,\"bottom\":805,\"in\":true}"
+    },
+    {
+      "name": "layout bench fault 1440: .fault-card visible",
+      "ok": true,
+      "detail": "{\"w\":342,\"h\":74,\"top\":650,\"bottom\":724,\"in\":true}"
+    },
+    {
+      "name": "layout bench fault 1440: .stop-btn visible",
+      "ok": true,
+      "detail": "{\"w\":75,\"h\":34,\"top\":12,\"bottom\":46,\"in\":true}"
+    },
+    {
+      "name": "fault clear: requires receipt, then returns to disabled with no fault",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "record: R-041 example shows its read-only story and one stored capture",
+      "ok": true,
+      "detail": "{\"runs\":3,\"stories\":4,\"captures\":1,\"title\":\"低速速度环特性测试\"}"
+    },
+    {
+      "name": "record: example export is explicitly disabled (CSV and JSON)",
+      "ok": true,
+      "detail": "示例记录为只读；导出不可用。"
+    },
+    {
+      "name": "record: change log keeps gain resolution (not rounded/scientific)",
+      "ok": true,
+      "detail": "CHANGES 参数变更 4 写入 RAM 的调参与标定结果 06:40:38 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s"
+    },
+    {
+      "name": "i18n record-example-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record example 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record example 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record example 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":307,\"h\":551,\"top\":289,\"bottom\":840,\"in\":true}"
+    },
+    {
+      "name": "layout record example 1440: .rec-story visible",
+      "ok": true,
+      "detail": "{\"w\":692,\"h\":362,\"top\":273,\"bottom\":635,\"in\":true}"
+    },
+    {
+      "name": "layout record example 1440: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":375,\"h\":122,\"top\":273,\"bottom\":394,\"in\":true}"
+    },
+    {
+      "name": "layout record example 1440: .rec-changes visible",
+      "ok": true,
+      "detail": "{\"w\":375,\"h\":230,\"top\":404,\"bottom\":635,\"in\":true}"
+    },
+    {
+      "name": "record: search narrows runs to the slow-speed example",
+      "ok": true,
+      "detail": "R-041"
+    },
+    {
+      "name": "record: examples filter narrows the list to the two seeded examples",
+      "ok": true,
+      "detail": "runs=2"
+    },
+    {
+      "name": "record: story filter shows only Falcon note events",
+      "ok": true,
+      "detail": "{\"items\":1,\"allFalcon\":true}"
+    },
+    {
+      "name": "capture drawer: read-only example, CSV disabled, scope renders the stored trace",
+      "ok": true,
+      "detail": "{\"canvas\":{\"w\":675,\"h\":269},\"readonly\":\"只读回放 · 无发送通路\"}"
+    },
+    {
+      "name": "i18n capture-example-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout capture example 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout capture example 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":694,\"top\":58,\"right\":1440,\"bottom\":900}"
+    },
+    {
+      "name": "layout capture example 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout capture example 1440: [data-focus-key=\"capture-close\"] visible",
+      "ok": true,
+      "detail": "{\"w\":32,\"h\":32,\"top\":75,\"bottom\":107,\"in\":true}"
+    },
+    {
+      "name": "layout capture example 1440: .capture-scope-card visible",
+      "ok": true,
+      "detail": "{\"w\":709,\"h\":390,\"top\":244,\"bottom\":634,\"in\":true}"
+    },
+    {
+      "name": "layout capture example 1440: [data-focus-key=\"capture-export\"] visible",
+      "ok": true,
+      "detail": "{\"w\":84,\"h\":31,\"top\":860,\"bottom\":891,\"in\":true}"
+    },
+    {
+      "name": "record live: recording state and live timer are visible in the Record view",
+      "ok": true,
+      "detail": "{\"live\":{\"startedClockMs\":5000,\"fromT\":5,\"startedAt\":1797442554767},\"time\":\"REC 0:00\",\"stopBtn\":true,\"selected\":\"R-042\"}"
+    },
+    {
+      "name": "record live: stop-recording creates a Mock capture backed by samples",
+      "ok": true,
+      "detail": "{\"captures\":1,\"id\":\"cap-R-042-1\",\"samples\":86,\"rate\":100,\"duration\":0.8,\"gap\":0,\"exportDisabled\":false,\"exportRunDisabled\":false}"
+    },
+    {
+      "name": "i18n record-live-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record live 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record live 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record live 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":307,\"h\":551,\"top\":289,\"bottom\":840,\"in\":true}"
+    },
+    {
+      "name": "layout record live 1440: .rec-story visible",
+      "ok": true,
+      "detail": "{\"w\":692,\"h\":484,\"top\":273,\"bottom\":757,\"in\":true}"
+    },
+    {
+      "name": "layout record live 1440: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":375,\"h\":122,\"top\":273,\"bottom\":394,\"in\":true}"
+    },
+    {
+      "name": "layout record live 1440: .rec-changes visible",
+      "ok": true,
+      "detail": "{\"w\":375,\"h\":110,\"top\":404,\"bottom\":514,\"in\":true}"
+    },
+    {
+      "name": "capture live: export enabled and trace rendered",
+      "ok": true,
+      "detail": "{\"exportDisabled\":false,\"canvas\":{\"w\":675,\"h\":269},\"meta\":\"当前选择 R-042 来源 Mock 采集 5.00–5.85 s · 86 样本 · 100 Hz GAPS 0\"}"
+    },
+    {
+      "name": "i18n capture-live-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout capture live 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout capture live 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":694,\"top\":58,\"right\":1440,\"bottom\":900}"
+    },
+    {
+      "name": "layout capture live 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout capture live 1440: [data-focus-key=\"capture-close\"] visible",
+      "ok": true,
+      "detail": "{\"w\":32,\"h\":32,\"top\":75,\"bottom\":107,\"in\":true}"
+    },
+    {
+      "name": "layout capture live 1440: .capture-scope-card visible",
+      "ok": true,
+      "detail": "{\"w\":709,\"h\":390,\"top\":244,\"bottom\":634,\"in\":true}"
+    },
+    {
+      "name": "capture export: CSV download has provenance preamble, gap count and mock source column",
+      "ok": true,
+      "detail": "falcon-R-042-capture-1-mock.csv · 99 lines · 7726 B"
+    },
+    {
+      "name": "capture export: CSV gaps are missing rows, not fabricated samples",
+      "ok": true,
+      "detail": "# gaps=0"
+    },
+    {
+      "name": "run export: JSON download carries schema, mock source, story, traffic, changes and capture samples",
+      "ok": true,
+      "detail": "falcon-R-042-mock-run.json · story=6 traffic=8 captures=1"
+    },
+    {
+      "name": "run export: notes state Mock status and example read-only rule",
+      "ok": true,
+      "detail": "All sample values, protocol summaries and receipts are Mock. Example runs are read-only in"
+    },
+    {
+      "name": "gap scenario: a real ~180 ms telemetry hole exists in the live samples without a fault",
+      "ok": true,
+      "detail": "{\"maxGap\":0.18,\"samples\":435,\"obs\":\"bad\",\"fault\":null}"
+    },
+    {
+      "name": "gap scenario: observation still available from remaining steady samples",
+      "ok": true,
+      "detail": "bad"
+    },
+    {
+      "name": "i18n bench-gap-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n palette-en: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "palette: Esc closes the overlay and restores the workspace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n final-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime: no uncaught exceptions or console errors during the whole run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "runtime: no HTTP >= 400 responses",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "evidence: 01-connect-light-1440.png is 1440×900",
+      "ok": true,
+      "detail": "1440×900"
+    },
+    {
+      "name": "evidence: 04b-bench-running-1280.png is 1280×800",
+      "ok": true,
+      "detail": "1280×800"
+    },
+    {
+      "name": "evidence: 04c-bench-running-1920.png is 1920×1080",
+      "ok": true,
+      "detail": "1920×1080"
+    },
+    {
+      "name": "evidence: 10b-plan-result-1280.png is 1280×800",
+      "ok": true,
+      "detail": "1280×800"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01-connect-light-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "02-connect-dark-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "02b-connect-en-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "03-bench-idle-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "04-bench-running-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "04b-bench-running-1280.png",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "04c-bench-running-1920.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "06-tune-manual-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "07-tune-auto-staged-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "08-plan-setup-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "09-plan-running-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "10-plan-result-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "10b-plan-result-1280.png",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "11-tune-auto-applied-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "12-tune-saved-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "13-ledger-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "14-cal9-setup-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "15-cal9-running-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "16-cal9-done-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "23-palette-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "17-cal8-refused-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "18-plan-stopped-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "20-falcon-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "20b-falcon-answer-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "24-settings-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "25-bench-dark-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "26-bench-en-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "22-device-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "05-bench-fault-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "18-record-example-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "19-capture-example-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "27a-record-recording-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "27-record-live-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "28-capture-live-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "29-bench-gap-1440.png",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "downloads": [
+    {
+      "name": "falcon-P-014-mock-plan.json",
+      "bytes": 3326,
+      "prefix": "falcon-P-014-mock-plan"
+    },
+    {
+      "name": "falcon-R-042-capture-1-mock.csv",
+      "bytes": 7726,
+      "prefix": "falcon-R-042-capture-1-mock"
+    },
+    {
+      "name": "falcon-R-042-mock-run.json",
+      "bytes": 44250,
+      "prefix": "falcon-R-042-mock-run"
+    }
+  ],
+  "clipboard": {
+    "granted": true,
+    "toast": "已重连 · 世代 9 · 输出未使能 | 设备摘要已复制",
+    "text": "Falcon Studio — device dossier (Mock)\r\nDevice: FalconFOC 02 · FW 2.0.0 · protocol 1\r\nSession: 9 · generation 9\r\nSource: Mock · Virtual Motor profile\r\nOutput: disabled\r\nMode: velocity\r\nStore: state 2 · sequence 15 · calibration restored\r\nTuning: rev 14 · unsaved false · manual gains true\r\nParameters: 122 · schema 1 · fingerprint 0xCD9961E4 · snapshot @ f528d659bde9fb85ad61984bfe2b657580de70a7\r\nMock only — no serial port, bridge or physical output was accessed."
+  },
+  "consoleErrors": [],
+  "httpErrors": [],
+  "limitations": [
+    "All data, captures, receipts, calibration traces and plan results are deterministic Mock output.",
+    "Chrome headless + CDP evidence is not a human usability or accessibility acceptance.",
+    "No Rust backend, serial transport, WebView2 shell or physical device was exercised."
+  ],
+  "server": "reused existing server",
+  "downloadMode": "Page.setDownloadBehavior",
+  "finishedAt": "2026-12-16T17:36:06.870Z",
+  "fatal": null,
+  "summary": {
+    "assertions": 298,
+    "passed": 298,
+    "failed": 0,
+    "screenshots": 35,
+    "downloads": 3
+  }
+}

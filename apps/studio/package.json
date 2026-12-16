@@ -1,0 +1,15 @@
+{
+  "name": "@falcon-studio/studio",
+  "private": true,
+  "version": "0.1.0-design-preview",
+  "type": "module",
+  "description": "Falcon Studio Gen 2 — design preview (interaction prototype, Mock data, zero third-party runtime dependencies)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node --test",
+    "verify": "node tools/verify.mjs"
+  }
+}

@@ -1,0 +1,165 @@
+/* Falcon Studio — Gen 2 design preview tokens.
+   Concept: warm paper field + anodized control slab + ember signal + cobalt reference.
+   Every token is consumed through this file; views do not introduce raw colors. */
+:root {
+  color-scheme: light;
+
+  /* Paper field */
+  --paper: #f2efe7;
+  --paper-2: #ede8de;
+  --paper-3: #e6e0d4;
+  --surface: #fbf9f4;
+  --surface-warm: #f6f2e9;
+  --inset: #ece7dc;
+  --ink: #1b1a16;
+  --ink-2: #504d44;
+  --ink-3: #797467;
+  --ink-4: #a19b8c;
+  --line: rgba(27, 26, 22, 0.13);
+  --line-soft: rgba(27, 26, 22, 0.075);
+  --line-strong: rgba(27, 26, 22, 0.27);
+
+  /* Actions & signal semantics */
+  --ember: #e5591f;
+  --ember-strong: #c6470f;
+  --ember-text: #a63a0b;
+  --ember-fill: #c6470f;
+  --ember-fill-hover: #ad3c0a;
+  --on-ember: #fff8f0;
+  --ember-soft: #f7e2d2;
+  --ember-wash: rgba(229, 89, 31, 0.075);
+  --cobalt: #2c50c8;
+  --cobalt-strong: #2341aa;
+  --cobalt-text: #243f9d;
+  --cobalt-soft: #e0e6f8;
+  --jade: #0f765d;
+  --jade-text: #0c6a54;
+  --jade-soft: #dcece6;
+  --amber: #a66700;
+  --amber-text: #8b5600;
+  --amber-soft: #f3e6ca;
+  --danger: #b92d28;
+  --danger-text: #a5231f;
+  --danger-fill: #b92d28;
+  --danger-fill-hover: #9f2420;
+  --on-danger: #fff8f3;
+  --danger-soft: #f4ddda;
+  --violet: #6d4bc4;
+  --sel: rgba(229, 89, 31, 0.13);
+  --focus: #2c50c8;
+  --focus-on-deck: #ffb48b;
+
+  /* Scope */
+  --scope-bg: #fbf9f4;
+  --scope-grid: rgba(27, 26, 22, 0.07);
+  --scope-grid-strong: rgba(27, 26, 22, 0.13);
+  --scope-axis: #8b8578;
+  --cursor: #34322b;
+  --cursor-b: #6a6559;
+
+  /* Anodized console slab (dark in both themes) */
+  --deck: #1d1c18;
+  --deck-2: #25231e;
+  --deck-3: #2e2b25;
+  --deck-ink: #f3efe5;
+  --deck-ink-2: #b8b1a3;
+  --deck-ink-3: #8e8779;
+  --deck-ink-4: #6c665b;
+  --deck-line: rgba(243, 239, 229, 0.11);
+  --deck-line-strong: rgba(243, 239, 229, 0.25);
+  --deck-ember: #ff7a3d;
+  --deck-ember-fill: #f36a2d;
+  --deck-on-ember: #1c0f08;
+  --deck-jade: #61d8b6;
+  --deck-danger: #ff8378;
+  --deck-danger-fill: #d9493f;
+  --deck-on-danger: #fff7f2;
+  --deck-sel: rgba(255, 255, 255, 0.065);
+
+  /* Type */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --font-label: "Bahnschrift", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Microsoft YaHei UI", serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+
+  /* Geometry */
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 7px;
+  --r-lg: 11px;
+  --masthead-h: 58px;
+  --status-h: 28px;
+  --page-pad-x: 24px;
+
+  --shadow-pop: 0 16px 48px rgba(27, 24, 17, 0.18), 0 2px 6px rgba(27, 24, 17, 0.08);
+  --shadow-sheet: 0 0 0 1px var(--line), 0 24px 80px rgba(27, 24, 17, 0.23);
+  --ease: cubic-bezier(0.22, 0.75, 0.25, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #151513;
+  --paper-2: #1a1917;
+  --paper-3: #22211d;
+  --surface: #1c1b18;
+  --surface-warm: #201f1b;
+  --inset: #25231f;
+  --ink: #f1ede3;
+  --ink-2: #bbb5a7;
+  --ink-3: #8e887a;
+  --ink-4: #676257;
+  --line: rgba(241, 237, 227, 0.12);
+  --line-soft: rgba(241, 237, 227, 0.07);
+  --line-strong: rgba(241, 237, 227, 0.27);
+
+  --ember: #ff7b3c;
+  --ember-strong: #ff9460;
+  --ember-text: #ff9d70;
+  --ember-fill: #f07135;
+  --ember-fill-hover: #ff844a;
+  --on-ember: #1c0e07;
+  --ember-soft: rgba(255, 123, 60, 0.16);
+  --ember-wash: rgba(255, 123, 60, 0.075);
+  --cobalt: #8aa6ff;
+  --cobalt-strong: #a9beff;
+  --cobalt-text: #a8bcff;
+  --cobalt-soft: rgba(138, 166, 255, 0.16);
+  --jade: #57d3ae;
+  --jade-text: #73dfbf;
+  --jade-soft: rgba(87, 211, 174, 0.14);
+  --amber: #efb961;
+  --amber-text: #f4c577;
+  --amber-soft: rgba(239, 185, 97, 0.15);
+  --danger: #ff8178;
+  --danger-text: #ff9a92;
+  --danger-fill: #f37870;
+  --danger-fill-hover: #ff8d85;
+  --on-danger: #1b0c0a;
+  --danger-soft: rgba(255, 129, 120, 0.14);
+  --violet: #b394ff;
+  --sel: rgba(255, 123, 60, 0.17);
+  --focus: #ffb184;
+  --focus-on-deck: #ffb48b;
+
+  --scope-bg: #171614;
+  --scope-grid: rgba(241, 237, 227, 0.065);
+  --scope-grid-strong: rgba(241, 237, 227, 0.12);
+  --scope-axis: #8e887a;
+  --cursor: #e5e0d2;
+  --cursor-b: #a9a292;
+
+  --deck: #0d0d0b;
+  --deck-2: #171612;
+  --deck-3: #211f1a;
+  --deck-ink: #f3efe5;
+  --deck-ink-2: #b6afa0;
+  --deck-ink-3: #8a8374;
+  --deck-ink-4: #625d53;
+  --deck-line: rgba(243, 239, 229, 0.1);
+  --deck-line-strong: rgba(243, 239, 229, 0.23);
+  --deck-sel: rgba(255, 255, 255, 0.06);
+
+  --shadow-pop: 0 20px 60px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-sheet: 0 0 0 1px var(--line), 0 24px 90px rgba(0, 0, 0, 0.55);
+}
