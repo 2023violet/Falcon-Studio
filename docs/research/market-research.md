@@ -2,7 +2,7 @@
 
 状态：历史调研恢复；2026-11-27 归档。证据标记见 [归档说明](README.md)。这里的优先级是研究价值，不是商业市场排名或实测质量排名。
 
-> **2026-12-17 后续实测**：本轮对 ODrive Web GUI、Rerun、PlotJuggler、Foxglove、Mainsail/Fluidd/Duet 与工业/开源资料做了新一轮体验与版本复核，详见 [2026-12 竞品实测与 Gen 2 再评审](../design/gen2/competitive-review-2026-12-17.md)。本文是 2026-11 的历史目录，正文未改写；版本与可运行性以新报告为准。
+> **2026-12-17 后续实测**：本轮实际打开体验了 ODrive Web GUI、Rerun 0.47.0、PlotJuggler Web 4.2.2 与 Falcon 首用（部分操作由协作子代理执行）；Foxglove 被登录墙挡住，Mainsail/Fluidd/Duet 的公开 demo 不可达，工业与其余工具只据官方资料与版本数据，不是新一轮上手。详见 [2026-12 竞品实测与 Gen 2 再评审](../design/gen2/competitive-review-2026-12-17.md)。本文是 2026-11 的历史目录，正文未改写；版本与可运行性以新报告为准。
 
 ## 1. 调研问题与市场结构
 
