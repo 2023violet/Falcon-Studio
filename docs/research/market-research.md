@@ -2,6 +2,8 @@
 
 状态：历史调研恢复；2026-11-27 归档。证据标记见 [归档说明](README.md)。这里的优先级是研究价值，不是商业市场排名或实测质量排名。
 
+> **2026-12-17 后续实测**：本轮对 ODrive Web GUI、Rerun、PlotJuggler、Foxglove、Mainsail/Fluidd/Duet 与工业/开源资料做了新一轮体验与版本复核，详见 [2026-12 竞品实测与 Gen 2 再评审](../design/gen2/competitive-review-2026-12-17.md)。本文是 2026-11 的历史目录，正文未改写；版本与可运行性以新报告为准。
+
 ## 1. 调研问题与市场结构
 
 Falcon Studio 面向电机驱动器、机器人执行器、伺服系统的连接、调试、参数整定、校准、遥测及记录。前期调研将竞品分为三类：
@@ -67,3 +69,5 @@ B 站历史视频入口：[PD42S1 历史曲线](https://www.bilibili.com/video/B
 第一组：oxifoc、MotorDev、PlotJuggler——Host 核心、独立数据路径及波形技术。第二组：moteus、VESC、ODrive、Serial Studio、VOFA+——真实任务流程、设备交互、工程测量。第三组：eTuner、SitoDrive、HighTorque、RealMan、UNIUBI 等——专业厂商任务及状态反馈。其余候选在涉及对应协议、平台或功能时再查。
 
 选择方向不意味着已获技术栈批准或授权移植。研究导出的产品需求以 [PRD](../product/prd.md) 为准；功能及界面分析见 [UI/UX 调研](ui-ux-research.md)，源码细节见 [架构调研](architecture-research.md)。
+
+**2026-12-17 增补**：实测版竞品体验、版本与证据边界见 [2026-12 竞品实测与 Gen 2 再评审](../design/gen2/competitive-review-2026-12-17.md)；本文保留为历史目录，不把新观察回写成 2026-11 的结论。
