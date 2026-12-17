@@ -17,7 +17,7 @@ export function renderPalette(app, items, activeIndex) {
       lastGroup = item.group;
       rows.push(`<div class="palette-group-label" role="presentation"><span class="eyebrow">${esc(t(GROUP_LABEL[item.group] ?? item.group))}</span></div>`);
     }
-    rows.push(`<button type="button" class="palette-item ${i === activeIndex ? 'is-active' : ''} ${item.danger ? 'palette-item--danger' : ''}" role="option" aria-selected="${i === activeIndex}" id="palette-item-${i}" data-act="palette-run" data-id="${esc(item.id)}" data-index="${i}" data-focus-key="palette-item-${i}">
+    rows.push(`<button type="button" tabindex="-1" class="palette-item ${i === activeIndex ? 'is-active' : ''} ${item.danger ? 'palette-item--danger' : ''}" role="option" aria-selected="${i === activeIndex}" id="palette-item-${i}" data-act="palette-run" data-id="${esc(item.id)}" data-index="${i}" data-focus-key="palette-item-${i}">
       <span class="palette-icon" aria-hidden="true">${icon(item.icon ?? 'chevronRight')}</span>
       <span class="palette-label">${esc(item.label)}</span>
       ${item.hint ? `<span class="palette-hint mono">${esc(item.hint)}</span>` : ''}

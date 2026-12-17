@@ -123,6 +123,7 @@ test('plan export records authorization bounds, excluded high-speed guard and si
   });
   assert.equal(exp.schema, 'falcon-studio.gen2.mock-plan/1');
   assert.equal(exp.planId, 'P-014');
+  assert.equal(exp.runId, s.currentRun.id);
   assert.equal(exp.authorization.authorized, true);
   assert.equal(exp.authorization.stopOutsideScope, true);
   assert.deepEqual(exp.bounds.speedsRadS, [0.5, 1, 3, 6]);
@@ -133,6 +134,10 @@ test('plan export records authorization bounds, excluded high-speed guard and si
   assert.equal(exp.applied, true);
   assert.equal(exp.cancelled, false);
   assert.equal(exp.cancelReason, null);
+  const runExp = buildRunExport(s.currentRun, s);
+  assert.equal(runExp.run.linkedPlan?.planId, 'P-014');
+  assert.equal(runExp.run.linkedPlan?.runId, exp.runId);
+  assert.equal(runExp.run.linkedPlan?.status, 'done');
   assert.equal(exp.configuration.candidateBandwidthHz, 80);
   assert.ok(Math.abs(exp.configuration.baselineBandwidthHz - (s.planRun.baselineBandwidthHz)) < 1e-9, 'baseline is the configured bandwidth at plan start');
   assert.ok(Math.abs(exp.configuration.baselineBandwidthHz - 59.998) < 0.01, `manual baseline reads ~60 Hz, got ${exp.configuration.baselineBandwidthHz}`);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:38:08.904Z",
+  "generatedAt": "2026-12-17T15:09:30.342Z",
   "url": "http://127.0.0.1:4400/",
   "node": "v24.24.0",
   "chromeVersion": "Chrome/158.0.8127.108",
@@ -183,17 +183,17 @@
     {
       "name": "observation: 3 rad/s on manual 60 Hz exceeds the allowed limit",
       "ok": true,
-      "detail": "{\"severity\":\"bad\",\"sigma\":0.2403916928239837,\"band\":0.15000000000000002,\"speed\":3,\"samples\":201,\"from\":5.25,\"to\":7.25,\"pct\":8.013056427466124}"
+      "detail": "{\"severity\":\"bad\",\"sigma\":0.2403916928239837,\"band\":0.15000000000000002,\"speed\":3,\"samples\":201,\"from\":5.65,\"to\":7.65,\"pct\":8.013056427466124}"
     },
     {
       "name": "bench running: live Mock waveform + readout + Falcon plan suggestion",
       "ok": true,
-      "detail": "{\"samples\":725,\"canvas\":\"975x461\",\"annotationBad\":true,\"planBtn\":true}"
+      "detail": "{\"samples\":765,\"canvas\":\"975x461\",\"annotationBad\":true,\"planBtn\":true}"
     },
     {
       "name": "bench running: readout shows feedback speed, target and deviation",
       "ok": true,
-      "detail": "运行中 速度反馈 2.506 rad/s 目标 3.000 rad/s · 偏差 −0.494 rad/s 位置反馈 6.29 rad 电流反馈 0.026 A 母线电压 12.05 V"
+      "detail": "运行中 速度反馈 2.506 rad/s 目标 3.000 rad/s · 偏差 −0.494 rad/s 位置反馈 6.29 rad 电流反馈 0.026 A 母线电压 12.03 V"
     },
     {
       "name": "i18n bench-running-zh: no raw keys or placeholders",
@@ -301,6 +301,16 @@
       "detail": "输出激活时不能切换模式，请先停止输出。"
     },
     {
+      "name": "tune while running: local fields stay editable while Apply/Save and mode switches stay locked",
+      "ok": true,
+      "detail": "{\"output\":\"running\",\"limitDisabled\":false,\"modeDisabled\":true,\"lockText\":\"输出已使能或运行中 修改暂存在本地；取消使能或停止输出后才能写入或保存。 停止输出\",\"planEntry\":true,\"applyDisabled\":true,\"saveDisabled\":true,\"discardDisabled\":true}"
+    },
+    {
+      "name": "tune while running: staged change stays local (no RAM write), Apply/Save blocked, Discard available",
+      "ok": true,
+      "detail": "{\"output\":\"running\",\"changes\":[72],\"diffs\":1,\"applyDisabled\":true,\"saveDisabled\":true,\"discardDisabled\":false,\"readback\":12}"
+    },
+    {
       "name": "STOP: supersedes running state with a pending request",
       "ok": true,
       "detail": ""
@@ -309,6 +319,11 @@
       "name": "STOP: output becomes disabled",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "STOP: retires the old ripple observation from the annotation and Falcon dot",
+      "ok": true,
+      "detail": "FALCON 分析 Mock 波形 等待运行 启动后会在 2 s 稳态窗口后显示纹波分析。 计划 P-014 打开 Falcon"
     },
     {
       "name": "STOP supersedes a pending ARM request",
@@ -456,9 +471,19 @@
       "detail": "#071 position-kp 47.120 47.124 1/s"
     },
     {
+      "name": "plan setup: baseline bandwidth is rounded (≈60 Hz), not a raw float",
+      "ok": true,
+      "detail": "将速度环从当前配置（≈60 Hz）切换到 80 Hz 自动推导，验证低速段纹波是否降低且不超出当前限值。仅在虚拟台架（Mock）上执行。"
+    },
+    {
       "name": "plan setup: run button disabled until explicit authorization",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "plan setup: step tags meet 4.5:1 on the paper surface",
+      "ok": true,
+      "detail": "[{\"sel\":\".plan-step > .tag\",\"ratio\":5.7,\"fg\":\"rgb(98, 93, 82)\",\"bg\":\"rgb(242, 239, 231)\",\"text\":\"安全停止\"}]"
     },
     {
       "name": "i18n plan-setup-zh: no raw keys or placeholders",
@@ -473,7 +498,7 @@
     {
       "name": "layout plan setup 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":786}"
+      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":789}"
     },
     {
       "name": "layout plan setup 1440: STOP visible",
@@ -483,22 +508,27 @@
     {
       "name": "layout plan setup 1440: [data-change=\"plan-auth\"] visible",
       "ok": true,
-      "detail": "{\"w\":15,\"h\":15,\"top\":679,\"bottom\":694,\"in\":true}"
+      "detail": "{\"w\":15,\"h\":15,\"top\":682,\"bottom\":697,\"in\":true}"
     },
     {
       "name": "layout plan setup 1440: [data-focus-key=\"plan-authorize\"] visible",
       "ok": true,
-      "detail": "{\"w\":103,\"h\":35,\"top\":714,\"bottom\":749,\"in\":true}"
+      "detail": "{\"w\":103,\"h\":35,\"top\":717,\"bottom\":752,\"in\":true}"
     },
     {
       "name": "layout plan setup 1440: [data-focus-key=\"plan-export\"] visible",
       "ok": true,
-      "detail": "{\"w\":124,\"h\":35,\"top\":714,\"bottom\":749,\"in\":true}"
+      "detail": "{\"w\":124,\"h\":35,\"top\":717,\"bottom\":752,\"in\":true}"
     },
     {
       "name": "plan running: progress and disarm are visible",
       "ok": true,
-      "detail": "{\"step\":1,\"pct\":14,\"output\":\"running\",\"progressBar\":\"14%\"}"
+      "detail": "{\"step\":1,\"pct\":14,\"output\":\"running\",\"progressBar\":\"14%\",\"title\":\"步骤 2 / 5 · 当前配置基线扫掠（≈60 Hz）\",\"activeStep\":\"当前配置基线扫掠（≈60 Hz）\",\"runningText\":\"\\n      \\n        步骤 2 / 5 · 当前配置基线扫掠（≈60 Hz）Mock 模拟执行中；真实设备需由上位机编排并授权。\\n        14%\\n      \\n      \\n      当前指令0.5 rad/s · 速度\\n      \\n      \\n      停止输出并记录当前参数\\n      安全停止\\n    \\n      02\\n      当前配置基线扫掠（≈60 Hz）在 0.5 / 1 / 3 / 6 rad/s 各取一段稳态窗口，计算 σ。\\n      运动\\n    \\n      03\\n      写入 80 Hz 候选\\n      写入参数\\n    \\n      04\\n      80 Hz 候选扫掠\\n      运动\\n    \\n      05\\n      停止输出并等待确认\\n      确认\\n    \\n      STOP 始终可用，不受本授权限制；停止请求在下一控制轮次生效，不等同于急停或断电。\\n    \"}"
+    },
+    {
+      "name": "plan running: step heading resolves its parameters (no {hz}/{cand} placeholders or raw floats)",
+      "ok": true,
+      "detail": "{\"title\":\"步骤 2 / 5 · 当前配置基线扫掠（≈60 Hz）\",\"step\":1}"
     },
     {
       "name": "layout plan running 1440: no horizontal overflow",
@@ -508,7 +538,7 @@
     {
       "name": "layout plan running 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":249,\"top\":85,\"right\":1191,\"bottom\":563}"
+      "detail": "{\"left\":250,\"top\":88,\"right\":1190,\"bottom\":565}"
     },
     {
       "name": "layout plan running 1440: STOP visible",
@@ -518,12 +548,12 @@
     {
       "name": "layout plan running 1440: [data-act=\"plan-cancel\"] visible",
       "ok": true,
-      "detail": "{\"w\":90,\"h\":35,\"top\":513,\"bottom\":548,\"in\":true}"
+      "detail": "{\"w\":90,\"h\":35,\"top\":516,\"bottom\":550,\"in\":true}"
     },
     {
       "name": "layout plan running 1440: .plan-progress visible",
       "ok": true,
-      "detail": "{\"w\":869,\"h\":8,\"top\":212,\"bottom\":220,\"in\":true}"
+      "detail": "{\"w\":867,\"h\":8,\"top\":215,\"bottom\":223,\"in\":true}"
     },
     {
       "name": "plan result: 4/4 pass at 80 Hz (Mock simulation), baseline 2/4",
@@ -551,6 +581,26 @@
       "detail": "已写入 RAM 的变更"
     },
     {
+      "name": "plan result: baseline is shown as ≈60 Hz in body and header, with no raw float",
+      "ok": true,
+      "detail": "Mock 仿真：当前配置（≈60 Hz）4 个速度点中 2 个通过；80 Hz 时 4 个通过。 | 速度点 允许上限 σ 当前 σ（≈60 Hz） 80 Hz σ 结果"
+    },
+    {
+      "name": "plan evidence: 8 bars, 4 limit lines and values match the result table",
+      "ok": true,
+      "detail": "{\"bars\":8,\"limits\":[\"0.10\",\"0.10\",\"0.15\",\"0.30\"],\"values\":[\"0.050\",\"0.029\",\"0.091\",\"0.053\",\"0.241\",\"0.145\",\"0.404\",\"0.253\"]}"
+    },
+    {
+      "name": "plan evidence: count, legend and accessible name explain the 2/4 → 4/4 change",
+      "ok": true,
+      "detail": "{\"counts\":\"2/4 4/4 通过\",\"legend\":\"当前 60 Hz 候选 80 Hz 允许上限 红 = 超限\",\"aria\":\"纹波对比图：4 个速度点的稳态 RMS（rad/s），数值越低越好。当前 2/4 通过，候选 4/4 通过；完整数值见下方表格。\"}"
+    },
+    {
+      "name": "plan evidence: figure sits in the left column, inside the modal and viewport, clear of RAM changes",
+      "ok": true,
+      "detail": "{\"evRect\":{\"left\":269,\"right\":758.5,\"top\":369.53125,\"bottom\":568.34375},\"meta\":{\"appliedLeft\":770.5,\"modal\":{\"left\":246,\"right\":1194,\"top\":76,\"bottom\":653.09375}}}"
+    },
+    {
       "name": "i18n plan-result-zh: no raw keys or placeholders",
       "ok": true,
       "detail": ""
@@ -563,7 +613,7 @@
     {
       "name": "layout plan result 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":577}"
+      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":653}"
     },
     {
       "name": "layout plan result 1440: STOP visible",
@@ -573,27 +623,37 @@
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-done\"] visible",
       "ok": true,
-      "detail": "{\"w\":67,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
+      "detail": "{\"w\":67,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-review-tuning\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-export\"] visible",
       "ok": true,
-      "detail": "{\"w\":124,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
+      "detail": "{\"w\":124,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-open-record\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
     },
     {
-      "name": "plan export: JSON download has schema, authorization, 4 changes and 4/4 evaluation",
+      "name": "layout plan result 1440: [data-plan-evidence] visible",
       "ok": true,
-      "detail": "falcon-P-014-mock-plan.json (3840 B)"
+      "detail": "{\"w\":490,\"h\":199,\"top\":370,\"bottom\":568,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1440: .plan-evidence-count visible",
+      "ok": true,
+      "detail": "{\"w\":88,\"h\":21,\"top\":380,\"bottom\":400,\"in\":true}"
+    },
+    {
+      "name": "plan export: JSON download has schema, runId, authorization, 4 changes and 4/4 evaluation",
+      "ok": true,
+      "detail": "falcon-P-014-mock-plan.json (3860 B) · runId=R-042"
     },
     {
       "name": "plan export: scope and non-save caveats are explicit",
@@ -608,7 +668,7 @@
     {
       "name": "layout plan result 1280: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":166,\"top\":76,\"right\":1114,\"bottom\":577}"
+      "detail": "{\"left\":166,\"top\":76,\"right\":1114,\"bottom\":653}"
     },
     {
       "name": "layout plan result 1280: STOP visible",
@@ -618,17 +678,27 @@
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-done\"] visible",
       "ok": true,
-      "detail": "{\"w\":67,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
+      "detail": "{\"w\":67,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
     },
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-export\"] visible",
       "ok": true,
-      "detail": "{\"w\":124,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
+      "detail": "{\"w\":124,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
     },
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-review-tuning\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1280: [data-plan-evidence] visible",
+      "ok": true,
+      "detail": "{\"w\":490,\"h\":199,\"top\":370,\"bottom\":568,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1280: .plan-evidence-count visible",
+      "ok": true,
+      "detail": "{\"w\":88,\"h\":21,\"top\":380,\"bottom\":400,\"in\":true}"
     },
     {
       "name": "tune: applied 80 Hz auto state is unsaved in RAM with Save enabled",
@@ -921,6 +991,21 @@
       "detail": "{\"items\":25,\"groups\":[\"前往\",\"操作\",\"Falcon\",\"场景（Mock）\"]}"
     },
     {
+      "name": "palette: background is inert, STOP stays live, and options stay out of the Tab order",
+      "ok": true,
+      "detail": "{\"workspaceInert\":true,\"navInert\":true,\"stopIsInert\":false,\"itemTabbable\":false,\"activeDesc\":\"palette-item-0\"}"
+    },
+    {
+      "name": "overlay focus: Tab from the palette reaches the masthead STOP, never the inert page",
+      "ok": true,
+      "detail": "{\"key\":\"top-stop\",\"inOverlay\":false}"
+    },
+    {
+      "name": "overlay focus: Tab from STOP returns into the palette",
+      "ok": true,
+      "detail": "palette-input"
+    },
+    {
       "name": "i18n palette-zh: no raw keys or placeholders",
       "ok": true,
       "detail": ""
@@ -943,7 +1028,7 @@
     {
       "name": "layout palette 1440: #palette-input visible",
       "ok": true,
-      "detail": "{\"w\":545,\"h\":28,\"top\":84,\"bottom\":112,\"in\":true}"
+      "detail": "{\"w\":543,\"h\":28,\"top\":84,\"bottom\":112,\"in\":true}"
     },
     {
       "name": "layout palette 1440: .palette-item.is-active visible",
@@ -1033,7 +1118,7 @@
     {
       "name": "layout plan stopped 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":250,\"top\":88,\"right\":1190,\"bottom\":489}"
+      "detail": "{\"left\":250,\"top\":88,\"right\":1190,\"bottom\":492}"
     },
     {
       "name": "layout plan stopped 1440: STOP visible",
@@ -1053,12 +1138,12 @@
     {
       "name": "layout plan stopped 1440: [data-focus-key=\"plan-export\"] visible",
       "ok": true,
-      "detail": "{\"w\":123,\"h\":35,\"top\":417,\"bottom\":452,\"in\":true}"
+      "detail": "{\"w\":123,\"h\":35,\"top\":420,\"bottom\":455,\"in\":true}"
     },
     {
       "name": "layout plan stopped 1440: [data-focus-key=\"plan-restart\"] visible",
       "ok": true,
-      "detail": "{\"w\":90,\"h\":35,\"top\":417,\"bottom\":452,\"in\":true}"
+      "detail": "{\"w\":90,\"h\":35,\"top\":420,\"bottom\":455,\"in\":true}"
     },
     {
       "name": "plan restart before apply: clears the stopped run and returns to a fresh, unauthorised 60 Hz setup",
@@ -1093,7 +1178,7 @@
     {
       "name": "layout plan stopped after apply 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":249,\"top\":85,\"right\":1191,\"bottom\":487}"
+      "detail": "{\"left\":250,\"top\":88,\"right\":1190,\"bottom\":492}"
     },
     {
       "name": "layout plan stopped after apply 1440: STOP visible",
@@ -1103,22 +1188,22 @@
     {
       "name": "layout plan stopped after apply 1440: [data-focus-key=\"plan-close-top\"] visible",
       "ok": true,
-      "detail": "{\"w\":28,\"h\":28,\"top\":102,\"bottom\":130,\"in\":true}"
+      "detail": "{\"w\":28,\"h\":28,\"top\":105,\"bottom\":133,\"in\":true}"
     },
     {
       "name": "layout plan stopped after apply 1440: .plan-notice visible",
       "ok": true,
-      "detail": "{\"w\":897,\"h\":49,\"top\":146,\"bottom\":195,\"in\":true}"
+      "detail": "{\"w\":895,\"h\":49,\"top\":149,\"bottom\":198,\"in\":true}"
     },
     {
       "name": "layout plan stopped after apply 1440: [data-focus-key=\"plan-review-tuning\"] visible",
       "ok": true,
-      "detail": "{\"w\":114,\"h\":35,\"top\":415,\"bottom\":450,\"in\":true}"
+      "detail": "{\"w\":114,\"h\":35,\"top\":420,\"bottom\":455,\"in\":true}"
     },
     {
       "name": "layout plan stopped after apply 1440: [data-focus-key=\"plan-restart\"] visible",
       "ok": true,
-      "detail": "{\"w\":90,\"h\":35,\"top\":415,\"bottom\":450,\"in\":true}"
+      "detail": "{\"w\":90,\"h\":35,\"top\":420,\"bottom\":455,\"in\":true}"
     },
     {
       "name": "plan restart after apply: keeps the unsaved 80 Hz RAM and returns to setup at 80 Hz marked already at candidate",
@@ -1173,7 +1258,7 @@
     {
       "name": "layout falcon 1440: [data-input=\"falcon-input\"] visible",
       "ok": true,
-      "detail": "{\"w\":355,\"h\":36,\"top\":649,\"bottom\":685,\"in\":true}"
+      "detail": "{\"w\":355,\"h\":36,\"top\":650,\"bottom\":686,\"in\":true}"
     },
     {
       "name": "Falcon: rule-based \"why\" prompt answers with an explicit example label",
@@ -1198,7 +1283,7 @@
     {
       "name": "layout settings 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":410,\"top\":92,\"right\":1030,\"bottom\":743}"
+      "detail": "{\"left\":410,\"top\":92,\"right\":1030,\"bottom\":744}"
     },
     {
       "name": "layout settings 1440: STOP visible",
@@ -1244,6 +1329,11 @@
       "name": "layout bench dark 1440: .readout-band visible",
       "ok": true,
       "detail": "{\"w\":1007,\"h\":120,\"top\":72,\"bottom\":192,\"in\":true}"
+    },
+    {
+      "name": "dark contrast: top STOP, deck STOP and warn toast meet 4.5:1",
+      "ok": true,
+      "detail": "[{\"sel\":\".stop-btn\",\"ratio\":5.68,\"fg\":\"rgb(255, 246, 242)\",\"bg\":\"rgb(185, 45, 40)\",\"text\":\"STOP\"},{\"sel\":\".deck .btn-stop\",\"ratio\":5.68,\"fg\":\"rgb(255, 246, 242)\",\"bg\":\"rgb(185, 45, 40)\",\"text\":\"停止输出\"},{\"sel\":\".toast--warn\",\"ratio\":10.89,\"fg\":\"rgb(27, 26, 18)\",\"bg\":\"rgb(244, 197, 119)\",\"text\":\"contrast probe\"}]"
     },
     {
       "name": "English: workspace chrome, console and annotation switch language",
@@ -1298,7 +1388,7 @@
     {
       "name": "device: info names Mock source, firmware 2.0.0, protocol and the three condition layers",
       "ok": true,
-      "detail": "FalconFOC 02 Mock · 虚拟台架 · 会话 8 · 连接代次 8 · 100 Hz 运行中 按当前目标闭环跟踪 操作 重新连接 断开 复制摘要 重新连接会建立新会话并更新连接代次；输出保持未使能，不会自动恢复运行。 断开仅结束上位机会话；正在进行的校准可能仍在驱动器上自主运行至结束；不会保留后台任务。 "
+      "detail": "FalconFOC 02 Mock · 虚拟台架 · 会话 8 · 连接代次 8 · 100 Hz 运行中 按当前目标闭环跟踪 操作 重新连接 断开 复制摘要 重新连接会建立新会话并更新连接代次；输出保持未使能，不会自动恢复运行。 断开仅结束上位机会话；正在进行的校准可能仍在驱动器上自主运行至结束；不会保留后台任务。"
     },
     {
       "name": "device: close icon renders and reconnect/copy actions are in the first screen",
@@ -1376,6 +1466,11 @@
       "detail": "保护已动作 · 故障位 9 OVER_CURRENT 输出已关闭。排除原因后清除故障，再重新使能并启动。"
     },
     {
+      "name": "fault: Falcon status dot switches to danger, not a stale reading",
+      "ok": true,
+      "detail": "{\"tone\":\"danger\",\"title\":\"故障已锁定，请先处理\"}"
+    },
+    {
       "name": "i18n bench-fault-zh: no raw keys or placeholders",
       "ok": true,
       "detail": ""
@@ -1406,6 +1501,11 @@
       "detail": "{\"w\":75,\"h\":34,\"top\":12,\"bottom\":46,\"in\":true}"
     },
     {
+      "name": "fault: STOP while latched is reported as a warning about the latched state, not an action failure",
+      "ok": true,
+      "detail": "{\"output\":\"fault\",\"fault\":\"OVER_CURRENT\",\"toast\":\"故障已锁定，输出已关闭；请先清除故障。\",\"errorToast\":false}"
+    },
+    {
       "name": "fault clear: requires receipt, then returns to disabled with no fault",
       "ok": true,
       "detail": ""
@@ -1423,7 +1523,12 @@
     {
       "name": "record: change log keeps gain resolution (not rounded/scientific)",
       "ok": true,
-      "detail": "参数变更 4 01:45:00 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s"
+      "detail": "参数变更 4 04:16:27 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s"
+    },
+    {
+      "name": "record: kind and author never repeat the same actor (no \"FALCON Falcon\" / \"操作员 操作员\")",
+      "ok": true,
+      "detail": "[{\"kind\":\"会话\",\"author\":\"Mock\"},{\"kind\":\"运动\",\"author\":\"操作员\"},{\"kind\":\"FALCON\",\"author\":null},{\"kind\":\"配置\",\"author\":\"操作员\"}]"
     },
     {
       "name": "record example: right rail and its cards fit inside the 1440 viewport",
@@ -1458,17 +1563,17 @@
     {
       "name": "layout record example 1440: .rec-story visible",
       "ok": true,
-      "detail": "{\"w\":686,\"h\":366,\"top\":274,\"bottom\":640,\"in\":true}"
+      "detail": "{\"w\":686,\"h\":369,\"top\":276,\"bottom\":644,\"in\":true}"
     },
     {
       "name": "layout record example 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":89,\"top\":274,\"bottom\":363,\"in\":true}"
+      "detail": "{\"w\":373,\"h\":90,\"top\":276,\"bottom\":365,\"in\":true}"
     },
     {
       "name": "layout record example 1440: .rec-changes visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":215,\"top\":373,\"bottom\":588,\"in\":true}"
+      "detail": "{\"w\":373,\"h\":219,\"top\":375,\"bottom\":594,\"in\":true}"
     },
     {
       "name": "record: search narrows runs to the slow-speed example",
@@ -1528,12 +1633,12 @@
     {
       "name": "record live: recording state and live timer are visible in the Record view",
       "ok": true,
-      "detail": "{\"live\":{\"startedClockMs\":5450,\"fromT\":5.45,\"startedAt\":1797511220513},\"time\":\"采集 0:00\",\"stopBtn\":true,\"selected\":\"R-042\"}"
+      "detail": "{\"live\":{\"startedClockMs\":5000,\"fromT\":5,\"startedAt\":1797520307775},\"time\":\"采集 0:00\",\"stopBtn\":true,\"selected\":\"R-042\"}"
     },
     {
       "name": "record live: stop-recording creates a Mock capture backed by samples",
       "ok": true,
-      "detail": "{\"captures\":1,\"id\":\"cap-R-042-1\",\"samples\":111,\"rate\":100,\"duration\":1.1,\"gap\":0,\"exportDisabled\":false,\"exportRunDisabled\":false}"
+      "detail": "{\"captures\":1,\"id\":\"cap-R-042-1\",\"samples\":86,\"rate\":100,\"duration\":0.8,\"gap\":0,\"exportDisabled\":false,\"exportRunDisabled\":false}"
     },
     {
       "name": "i18n record-live-zh: no raw keys or placeholders",
@@ -1558,22 +1663,22 @@
     {
       "name": "layout record live 1440: .rec-story visible",
       "ok": true,
-      "detail": "{\"w\":686,\"h\":498,\"top\":274,\"bottom\":772,\"in\":true}"
+      "detail": "{\"w\":686,\"h\":503,\"top\":276,\"bottom\":778,\"in\":true}"
     },
     {
       "name": "layout record live 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":89,\"top\":274,\"bottom\":363,\"in\":true}"
+      "detail": "{\"w\":373,\"h\":90,\"top\":276,\"bottom\":365,\"in\":true}"
     },
     {
       "name": "layout record live 1440: .rec-changes visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":73,\"top\":373,\"bottom\":447,\"in\":true}"
+      "detail": "{\"w\":373,\"h\":73,\"top\":375,\"bottom\":449,\"in\":true}"
     },
     {
       "name": "capture live: export enabled and trace rendered",
       "ok": true,
-      "detail": "{\"exportDisabled\":false,\"canvas\":{\"w\":677,\"h\":464},\"meta\":\"运行 R-042 来源 Mock · 虚拟台架 窗口 5.45–6.55 s · 111 样本 · 100 Hz 数据缺失 无\"}"
+      "detail": "{\"exportDisabled\":false,\"canvas\":{\"w\":677,\"h\":464},\"meta\":\"运行 R-042 来源 Mock · 虚拟台架 窗口 5.00–5.85 s · 86 样本 · 100 Hz 数据缺失 无\"}"
     },
     {
       "name": "i18n capture-live-zh: no raw keys or placeholders",
@@ -1608,7 +1713,7 @@
     {
       "name": "capture export: CSV download has provenance preamble, gap count and mock source column",
       "ok": true,
-      "detail": "falcon-R-042-capture-1-mock.csv · 124 lines · 9795 B"
+      "detail": "falcon-R-042-capture-1-mock.csv · 99 lines · 7715 B"
     },
     {
       "name": "capture export: CSV gaps are missing rows, not fabricated samples",
@@ -1616,7 +1721,7 @@
       "detail": "# gaps=0"
     },
     {
-      "name": "run export: JSON download carries schema, mock source, story, traffic, changes and capture samples",
+      "name": "run export: JSON download carries schema, mock source, story, traffic, changes, capture samples and the linkedPlan join field",
       "ok": true,
       "detail": "falcon-R-042-mock-run.json · story=6 traffic=8 captures=1"
     },
@@ -1886,17 +1991,17 @@
   "downloads": [
     {
       "name": "falcon-P-014-mock-plan.json",
-      "bytes": 3840,
+      "bytes": 3860,
       "prefix": "falcon-P-014-mock-plan"
     },
     {
       "name": "falcon-R-042-capture-1-mock.csv",
-      "bytes": 9795,
+      "bytes": 7715,
       "prefix": "falcon-R-042-capture-1-mock"
     },
     {
       "name": "falcon-R-042-mock-run.json",
-      "bytes": 55610,
+      "bytes": 44219,
       "prefix": "falcon-R-042-mock-run"
     }
   ],
@@ -1914,11 +2019,11 @@
   ],
   "server": "reused existing server",
   "downloadMode": "Page.setDownloadBehavior",
-  "finishedAt": "2026-12-17T12:40:34.850Z",
+  "finishedAt": "2026-12-17T15:12:00.827Z",
   "fatal": null,
   "summary": {
-    "assertions": 335,
-    "passed": 335,
+    "assertions": 356,
+    "passed": 356,
     "failed": 0,
     "screenshots": 37,
     "downloads": 3

@@ -499,7 +499,7 @@
 .plan-running-note { font-size: 10px; }
 .plan-result-body { font-size: 11.5px; }
 .plan-result-table { font-size: 10.5px; }
-.plan-result-table th { font-size: 9.5px; letter-spacing: .04em; padding: 7px 9px; }
+.plan-result-table th { font-size: 9.5px; letter-spacing: .04em; padding: 7px 9px; text-transform: none; }
 .plan-result-table td { padding: 7px 9px; }
 .plan-result-table td small { font-size: 9px; }
 .plan-result-table td .tag { height: 21px; font-size: 9.5px; }
@@ -510,6 +510,39 @@
 .plan-applied-list .mono { display: block; font-size: 10px; padding: 4px 6px; white-space: normal; overflow-wrap: anywhere; background: var(--surface-warm); }
 .plan-unsaved { font-size: 10px; }
 .plan-result-applied > .hint { font-size: 10px; }
+
+/* Plan result: ripple evidence. The table carries exact numbers; this figure
+   shows the shape of the change at a glance. Labels stay above limit lines. */
+.plan-result-left { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.plan-evidence { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 9px 11px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.plan-evidence-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.plan-evidence-heading { min-width: 0; }
+.plan-evidence-title { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; color: var(--ink); }
+.plan-evidence-sub { margin: 2px 0 0; font-size: 10px; line-height: 1.4; color: var(--ink-3); }
+.plan-evidence-count { flex: none; display: inline-flex; align-items: baseline; gap: 3px; padding-top: 1px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); white-space: nowrap; }
+.plan-evidence-count-before, .plan-evidence-count-after { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+.plan-evidence-count-before { color: var(--ink-2); }
+.plan-evidence-count-after { color: var(--jade-text); }
+.plan-evidence-count .ic { width: 11px; height: 11px; align-self: center; margin: 0 1px; color: var(--ink-4); }
+.plan-evidence-count small { margin-left: 1px; font-family: var(--font-ui); font-size: 10px; font-weight: 600; color: var(--ink-3); }
+.plan-evidence-chart { width: 100%; height: auto; overflow: visible; }
+.plan-evidence-chart text { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.plan-evidence-chart .chart-axis { stroke: var(--line-strong); stroke-width: 1; }
+.plan-evidence-chart .chart-limit { stroke: var(--ink-3); stroke-width: 1.1; stroke-dasharray: 3 2.4; opacity: .85; }
+.plan-evidence-chart .chart-bar--base { fill: color-mix(in srgb, var(--ink-3) 74%, var(--paper)); }
+.plan-evidence-chart .chart-bar--cand { fill: var(--jade); }
+.plan-evidence-chart .chart-bar.is-fail { fill: var(--danger); }
+.plan-evidence-chart .chart-val { font-size: 9px; fill: var(--ink-2); }
+.plan-evidence-chart .chart-val--cand { fill: var(--jade-text); }
+.plan-evidence-chart .chart-val.is-fail { fill: var(--danger-text); font-weight: 600; }
+.plan-evidence-chart .chart-speed { font-size: 9.2px; fill: var(--ink-3); }
+.plan-evidence-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; padding-top: 1px; font-size: 10px; line-height: 1.4; color: var(--ink-3); }
+.plan-evidence-legend > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.chart-key { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 1.5px; }
+.chart-key--base { background: color-mix(in srgb, var(--ink-3) 74%, var(--paper)); }
+.chart-key--cand { background: var(--jade); }
+.chart-key--over { background: var(--danger); }
+.chart-key--limit { width: 14px; height: 0; border-top: 1.5px dashed var(--ink-3); border-radius: 0; }
 
 .device-body { gap: 10px; padding-top: 10px; }
 .dossier-banner { padding: 7px 9px; }
@@ -588,3 +621,17 @@
 .ledger-brief b { font-weight: 600; color: var(--ink-3); margin-right: 4px; }
 .capture-body { flex: 1 1 auto; min-height: 0; }
 .capture-scope-card { flex: 1 1 auto; height: auto; min-height: 290px; }
+
+/* ── Readability floor (a11y audit): functional metadata never below 10px ── */
+.plan-step > .tag { font-size: 10px; height: 20px; }
+.plan-change { font-size: 10.5px; }
+.plan-change-id { font-size: 10px; }
+.plan-change-name, .plan-change-values { font-size: 10.5px; }
+.plan-change-values small { font-size: 10px; }
+.plan-change .tag { font-size: 10px; }
+.ledger-id, .ledger-unit, .ledger-group-count, .ledger-badges .tag { font-size: 10px; }
+.ledger-meta { font-size: 10.5px; }
+.settings-about-head .tag, .settings-source { font-size: 10px; }
+.falcon-context .tag, .falcon-plan-tags .tag, .falcon-answer-head .tag, .falcon-obs-metrics .eyebrow { font-size: 10px; }
+.falcon-hint { font-size: 10.5px; }
+.palette-hint, .palette-kbd, .palette-foot kbd { font-size: 10px; }

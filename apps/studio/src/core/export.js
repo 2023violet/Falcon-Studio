@@ -55,6 +55,7 @@ export function buildRunExport(run, session) {
   const durationS = run.durationS ?? (live ? Math.round(session.elapsedS * 10) / 10 : null);
   const title = run.titleKey ? t(run.titleKey) : run.id;
   const endedAt = run.endedAt ? new Date(run.endedAt).toISOString() : (live ? null : (run.startedAt ? new Date(run.startedAt + (run.durationS ?? 0) * 1000).toISOString() : null));
+  const plan = session?.planRun && run?.id === session.currentRun?.id ? session.planRun : null;
   return {
     schema: 'falcon-studio.gen2.mock-run/1',
     exportedAt: new Date(now).toISOString(),
@@ -76,6 +77,17 @@ export function buildRunExport(run, session) {
       endedAt,
       durationS,
       source: run.source ?? 'Mock',
+      // Cross-link the plan executed inside this run so a run export and a
+      // plan export can be joined by runId without guessing from timestamps.
+      linkedPlan: plan ? {
+        planId: plan.planId,
+        status: plan.status,
+        applied: Boolean(plan.applied),
+        cancelled: Boolean(plan.cancelled),
+        baselineBandwidthHz: plan.baselineBandwidthHz,
+        candidateBandwidthHz: plan.candidateBandwidthHz,
+        runId: run.id,
+      } : null,
     },
     facts: {
       controlOwner: 'Operator',
@@ -145,6 +157,8 @@ export function buildPlanExport({ session, evaluation, changes, authorized = fal
     schema: 'falcon-studio.gen2.mock-plan/1',
     exportedAt: new Date().toISOString(),
     planId: 'P-014',
+    // Join key for the run export that contains this plan execution.
+    runId: session?.currentRun?.id ?? null,
     title: `Low-speed guard test · ${candidateHz} Hz candidate`,
     source: { kind: 'mock', note: 'Virtual bench only. Not authorized for real hardware. No automatic save.' },
     authorization: { authorized, scope: 'simulated motion + RAM parameter write on the virtual bench', stopOutsideScope: true },

@@ -34,9 +34,9 @@ PASS  STOP with disabled output: no state change, honest feedback
 PASS  ARM: request is pending before a receipt arrives
 PASS  ARM: Start becomes available only after the armed receipt
 PASS  ARM: resolves to armed without motion
-PASS  observation: 3 rad/s on manual 60 Hz exceeds the allowed limit — {"severity":"bad","sigma":0.2403916928239837,"band":0.15000000000000002,"speed":3,"samples":201,"from":5.25,"to":7.25,"pct":8.013056427466124}
-PASS  bench running: live Mock waveform + readout + Falcon plan suggestion — {"samples":725,"canvas":"975x461","annotationBad":true,"planBtn":true}
-PASS  bench running: readout shows feedback speed, target and deviation — 运行中 速度反馈 2.506 rad/s 目标 3.000 rad/s · 偏差 −0.494 rad/s 位置反馈 6.29 rad 电流反馈 0.026 A 母线电压 12.05 V
+PASS  observation: 3 rad/s on manual 60 Hz exceeds the allowed limit — {"severity":"bad","sigma":0.2403916928239837,"band":0.15000000000000002,"speed":3,"samples":201,"from":5.65,"to":7.65,"pct":8.013056427466124}
+PASS  bench running: live Mock waveform + readout + Falcon plan suggestion — {"samples":765,"canvas":"975x461","annotationBad":true,"planBtn":true}
+PASS  bench running: readout shows feedback speed, target and deviation — 运行中 速度反馈 2.506 rad/s 目标 3.000 rad/s · 偏差 −0.494 rad/s 位置反馈 6.29 rad 电流反馈 0.026 A 母线电压 12.03 V
 PASS  i18n bench-running-zh: no raw keys or placeholders
 PASS  layout bench running 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout bench running 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
@@ -61,8 +61,11 @@ PASS  layout bench running 1920: .scope-canvas-wrap visible — {"w":1430,"h":63
 SHOT  04c-bench-running-1920.png (1920x1080)
 PASS  mode lock: Bench mode tiles disabled while output is active — {"disabled":true,"title":"输出激活时不能切换模式，请先停止输出。","mode":"velocity"}
 PASS  mode lock: tile explains the lock — 输出激活时不能切换模式，请先停止输出。
+PASS  tune while running: local fields stay editable while Apply/Save and mode switches stay locked — {"output":"running","limitDisabled":false,"modeDisabled":true,"lockText":"输出已使能或运行中 修改暂存在本地；取消使能或停止输出后才能写入或保存。 停止输出","planEntry":true,"applyDisabled":true,"saveDisabled":true,"discardDisabled":true}
+PASS  tune while running: staged change stays local (no RAM write), Apply/Save blocked, Discard available — {"output":"running","changes":[72],"diffs":1,"applyDisabled":true,"saveDisabled":true,"discardDisabled":false,"readback":12}
 PASS  STOP: supersedes running state with a pending request
 PASS  STOP: output becomes disabled
+PASS  STOP: retires the old ripple observation from the annotation and Falcon dot — FALCON 分析 Mock 波形 等待运行 启动后会在 2 s 稳态窗口后显示纹波分析。 计划 P-014 打开 Falcon
 PASS  STOP supersedes a pending ARM request
 PASS  mode lock: switching works again after STOP
 PASS  tune: opens in manual mode with no drafts — {"bw":0,"manualPressed":"true","diffs":0,"applyDisabled":true,"saveDisabled":true}
@@ -94,44 +97,55 @@ PASS  tune discard: returns to clean manual 60 state
 PASS  plan setup: opens from Falcon annotation in setup state — {"status":"setup","title":"低速段纹波验证 · 80 Hz 候选"}
 PASS  plan setup: 4 change rows (60 → 80 Hz and derived gains) — #108 velocity-bandwidth 0 80 Hz | #069 velocity-kp 0.016114 0.021486 A/(rad/s) | #070 velocity-ki 1.5187 2.7000 A/rad | #071 position-kp 47.120 47.124 1/s
 PASS  plan setup: position-kp row shows the real 47.120 → 47.124 change — #071 position-kp 47.120 47.124 1/s
+PASS  plan setup: baseline bandwidth is rounded (≈60 Hz), not a raw float — 将速度环从当前配置（≈60 Hz）切换到 80 Hz 自动推导，验证低速段纹波是否降低且不超出当前限值。仅在虚拟台架（Mock）上执行。
 PASS  plan setup: run button disabled until explicit authorization
+PASS  plan setup: step tags meet 4.5:1 on the paper surface — [{"sel":".plan-step > .tag","ratio":5.7,"fg":"rgb(98, 93, 82)","bg":"rgb(242, 239, 231)","text":"安全停止"}]
 PASS  i18n plan-setup-zh: no raw keys or placeholders
 PASS  layout plan setup 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
-PASS  layout plan setup 1440: overlay panel within viewport — {"left":246,"top":76,"right":1194,"bottom":786}
+PASS  layout plan setup 1440: overlay panel within viewport — {"left":246,"top":76,"right":1194,"bottom":789}
 PASS  layout plan setup 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
-PASS  layout plan setup 1440: [data-change="plan-auth"] visible — {"w":15,"h":15,"top":679,"bottom":694,"in":true}
-PASS  layout plan setup 1440: [data-focus-key="plan-authorize"] visible — {"w":103,"h":35,"top":714,"bottom":749,"in":true}
-PASS  layout plan setup 1440: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":714,"bottom":749,"in":true}
+PASS  layout plan setup 1440: [data-change="plan-auth"] visible — {"w":15,"h":15,"top":682,"bottom":697,"in":true}
+PASS  layout plan setup 1440: [data-focus-key="plan-authorize"] visible — {"w":103,"h":35,"top":717,"bottom":752,"in":true}
+PASS  layout plan setup 1440: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":717,"bottom":752,"in":true}
 SHOT  08-plan-setup-1440.png (1440x900)
-PASS  plan running: progress and disarm are visible — {"step":1,"pct":14,"output":"running","progressBar":"14%"}
+PASS  plan running: progress and disarm are visible — {"step":1,"pct":14,"output":"running","progressBar":"14%","title":"步骤 2 / 5 · 当前配置基线扫掠（≈60 Hz）","activeStep":"当前配置基线扫掠（≈60 Hz）","runningText":"\n      \n        步骤 2 / 5 · 当前配置基线扫掠（≈60 Hz）Mock 模拟执行中；真实设备需由上位机编排并授权。\n        14%\n      \n      \n      当前指令0.5 rad/s · 速度\n      \n      \n      停止输出并记录当前参数\n      安全停止\n    \n      02\n      当前配置基线扫掠（≈60 Hz）在 0.5 / 1 / 3 / 6 rad/s 各取一段稳态窗口，计算 σ。\n      运动\n    \n      03\n      写入 80 Hz 候选\n      写入参数\n    \n      04\n      80 Hz 候选扫掠\n      运动\n    \n      05\n      停止输出并等待确认\n      确认\n    \n      STOP 始终可用，不受本授权限制；停止请求在下一控制轮次生效，不等同于急停或断电。\n    "}
+PASS  plan running: step heading resolves its parameters (no {hz}/{cand} placeholders or raw floats) — {"title":"步骤 2 / 5 · 当前配置基线扫掠（≈60 Hz）","step":1}
 PASS  layout plan running 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
-PASS  layout plan running 1440: overlay panel within viewport — {"left":249,"top":85,"right":1191,"bottom":563}
+PASS  layout plan running 1440: overlay panel within viewport — {"left":250,"top":88,"right":1190,"bottom":565}
 PASS  layout plan running 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
-PASS  layout plan running 1440: [data-act="plan-cancel"] visible — {"w":90,"h":35,"top":513,"bottom":548,"in":true}
-PASS  layout plan running 1440: .plan-progress visible — {"w":869,"h":8,"top":212,"bottom":220,"in":true}
+PASS  layout plan running 1440: [data-act="plan-cancel"] visible — {"w":90,"h":35,"top":516,"bottom":550,"in":true}
+PASS  layout plan running 1440: .plan-progress visible — {"w":867,"h":8,"top":215,"bottom":223,"in":true}
 SHOT  09-plan-running-1440.png (1440x900)
 PASS  plan result: 4/4 pass at 80 Hz (Mock simulation), baseline 2/4 — [{"speed":0.5,"after":0.029,"pass":true},{"speed":1,"after":0.053,"pass":true},{"speed":3,"after":0.145,"pass":true},{"speed":6,"after":0.253,"pass":true}]
 PASS  plan result: 80 Hz + derived gains written to RAM, not saved, target restored, output disabled — {"bw":80,"target":3,"output":"disabled","unsaved":true,"saveSeq":15}
 PASS  plan result: title and 4 result rows rendered — Mock 结果：80 Hz 候选通过低速段判定
 PASS  plan result: applied changes are formatted with names/units, not raw float tails — velocity-kp 0.016114 → 0.021486 A/(rad/s) velocity-ki 1.5187 → 2.7000 A/rad position-kp 47.120 → 47.124 1/s velocity-bandwidth 0 → 80 Hz
 PASS  plan result: applied list is labelled as already written, not pending — 已写入 RAM 的变更
+PASS  plan result: baseline is shown as ≈60 Hz in body and header, with no raw float — Mock 仿真：当前配置（≈60 Hz）4 个速度点中 2 个通过；80 Hz 时 4 个通过。 | 速度点 允许上限 σ 当前 σ（≈60 Hz） 80 Hz σ 结果
+PASS  plan evidence: 8 bars, 4 limit lines and values match the result table — {"bars":8,"limits":["0.10","0.10","0.15","0.30"],"values":["0.050","0.029","0.091","0.053","0.241","0.145","0.404","0.253"]}
+PASS  plan evidence: count, legend and accessible name explain the 2/4 → 4/4 change — {"counts":"2/4 4/4 通过","legend":"当前 60 Hz 候选 80 Hz 允许上限 红 = 超限","aria":"纹波对比图：4 个速度点的稳态 RMS（rad/s），数值越低越好。当前 2/4 通过，候选 4/4 通过；完整数值见下方表格。"}
+PASS  plan evidence: figure sits in the left column, inside the modal and viewport, clear of RAM changes — {"evRect":{"left":269,"right":758.5,"top":369.53125,"bottom":568.34375},"meta":{"appliedLeft":770.5,"modal":{"left":246,"right":1194,"top":76,"bottom":653.09375}}}
 PASS  i18n plan-result-zh: no raw keys or placeholders
 PASS  layout plan result 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
-PASS  layout plan result 1440: overlay panel within viewport — {"left":246,"top":76,"right":1194,"bottom":577}
+PASS  layout plan result 1440: overlay panel within viewport — {"left":246,"top":76,"right":1194,"bottom":653}
 PASS  layout plan result 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
-PASS  layout plan result 1440: [data-focus-key="plan-done"] visible — {"w":67,"h":35,"top":527,"bottom":562,"in":true}
-PASS  layout plan result 1440: [data-focus-key="plan-review-tuning"] visible — {"w":115,"h":35,"top":527,"bottom":562,"in":true}
-PASS  layout plan result 1440: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":527,"bottom":562,"in":true}
-PASS  layout plan result 1440: [data-focus-key="plan-open-record"] visible — {"w":115,"h":35,"top":527,"bottom":562,"in":true}
+PASS  layout plan result 1440: [data-focus-key="plan-done"] visible — {"w":67,"h":35,"top":603,"bottom":638,"in":true}
+PASS  layout plan result 1440: [data-focus-key="plan-review-tuning"] visible — {"w":115,"h":35,"top":603,"bottom":638,"in":true}
+PASS  layout plan result 1440: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":603,"bottom":638,"in":true}
+PASS  layout plan result 1440: [data-focus-key="plan-open-record"] visible — {"w":115,"h":35,"top":603,"bottom":638,"in":true}
+PASS  layout plan result 1440: [data-plan-evidence] visible — {"w":490,"h":199,"top":370,"bottom":568,"in":true}
+PASS  layout plan result 1440: .plan-evidence-count visible — {"w":88,"h":21,"top":380,"bottom":400,"in":true}
 SHOT  10-plan-result-1440.png (1440x900)
-PASS  plan export: JSON download has schema, authorization, 4 changes and 4/4 evaluation — falcon-P-014-mock-plan.json (3840 B)
+PASS  plan export: JSON download has schema, runId, authorization, 4 changes and 4/4 evaluation — falcon-P-014-mock-plan.json (3860 B) · runId=R-042
 PASS  plan export: scope and non-save caveats are explicit
 PASS  layout plan result 1280: no horizontal overflow — scrollW=1280/1280 vw=1280
-PASS  layout plan result 1280: overlay panel within viewport — {"left":166,"top":76,"right":1114,"bottom":577}
+PASS  layout plan result 1280: overlay panel within viewport — {"left":166,"top":76,"right":1114,"bottom":653}
 PASS  layout plan result 1280: STOP visible — {"left":1187,"top":12,"right":1262,"bottom":46}
-PASS  layout plan result 1280: [data-focus-key="plan-done"] visible — {"w":67,"h":35,"top":527,"bottom":562,"in":true}
-PASS  layout plan result 1280: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":527,"bottom":562,"in":true}
-PASS  layout plan result 1280: [data-focus-key="plan-review-tuning"] visible — {"w":115,"h":35,"top":527,"bottom":562,"in":true}
+PASS  layout plan result 1280: [data-focus-key="plan-done"] visible — {"w":67,"h":35,"top":603,"bottom":638,"in":true}
+PASS  layout plan result 1280: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":603,"bottom":638,"in":true}
+PASS  layout plan result 1280: [data-focus-key="plan-review-tuning"] visible — {"w":115,"h":35,"top":603,"bottom":638,"in":true}
+PASS  layout plan result 1280: [data-plan-evidence] visible — {"w":490,"h":199,"top":370,"bottom":568,"in":true}
+PASS  layout plan result 1280: .plan-evidence-count visible — {"w":88,"h":21,"top":380,"bottom":400,"in":true}
 SHOT  10b-plan-result-1280.png (1280x800)
 PASS  tune: applied 80 Hz auto state is unsaved in RAM with Save enabled — {"auto":"true","bw":80,"diffs":0,"saveDisabled":false}
 PASS  tune: auto/manual switch remains available while idle
@@ -198,11 +212,14 @@ PASS  layout calibrate rerun restored 1440: [data-focus-key="cal-save"] visible 
 PASS  layout calibrate rerun restored 1440: .result-banner visible — {"w":420,"h":66,"top":691,"bottom":757,"in":true}
 SHOT  16b-cal9-rerun-cancelled-1440.png (1440x900)
 PASS  palette: Ctrl+K opens, search focused, all four groups and scenario items present — {"items":25,"groups":["前往","操作","Falcon","场景（Mock）"]}
+PASS  palette: background is inert, STOP stays live, and options stay out of the Tab order — {"workspaceInert":true,"navInert":true,"stopIsInert":false,"itemTabbable":false,"activeDesc":"palette-item-0"}
+PASS  overlay focus: Tab from the palette reaches the masthead STOP, never the inert page — {"key":"top-stop","inOverlay":false}
+PASS  overlay focus: Tab from STOP returns into the palette — palette-input
 PASS  i18n palette-zh: no raw keys or placeholders
 PASS  layout palette 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout palette 1440: overlay panel within viewport — {"left":405,"top":73,"right":1035,"bottom":593}
 PASS  layout palette 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
-PASS  layout palette 1440: #palette-input visible — {"w":545,"h":28,"top":84,"bottom":112,"in":true}
+PASS  layout palette 1440: #palette-input visible — {"w":543,"h":28,"top":84,"bottom":112,"in":true}
 PASS  layout palette 1440: .palette-item.is-active visible — {"w":616,"h":37,"top":156,"bottom":193,"in":true}
 SHOT  23-palette-1440.png (1440x900)
 PASS  CAL-8 scenario: table refused with consistency 0.49, peak 0.0445 / rms 0.0133 / friction 0.0292 readbacks, status 3, previous table kept, store seq unchanged — {"result":{"status":"INCONSISTENT","consistency":0.49,"peak":0.0445,"rms":0.0133,"friction":0.0292,"table":"previous-kept"},"readback":{"status":3,"peak":0.0445,"rms":0.0133,"friction":0.0292,"consistency":0.49}}
@@ -222,12 +239,12 @@ PASS  plan STOP before apply: read-only stopped view replaces the authorisation 
 PASS  plan STOP before apply: lists the 4 unwritten changes and the 60 Hz baseline snapshot — {"current":"当前：velocity-bandwidth = 0（等效 ≈60 Hz）· 速度环 Kp = 0.016114 / Ki = 1.5187。","snapshot":"本次计划：基线 ≈60 Hz → 候选 80 Hz","changes":["#108 velocity-bandwidth 0 80 Hz","#069 velocity-kp 0.016114 0.021486 A/(rad/s)","#070 velocity-ki 1.5187 2.7000 A/rad","#071 position-kp 47.120 47.124 1/s"]}
 PASS  i18n plan-stopped-zh: no raw keys or placeholders
 PASS  layout plan stopped 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
-PASS  layout plan stopped 1440: overlay panel within viewport — {"left":250,"top":88,"right":1190,"bottom":489}
+PASS  layout plan stopped 1440: overlay panel within viewport — {"left":250,"top":88,"right":1190,"bottom":492}
 PASS  layout plan stopped 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
 PASS  layout plan stopped 1440: [data-focus-key="plan-close-top"] visible — {"w":28,"h":28,"top":105,"bottom":133,"in":true}
 PASS  layout plan stopped 1440: .plan-notice visible — {"w":895,"h":49,"top":149,"bottom":198,"in":true}
-PASS  layout plan stopped 1440: [data-focus-key="plan-export"] visible — {"w":123,"h":35,"top":417,"bottom":452,"in":true}
-PASS  layout plan stopped 1440: [data-focus-key="plan-restart"] visible — {"w":90,"h":35,"top":417,"bottom":452,"in":true}
+PASS  layout plan stopped 1440: [data-focus-key="plan-export"] visible — {"w":123,"h":35,"top":420,"bottom":455,"in":true}
+PASS  layout plan stopped 1440: [data-focus-key="plan-restart"] visible — {"w":90,"h":35,"top":420,"bottom":455,"in":true}
 SHOT  18-plan-stopped-1440.png (1440x900)
 PASS  plan restart before apply: clears the stopped run and returns to a fresh, unauthorised 60 Hz setup — {"tags":["P-014","等待授权"],"focus":"plan-auth","current":"当前：velocity-bandwidth = 0（等效 ≈60 Hz）· 速度环 Kp = 0.016114 / Ki = 1.5187。"}
 PASS  plan STOP after apply: keeps the 80 Hz RAM write, marks it unsaved and explains that it remains unsaved — {"status":"cancelled","applied":true,"reason":"stop","bw":80,"unsaved":true,"seq":15,"target":3,"output":"disabled","overlay":"plan","notice":"已停止 已写入 RAM 的 80 Hz 参数保留且尚未保存；输出已回到未使能。"}
@@ -235,12 +252,12 @@ PASS  plan STOP after apply: read-only stopped view reports the 4 applied 60→8
 PASS  plan STOP after apply: current state reads 80 Hz (≈80 Hz) with the 60 Hz snapshot and a save CTA — {"current":"当前：velocity-bandwidth = 80（等效 ≈80 Hz）· 速度环 Kp = 0.021486 / Ki = 2.7000。","snapshot":"本次计划：基线 ≈60 Hz → 候选 80 Hz","buttons":["关闭","导出计划 JSON","重新计划","去整定页保存"]}
 PASS  i18n plan-stopped-after-zh: no raw keys or placeholders
 PASS  layout plan stopped after apply 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
-PASS  layout plan stopped after apply 1440: overlay panel within viewport — {"left":249,"top":85,"right":1191,"bottom":487}
+PASS  layout plan stopped after apply 1440: overlay panel within viewport — {"left":250,"top":88,"right":1190,"bottom":492}
 PASS  layout plan stopped after apply 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
-PASS  layout plan stopped after apply 1440: [data-focus-key="plan-close-top"] visible — {"w":28,"h":28,"top":102,"bottom":130,"in":true}
-PASS  layout plan stopped after apply 1440: .plan-notice visible — {"w":897,"h":49,"top":146,"bottom":195,"in":true}
-PASS  layout plan stopped after apply 1440: [data-focus-key="plan-review-tuning"] visible — {"w":114,"h":35,"top":415,"bottom":450,"in":true}
-PASS  layout plan stopped after apply 1440: [data-focus-key="plan-restart"] visible — {"w":90,"h":35,"top":415,"bottom":450,"in":true}
+PASS  layout plan stopped after apply 1440: [data-focus-key="plan-close-top"] visible — {"w":28,"h":28,"top":105,"bottom":133,"in":true}
+PASS  layout plan stopped after apply 1440: .plan-notice visible — {"w":895,"h":49,"top":149,"bottom":198,"in":true}
+PASS  layout plan stopped after apply 1440: [data-focus-key="plan-review-tuning"] visible — {"w":114,"h":35,"top":420,"bottom":455,"in":true}
+PASS  layout plan stopped after apply 1440: [data-focus-key="plan-restart"] visible — {"w":90,"h":35,"top":420,"bottom":455,"in":true}
 SHOT  18b-plan-stopped-after-apply-1440.png (1440x900)
 PASS  plan restart after apply: keeps the unsaved 80 Hz RAM and returns to setup at 80 Hz marked already at candidate — {"focus":"plan-auth","current":"当前：velocity-bandwidth = 80（等效 ≈80 Hz）· 速度环 Kp = 0.021486 / Ki = 2.7000。","auto":"当前 velocity-bandwidth 已为 80 Hz；计划将对比当前带宽与 80 Hz 候选。","changes":["#108 velocity-bandwidth 80 80 Hz 不变","#069 velocity-kp 0.021486 0.021486 A/(rad/s) 不变","#070 velocity-ki 2.7000 2.7000 A/rad 不变","#071 position-kp 47.124 47.124 1/s 不变"]}
 PASS  Falcon: explains the observation from Mock data and suggests the P-014 80 Hz plan — {"title":"低速纹波超出允许范围","plan":"低速段纹波验证 · 80 Hz 候选"}
@@ -252,14 +269,14 @@ PASS  layout falcon 1440: overlay panel within viewport — {"left":978,"top":58
 PASS  layout falcon 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
 PASS  layout falcon 1440: [data-focus-key="falcon-close"] visible — {"w":29,"h":29,"top":69,"bottom":98,"in":true}
 PASS  layout falcon 1440: [data-focus-key="falcon-open-plan"] visible — {"w":87,"h":33,"top":519,"bottom":552,"in":true}
-PASS  layout falcon 1440: [data-input="falcon-input"] visible — {"w":355,"h":36,"top":649,"bottom":685,"in":true}
+PASS  layout falcon 1440: [data-input="falcon-input"] visible — {"w":355,"h":36,"top":650,"bottom":686,"in":true}
 SHOT  20-falcon-1440.png (1440x900)
 PASS  Falcon: rule-based "why" prompt answers with an explicit example label — 纹波意味着什么 示例回答 速度纹波是稳态转速围绕指令的快速波动，会引起转速抖动、干扰位置环的速度参考，并影响摩擦与齿槽补偿的对比。这里用 2 s 窗口内的标准差 σ 衡量；低于允许上限说明当前转速较稳定，但不等于整机性能验收。
 SHOT  20b-falcon-answer-1440.png (1440x900)
 PASS  plan ↔ Falcon: closing a plan opened from Falcon returns to the Falcon drawer
 PASS  i18n settings-zh: no raw keys or placeholders
 PASS  layout settings 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
-PASS  layout settings 1440: overlay panel within viewport — {"left":410,"top":92,"right":1030,"bottom":743}
+PASS  layout settings 1440: overlay panel within viewport — {"left":410,"top":92,"right":1030,"bottom":744}
 PASS  layout settings 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
 PASS  layout settings 1440: [data-focus-key="settings-close"] visible — {"w":32,"h":32,"top":108,"bottom":140,"in":true}
 PASS  layout settings 1440: [data-focus-key="settings-theme-dark"] visible — {"w":59,"h":31,"top":175,"bottom":206,"in":true}
@@ -271,6 +288,7 @@ PASS  layout bench dark 1440: STOP visible — {"left":1347,"top":12,"right":142
 PASS  layout bench dark 1440: .annotation visible — {"w":1007,"h":81,"top":778,"bottom":858,"in":true}
 PASS  layout bench dark 1440: .readout-band visible — {"w":1007,"h":120,"top":72,"bottom":192,"in":true}
 SHOT  25-bench-dark-1440.png (1440x900)
+PASS  dark contrast: top STOP, deck STOP and warn toast meet 4.5:1 — [{"sel":".stop-btn","ratio":5.68,"fg":"rgb(255, 246, 242)","bg":"rgb(185, 45, 40)","text":"STOP"},{"sel":".deck .btn-stop","ratio":5.68,"fg":"rgb(255, 246, 242)","bg":"rgb(185, 45, 40)","text":"停止输出"},{"sel":".toast--warn","ratio":10.89,"fg":"rgb(27, 26, 18)","bg":"rgb(244, 197, 119)","text":"contrast probe"}]
 PASS  English: workspace chrome, console and annotation switch language — Skip to main content Falcon Studio GEN 2 · DESIGN PREVIEW Bench Tune Calibrate Record Falc
 PASS  i18n bench-en: no raw keys or placeholders
 PASS  layout bench EN 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
@@ -299,6 +317,7 @@ PASS  device copy: gives a clear copied/failed feedback toast — 已重新连�
 PASS  device copy: clipboard contains the Mock dossier header — 276 chars
 PASS  fault: over-current scenario latches output fault and blocks ARM/mode change — {"fault":{"code":"OVER_CURRENT","bit":9},"modeDisabled":true,"clearDisabled":false}
 PASS  fault: STOP stays enabled; fault card explains the latched state — 保护已动作 · 故障位 9 OVER_CURRENT 输出已关闭。排除原因后清除故障，再重新使能并启动。
+PASS  fault: Falcon status dot switches to danger, not a stale reading — {"tone":"danger","title":"故障已锁定，请先处理"}
 PASS  i18n bench-fault-zh: no raw keys or placeholders
 PASS  layout bench fault 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout bench fault 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
@@ -306,19 +325,21 @@ PASS  layout bench fault 1440: [data-act="clear-fault"] visible — {"w":116,"h"
 PASS  layout bench fault 1440: .fault-card visible — {"w":357,"h":77,"top":584,"bottom":661,"in":true}
 PASS  layout bench fault 1440: .stop-btn visible — {"w":75,"h":34,"top":12,"bottom":46,"in":true}
 SHOT  05-bench-fault-1440.png (1440x900)
+PASS  fault: STOP while latched is reported as a warning about the latched state, not an action failure — {"output":"fault","fault":"OVER_CURRENT","toast":"故障已锁定，输出已关闭；请先清除故障。","errorToast":false}
 PASS  fault clear: requires receipt, then returns to disabled with no fault
 PASS  record: R-041 example shows its read-only story and one stored capture — {"runs":3,"stories":4,"captures":1,"title":"低速段速度环测试"}
 PASS  record: example export is explicitly disabled (CSV and JSON)
-PASS  record: change log keeps gain resolution (not rounded/scientific) — 参数变更 4 01:45:00 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s
+PASS  record: change log keeps gain resolution (not rounded/scientific) — 参数变更 4 04:16:27 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s
+PASS  record: kind and author never repeat the same actor (no "FALCON Falcon" / "操作员 操作员") — [{"kind":"会话","author":"Mock"},{"kind":"运动","author":"操作员"},{"kind":"FALCON","author":null},{"kind":"配置","author":"操作员"}]
 PASS  record example: right rail and its cards fit inside the 1440 viewport — {"vw":1440,"docScrollW":1440,"detail":{"left":336,"right":1440,"width":1104,"scrollW":1104,"clientW":1104},"grid":{"left":352,"right":1422,"width":1070,"scrollW":1070,"clientW":1070},"rail":{"left":1049,"right":1422,"width":373,"scrollW":373,"clientW":373},"cards":[{"left":1049,"right":1422,"width":373,"scrollW":371,"clientW":371},{"left":1049,"right":1422,"width":373,"scrollW":371,"clientW":371}],"wrap":{"left":366,"right":1024,"width":658,"scrollW":656,"clientW":656,"tableRight":1023}}
 PASS  record example: protocol traffic table sits in the wide timeline column and fits without hidden horizontal scroll — {"left":366,"right":1024,"width":658,"scrollW":656,"clientW":656,"tableRight":1023}
 PASS  i18n record-example-zh: no raw keys or placeholders
 PASS  layout record example 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout record example 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
 PASS  layout record example 1440: .run-list visible — {"w":315,"h":596,"top":243,"bottom":839,"in":true}
-PASS  layout record example 1440: .rec-story visible — {"w":686,"h":366,"top":274,"bottom":640,"in":true}
-PASS  layout record example 1440: .rec-captures visible — {"w":373,"h":89,"top":274,"bottom":363,"in":true}
-PASS  layout record example 1440: .rec-changes visible — {"w":373,"h":215,"top":373,"bottom":588,"in":true}
+PASS  layout record example 1440: .rec-story visible — {"w":686,"h":369,"top":276,"bottom":644,"in":true}
+PASS  layout record example 1440: .rec-captures visible — {"w":373,"h":90,"top":276,"bottom":365,"in":true}
+PASS  layout record example 1440: .rec-changes visible — {"w":373,"h":219,"top":375,"bottom":594,"in":true}
 SHOT  18-record-example-1440.png (1440x900)
 PASS  record: search narrows runs to the slow-speed example — R-041
 PASS  record: examples filter narrows the list to the two seeded examples — runs=2
@@ -332,18 +353,18 @@ PASS  layout capture example 1440: [data-focus-key="capture-close"] visible — 
 PASS  layout capture example 1440: .capture-scope-card visible — {"w":709,"h":568,"top":245,"bottom":814,"in":true}
 PASS  layout capture example 1440: [data-focus-key="capture-export"] visible — {"w":87,"h":32,"top":859,"bottom":891,"in":true}
 SHOT  19-capture-example-1440.png (1440x900)
-PASS  record live: recording state and live timer are visible in the Record view — {"live":{"startedClockMs":5450,"fromT":5.45,"startedAt":1797511220513},"time":"采集 0:00","stopBtn":true,"selected":"R-042"}
+PASS  record live: recording state and live timer are visible in the Record view — {"live":{"startedClockMs":5000,"fromT":5,"startedAt":1797520307775},"time":"采集 0:00","stopBtn":true,"selected":"R-042"}
 SHOT  27a-record-recording-1440.png (1440x900)
-PASS  record live: stop-recording creates a Mock capture backed by samples — {"captures":1,"id":"cap-R-042-1","samples":111,"rate":100,"duration":1.1,"gap":0,"exportDisabled":false,"exportRunDisabled":false}
+PASS  record live: stop-recording creates a Mock capture backed by samples — {"captures":1,"id":"cap-R-042-1","samples":86,"rate":100,"duration":0.8,"gap":0,"exportDisabled":false,"exportRunDisabled":false}
 PASS  i18n record-live-zh: no raw keys or placeholders
 PASS  layout record live 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout record live 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
 PASS  layout record live 1440: .run-list visible — {"w":315,"h":596,"top":243,"bottom":839,"in":true}
-PASS  layout record live 1440: .rec-story visible — {"w":686,"h":498,"top":274,"bottom":772,"in":true}
-PASS  layout record live 1440: .rec-captures visible — {"w":373,"h":89,"top":274,"bottom":363,"in":true}
-PASS  layout record live 1440: .rec-changes visible — {"w":373,"h":73,"top":373,"bottom":447,"in":true}
+PASS  layout record live 1440: .rec-story visible — {"w":686,"h":503,"top":276,"bottom":778,"in":true}
+PASS  layout record live 1440: .rec-captures visible — {"w":373,"h":90,"top":276,"bottom":365,"in":true}
+PASS  layout record live 1440: .rec-changes visible — {"w":373,"h":73,"top":375,"bottom":449,"in":true}
 SHOT  27-record-live-1440.png (1440x900)
-PASS  capture live: export enabled and trace rendered — {"exportDisabled":false,"canvas":{"w":677,"h":464},"meta":"运行 R-042 来源 Mock · 虚拟台架 窗口 5.45–6.55 s · 111 样本 · 100 Hz 数据缺失 无"}
+PASS  capture live: export enabled and trace rendered — {"exportDisabled":false,"canvas":{"w":677,"h":464},"meta":"运行 R-042 来源 Mock · 虚拟台架 窗口 5.00–5.85 s · 86 样本 · 100 Hz 数据缺失 无"}
 PASS  i18n capture-live-zh: no raw keys or placeholders
 PASS  layout capture live 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout capture live 1440: overlay panel within viewport — {"left":694,"top":58,"right":1440,"bottom":900}
@@ -351,9 +372,9 @@ PASS  layout capture live 1440: STOP visible — {"left":1347,"top":12,"right":1
 PASS  layout capture live 1440: [data-focus-key="capture-close"] visible — {"w":32,"h":32,"top":74,"bottom":106,"in":true}
 PASS  layout capture live 1440: .capture-scope-card visible — {"w":709,"h":568,"top":245,"bottom":814,"in":true}
 SHOT  28-capture-live-1440.png (1440x900)
-PASS  capture export: CSV download has provenance preamble, gap count and mock source column — falcon-R-042-capture-1-mock.csv · 124 lines · 9795 B
+PASS  capture export: CSV download has provenance preamble, gap count and mock source column — falcon-R-042-capture-1-mock.csv · 99 lines · 7715 B
 PASS  capture export: CSV gaps are missing rows, not fabricated samples — # gaps=0
-PASS  run export: JSON download carries schema, mock source, story, traffic, changes and capture samples — falcon-R-042-mock-run.json · story=6 traffic=8 captures=1
+PASS  run export: JSON download carries schema, mock source, story, traffic, changes, capture samples and the linkedPlan join field — falcon-R-042-mock-run.json · story=6 traffic=8 captures=1
 PASS  run export: notes state Mock status and example read-only rule — All sample values, protocol summaries and receipts are Mock. Example runs are read-only in
 PASS  gap scenario: a real ~180 ms telemetry hole exists in the live samples without a fault — {"maxGap":0.18,"samples":435,"obs":"bad","fault":null}
 PASS  gap scenario: observation still available from remaining steady samples — bad
@@ -371,5 +392,5 @@ PASS  evidence: 04b-bench-running-1280.png is 1280×800 — 1280×800
 PASS  evidence: 04c-bench-running-1920.png is 1920×1080 — 1920×1080
 PASS  evidence: 10b-plan-result-1280.png is 1280×800 — 1280×800
 
-SUMMARY  335/335 assertions passed · 0 failed · 37 screenshots · 3 downloads
+SUMMARY  356/356 assertions passed · 0 failed · 37 screenshots · 3 downloads
 REPORT   D:\study\Software\Falcon-Studio\apps\studio\evidence\verify-report.json

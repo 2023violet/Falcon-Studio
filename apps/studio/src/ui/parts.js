@@ -122,6 +122,9 @@ export function annotationMarkup(app) {
   let actions = '';
   let meta = '';
   let showPlan = false;
+  // A persistent, low-emphasis way into P-014 from both observation surfaces;
+  // the primary action still appears only when an observation calls for it.
+  const canPlan = session.calibration.state === 'idle' && session.planRun?.status !== 'running' && session.effectiveOutput !== 'fault' && !session.pending;
   if (session.calibration.state !== 'idle') {
     tone = 'warn';
     titleKey = 'falcon.busyTitle';
@@ -158,6 +161,9 @@ export function annotationMarkup(app) {
     tone = 'neutral';
     titleKey = 'note.idle';
     body = t('note.idleBody');
+  }
+  if (!showPlan && canPlan) {
+    actions = `<button type="button" class="btn btn-sm btn-secondary" data-act="open-plan" data-focus-key="note-open-plan">${icon('sliders')}<span>${esc(t('note.planP'))}</span></button>`;
   }
   return `
     <aside class="annotation annotation--${esc(tone)}" data-annotation>
@@ -208,6 +214,7 @@ export function falconDotInfo(session) {
   if (!session) return { tone: 'neutral', text: '' };
   if (session.calibration.state !== 'idle') return { tone: 'warn', text: t('falcon.busyTitle') };
   if (session.planRun?.status === 'running') return { tone: 'warn', text: t('plan.executing') };
+  if (session.effectiveOutput === 'fault') return { tone: 'danger', text: t('note.faultTitle') };
   const obs = session.observation;
   if (obs) return { tone: obs.severity === 'bad' ? 'bad' : 'good', text: obs.severity === 'bad' ? t('note.rippleBadTitle') : t('note.rippleGoodTitle') };
   return { tone: 'neutral', text: t('note.none') };

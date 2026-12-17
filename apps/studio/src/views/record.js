@@ -113,13 +113,18 @@ function storyMarkup(app, run, query) {
     body = `<ol class="story-list">${events.map((ev) => {
       const text = eventText(ev);
       const kind = ev.kind;
+      const kindLabel = eventKindLabel(kind);
+      const authorLabel = eventAuthorLabel(ev);
+      // "操作员 操作员" / "FALCON Falcon" repeats the same actor; show the
+      // author only when it adds information beyond the event kind.
+      const showAuthor = kindLabel.trim().toLowerCase() !== authorLabel.trim().toLowerCase();
       return `<li class="story-item story-item--${esc(kind)}">
         <div class="story-time mono"><span>${esc(clockTime(ev.at))}</span><small>+${esc(fmtNum(ev.elapsedS ?? 0, { decimals: 1 }))} s</small></div>
         <div class="story-rail" aria-hidden="true"><span class="story-dot"></span></div>
         <div class="story-body">
           <div class="story-head">
-            <span class="story-kind">${kind === 'falcon' ? icon('spark') : ''}${esc(eventKindLabel(kind))}</span>
-            <span class="story-author">${esc(eventAuthorLabel(ev))}</span>
+            <span class="story-kind">${kind === 'falcon' ? icon('spark') : ''}${esc(kindLabel)}</span>
+            ${showAuthor ? `<span class="story-author">${esc(authorLabel)}</span>` : ''}
             <span class="story-id mono">${esc(ev.id ?? '')}</span>
           </div>
           <div class="story-title">${esc(text.title)}</div>

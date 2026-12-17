@@ -1,12 +1,35 @@
 # Gen 2 验证记录 — 真实浏览器运行、缺陷与未验证项
 
-日期：2026-12-17（America/Los_Angeles；第一轮约 2026-12-16 09:34–09:36，第二轮精修 2026-12-16 18:07–18:09，后续自评审精修最终运行 2026-12-17 04:38–04:40）｜分支：`design/studio-gen2`｜实现：[apps/studio](../../../apps/studio/README.md)
+日期：2026-12-17（America/Los_Angeles；第一轮约 2026-12-16 09:34–09:36，第二轮精修 2026-12-16 18:07–18:09，自评审精修 2026-12-17 04:38–04:40，**独立评审收尾轮最终运行 2026-12-17 07:09–07:12**）｜分支：`design/studio-gen2`｜实现：[apps/studio](../../../apps/studio/README.md)
 
 状态：**真实 Chrome headless + CDP 自动化运行记录**。它证明本 Mock 原型在给定脚本/视口下按断言工作，**不是**人工体验验收、真实设备验证、安全验证或产品发布批准。设计概念与边界见 [README](README.md)。
 
-## 0. 后续自评审精修（最终证据，2026-12-17 04:38–04:40 PST）
+## 0. 独立评审收尾轮（最终证据，2026-12-17 07:09–07:12 PST）
 
-第二轮之后继续按“修复 → 真实验证 → 更新文档/证据”自评审多轮，未改 IA、视觉方向或 Mock 边界。最终一次真实运行（Chrome 158.0.8127.108 headless + CDP）：
+在上一轮之后，以独立设计师 + 真实使用人视角重新评审并收尾；完整标准、诊断与取舍见 [review-gen2-independent.md](review-gen2-independent.md)，独立只读无障碍量化审计见 [a11y-audit-2026-12-17.md](a11y-audit-2026-12-17.md)。本节为**当前最终运行**，取代 §0.1、§0.2 的历史数字。
+
+```powershell
+cd apps/studio
+npm test                 # 50 tests · 50 pass · 0 fail
+node tools/verify.mjs    # 356/356 assertions · 0 failed · 37 screenshots · 3 downloads
+```
+
+- `verify-report.json`：`generatedAt 2026-12-17T15:09:30.342Z` → `finishedAt 2026-12-17T15:12:00.827Z`（07:09–07:12 PST，约 2 分 30 秒）；`fatal: null`；`consoleErrors: []`；`httpErrors: []`；下载 3 个（plan JSON 3,860 B；capture CSV 7,715 B、99 行/86 样本；run JSON 44,219 B）；剪贴板真实读取 276 字符，以 `Falcon Studio — 设备信息摘要（Mock）` 开头；视口 1440×900、1280×800、1920×1080。Chrome 启动行 `BOOT Chrome/158.0.8127.108 · consoleErrors=0`。
+- i18n：zh/en 各 **900 键**完全对齐（新增 8 对计划证据图 key；`tests/parameters-i18n.test.mjs` 下限 885）；`scanText` 在连接/工作台/整定/校准/记录/覆盖层/设置等中英场景均无 raw key/占位符/`undefined`/`NaN`/负零。
+- 37 张截图全部重拍（索引见 §3.1）；目检 03/06/08/09/10/13/18/25 确认新入口不挤压布局、证据图与图例可读、`σ` 正确、字号上调后无截断/溢出、深色 STOP 更实。
+- 本轮新增/修订的浏览器断言与真实修复：
+  1. **计划结果证据图**：结果表下方左侧新增零依赖 SVG 柱状图（`rippleEvidence`）：4 速度点 × before/after、4 条允许上限、超限红/通过绿、柱顶值、图例、`2/4 → 4/4 通过`、aria 描述与 `data-plan-evidence`/`data-bar`/`data-limit`。实测 before `0.050/0.091/0.241/0.404`、after `0.029/0.053/0.145/0.253`、允许上限 `0.10/0.10/0.15/0.30`、改善约 37–42%；表头 `σ` 不再被转成 `Σ`；运行标题为“当前配置基线扫描（≈60 Hz）”，无长浮点。断言覆盖柱组/柱数/上限线/数值/着色/图例/计数/几何与 aria。
+  2. **观察退役**：STOP 与故障均置 `observation=null`；STOP 后无 `.annotation--bad`、Falcon 点为 neutral、liveSamples 保留；故障时 Falcon 点 `data-tone="danger"`、title“故障已锁定，请先处理”。故障锁存时按 STOP 改为 warn toast（不再红字像操作失败），断言 `toast--warn` 存在、`toast--error` 不存在、输出仍 fault。
+  3. **Tune 运行中合同**：输出锁（armed/running）下字段/滑条/带宽可编辑并暂存本地，mode/tab、Apply/Save 仍锁，discard 可用；plan/cal/fault/pending 下字段仍禁用。实测 72 改 11.5 后 RAM 读回 12、草稿 1、放弃后 0。
+  4. **P-014 常驻入口**：Bench/Tune 的 Falcon 分析条在 `canPlan` 时显示次级“计划 P-014”；bad 时为主按钮；故障/校准运行/计划运行/待回执时不出现。
+  5. **浮层焦点/键盘**：overlay 打开时背景导航/工作区/状态条/跳过链接 `inert`，STOP 不在 inert 内；所有 overlay 的 Tab/Shift+Tab 在“面板控件 + STOP”内循环；palette 25 个 option 全部 `tabIndex=-1`、焦点留输入框、`aria-activedescendant=palette-item-0`；断言 Tab 从输入框到 STOP 再回输入框、聚焦 STOP 时 Enter 不执行 palette 项。
+  6. **对比度/可读性**：`contrastReport` 实测深色 `.stop-btn` **5.68**、`.deck .btn-stop` **5.68**、深色 `.toast--warn` **10.89**、浅色 plan 步骤 tag **5.70**；删除空通道图例与锁定目标框整块 opacity（目标数字 token 计约 7.37:1，未单独实测）；功能元信息（ledger ID/单位、字段单位、记录 ID/时间/类型、计划变更号、模型标签、palette 提示等 8.8–9.5px）抬到 10–10.5px。
+  7. **记录/导出**：事件头作者去重（不再出现“FALCON Falcon”“操作员 操作员”；系统/采集仍显示 `Mock`）；计划 JSON 新增 `runId`（实测 `R-042`），运行 JSON 新增 `run.linkedPlan` 字段；单测与浏览器断言覆盖。
+- 仍属未验证/边界：系统性小字号未解决（a11y 审计改前 4 主屏 57.1% 文本 < 11px、31.2% < 10px；本轮只抬最差的一组功能元信息，未重测比例）；Canvas 无随状态更新的数据表/键盘 T1-T2；记录仍非结构化审计账本；CAL-8/CAL-9 顺序契约与断开确认未动；读屏、真实 150%/200% DPI、触摸、Chrome 之外、真实硬件均未验收。详见 §5。
+
+## 0.1 上一轮自评审精修（历史记录，2026-12-17 04:38–04:40 PST）
+
+第二轮之后继续按“修复 → 真实验证 → 更新文档/证据”自评审多轮，未改 IA、视觉方向或 Mock 边界。该轮真实运行（Chrome 158.0.8127.108 headless + CDP）：
 
 ```powershell
 cd apps/studio
@@ -15,7 +38,7 @@ node tools/verify.mjs    # 335/335 assertions · 0 failed · 37 screenshots · 3
 ```
 
 - `verify-report.json`：`generatedAt 2026-12-17T12:38:08.904Z` → `finishedAt 2026-12-17T12:40:34.850Z`（04:38–04:40 PST）；`fatal: null`；`consoleErrors: []`；`httpErrors: []`；下载 3 个（plan JSON 3,840 B；capture CSV 9,795 B、123 行/111 样本；run JSON 55,610 B）；剪贴板真实读取 276 字符，以 `Falcon Studio — 设备信息摘要（Mock）` 开头；视口 1440×900、1280×800、1920×1080。Chrome 启动行 `BOOT Chrome/158.0.8127.108 · consoleErrors=0`。
-- i18n：zh/en 各 **892 键**完全对齐（`tests/parameters-i18n.test.mjs` 下限 885）；`scanText` 在连接/工作台/整定/校准/记录/覆盖层/设置等中英场景均无 raw key/占位符/`undefined`/`NaN`/负零；字面引用死键探针 0 个未使用键。§0.1 的 876 键、298/298、35 图等为第二轮历史数字，已由本节取代。
+- i18n：zh/en 各 **892 键**完全对齐（`tests/parameters-i18n.test.mjs` 下限 885）；`scanText` 在连接/工作台/整定/校准/记录/覆盖层/设置等中英场景均无 raw key/占位符/`undefined`/`NaN`/负零；字面引用死键探针 0 个未使用键。§0.2 的 876 键、298/298、35 图等为第二轮历史数字，已由 §0.1 与 §0 取代。
 - 37 张截图全部重拍，新增 [16b-cal9-rerun-cancelled](../../../apps/studio/evidence/16b-cal9-rerun-cancelled-1440.png) 与 [18b-plan-stopped-after-apply](../../../apps/studio/evidence/18b-plan-stopped-after-apply-1440.png)。完整索引见 §3.1。
 - 新增/修订的浏览器断言与真实修复：
 - **记录布局与可见性判定**：协议表从右栏移到中间时间线宽列（`.rec-main`），右栏为采集与参数变更；协议表为 5 列（`t (s)` / 消息 / Seq / 结果 / 说明），1440 下所在列宽约 658 px、表格 656 px 完整显示（`scrollW=656 <= clientW=656`，`tableRight=1023 <= wrap.right=1024`）。`checkLayout` 的可见性改为视口 ∩ 顶栏/状态栏 ∩ 祖先 overflow 裁切（overlay 根按整视口），避免被滚动容器/状态栏裁掉的元素假 PASS；记录示例/实时与 CAL-9 保存行相应断言通过。
@@ -28,7 +51,7 @@ node tools/verify.mjs    # 335/335 assertions · 0 failed · 37 screenshots · 3
   - **计划/校准/导出单测**：49 项；新增计划动态基线/no-op、应用后 STOP/故障/重连、取消/无变化导出、CAL-9 重跑取消恢复（STOP/重连）、首次 CAL-9 重连、已停止计划清空（运行中返回 `busy`，取消后可清空重授权）等场景。
 - 仍属未验证/边界：IME 用合成事件验证而非真实 OS 输入法；只测 Chrome 158 headless；人工可用性、读屏、完整键盘顺序、对比度实测、150%/200% DPI、<1280 窄窗、性能/长稳与真实硬件/校准结论均未验证；80 Hz 4/4、CAL-9 0.88、默认 CAL-8 0.82 仍是 Mock 场景。详见 §5。
 
-## 0.1 第二轮精修（历史记录，2026-12-16 18:07–18:09 PST）
+## 0.2 第二轮精修（历史记录，2026-12-16 18:07–18:09 PST）
 
 第二轮当时对文案、术语、冗余信息、数据精度、字号与对比度、若干布局做了精修，未改 IA 与核心状态机。该次历史运行：
 
@@ -39,7 +62,7 @@ node tools/verify.mjs    # 298/298 assertions · 0 failed · 35 screenshots · 3
 ```
 
 - `verify-report.json`：`generatedAt 2026-12-17T02:07:13Z` → `finishedAt 02:09:12Z`；`consoleErrors: []`；`httpErrors: []`；无 fatal；下载 3 个（plan 3,326 B；capture CSV 7,729 B；run JSON 44,192 B）；剪贴板真实读取 270 字符，以 `Falcon Studio — 设备信息摘要（Mock）` 开头；视口 1280×800 / 1440×900 / 1920×1080。
-- i18n：zh/en 各 **876 键**完全对齐（`tests/parameters-i18n.test.mjs` 下限 800）；全站无 raw key（`scanText` 在连接/工作台/整定/校准/记录/覆盖层/设置等场景中英各扫一遍）；本文件下方的 1054 键、463 字符、`device dossier` 等描述均为第一轮记录，已由 §0（49/49、335/335、37 图、892 键、276 字符）取代；本节仅保留第二轮历史记录。
+- i18n：zh/en 各 **876 键**完全对齐（`tests/parameters-i18n.test.mjs` 下限 800）；全站无 raw key（`scanText` 在连接/工作台/整定/校准/记录/覆盖层/设置等场景中英各扫一遍）；本文件下方的 1054 键、463 字符、`device dossier` 等描述均为第一轮记录，已由 §0.1（49/49、335/335、37 图、892 键、276 字符）与 §0（50/50、356/356、900 键）取代；本节仅保留第二轮历史记录。
 - 真实截图已全部重拍：35 张覆盖连接（浅/深/中/英）、工作台空闲/运行/1280/1920/故障/缺口/过流/清故障、整定手动/暂存/已写入/已保存、计划 setup/running/result/1280/STOP 取消、参数列表、校准 setup/running/done/CAL-8 被拒、记录示例/实时/停止、采集回放/实时、Falcon 观察/回答、设备信息、命令面板、设置。
 - 本轮新增/修订的浏览器断言覆盖：连接页主卡为虚拟台架、UART 不可用、回放禁用且说明原因；STOP/使能/启动/清除/重连/保存/放弃等 toast 新文案；参数列表紧凑输入 + 完整 title；整定 `position-kp` 显示 47.120→47.124；设备信息三层条件、状态不重复；CAL-8 拒绝时不再出现保存行；计划运行态步骤折叠；英文工作台的 Live waveform / Falcon analysis；等等。
 - 复扫旧词：`守卫 / 复核带 / 复核规则 / 参数台账 / 设备档案 / 故事线 / 协议回执 / 证据窗口 / 指令租约 / 包络 / 主站 / 标定 / 实验台 / Arm 输出 / Start 运行` 等不再出现在用户可见文案中（保留在历史文档或协议名 `ARM`/`START` 中）。已知残留见 §6 与 README §10.1：参数 `brief` 为固件英文原文（界面标注）、协议记录“说明”列为英文协议短语（已去 Mock/example）、Falcon 为例行规则回答。
@@ -62,13 +85,13 @@ node tools/verify.mjs        # 等价于 npm run verify；复用/自行启动 ht
 
 ### 2.1 单元测试
 
-`npm test`（`node --test`，2026-12-17）：
+`npm test`（`node --test`，2026-12-17，独立评审收尾轮）：
 
 ```
-tests 49
-pass  49
+tests 50
+pass  50
 fail  0
-duration_ms ~1017
+duration_ms ~958
 ```
 
 文件与覆盖：
@@ -77,30 +100,30 @@ duration_ms ~1017
 | --- | --- |
 | `tests/sim.test.mjs` | 80 Hz 推导数值、60 Hz 等效带宽、允许上限规则、P-014 2/4→4/4 Mock 评估、确定性 100 Hz 轨迹、阶段轨迹/CAL 拒绝与正常路径数据、模拟器确定性 |
 | `tests/parameters-i18n.test.mjs` | 122 项参数、ID/名称唯一、分组计数求和 122、Hollow-Gimbal f528d65/schema 1、关键 ID（16/17/18/68/69/70/71/72/73/104/108/152/155/156/157/158）、变更日志格式化、892 个 i18n 键中英对齐/无空值/占位符一致（下限 885）、切换与插值、负零格式化 |
-| `tests/session.test.mjs` | 均匀 100 Hz 采样与 tick 粒度无关；ARM/START 回执与门禁；STOP supersede pending ARM；2.08 s 观察窗；apply/save 的输出/草稿/恢复门禁与 seq；108→69/70/71 派生与 80 Hz 数值；非法/越界/只读；P-014 授权/运行/4 项写入 RAM/不保存；计划动态基线（60→80 首次）与 80→80 no-op（不写 RAM、不置未保存）；应用前 STOP 取消（60 Hz 保留、0 变更）；应用后 STOP 保留 80 Hz RAM 未保存；已停止计划可清空重新授权（运行中 `clearPlanRun` 返回 `busy`，取消后清空不改 RAM/未保存状态）；应用后故障/重连保留 RAM 且不续跑；CAL-9 成功/保存/STOP 中止/首次重连无结果；CAL-9 重跑被 STOP 或重连取消恢复旧未保存/已保存表；CAL-8 拒绝（0.49、0.0445/0.0133/0.0292、旧表、不置未保存、save 返回 noChanges）与 Mock 成功；校准前置拒绝；180 ms 缺口；重连新连接代次不续跑；采集与 gapCount；Dossier 快照 |
-| `tests/export.test.mjs` | CSV 头部/单位/来源/逐行 mock/时间戳单调；缺口在 CSV 中为真实时间跳变；运行 JSON 的来源/故事/协议/变更/采集；实时导出含采集；计划 JSON 的授权/边界/排除项/评估/Mock 声明；动态基线 60→80 与 80→80 no-op 导出（applied=false、4/4、0 changes、no-write notes）；应用后取消导出（applied=true、cancelReason=stop、保留 4 changes）；应用前 STOP 导出（applied=false、0 changes）；安全文件名 |
+| `tests/session.test.mjs` | 均匀 100 Hz 采样与 tick 粒度无关；ARM/START 回执与门禁；STOP supersede pending ARM；2.08 s 观察窗；**STOP 与锁存故障退役 live observation（本轮新增）**；apply/save 的输出/草稿/恢复门禁与 seq；108→69/70/71 派生与 80 Hz 数值；非法/越界/只读；P-014 授权/运行/4 项写入 RAM/不保存；计划动态基线（60→80 首次）与 80→80 no-op（不写 RAM、不置未保存）；应用前 STOP 取消（60 Hz 保留、0 变更）；应用后 STOP 保留 80 Hz RAM 未保存；已停止计划可清空重新授权（运行中 `clearPlanRun` 返回 `busy`，取消后清空不改 RAM/未保存状态）；应用后故障/重连保留 RAM 且不续跑；CAL-9 成功/保存/STOP 中止/首次重连无结果；CAL-9 重跑被 STOP 或重连取消恢复旧未保存/已保存表；CAL-8 拒绝（0.49、0.0445/0.0133/0.0292、旧表、不置未保存、save 返回 noChanges）与 Mock 成功；校准前置拒绝；180 ms 缺口；重连新连接代次不续跑；采集与 gapCount；Dossier 快照 |
+| `tests/export.test.mjs` | CSV 头部/单位/来源/逐行 mock/时间戳单调；缺口在 CSV 中为真实时间跳变；运行 JSON 的来源/故事/协议/变更/采集；实时导出含采集；计划 JSON 的授权/边界/排除项/评估/Mock 声明；**计划导出 `runId` 与运行导出 `run.linkedPlan` 的互链（本轮新增，含 R-042 join）**；动态基线 60→80 与 80→80 no-op 导出（applied=false、4/4、0 changes、no-write notes）；应用后取消导出（applied=true、cancelReason=stop、保留 4 changes）；应用前 STOP 导出（applied=false、0 changes）；安全文件名 |
 
 这些测试断言的是 **Mock 语义**（例如 80 Hz 4/4、CAL-9 成功、CAL-8 默认成功）；它们不构成硬件事实。硬件对照见 [audit-hollow-gimbal.md](audit-hollow-gimbal.md)。
 
 ### 2.2 真实浏览器验证
 
-`node tools/verify.mjs`（最终一轮 2026-12-17 04:38–04:40 PST，约 2 分 26 秒；stdout 存 `evidence/verify-run.log`）：
+`node tools/verify.mjs`（最终一轮 2026-12-17 07:09–07:12 PST，约 2 分 30 秒；stdout 存 `evidence/verify-run.log`）：
 
 ```
-SUMMARY  335/335 assertions passed · 0 failed · 37 screenshots · 3 downloads
+SUMMARY  356/356 assertions passed · 0 failed · 37 screenshots · 3 downloads
 REPORT   apps/studio/evidence/verify-report.json
 ```
 
-- 报告：`generatedAt 2026-12-17T12:38:08.904Z` → `finishedAt 12:40:34.850Z`；`fatal: null`；`consoleErrors: []`；`httpErrors: []`；下载模式 `Page.setDownloadBehavior`；服务复用已有实例。
+- 报告：`generatedAt 2026-12-17T15:09:30.342Z` → `finishedAt 15:12:00.827Z`；`fatal: null`；`consoleErrors: []`；`httpErrors: []`；下载模式 `Page.setDownloadBehavior`；服务复用已有实例。
 - 视口：默认 1440×900；额外 1280×800、1920×1080；每个场景断言无横向溢出、关键控件/区域在视口内、STOP 可见、overlay 面板在视口内。
 - 运行时：整场无未捕获异常/console error；无 HTTP ≥400；所有截图尺寸符合预期（1440×900、1280×800、1920×1080）；37 张截图全部重拍。
 - 下载（真实文件，非 mock 字符串）：
 
 | 文件 | 大小/内容 |
 | --- | --- |
-| `falcon-P-014-mock-plan.json` | 3,840 B；schema、授权、applied=true、baseline 59.99805523033159 Hz / candidate 80 Hz、bounds（含 15 rad/s 排除）、4 项 changes、2/4→4/4 评估、notes（仿真/未保存/STOP 边界） |
-| `falcon-R-042-capture-1-mock.csv` | 123 行（12 行元数据/表头 + 111 样本）/ 9,795 B；`source=mock` 头部与每行、单位、采样率、窗口 5.45–6.55 s、samples=111、gaps=0、时间戳递增；回放 Scope Canvas |
-| `falcon-R-042-mock-run.json` | 55,610 B；schema、mock 来源 note、story=6、traffic=8、captures=1（111 样本、0 缺口，窗口 5.45–6.55 s、duration 1.1 s）、changes=0、notes；实时采集样本未丢失 |
+| `falcon-P-014-mock-plan.json` | **3,860 B**；schema、`runId=R-042`、授权、applied=true、baseline 59.99805523033159 Hz / candidate 80 Hz、bounds（含 15 rad/s 排除）、4 项 changes、2/4→4/4 评估、notes（仿真/未保存/STOP 边界） |
+| `falcon-R-042-capture-1-mock.csv` | **99 行（11 行注释 + 1 行表头 + 86 样本 + 末尾换行按 `split('\\n')` 计 1）/ 7,715 B**；`source=mock` 头部与每行、单位、采样率、窗口 5–5.85 s、samples=86、gaps=0、时间戳递增；回放 Scope Canvas。**采集长度随真实录制时长浮动**（上一轮约 1 s 量级：123 行/111 样本；本轮 0.85 s：99 行/86 样本；均合法；断言校验 `samples` 与记录一致、CSV 含 86 条 `mock,` 样本行、时间戳单调） |
+| `falcon-R-042-mock-run.json` | **44,219 B**；schema、mock 来源 note、`run.linkedPlan` 字段、story=6、traffic=8、captures=1（86 样本、0 缺口，窗口 5–5.85 s、记录 duration 0.8 s）、changes=0、notes；实时采集样本未丢失 |
 
 另：剪贴板（设备信息摘要）真实读取成功（granted，276 字符，以 `Falcon Studio — 设备信息摘要（Mock）` 开头；界面语言为中文）；剪贴板不可用时的失败提示未在本次权限授予环境下触发。
 
@@ -110,12 +133,14 @@ REPORT   apps/studio/evidence/verify-report.json
 | --- | --- |
 | 连接页 | 主来源 Virtual Motor；UART Board 禁用且标注 NOT IN PREVIEW；Replay 为 EXAMPLE 且点击提示不可用；浅/深/EN；Enter 进入；焦点落在工作区视图而非品牌按钮 |
 | Bench | 空闲/运行布局（1440/1280/1920）；使能→armed、启动→running 均经 pending 回执；模式锁定；目标/读数/偏差；Scope 有数据且 Annotation 出现；STOP 常驻；故障场景/清除/重新禁能；缺口场景（maxGap 0.18 s、无故障、观察仍在 bad） |
+| Bench（独立评审轮） | STOP 退役 observation（null）、无 `.annotation--bad`、Falcon 点 neutral、liveSamples 保留；故障 Falcon 点 danger + “故障已锁定，请先处理”；故障锁存时 STOP 出 warn toast 而非 error；Bench 空闲/运行/结果态 Falcon 条常驻次级“计划 P-014”，故障/计划运行/校准时隐藏 |
 | Tune / Plan | 手动带宽 0 / 自动 80 Hz 滑块联动；4 项 diff；`command-lease-us` 100.0 ms/2.5–500 ms 属性、74.5 ms→74,500 µs 草稿、0.5 ms 夹取 2,500 µs；写入 RAM/保存/seq 16/放弃；保存阻塞；P-014 授权→运行→60 Hz 2/4→80 Hz 4/4→4 项写入 RAM/未保存→导出 JSON；1280 布局；应用前/后 STOP 均显示只读停止视图（`已停止`、实际 4 项变更、基线 60→候选 80、当前 80≈80 Hz；无授权/步骤），`重新计划` 清空已停止 run 并回到未授权 setup（60 Hz 或已为 80 Hz 候选）、焦点回 `plan-auth`；应用前 STOP 保持 60 Hz；应用后 STOP 保留 80 Hz 未保存；80→80 重跑无变化不写 RAM |
+| Tune / Plan（独立评审轮） | 运行中字段可编辑并暂存（72=11.5）/mode 锁/Apply·Save 禁用/discard 可用/drafts=1；放弃后 RAM 仍 12、草稿 0；Tune 的 Falcon 条有次级“计划 P-014”；结果证据图（4 组/8 柱/4 上限/数值/通过计数/图例/aria）、表头 `σ`、运行标题 `≈60 Hz`；计划 JSON `runId=R-042`；结果/取消视图无回归 |
 | Ledger | 122 行/组；搜索 `velocity` 命中 7–12 行且含 108/69/72；无效输入行内错误；编辑 108=60 派生 69/70/108；保存禁用且写入可用；展开详情/锁定/待写入；放弃/保存/写入 |
 | Calibrate | CAL-9 前置确认、运行进度（含头部百分比同步）、阶段轨迹、完成 0.88、`未保存` 与保存行首屏可见、保存 seq 17 后已保存/按钮禁用；重跑需重新确认；重跑中重连取消恢复旧表 0.88/128+seq 17；CAL-8 拒绝场景（0.49、0.0445/0.0133/0.0292、状态寄存器 3、旧表保留、序号 15、无保存行、未置未保存、头部进度 `—`、重跑需确认）；默认 Mock CAL-8 成功/保存；中止不产生结果 |
-| Record / 导出 | 三条运行/示例只读/导出禁用；R-041 4 事件与 1 采集；搜索/筛选；协议表移入中间宽列且 `scrollW<=clientW`、表格不越界；采集抽屉只读/无发送通路/示例 CSV 禁用；实时录制→停止→采集保存→回放→CSV 下载/内容；运行 JSON；变更日志保留精度；Falcon 与计划可从记录入口打开 |
-| Device / Falcon / Palette / Settings | 设备信息身份/Mock/固件 2.0.0/UART/三层门禁/首屏操作/复制摘要（真实剪贴板）；重连 pending→连接代次 +1→disabled→后续 tick 仍 disabled；Falcon 观察/证据/建议 P-014/问答/上下文/关闭图标；命令面板搜索/键盘/场景/CAL-8 场景/Esc；设置主题/语言/快捷键/声明 |
-| 横切 / 键盘 | 中/英关键屏与覆盖层 raw key/占位符/`undefined`/`NaN`/负零扫描；深/浅/跟随系统；`localStorage` 主题语言；布局与截图尺寸；裁切感知可见性（视口+顶栏/状态栏+overflow 祖先，overlay 按整视口）；Scope 真实按键 `P`/`←`/`Home`；IME `isComposing`/`compositionstart`/`compositionend` 下 `Ctrl/⌘+K` 行为 |
+| Record / 导出 | 三条运行/示例只读/导出禁用；R-041 4 事件与 1 采集；搜索/筛选；协议表移入中间宽列且 `scrollW<=clientW`、表格不越界；采集抽屉只读/无发送通路/示例 CSV 禁用；实时录制→停止→采集保存→回放→CSV 下载/内容；运行 JSON；变更日志保留精度；Falcon 与计划可从记录入口打开；**事件作者去重（无 “FALCON Falcon”/“操作员 操作员”，系统/采集仍显示 Mock）；运行 JSON 含 `linkedPlan` 字段** |
+| Device / Falcon / Palette / Settings | 设备信息身份/Mock/固件 2.0.0/UART/三层门禁/首屏操作/复制摘要（真实剪贴板）；重连 pending→连接代次 +1→disabled→后续 tick 仍 disabled；Falcon 观察/证据/建议 P-014/问答/上下文/关闭图标；命令面板搜索/键盘/场景/CAL-8 场景/Esc；设置主题/语言/快捷键/声明；**overlay 背景 inert（STOP 非 inert）；Tab 从 palette 输入框到 STOP 再回输入框；25 个 option 全部 `tabIndex=-1`、`aria-activedescendant=palette-item-0`；聚焦 STOP 时 Enter 不执行选项** |
+| 横切 / 键盘 / 对比度 | 中/英关键屏与覆盖层 raw key/占位符/`undefined`/`NaN`/负零扫描；深/浅/跟随系统；`localStorage` 主题语言；布局与截图尺寸；裁切感知可见性（视口+顶栏/状态栏+overflow 祖先，overlay 按整视口）；Scope 真实按键 `P`/`←`/`Home`；IME `isComposing`/`compositionstart`/`compositionend` 下 `Ctrl/⌘+K` 行为；**对比度实测：深色 STOP 5.68、deck STOP 5.68、深色 warn toast 10.89、计划 setup tag 5.70** |
 
 > 自动化验证由本设计任务的 Agent 编写与运行；它不能证明“好用”，只能证明这些行为在脚本和 Chrome 下成立。
 
@@ -144,9 +169,9 @@ REPORT   apps/studio/evidence/verify-report.json
 - 连接页：首屏层级清楚、三张来源卡主次分明；浅/深/EN 均无溢出或孤字；主 CTA 与不可用状态可辨。
 - Bench：1440 下 Scope 占主宽，控制台在 1280 收窄至 ~340 px 仍可用；1920 下 Scope 自然扩展；波形阶跃、纹波、电流响应、位置斜坡可读；故障状态红色专属且不遮蔽 STOP；缺口带与「数据缺失 0.18 s」在浅色与波形上清楚；暗色对比较层级明确；EN 文案在按钮/注释/状态条中无截断。
 - Tune：手动/自动与带宽滑块、派生字段、模型上下文、diff、保存/写入状态均可一眼分辨；写入后 `已写入 RAM·未保存` 与保存后 `当前存储序号 16·无未保存变更` 不混淆。
-- Plan：模态居中，1280 完整可见；结果表、已写入变更、Mock 声明、导出/记录/完成行动清晰；应用前/后 STOP 显示只读停止视图而非授权表单：`已停止` 标签与提示、`原计划写入的变更（未写入）` 或 `已写入 RAM 的变更` 的 4 项实际 diff、当前配置等效带宽与基线→候选快照均一致，分别保持 60 Hz 与保留 80 Hz RAM 的语义可辨；`重新计划` 清空已停止计划回到未授权 setup，应用后另给 `去整定页保存`。
+- Plan：模态居中，1280 完整可见；结果表、证据图、已写入变更、Mock 声明、导出/记录/完成行动清晰；应用前/后 STOP 显示只读停止视图而非授权表单：`已停止` 标签与提示、`原计划写入的变更（未写入）` 或 `已写入 RAM 的变更` 的 4 项实际 diff、当前配置等效带宽与基线→候选快照均一致，分别保持 60 Hz 与保留 80 Hz RAM 的语义可辨；`重新计划` 清空已停止计划回到未授权 setup，应用后另给 `去整定页保存`。独立评审轮新增：结果表下方左侧“纹波对比”图（4 组柱、允许上限、红/绿、值、图例、`2/4 → 4/4 通过`）与右侧已写入 RAM 清单；`σ` 表头正确；运行标题 `≈60 Hz` 无长浮点；setup 步骤 tag 在纸面可读。
 - Calibrate：阶段轨/前置/确认、运行进度与阶段轨迹、CAL-9 结果/保存、CAL-8 被拒 0.49/旧表保留/不产生保存均清楚。CAL-9 保存行现在 banner 之后、指标之前，1440 首屏可见；`16b` 显示重跑中被重连取消后恢复的旧已保存表（0.88/128、序号 17）与 `已保存到设备 · 序号 17` 状态（取消事件与 `CALIBRATE_ABORT` 由断言记录）。CAL-8 被拒无保存行，整张拒绝结果卡在 1440×900 完整可见；较长结果仍可在右列滚动。
-- Record：文档式层级、示例只读标注、采集/变更/协议记录、实时录制与采集回放、CSV/JSON 来源说明均清楚；示例导出按钮禁用并有原因。协议表现位于中间宽列（`18-record-example` 与 `27-record-live` 底部可见），5 列表格完整、无内部横向滚动。
+- Record：文档式层级、示例只读标注、采集/变更/协议记录、实时录制与采集回放、CSV/JSON 来源说明均清楚；示例导出按钮禁用并有原因。协议表现位于中间宽列（`18-record-example` 与 `27-record-live` 底部可见），5 列表格完整、无内部横向滚动。独立评审轮：事件头不再重复 actor（`FALCON` 只一次、`操作员` 不重复）；ID/时间/类型/单位等字号到 10–10.5px，行高未溢出。
 - 覆盖层：设备信息操作在首屏；参数列表搜索/分组/行展开/锁定/待写入修改可读；命令面板与设置层级克制；Falcon 只读声明/证据/建议计划清楚。
 
 ### 3.3 视觉修正（第二轮）
@@ -158,6 +183,14 @@ REPORT   apps/studio/evidence/verify-report.json
 - 计划结果长浮点尾巴 → 名称/单位/有效位；结果标题从「将写入」改为「已写入 RAM 的变更」。
 - 记录变更日志从 3 位/科学计数改为增益/位置有效位；手持/贪心读者可核对。
 - 故障卡与下方提示去重；`−0.00` 归一为 `0.00`；直尺/浏览器原生搜索清除蓝叉隐藏；设备头部重复 Mock 去除；设置页 STOP/Scope 文案去重。
+
+### 3.4 视觉修正（独立评审收尾轮）
+
+- 计划结果新增“纹波对比”证据图；表头 `σ` 不再被 CSS 转大写；运行标题用变量插值（不再出现 `{hz}` 字面量或长浮点）。
+- 深色 STOP 与 deck STOP 改为 `#b92d28`/hover `#9f2420`/字 `#fff6f2`（不再用亮红 `--danger-fill`）；深色 warn toast 改深字 `#1b1a12`；浅色 plan 步骤 tag 改默认 `.tag`。
+- 空通道图例去掉整条 `opacity:.55`，改为空心点 + `--ink-3` 值；bench 锁定目标框去掉 `opacity:.7`，改虚线边 + `--deck-ink-2` 数字。
+- 最差功能元信息字号 8.8–9.5px → 10–10.5px（ledger ID/单位、字段单位、记录故事/协议/轨迹、计划变更号、模型标签、设置 tag、palette 提示）；装饰性 eyebrow 未动。
+- 记录事件头去重作者；Bench/Tune 的 Falcon 分析条增加次级“计划 P-014”；坏状态仍保留主按钮；故障/计划运行/校准时隐藏。
 
 ## 4. 验证中发现并修复的缺陷
 
@@ -192,35 +225,45 @@ REPORT   apps/studio/evidence/verify-report.json
 | 25 | **`command-lease-us` 以 ms 显示后，HTML min/max 被 scale 误除（0.0025–0.5 而非 2.5–500）** | Tune 字段显示/输入用 ms（1 位小数、步进 10），草稿写回 µs；`fieldInput` 的 `min/max/step` 统一按显示单位，仅值除 scale；新增断言发现属性错误后修正，并补 74.5 ms→74,500 µs、0.5 ms→2,500 µs 夹取 | 浏览器 `leaseMin=2.5`/`leaseMax=500`/`leaseScale=1000`，草稿/读回/夹取断言通过 |
 | 26 | **IME 组合期间 `Ctrl/⌘+K` 等快捷键误触发；Scope 键盘未过滤修饰键/组合中事件** | `_onKeyDown` 入口检查 `isComposing/keyCode 229/_composing`；监听 `compositionstart/end`；Scope `_onKeyDown` 忽略 Ctrl/⌘/Alt 与 `isComposing`；补浏览器合成事件与真实按键断言 | 浏览器 IME 两条断言（隔离→恢复）；Scope `P`/`←`/`Home` 断言；截图未受按键测试影响（04 先拍） |
 | 27 | **计划被 STOP（或故障/重连）取消后，弹层仍回退成待授权 setup；应用后还显示 80→80 全“不变”与错乱的当前带宽** | `renderPlan` 只区分 running/done，其余走 `setupView`：取消后仍见 `待授权`、未执行步骤、授权勾选/`授权并运行`；`previewChanges` 用已变为 80 Hz 的当前配置重算，掩盖实际 `60→80` 的 4 项写入；`plan.currentState` 还把 `ctx.base=59.998` 当作当前等效带宽，显示 `80（等效≈60 Hz）`。修复：新增 `cancelledView` 只读停止视图（`已停止` 标签、前后取消提示、无授权/步骤），应用后按 `run.changes` 排序并补名称/单位渲染实际 4 项变更、应用前用 `previewChanges`；新增 `currentState()` 统一用 `loopBandwidthHz(session.config, MOCK_PLANT)` 计算当前等效带宽（setup 与停止态共用）；操作区给只读 `关闭`/`导出计划 JSON`/`重新计划`，应用后加 `去整定页保存`；新增 `MockBench.clearPlanRun()`（running 返回 `busy`）与 `_doPlanRestart()` 清空已停止 run、回到未授权 setup 并聚焦授权框；新增 3 个 i18n 键 | 新增 10 条浏览器断言（6 条语义/焦点：应用前/后停止视图标签、无授权控件、4 项实际 diff、当前 80≈80 Hz、基线 60→候选 80、`重新计划` 与 `去整定页保存`，以及 restart 后 60 Hz 与已为 80 Hz 的未授权 setup、焦点 `plan-auth`；另 4 条为布局可见性：导出/重新计划 ×2、去整定页保存 ×2）；单测“已停止计划可清空重新授权”（49/49）；`18`/`18b` 重拍并目检；最终 335/335 |
+| 28 | **STOP 后旧观察仍在；故障后 Falcon 点仍不报警** | `_resolvePending` 的 stop 分支与 `injectFault` 未清 `observation`；Falcon 点只看 `observation` 与运行态。修复：STOP/故障置 `observation=null`；`effectiveOutput==='fault'` 时点 `data-tone="danger"`，title“故障已锁定，请先处理”；Annotation 不再显示旧 RMS/旧结论；验证断言 STOP 后 `observation=null`、无 `.annotation--bad`、点 neutral、liveSamples 保留；故障时点 danger | 单测“STOP and a latched fault retire the live observation…”；浏览器 STOP/故障断言；`05-bench-fault` 红点、`03-bench-idle` 空闲态 |
+| 29 | **计划结果无图、`Σ` 与 `σ` 不一致、标题 `{hz}`/长浮点、setup 步骤 tag 对比 2.37、图例/锁定框整块 opacity** | 结果只有 2/4→4/4；`ctx.base` 直接拼浮点且 running 标题未插值；表头 CSS `text-transform:uppercase`；纸面误用 deck tag；`.scope-legend-item.is-empty` 与 `.target-box.is-locked` 用 opacity 压暗文字。修复：`rippleEvidence` 零依赖 SVG 图 + 表 `σ` 修正 + 标题 `t(step.labelKey, vars)`；步骤 tag 改默认；去 opacity 改空心点/虚线边/`--ink-2`；新增 `plan.result.chart.*` 8 对 key | 浏览器断言：4 组/8 柱、柱顶值、4 条上限、着色、图例、`2/4→4/4`、aria、几何；`σ` 表头；对比度 `tag` 5.70；`09`/`10`/`10b`/`08` 重拍目检；a11y 审计原值见 [a11y-audit](a11y-audit-2026-12-17.md) |
+| 30 | **Tune 运行中字段全部禁用，与“修改暂存在本地”的提示矛盾；Tune 无 P-014 入口** | `locked` 被同时用于字段与 Apply/Save；输出锁下应允许本地草稿。拆 `locked`/`editLocked`（仅输出锁允许字段/滑条/带宽；plan/cal/fault/pending 仍禁字段）；discard 仅无草稿时禁用；Bench/Tune 的 annotation 增 `canPlan` 次级 P-014 入口（bad 主按钮；异常态隐藏） | 浏览器断言：运行中字段可用/mode 锁/Apply·Save 禁/discard 可用；72 改 11.5、RAM 12、drafts 1；放弃后 0；03/06 与 25 入口可见；故障/校准/计划运行/待回执时不出现 |
+| 31 | **浮层无焦点陷阱、背景未 inert；palette 25 个 option 进 Tab 且 Enter 执行错项** | overlay 追加在 workspace 后，Tab 可进入被遮住的导航/工作区/状态栏；palette option 可聚焦但 Enter 恒执行 `paletteIndex`，与焦点脱节。修复：overlay 打开时背景导航/工具/工作区/状态条/跳过链接 `inert`（保留 STOP 与 `#toasts`）；`_trapOverlayTab` 收集面板可聚焦项 + `.stop-btn` 循环；palette option `tabindex=-1`、焦点留输入框、`aria-activedescendant` 同步；palette 键盘只在 `.palette` 内响应 | 浏览器断言：背景 inert、STOP 非 inert、25 option `tabIndex=-1`、`aria-activedescendant=palette-item-0`、Tab 输入框→STOP→输入框；聚焦 STOP 时 Enter 不执行选项；所有 overlay 共用陷阱 |
+| 32 | **深色 STOP/deck STOP/warn toast 对比失败** | 深色 `.stop-btn` 用亮红 `#d94b42`/hover `#ef5b51`（3.92/3.14）；deck `.btn-stop` 用 `--deck-danger-fill`（3.99/3.14）；深色 warn toast 浅字 on `#f4c577`（1.57）。修复：两处 STOP 统一 `#b92d28`/hover `#9f2420`/`#fff6f2`；深色 warn toast 字/图标 `#1b1a12` | `contrastReport` 实测深色 `.stop-btn` 5.68、`.deck .btn-stop` 5.68、`.toast--warn` 10.89；`25-bench-dark` 目检；`05` 故障卡 STOP 同步 |
+| 33 | **功能元信息字号过小**（a11y 审计：57.1% 文本 <11px；ledger ID 9.5/单位 9、字段单位 8.8、traffic/story ID 9、plan-change-id 9） | 高密度样式中大量 8.8–9.5px 元信息。修复：新增可读性下限块，把字段单位、模型标签、ledger ID/单位/分组计数、记录 ID/时间/类型/协议/变更/采集元信息、计划变更号/小值/tag、设置 tag/来源、Falcon tag/eyebrow/hint、palette 提示抬到 10–10.5px | 目检 `13`/`18`/`06`/`08` 无溢出/截断；未重测全站比例，`a11y-audit` 保留改前基线并列为未解决 |
+| 34 | **记录事件头重复 actor；计划/运行导出无互链** | `story-kind` 与 `story-author` 都可显示同一作者（“FALCON Falcon”“操作员 操作员”）；导出只有各自的 schema。修复：作者与类型同义时只显示类型；计划导出增 `runId`（当前 run），运行导出增 `run.linkedPlan`（仅计划属于当前 run） | 浏览器断言无重复、`linkedPlan` 字段存在、`runId=R-042`；单测 `R-042` join、status/applied/cancelled；`18-record-example` 目检 |
+| 35 | **故障锁存时按 STOP 弹红字错误，像“STOP 失败”** | `_doStop` 对 `faultLatched` 走 error 分支；输出本来已关闭。修复：`faultLatched` 用 warn toast“故障已锁定，输出已关闭；请先清除故障。” | 浏览器断言故障时点 STOP：输出仍 fault、`toast--warn` 含“故障已锁定”、无 `toast--error`；清除故障回归通过 |
 
-未在本次修复但需注意：`apps/studio/README.md` 中的 Mock 边界说明（例如 Mock 允许 ARM/START、CAL-8 默认成功）是对真实 Board1 的有意差异；它们是演示需要，不是缺陷修复可以消除的约束。第 20–27 行为第二轮之后的自评审修复；当前最终运行 335/335 已覆盖这些回归。第 27 项由最初查看 `18`/`18b` 截图与其后同一弹层的语义反差发现，说明仅断言 `planRun` 字段与提示文本不足；本轮已把弹层正文纳入 DOM 断言。
+未在本次修复但需注意：`apps/studio/README.md` 中的 Mock 边界说明（例如 Mock 允许 ARM/START、CAL-8 默认成功）是对真实 Board1 的有意差异；它们是演示需要，不是缺陷修复可以消除的约束。第 20–27 项为第二轮之后的自评审修复，第 28–35 项为独立评审收尾轮修复；当前最终运行 356/356 已覆盖这些回归。第 27 项由最初查看 `18`/`18b` 截图与其后同一弹层的语义反差发现，说明仅断言 `planRun` 字段与提示文本不足；本轮已把弹层正文纳入 DOM 断言。
 
 ## 5. 未验证项与不可声称
 
-以下均**未执行**或**未获证据**，不得从 335/335 或 49/49 推断通过：
+以下均**未执行**或**未获证据**，不得从 356/356 或 50/50 推断通过：
 
 1. **真实设备/后端**：无 Rust 后端、真实串口/UART/CAN/WebSocket、真实固件读写/保存/擦除/重启、Host Virtual Motor、WebView2 壳、打包/签名/更新。全部为浏览器内 Mock。
 2. **硬件事实**：不验证 Board1 当前状态、CAL-8 拒绝/补偿效果、CAL-9 未上板、60/80 Hz 低速性能、36 次/转残差、失稳边界、FAST_RECORD、CAN/IMPEDANCE、保护阈值/热行为等。相关结论仅来自审计（上游证据）；本原型中的数值（含 80 Hz 4/4、CAL-9 0.88、CAL-8 0.82）是 Mock 场景。
 3. **人工可用性**：未由工程师/负责人执行任务式评审；未测首用理解、效率、误操作、疲劳、命名理解、学习成本。
-4. **无障碍**：未做读屏（NVDA/讲述人/VoiceOver）、完整键盘-only 流程、焦点陷阱/顺序审计、对比度数值计算、150%/200% 浏览器/系统缩放、高对比度/强制色彩全量、触摸、动态文本/长中英文压力、减少动效全量；仅做了基础语义、aria、焦点与减少动效实现、部分真实键盘断言（Scope `P`/`←`/`Home`、IME 合成事件）及截图目检。`checkLayout` 的裁切感知可见性只是几何检查，不替代对比度、可读性或读屏验收。
+4. **无障碍**：本轮独立 a11y 审计（[a11y-audit](a11y-audit-2026-12-17.md)）做了 1440×900 浅/深的机器量化：对比度计算合成（computed color + 祖先纯色背景 + opacity，未计渐变/抗锯齿/阴影）、7 个浮层的焦点/Tab 顺序与 ARIA 检查、可见文本字号普查、触控目标与 CDP CSS 视口缩放。**已修**：浮层背景 `inert` + Tab 陷阱、palette option 与 Enter 一致、深色 STOP/deck STOP/warn toast、浅色 plan 步骤 tag、空图例与锁定框 opacity、最差功能元信息字号 10–10.5px。**仍未做/未通过**：读屏（NVDA/讲述人/VoiceOver）实际流程、完整键盘-only 全流程（Canvas T1/T2 仅指针）、Canvas 随状态更新的数据表/极值/采样率/缺口摘要（静态 `aria-label`）、动态状态 live 区（唯一仍为 `#toasts`）、错误 `aria-invalid/describedby`、ledger 双展开按钮同名、tune `role=tablist` 混合语义、触控 <24px 目标与禁用态/细线对比裁决、真实 150%/200% OS DPI、高对比度/强制色彩全量、触摸、长中英文压力。**全站逐对对比度未做**：只实测了 verify 列出的选择器；字号只抬了一组最差元信息，未重测 57.1% 基线。`checkLayout` 的裁切感知可见性只是几何检查，不替代对比度、可读性或读屏验收。
 5. **性能/稳定性**：未做 CPU/内存/长时间运行/高采样/大量事件/泄漏/弱机基准；Scope 为 100 Hz Mock 重绘，未代表真实高吞吐记录/回放。
 6. **浏览器/平台**：只测 Chrome 158 headless（Windows）；未测 Edge/Chromium WebView2/Firefox/Safari、macOS/Linux、不同 GPU/缩放/字体缺失环境。
 7. **响应式**：只测 1280×800、1440×900、1920×1080；未支持/未测 <1280、竖屏、移动端、触摸、超宽屏。
 8. **Agent/账本**：无 LLM、无工具调用、无 Agent run/审批/权限后端、无持久 append-only ledger、无多用户/多 run 并发；Falcon 问答为脚本化；导出是内存快照；刷新/重开丢会话（仅主题/语言在 localStorage）。
 9. **安全/合规**：授权勾选、门禁、fault、STOP 是 UI 语义模拟，不构成真实安全控制、不可作为物理安全或合规证明；未见真实功率级/硬件关断证据。
 10. **生态/依赖与许可**：未引入新依赖/字体/模型/商标审查；`DESIGN.md` 与现有已批准设计系统未被本分支修改；颜色/字体/IA 为待批提案；未做法务/品牌审查。
-11. **次要路径未逐一覆盖**：设备信息的「断开」、剪贴板权限拒绝分支、Scope `+/-` 缩放与 `T1/T2` 逐键/逐指针路径、`P` 暂停期间的时间窗交互、触摸/长按、极端窗口尺寸与异常输入压力未在本次浏览器运行中逐一断言（部分路径仅代码审查/截图覆盖）；不因此视为已验证。
+11. **次要路径未逐一覆盖**：设备信息的「断开」无二次确认且未逐一断言、剪贴板权限拒绝分支、Scope `+/-` 缩放与 `T1/T2` 逐指针路径、`P` 暂停期间的窗口交互、触摸/长按、极端窗口尺寸与异常输入压力未逐一断言（部分路径仅代码审查/截图覆盖）；不因此视为已验证。
 12. **IME/真实键盘输入**：组合保护通过合成 `KeyboardEvent(isComposing)` 与 `compositionstart/end` 验证，未在真实中文/日文输入法、真实硬件键盘与不同输入法候选窗下走查；未逐一验证组合期间所有快捷键（`Esc`/`Enter`/方向键等）与屏幕键盘。
+13. **审计原始数据与人工评审**：a11y 审计的 JSON 与 4 张原始截图在会话临时目录，未入库；入库的是其报告（[a11y-audit](a11y-audit-2026-12-17.md)）与本文件/评审文档引用的数值。独立评审由同一 Agent 切换视角完成，**不是外部人类评审**；是否“足够好”仍需负责人真实走查（[review-gen2-independent.md](review-gen2-independent.md) §5–§7）。
 
 ## 6. 复现与变更控制
 
 - 重新验证：`cd apps/studio; npm test; node tools/verify.mjs`；若 4400 被占用可 `node tools/serve.mjs <port>` 后 `node tools/verify.mjs http://127.0.0.1:<port>/`；Chrome 路径用 `CHROME_PATH`。
 - 验证脚本会重写 `evidence/` 顶层截图与 report；截图名固定，勿手改；`evidence/tmp/` 为评审临时裁剪，已忽略。
 - 任何视觉/行为修改后，应同步更新：本文件、[design-system.md](design-system.md)、[README](README.md) 与 [apps/studio/README.md](../../../apps/studio/README.md)，并重跑单测 + 浏览器验证；若改变 Mock/真实边界，先经负责人决策，不得只改文案掩盖差异。
-- 相关证据：`apps/studio/evidence/verify-report.json`、`apps/studio/evidence/verify-run.log`、37 张 PNG（含新增 `16b`、`18b`）。
+- 相关证据：`apps/studio/evidence/verify-report.json`、`apps/studio/evidence/verify-run.log`、37 张 PNG（含 `16b`、`18b`）；独立评审 [review-gen2-independent.md](review-gen2-independent.md) 与 a11y 审计 [a11y-audit-2026-12-17.md](a11y-audit-2026-12-17.md)。
 
 ## 7. 评审结论（当前）
 
-- **可重复的机器证据**：Mock 原型在 Windows + Chrome headless 下通过 49 项单测与 335 项端到端断言；渲染、交互状态、计划/校准取消恢复、计划只读停止视图与重新计划、下载、剪贴板、i18n、裁切感知布局与运行时错误均按脚本通过；证据见 §0。
+- **可重复的机器证据**：Mock 原型在 Windows + Chrome headless 下通过 **50 项单测与 356 项端到端断言**；渲染、交互状态、计划证据图、观察退役、Tune 运行中草稿合同、计划/校准取消恢复与重新计划、浮层焦点循环/palette 键盘、列出的对比度、下载与互链字段、剪贴板、i18n、裁切感知布局与运行时错误均按脚本通过；证据见 §0。
+- **独立评审结论**：详见 [review-gen2-independent.md](review-gen2-independent.md)。在 Mock 范围内已能支撑“读数 → 观察 → 计划 → 结果 → 导出/记录”的结论链，关键安全入口与焦点路径已补强；但系统性字号、Canvas 非视觉等价物、结构化记录、CAL-8/9 与真实设备契约仍未解决，**不能称为体验验收通过**。
 - **不可替代的评审**：是否“好”、是否批准暖纸/深色台架/衬线方向、是否接受新 IA 与覆盖层模型、是否接受小字号密度，以及对真实固件/设备的适配——需负责人按 [README §10](README.md#10-待负责人决策与下一步) 做人工评审与后续决策。
 - 当前状态保持：**设计预览，待批准；不合并为产品承诺；不改写既有权威文档；不将 Mock 结果作为硬件结论。**

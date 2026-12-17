@@ -169,6 +169,7 @@
 .falcon-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-4); margin-left: 1px; }
 .falcon-dot[data-tone="bad"], .falcon-dot[data-tone="warn"] { background: var(--ember); box-shadow: 0 0 0 3px var(--ember-wash); }
 .falcon-dot[data-tone="good"] { background: var(--jade); box-shadow: 0 0 0 3px var(--jade-soft); }
+.falcon-dot[data-tone="danger"] { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
 .mast-icon { width: 31px; height: 31px; color: var(--ink-2); }
 .mast-icon .ic { width: 17px; height: 17px; }
 .mast-icon:hover { background: var(--paper-2); }
@@ -197,8 +198,8 @@
 .stop-btn .ic { width: 14px; height: 14px; }
 .stop-btn:hover { background: var(--danger-fill-hover); border-color: var(--danger-fill-hover); }
 .stop-btn:active { transform: translateY(1px); }
-:root[data-theme="dark"] .stop-btn { background: #d94b42; border-color: #d94b42; color: #fff6f2; }
-:root[data-theme="dark"] .stop-btn:hover { background: #ef5b51; border-color: #ef5b51; }
+:root[data-theme="dark"] .stop-btn { background: #b92d28; border-color: #b92d28; color: #fff6f2; }
+:root[data-theme="dark"] .stop-btn:hover { background: #9f2420; border-color: #9f2420; }
 
 /* ── Workspace frame / status bar ───────────────────────────────────────── */
 .workspace {
@@ -236,6 +237,8 @@
 .toast--error .ic { color: var(--on-danger); }
 .toast--warn { background: var(--amber-text); color: #fffdf5; border-color: transparent; }
 .toast--warn .ic { color: #fffdf5; }
+:root[data-theme="dark"] .toast--warn { color: #1b1a12; }
+:root[data-theme="dark"] .toast--warn .ic { color: #1b1a12; }
 .toast.is-out { opacity: 0; transform: translateY(4px); transition: opacity 180ms var(--ease), transform 180ms var(--ease); }
 
 @media (max-width: 1240px) {

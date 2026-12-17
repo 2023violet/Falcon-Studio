@@ -235,6 +235,16 @@ export class App {
     const root = document.getElementById('app');
     const overlay = this._overlayHtml();
     root.innerHTML = `${workspaceHtml(this)}${overlay ? `<div class="overlay-root" data-overlay-root>${overlay}</div>` : ''}`;
+    // A modal overlay must isolate the page behind it, except for the global
+    // STOP control, which stays reachable while a dialog is open.
+    if (overlay) {
+      for (const sel of ['.mast-brand', '.mast-nav', '.mast-tool', '.mast-icon', '.device-chip', '#workspace', '.statusbar', '.skip-link']) {
+        document.querySelectorAll(sel).forEach((el) => { el.inert = true; });
+      }
+    } else {
+      const skip = document.querySelector('.skip-link');
+      if (skip) skip.inert = false;
+    }
   }
 
   render() {
@@ -792,7 +802,12 @@ export class App {
       else this.openOverlay({ type: 'palette' });
       return;
     }
-    if (isPalette) {
+    if (ev.key === 'Tab' && overlay) {
+      this._trapOverlayTab(ev);
+      return;
+    }
+    const inPalette = !!target?.closest?.('.palette');
+    if (isPalette && inPalette) {
       const items = this.paletteFiltered();
       if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
         ev.preventDefault();
@@ -830,6 +845,24 @@ export class App {
       ev.preventDefault();
       this.enterWorkspace();
     }
+  }
+
+  // Keep keyboard focus inside the open overlay, with the masthead STOP as the
+  // one deliberate exception so a modal never takes away the emergency stop.
+  _trapOverlayTab(ev) {
+    const panel = document.querySelector('[data-overlay-panel]');
+    if (!panel) return;
+    const items = [...panel.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')]
+      .filter((el) => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length > 0);
+    const stop = document.querySelector('.stop-btn');
+    const cycle = stop && !stop.disabled ? [...items, stop] : items;
+    if (!cycle.length) return;
+    ev.preventDefault();
+    const at = cycle.indexOf(document.activeElement);
+    let next;
+    if (ev.shiftKey) next = at <= 0 ? cycle[cycle.length - 1] : cycle[at - 1];
+    else next = at < 0 || at === cycle.length - 1 ? cycle[0] : cycle[at + 1];
+    next.focus();
   }
 
   // ── output actions ────────────────────────────────────────────────────────
@@ -885,7 +918,7 @@ export class App {
       else if (res.alreadyPending) this.toast(t('toast.stopPending'), 'info');
       else this.toast(t('toast.stopPending'), 'info');
     } else {
-      this.toast(this._errorText(res.code), res.code === 'alreadyDisabled' ? 'info' : 'error');
+      this.toast(this._errorText(res.code), res.code === 'alreadyDisabled' ? 'info' : res.code === 'faultLatched' ? 'warn' : 'error');
     }
   }
 

@@ -61,7 +61,7 @@ function modelContext(session) {
   <p class="hint model-note">${esc(t('tune.modelNote'))}</p>`;
 }
 
-function loopControls(app, loop, locked) {
+function loopControls(app, loop, locked, editLocked = locked) {
   const session = app.session;
   const base = session.drafts.has(104) ? session.drafts.get(104) : session.read(104) ?? 150;
   if (loop === 'current') {
@@ -80,7 +80,7 @@ function loopControls(app, loop, locked) {
           <span class="field-label">${esc(t('tune.currentBandwidth'))}</span>
           <span class="bw-readout mono"><span data-tune-bw-out="current">${esc(fmtNum(base, { decimals: 0 }))}</span> Hz</span>
         </div>
-        <input class="fader" type="range" min="10" max="235" step="1" value="${clamp(base, 10, 235)}" style="--pct:${clamp(((base - 10) / 225) * 100, 0, 100)}%" data-input="tune-bandwidth" data-change="tune-bandwidth" data-mode="current" data-focus-key="tune-bw-current" ${locked ? 'disabled' : ''} aria-label="${esc(t('tune.currentBandwidth'))}">
+        <input class="fader" type="range" min="10" max="235" step="1" value="${clamp(base, 10, 235)}" style="--pct:${clamp(((base - 10) / 225) * 100, 0, 100)}%" data-input="tune-bandwidth" data-change="tune-bandwidth" data-mode="current" data-focus-key="tune-bw-current" ${editLocked ? 'disabled' : ''} aria-label="${esc(t('tune.currentBandwidth'))}">
         <div class="fader-ticks" aria-hidden="true"><span>10</span><span>80</span><span>150</span><span>235</span></div>
       </div>
       <div class="gain-grid gain-grid--two">
@@ -119,7 +119,7 @@ function loopControls(app, loop, locked) {
           <span class="field-label">${esc(t('tune.velocityBandwidth'))}</span>
           <span class="bw-readout mono"><span data-tune-bw-out="velocity">${esc(fmtNum(bw, { decimals: 0 }))}</span> Hz</span>
         </div>
-        <input class="fader" type="range" min="10" max="100" step="1" value="${clamp(bw, 10, 100)}" style="--pct:${clamp(((bw - 10) / 90) * 100, 0, 100)}%" data-input="tune-bandwidth" data-change="tune-bandwidth" data-mode="velocity" data-focus-key="tune-bw-velocity" ${locked ? 'disabled' : ''} aria-label="${esc(t('tune.velocityBandwidth'))}">
+        <input class="fader" type="range" min="10" max="100" step="1" value="${clamp(bw, 10, 100)}" style="--pct:${clamp(((bw - 10) / 90) * 100, 0, 100)}%" data-input="tune-bandwidth" data-change="tune-bandwidth" data-mode="velocity" data-focus-key="tune-bw-velocity" ${editLocked ? 'disabled' : ''} aria-label="${esc(t('tune.velocityBandwidth'))}">
         <div class="fader-ticks" aria-hidden="true"><span>10</span><span>30</span><span>60</span><span>80</span><span>100</span></div>
       </div>
       <div class="gain-grid gain-grid--three">
@@ -139,9 +139,9 @@ function loopControls(app, loop, locked) {
         <p class="hint">${esc(t('tune.manualBandwidthNote'))}</p>
       </div>
       <div class="gain-input-grid">
-        ${fieldInput(session, 69, { value: gear, min: 0, max: 1000, step: 'any', unit: 'A/(rad/s)', disabled: locked, labelKey: 'tune.kp', decimals: 4 })}
-        ${fieldInput(session, 70, { value: gearKi, min: 0, max: 100000, step: 'any', unit: 'A/rad', disabled: locked, labelKey: 'tune.ki', decimals: 3 })}
-        ${fieldInput(session, 71, { value: pos, min: 0, max: 1000, step: 'any', unit: '1/s', disabled: locked, labelKey: 'tune.posKp', decimals: 3 })}
+        ${fieldInput(session, 69, { value: gear, min: 0, max: 1000, step: 'any', unit: 'A/(rad/s)', disabled: editLocked, labelKey: 'tune.kp', decimals: 4 })}
+        ${fieldInput(session, 70, { value: gearKi, min: 0, max: 100000, step: 'any', unit: 'A/rad', disabled: editLocked, labelKey: 'tune.ki', decimals: 3 })}
+        ${fieldInput(session, 71, { value: pos, min: 0, max: 1000, step: 'any', unit: '1/s', disabled: editLocked, labelKey: 'tune.posKp', decimals: 3 })}
       </div>
       ${loop === 'position' ? `<p class="hint">${esc(t('tune.positionOnlyAuto'))}</p>` : ''}`;
   }
@@ -210,7 +210,7 @@ function commitPanel(app) {
       </div>
       ${stateLine}
       <div class="review-actions">
-        <button type="button" class="btn btn-ghost btn-sm" data-act="tune-discard" data-focus-key="tune-discard" ${changes.length === 0 || locked ? 'disabled' : ''}>${esc(t('tune.revert'))}</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-act="tune-discard" data-focus-key="tune-discard" ${changes.length === 0 ? 'disabled' : ''}>${esc(t('tune.revert'))}</button>
         <span class="review-spacer"></span>
         <button type="button" class="btn ${!changes.length && !saveDisabled ? 'btn-primary' : 'btn-secondary'}" data-act="tune-save" data-focus-key="tune-save" ${saveDisabled ? 'disabled' : ''} title="${esc(session.drafts.size > 0 ? t('tune.saveBlockedDrafts') : locked ? t('tune.saveBlocked') : '')}">${icon('download')}<span>${esc(t('tune.save'))}</span></button>
         <button type="button" class="btn ${changes.length ? 'btn-primary' : 'btn-secondary'}" data-act="tune-apply" data-focus-key="tune-apply" ${applyDisabled ? 'disabled' : ''} title="${esc(locked ? t('tune.applyBlocked') : '')}">${icon('check')}<span>${esc(t('tune.apply'))}</span></button>
@@ -223,8 +223,10 @@ export function renderTune(app) {
   const mode = session.mode;
   const activeLoop = LOOPS.includes(mode) ? mode : null;
   const lock = tuneLock(session);
-  const modeLocked = !!lock;
-  const locked = modeLocked;
+  const locked = !!lock;
+  // While output is armed/running, local drafting is safe and remains open:
+  // Apply/Save are blocked, but existing drafts stay visible and can be prepared.
+  const editLocked = locked && lock.titleKey !== 'tune.lock.outputTitle';
   const info = outputInfo(session);
   return `
     <div class="view tune-view" data-view="tune">
@@ -242,7 +244,7 @@ export function renderTune(app) {
               </div>
             </div>
             <div class="tune-tabs" role="tablist" aria-label="${esc(t('tune.title'))}">
-              ${LOOPS.map((m) => `<button type="button" role="tab" aria-selected="${activeLoop === m}" class="tune-tab ${activeLoop === m ? 'is-active' : ''}" data-act="tune-tab" data-mode="${m}" data-focus-key="tune-tab-${m}" ${modeLocked ? 'disabled' : ''} title="${modeLocked ? esc(t('tune.tabLocked')) : ''}">${icon(LOOP_ICON[m])}<span>${esc(t(`tune.tab.${m}`))}</span></button>`).join('')}
+              ${LOOPS.map((m) => `<button type="button" role="tab" aria-selected="${activeLoop === m}" class="tune-tab ${activeLoop === m ? 'is-active' : ''}" data-act="tune-tab" data-mode="${m}" data-focus-key="tune-tab-${m}" ${locked ? 'disabled' : ''} title="${locked ? esc(t('tune.tabLocked')) : ''}">${icon(LOOP_ICON[m])}<span>${esc(t(`tune.tab.${m}`))}</span></button>`).join('')}
               <button type="button" class="tune-ledger-link" data-act="open-ledger" data-focus-key="tune-open-ledger">${icon('list')}<span>${esc(t('tune.ledgerLink'))}</span>${icon('arrowUpRight')}</button>
             </div>
           </div>
@@ -253,14 +255,14 @@ export function renderTune(app) {
                 <div class="tune-empty-mark" aria-hidden="true">${icon('wave')}</div>
                 <p>${esc(t('tune.emptyLoop'))}</p>
                 <p class="hint">${esc(t('tune.emptyLoopBody'))}</p>
-                <button type="button" class="btn btn-secondary btn-sm" data-act="tune-tab" data-mode="current" ${modeLocked ? 'disabled' : ''}>${icon('bolt')}<span>${esc(t('tune.goCurrent'))}</span></button>
+                <button type="button" class="btn btn-secondary btn-sm" data-act="tune-tab" data-mode="current" ${locked ? 'disabled' : ''}>${icon('bolt')}<span>${esc(t('tune.goCurrent'))}</span></button>
               </div>` : `
               <div class="tune-loop-body" role="tabpanel">
-                ${loopControls(app, activeLoop, locked)}
+                ${loopControls(app, activeLoop, locked, editLocked)}
               </div>
               <section class="console-section">
                 <div class="section-head"><span class="eyebrow eyebrow--deck">${esc(t('tune.envelope'))}</span></div>
-                ${envelopeFields(session, activeLoop, locked)}
+                ${envelopeFields(session, activeLoop, editLocked)}
               </section>
               <section class="console-section">
                 <div class="section-head"><span class="eyebrow eyebrow--deck">${esc(t('tune.model'))}</span></div>

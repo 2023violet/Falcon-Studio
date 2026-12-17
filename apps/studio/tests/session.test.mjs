@@ -111,6 +111,29 @@ test('observation needs 2080 ms of steady run and is flagged bad at 3 rad/s', ()
   assert.ok(Math.abs(s.observation.target - 3) < 1e-9);
 });
 
+test('STOP and a latched fault retire the live observation, so it is never shown as current', () => {
+  const s = runningAt(2300);
+  assert.equal(s.observation?.severity, 'bad');
+  assert.equal(s.stop().ok, true);
+  advance(s, 240);
+  assert.equal(s.effectiveOutput, 'disabled');
+  assert.equal(s.observation, null, 'STOP clears the current observation');
+  assert.ok(s.liveSamples.length > 0, 'the historical trace remains for review');
+
+  s.arm();
+  advance(s, 300);
+  s.start();
+  advance(s, 2600);
+  assert.ok(s.observation, 'a fresh run produces a fresh observation');
+  s.injectFault('overcurrent');
+  assert.equal(s.effectiveOutput, 'fault');
+  assert.equal(s.observation, null, 'fault latch clears the current observation');
+  assert.equal(s.clearFault().ok, true);
+  advance(s, 300);
+  assert.equal(s.effectiveOutput, 'disabled');
+  assert.equal(s.observation, null, 'clearing the fault does not resurrect the old observation');
+});
+
 test('apply/save are blocked while output is active; STOP then apply then save walks the store sequence', () => {
   const s = runningAt();
   assert.equal(s.stageDraft(69, 0.02).ok, true);

@@ -211,6 +211,19 @@ async function main() {
       return res.result?.value;
     };
     const js = async (fn, ...args) => evaluate(`(${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(',')})`);
+    const contrastReport = async (selectors) => js((sels) => {
+      const parse = (c) => { const m = (c.match(/[\d.]+/g) ?? []).map(Number); return { r: m[0] ?? 0, g: m[1] ?? 0, b: m[2] ?? 0, a: m[3] ?? 1 }; };
+      const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const solidBg = (el) => { let n = el; while (n) { const c = parse(getComputedStyle(n).backgroundColor); if (c.a >= 1) return c; n = n.parentElement; } return { r: 255, g: 255, b: 255, a: 1 }; };
+      return sels.map((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return { sel, missing: true };
+        const fg = parse(getComputedStyle(el).color);
+        const bg = solidBg(el);
+        const a = lum(fg); const b = lum(bg);
+        return { sel, ratio: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100, fg: getComputedStyle(el).color, bg: `rgb(${bg.r}, ${bg.g}, ${bg.b})`, text: (el.innerText || '').trim().slice(0, 20) };
+      });
+    }, selectors);
     const waitFor = async (fn, label, { args = [], timeout = 8000, interval = 80 } = {}) => {
       const deadline = Date.now() + timeout;
       let last = null;
@@ -537,6 +550,44 @@ async function main() {
     assert('mode lock: Bench mode tiles disabled while output is active', lockInfo.disabled === true && lockInfo.mode === 'velocity', JSON.stringify(lockInfo));
     assert('mode lock: tile explains the lock', /锁定|停止|locked|stop/i.test(lockInfo.title), lockInfo.title);
 
+    // Tune during a live run: local drafting stays open; Apply/Save stay blocked.
+    await click('.mast-nav-btn[data-view="tune"]');
+    await waitView('tune');
+    await waitToastsGone(800);
+    const tuneDuringRun = await js(() => ({
+      output: window.__falconStudio.session.effectiveOutput,
+      limitDisabled: document.querySelector('[data-focus-key="tune-72"]')?.disabled,
+      modeDisabled: document.querySelector('[data-act="tune-mode-manual"]')?.disabled,
+      lockText: document.querySelector('.review-lock')?.innerText.replace(/\s+/g, ' ') ?? '',
+      planEntry: !!document.querySelector('.annotation [data-act="open-plan"]'),
+      applyDisabled: document.querySelector('[data-act="tune-apply"]')?.disabled,
+      saveDisabled: document.querySelector('[data-act="tune-save"]')?.disabled,
+      discardDisabled: document.querySelector('[data-act="tune-discard"]')?.disabled,
+    }));
+    assert('tune while running: local fields stay editable while Apply/Save and mode switches stay locked', tuneDuringRun.output === 'running' && tuneDuringRun.limitDisabled === false && tuneDuringRun.modeDisabled === true && /暂存在本地|stay local|local/i.test(tuneDuringRun.lockText) && tuneDuringRun.applyDisabled === true && tuneDuringRun.saveDisabled === true && tuneDuringRun.discardDisabled === true, JSON.stringify(tuneDuringRun));
+    await js(() => {
+      const el = document.querySelector('[data-focus-key="tune-72"]');
+      el.value = '11.5';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await waitFor(() => window.__falconStudio.session.drafts.get(72) === 11.5, 'tune running draft staged');
+    const stagedDuringRun = await js(() => ({
+      output: window.__falconStudio.session.effectiveOutput,
+      changes: window.__falconStudio.session.getChanges().map((c) => c.id),
+      diffs: document.querySelectorAll('.diff-row').length,
+      applyDisabled: document.querySelector('[data-act="tune-apply"]')?.disabled,
+      saveDisabled: document.querySelector('[data-act="tune-save"]')?.disabled,
+      discardDisabled: document.querySelector('[data-act="tune-discard"]')?.disabled,
+      readback: window.__falconStudio.session.read(72),
+    }));
+    assert('tune while running: staged change stays local (no RAM write), Apply/Save blocked, Discard available', stagedDuringRun.output === 'running' && stagedDuringRun.changes.includes(72) && stagedDuringRun.diffs === 1 && stagedDuringRun.applyDisabled === true && stagedDuringRun.saveDisabled === true && stagedDuringRun.discardDisabled === false && stagedDuringRun.readback === 12, JSON.stringify(stagedDuringRun));
+    await click('[data-act="tune-discard"]');
+    await waitFor(() => window.__falconStudio.session.drafts.size === 0 && document.querySelectorAll('.diff-row').length === 0, 'tune running draft discarded');
+    await waitToastsGone();
+    await click('.mast-nav-btn[data-view="bench"]');
+    await waitView('bench');
+    await waitFor(() => window.__falconStudio.session.effectiveOutput === 'running', 'still running after Tune visit');
+
     // STOP is pending, then disabled
     await click('.stop-btn');
     await waitFor(() => window.__falconStudio.session.pending?.action === 'stop', 'stop pending request');
@@ -544,6 +595,12 @@ async function main() {
     await waitFor(() => window.__falconStudio.session.effectiveOutput === 'disabled' && !window.__falconStudio.session.pending, 'stop receipt');
     await waitToast('输出已停止');
     assert('STOP: output becomes disabled', await js(() => { const s = window.__falconStudio.session; return s.effectiveOutput === 'disabled' && s.plant.omega === 0; }));
+    await waitFor(() => document.querySelector('.annotation--neutral') && !document.querySelector('.annotation--bad') && document.querySelector('[data-falcon-dot]')?.dataset.tone === 'neutral', 'stopped observation retired from live surfaces');
+    assert('STOP: retires the old ripple observation from the annotation and Falcon dot', await js(() => {
+      const s = window.__falconStudio.session;
+      const ann = document.querySelector('.annotation');
+      return s.observation === null && /annotation--neutral/.test(ann?.className ?? '') && !document.querySelector('.annotation--bad') && document.querySelector('[data-falcon-dot]')?.dataset.tone === 'neutral' && /等待运行|Waiting for a run/.test(ann?.innerText ?? '') && s.liveSamples.length > 0;
+    }), await js(() => document.querySelector('.annotation')?.innerText.replace(/\s+/g, ' ').slice(0, 120)));
     await waitFor(() => !document.querySelector('[data-act="set-mode"][data-mode="impedance"]')?.disabled, 'mode tiles unlocked after STOP');
     await waitToastsGone();
 
@@ -686,11 +743,16 @@ async function main() {
       authDisabled: document.querySelector('[data-focus-key="plan-authorize"]')?.disabled,
       authChecked: document.querySelector('[data-change="plan-auth"]')?.checked,
       title: document.querySelector('.plan-title')?.textContent,
+      intro: document.querySelector('.plan-intro')?.textContent ?? '',
+      context: document.querySelector('.plan-context-line')?.textContent ?? '',
     }));
     assert('plan setup: opens from Falcon annotation in setup state', planSetup.status === 'setup' && planSetup.authChecked === false, JSON.stringify({ status: planSetup.status, title: planSetup.title }));
     assert('plan setup: 4 change rows (60 → 80 Hz and derived gains)', planSetup.changes.length === 4 && planSetup.changes.some((x) => /velocity-bandwidth/.test(x) && /80/.test(x)), planSetup.changes.join(' | ').slice(0, 220));
     assert('plan setup: position-kp row shows the real 47.120 → 47.124 change', planSetup.changes.some((x) => /position-kp/.test(x) && /47\.120/.test(x) && /47\.124/.test(x)), planSetup.changes.find((x) => /position-kp/.test(x)) ?? '');
+    assert('plan setup: baseline bandwidth is rounded (≈60 Hz), not a raw float', /≈60 Hz/.test(planSetup.intro) && /≈60 Hz/.test(planSetup.context) && !/\d+\.\d{2,}\s*Hz/.test(`${planSetup.intro} ${planSetup.context}`), planSetup.intro.slice(0, 140));
     assert('plan setup: run button disabled until explicit authorization', planSetup.authDisabled === true);
+    const planTagContrast = await contrastReport(['.plan-step > .tag']);
+    assert('plan setup: step tags meet 4.5:1 on the paper surface', planTagContrast.every((x) => !x.missing && x.ratio >= 4.5), JSON.stringify(planTagContrast));
     await scanText('plan-setup-zh');
     await checkLayout('plan setup 1440', ['[data-change="plan-auth"]', '[data-focus-key="plan-authorize"]', '[data-focus-key="plan-export"]']);
     await click('[data-change="plan-auth"]');
@@ -701,8 +763,9 @@ async function main() {
     await click('[data-focus-key="plan-authorize"]');
     await waitFor(() => window.__falconStudio.session.planRun?.status === 'running', 'plan running');
     await sleep(680);
-    const planRunInfo = await js(() => ({ step: window.__falconStudio.session.planRun.stepIndex, pct: Math.round((window.__falconStudio.session.planRun.progress ?? 0) * 100), output: window.__falconStudio.session.effectiveOutput, progressBar: document.querySelector('[data-plan-progress]')?.style.width }));
+    const planRunInfo = await js(() => ({ step: window.__falconStudio.session.planRun.stepIndex, pct: Math.round((window.__falconStudio.session.planRun.progress ?? 0) * 100), output: window.__falconStudio.session.effectiveOutput, progressBar: document.querySelector('[data-plan-progress]')?.style.width, title: document.querySelector('.plan-running-title')?.textContent ?? '', activeStep: document.querySelector('.plan-step.is-active b')?.textContent ?? '', runningText: document.querySelector('.plan-running')?.textContent ?? '' }));
     assert('plan running: progress and disarm are visible', planRunInfo.step >= 0 && planRunInfo.pct > 0 && planRunInfo.progressBar !== '', JSON.stringify(planRunInfo));
+    assert('plan running: step heading resolves its parameters (no {hz}/{cand} placeholders or raw floats)', planRunInfo.title.length > 0 && !/\{[a-z]+\}/.test(planRunInfo.runningText) && !/\d+\.\d{2,}\s*Hz/.test(planRunInfo.runningText) && (planRunInfo.step !== 1 || /≈60 Hz/.test(planRunInfo.title)), JSON.stringify({ title: planRunInfo.title, step: planRunInfo.step }));
     await checkLayout('plan running 1440', ['[data-act="plan-cancel"]', '.plan-progress']);
     await shot('09-plan-running-1440');
 
@@ -720,6 +783,35 @@ async function main() {
       title: document.querySelector('.plan-result-title')?.textContent,
       appliedList: document.querySelector('.plan-applied-list')?.innerText.replace(/\s+/g, ' ') ?? '',
       appliedEyebrow: document.querySelector('.plan-result-applied .eyebrow')?.textContent ?? '',
+      resultBody: document.querySelector('.plan-result-body')?.textContent ?? '',
+      tableHead: document.querySelector('.plan-result-table thead')?.innerText.replace(/\s+/g, ' ') ?? '',
+      evidence: (() => {
+        const el = document.querySelector('[data-plan-evidence]');
+        if (!el) return null;
+        const chart = el.querySelector('[data-evidence-chart]');
+        const r = el.getBoundingClientRect();
+        const c = chart?.getBoundingClientRect();
+        return {
+          bars: el.querySelectorAll('[data-bar]').length,
+          beforeBars: el.querySelectorAll('[data-bar="before"]').length,
+          afterBars: el.querySelectorAll('[data-bar="after"]').length,
+          failBars: el.querySelectorAll('.chart-bar.is-fail').length,
+          limits: [...el.querySelectorAll('[data-limit]')].map((x) => x.getAttribute('data-limit')),
+          speeds: [...el.querySelectorAll('.chart-speed')].map((x) => x.textContent),
+          values: [...el.querySelectorAll('.chart-val')].map((x) => x.textContent),
+          counts: el.querySelector('.plan-evidence-count')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+          legend: el.querySelector('.plan-evidence-legend')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+          title: el.querySelector('.plan-evidence-title')?.textContent ?? '',
+          aria: chart?.getAttribute('aria-label') ?? '',
+          chartVisible: !!c && c.width > 200 && c.height > 60 && c.top >= 0 && c.bottom <= innerHeight,
+          rect: { left: r.left, right: r.right, top: r.top, bottom: r.bottom },
+        };
+      })(),
+      meta: (() => {
+        const a = document.querySelector('.plan-result-applied')?.getBoundingClientRect();
+        const m = document.querySelector('.plan-modal')?.getBoundingClientRect();
+        return { appliedLeft: a?.left ?? null, modal: m ? { left: m.left, right: m.right, top: m.top, bottom: m.bottom } : null };
+      })(),
       };
     });
     assert('plan result: 4/4 pass at 80 Hz (Mock simulation), baseline 2/4', planResult.afterPass === 4 && planResult.beforePass === 2 && planResult.total === 4 && planResult.tableRows === 4, JSON.stringify(planResult.rows));
@@ -727,19 +819,24 @@ async function main() {
     assert('plan result: title and 4 result rows rendered', planResult.tableRows === 4 && /4|通过|pass/i.test(planResult.title ?? ''), String(planResult.title));
     assert('plan result: applied changes are formatted with names/units, not raw float tails', /velocity-bandwidth/.test(planResult.appliedList) && /velocity-kp/.test(planResult.appliedList) && /0\.021486/.test(planResult.appliedList) && !/0\.02148602975631608/.test(planResult.appliedList), planResult.appliedList.slice(0, 200));
     assert('plan result: applied list is labelled as already written, not pending', /已写入|written/i.test(planResult.appliedEyebrow), planResult.appliedEyebrow);
+    assert('plan result: baseline is shown as ≈60 Hz in body and header, with no raw float', /≈60 Hz/.test(planResult.resultBody) && /≈60 Hz/.test(planResult.tableHead) && !/\d+\.\d{2,}\s*Hz/.test(`${planResult.resultBody} ${planResult.tableHead}`), `${planResult.resultBody} | ${planResult.tableHead}`.trim().slice(0, 220));
+    const ev = planResult.evidence;
+    assert('plan evidence: 8 bars, 4 limit lines and values match the result table', ev && ev.bars === 8 && ev.beforeBars === 4 && ev.afterBars === 4 && ev.failBars === 2 && ev.limits.join(',') === '0.10,0.10,0.15,0.30' && ev.speeds.join(',') === '0.5,1.0,3.0,6.0' && ev.values.join(',') === '0.050,0.029,0.091,0.053,0.241,0.145,0.404,0.253', JSON.stringify(ev ? { bars: ev.bars, limits: ev.limits, values: ev.values } : null));
+    assert('plan evidence: count, legend and accessible name explain the 2/4 → 4/4 change', ev && /2\/4/.test(ev.counts) && /4\/4/.test(ev.counts) && /通过|pass/i.test(ev.counts) && /当前 60 Hz/.test(ev.legend) && /候选 80 Hz/.test(ev.legend) && /允许上限/.test(ev.legend) && /红\s*=\s*超限/.test(ev.legend) && /纹波对比图/.test(ev.aria) && /4 个速度点/.test(ev.aria) && /4\/4/.test(ev.aria), JSON.stringify({ counts: ev?.counts, legend: ev?.legend, aria: ev?.aria }));
+    assert('plan evidence: figure sits in the left column, inside the modal and viewport, clear of RAM changes', ev && ev.chartVisible && ev.rect.right <= planResult.meta.appliedLeft - 6 && ev.rect.bottom <= planResult.meta.modal.bottom && ev.rect.left >= planResult.meta.modal.left, JSON.stringify({ evRect: ev?.rect, meta: planResult.meta }));
     await scanText('plan-result-zh');
-    await checkLayout('plan result 1440', ['[data-focus-key="plan-done"]', '[data-focus-key="plan-review-tuning"]', '[data-focus-key="plan-export"]', '[data-focus-key="plan-open-record"]']);
+    await checkLayout('plan result 1440', ['[data-focus-key="plan-done"]', '[data-focus-key="plan-review-tuning"]', '[data-focus-key="plan-export"]', '[data-focus-key="plan-open-record"]', '[data-plan-evidence]', '.plan-evidence-count']);
     await shot('10-plan-result-1440');
 
     // export plan JSON (real download)
     await click('[data-focus-key="plan-export"]');
     const planDl = await waitDownload('falcon-P-014-mock-plan');
     const planJson = JSON.parse(planDl.text);
-    assert('plan export: JSON download has schema, authorization, 4 changes and 4/4 evaluation', planJson.schema === 'falcon-studio.gen2.mock-plan/1' && planJson.status === 'done' && planJson.authorization?.authorized === true && planJson.changes?.length === 4 && planJson.evaluation?.afterPass === 4 && planJson.evaluation?.beforePass === 2 && planJson.source?.kind === 'mock', `${planDl.name} (${planDl.bytes} B)`);
+    assert('plan export: JSON download has schema, runId, authorization, 4 changes and 4/4 evaluation', planJson.schema === 'falcon-studio.gen2.mock-plan/1' && /^R-\d+$/.test(planJson.runId ?? '') && planJson.status === 'done' && planJson.authorization?.authorized === true && planJson.changes?.length === 4 && planJson.evaluation?.afterPass === 4 && planJson.evaluation?.beforePass === 2 && planJson.source?.kind === 'mock', `${planDl.name} (${planDl.bytes} B) · runId=${planJson.runId}`);
     assert('plan export: scope and non-save caveats are explicit', /not authorized for real hardware|Virtual bench/i.test(planJson.source?.note ?? '') && /Simulation only/i.test((planJson.notes ?? []).join(' ')) && /not.*part of this authorization|STOP/i.test((planJson.notes ?? []).join(' ')));
     await waitToastsGone();
     await setViewport(1280, 800);
-    await checkLayout('plan result 1280', ['[data-focus-key="plan-done"]', '[data-focus-key="plan-export"]', '[data-focus-key="plan-review-tuning"]']);
+    await checkLayout('plan result 1280', ['[data-focus-key="plan-done"]', '[data-focus-key="plan-export"]', '[data-focus-key="plan-review-tuning"]', '[data-plan-evidence]', '.plan-evidence-count']);
     await shot('10b-plan-result-1280');
     await setViewport(1440, 900);
     await click('[data-focus-key="plan-done"]');
@@ -937,6 +1034,20 @@ async function main() {
     await sleep(250);
     const paletteInfo = await js(() => ({ items: document.querySelectorAll('.palette-item').length, groups: [...document.querySelectorAll('.palette-group-label')].map((x) => x.textContent.trim()), focus: document.activeElement?.id, active: document.querySelector('.palette-item.is-active')?.innerText ?? '' }));
     assert('palette: Ctrl+K opens, search focused, all four groups and scenario items present', paletteInfo.focus === 'palette-input' && paletteInfo.groups.length === 4 && paletteInfo.items >= 24, JSON.stringify({ items: paletteInfo.items, groups: paletteInfo.groups }));
+    const paletteModal = await js(() => ({
+      workspaceInert: document.getElementById('workspace')?.inert === true,
+      navInert: document.querySelector('.mast-nav')?.inert === true,
+      stopIsInert: document.querySelector('.stop-btn')?.inert === true,
+      itemTabbable: [...document.querySelectorAll('.palette-item')].some((b) => b.tabIndex >= 0),
+      activeDesc: document.getElementById('palette-input')?.getAttribute('aria-activedescendant'),
+    }));
+    assert('palette: background is inert, STOP stays live, and options stay out of the Tab order', paletteModal.workspaceInert && paletteModal.navInert && paletteModal.stopIsInert === false && paletteModal.itemTabbable === false && paletteModal.activeDesc === 'palette-item-0', JSON.stringify(paletteModal));
+    await pressKey('Tab', { code: 'Tab', vk: 9 });
+    const tabStop = await js(() => ({ key: document.activeElement?.dataset?.focusKey, inOverlay: !!document.activeElement?.closest?.('.overlay-root') }));
+    assert('overlay focus: Tab from the palette reaches the masthead STOP, never the inert page', tabStop.key === 'top-stop' && tabStop.inOverlay === false, JSON.stringify(tabStop));
+    await pressKey('Tab', { code: 'Tab', vk: 9 });
+    const tabBack = await js(() => document.activeElement?.id);
+    assert('overlay focus: Tab from STOP returns into the palette', tabBack === 'palette-input', String(tabBack));
     await scanText('palette-zh');
     await checkLayout('palette 1440', ['#palette-input', '.palette-item.is-active']);
     await shot('23-palette-1440');
@@ -1169,6 +1280,11 @@ async function main() {
     await scanText('bench-dark-zh');
     await checkLayout('bench dark 1440', ['.annotation', '.readout-band']);
     await shot('25-bench-dark-1440');
+    await js(() => window.__falconStudio.toast('contrast probe', 'warn'));
+    await sleep(120);
+    const darkContrast = await contrastReport(['.stop-btn', '.deck .btn-stop', '.toast--warn']);
+    assert('dark contrast: top STOP, deck STOP and warn toast meet 4.5:1', darkContrast.every((x) => !x.missing && x.ratio >= 4.5), JSON.stringify(darkContrast));
+    await waitToastsGone();
 
     await click('[data-act="open-settings"]');
     await waitFor(() => document.querySelector('.settings-modal'), 'settings open for English');
@@ -1216,7 +1332,7 @@ async function main() {
       ntcUnread: /NTC/.test(document.querySelector('.device-sheet')?.innerText ?? '') && /—/.test(document.querySelector('.device-sheet')?.innerText ?? ''),
       closeIconW: document.querySelector('[data-focus-key="device-close"] svg')?.getBoundingClientRect().width ?? 0,
     }));
-    assert('device: info names Mock source, firmware 2.0.0, protocol and the three condition layers', /2\.0\.0/.test(devInfo.text) && /UART/.test(devInfo.text) && /Mock/.test(devInfo.text) && /输出条件|Output conditions/.test(devInfo.text) && /能力声明|Capability/.test(devInfo.text), devInfo.text.replace(/\s+/g, ' ').slice(0, 160));
+    assert('device: info names Mock source, firmware 2.0.0, protocol and the three condition layers', /2\.0\.0/.test(devInfo.text) && /UART/.test(devInfo.text) && /Mock/.test(devInfo.text) && /输出条件|Output conditions/.test(devInfo.text) && /能力声明|Capability/.test(devInfo.text), devInfo.text.replace(/\s+/g, ' ').trim().slice(0, 160).trim());
     assert('device: close icon renders and reconnect/copy actions are in the first screen', devInfo.closeIconW > 8 && /重连|重新连接|Reconnect/i.test(devInfo.text) && (/重连|重新连接|Reconnect/i.exec(devInfo.text)?.index ?? 9999) < 600, `${devInfo.closeIconW}px · at ${/重连|重新连接|Reconnect/i.exec(devInfo.text)?.index ?? -1}`);
     await scanText('device-zh');
     await checkLayout('device 1440', ['[data-focus-key="device-close"]', '[data-focus-key="device-reconnect"]', '[data-focus-key="device-copy"]']);
@@ -1265,12 +1381,20 @@ async function main() {
       modeDisabled: document.querySelector('[data-act="set-mode"][data-mode="impedance"]')?.disabled,
       armDisabled: document.querySelector('[data-act="arm"]')?.disabled,
       clearDisabled: document.querySelector('[data-act="clear-fault"]')?.disabled,
+      dotTone: document.querySelector('[data-falcon-dot]')?.dataset.tone,
+      dotTitle: document.querySelector('[data-falcon-dot]')?.title ?? '',
     }));
     assert('fault: over-current scenario latches output fault and blocks ARM/mode change', faultInfo.output === 'fault' && faultInfo.fault?.code === 'OVER_CURRENT' && faultInfo.armDisabled !== false && faultInfo.modeDisabled === true && faultInfo.clearDisabled === false, JSON.stringify({ fault: faultInfo.fault, armDisabled: faultInfo.armDisabled, modeDisabled: faultInfo.modeDisabled, clearDisabled: faultInfo.clearDisabled }));
     assert('fault: STOP stays enabled; fault card explains the latched state', faultInfo.stopDisabled !== true && /过流|OVER_CURRENT|故障/.test(faultInfo.card), faultInfo.card.slice(0, 100));
+    assert('fault: Falcon status dot switches to danger, not a stale reading', faultInfo.dotTone === 'danger' && /故障|fault/i.test(faultInfo.dotTitle), JSON.stringify({ tone: faultInfo.dotTone, title: faultInfo.dotTitle }));
     await scanText('bench-fault-zh');
     await checkLayout('bench fault 1440', ['[data-act="clear-fault"]', '.fault-card', '.stop-btn']);
     await shot('05-bench-fault-1440');
+    await click('.stop-btn');
+    await waitToast('故障已锁定');
+    const faultStop = await js(() => ({ output: window.__falconStudio.session.effectiveOutput, fault: window.__falconStudio.session.fault?.code ?? null, toast: document.querySelector('.toast--warn')?.innerText.replace(/\s+/g, ' ') ?? '', errorToast: !!document.querySelector('.toast--error') }));
+    assert('fault: STOP while latched is reported as a warning about the latched state, not an action failure', faultStop.output === 'fault' && faultStop.fault === 'OVER_CURRENT' && /故障已锁定/.test(faultStop.toast) && faultStop.errorToast === false, JSON.stringify(faultStop));
+    await waitToastsGone();
     await click('[data-act="clear-fault"]');
     await waitFor(() => window.__falconStudio.session.pending?.action === 'clear', 'clear fault pending');
     await waitFor(() => window.__falconStudio.session.effectiveOutput === 'disabled' && !window.__falconStudio.session.fault && !window.__falconStudio.session.pending, 'fault cleared');
@@ -1294,11 +1418,13 @@ async function main() {
       title: document.querySelector('.rec-title')?.textContent ?? '',
       readonly: document.querySelector('.readonly-note')?.innerText ?? '',
       changesText: document.querySelector('.rec-changes')?.innerText.replace(/\s+/g, ' ') ?? '',
+      authors: [...document.querySelectorAll('.story-head')].map((h) => ({ kind: h.querySelector('.story-kind')?.innerText.trim() ?? '', author: h.querySelector('.story-author')?.innerText.trim() ?? null })),
     }));
     const captureExampleDisabled = await js(() => [...document.querySelectorAll('.capture-row [data-act="export-capture"]')].every((b) => b.disabled));
     assert('record: R-041 example shows its read-only story and one stored capture', recExample.runs === 3 && recExample.stories >= 4 && recExample.captures === 1, JSON.stringify({ runs: recExample.runs, stories: recExample.stories, captures: recExample.captures, title: recExample.title }));
     assert('record: example export is explicitly disabled (CSV and JSON)', recExample.exportRunDisabled === true && captureExampleDisabled === true, recExample.readonly);
     assert('record: change log keeps gain resolution (not rounded/scientific)', /0\.002686/.test(recExample.changesText) && /0\.016114/.test(recExample.changesText) && /15\.708/.test(recExample.changesText) && /47\.120/.test(recExample.changesText), recExample.changesText.slice(0, 260));
+    assert('record: kind and author never repeat the same actor (no "FALCON Falcon" / "操作员 操作员")', recExample.authors.every((x) => !x.author || x.author.toLowerCase() !== x.kind.toLowerCase()) && recExample.authors.some((x) => x.author) && !/FALCON\s+Falcon|操作员\s+操作员/.test(JSON.stringify(recExample.authors)), JSON.stringify(recExample.authors.slice(0, 5)));
     const recGeom = await js(() => {
       const box = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { left: Math.round(b.left), right: Math.round(b.right), width: Math.round(b.width), scrollW: el.scrollWidth, clientW: el.clientWidth }; };
       const detail = document.querySelector('.rec-detail-col');
@@ -1420,7 +1546,7 @@ async function main() {
     await click('[data-act="export-run"]');
     const runDl = await waitDownload('falcon-R-042-mock-run');
     const runJson = JSON.parse(runDl.text);
-    assert('run export: JSON download carries schema, mock source, story, traffic, changes and capture samples', runJson.schema === 'falcon-studio.gen2.mock-run/1' && runJson.source?.kind === 'mock' && runJson.run?.id === 'R-042' && Array.isArray(runJson.story) && runJson.story.length > 0 && Array.isArray(runJson.traffic) && runJson.traffic.length > 0 && runJson.captures?.length === 1 && runJson.captures[0]?.samples?.length > 20, `${runDl.name} · story=${runJson.story?.length} traffic=${runJson.traffic?.length} captures=${runJson.captures?.length}`);
+    assert('run export: JSON download carries schema, mock source, story, traffic, changes, capture samples and the linkedPlan join field', runJson.schema === 'falcon-studio.gen2.mock-run/1' && runJson.source?.kind === 'mock' && runJson.run?.id === 'R-042' && 'linkedPlan' in (runJson.run ?? {}) && Array.isArray(runJson.story) && runJson.story.length > 0 && Array.isArray(runJson.traffic) && runJson.traffic.length > 0 && runJson.captures?.length === 1 && runJson.captures[0]?.samples?.length > 20, `${runDl.name} · story=${runJson.story?.length} traffic=${runJson.traffic?.length} captures=${runJson.captures?.length}`);
     assert('run export: notes state Mock status and example read-only rule', /Mock/.test((runJson.notes ?? []).join(' ')) && runJson.source?.note?.includes('No device'), (runJson.notes ?? []).join(' ').slice(0, 90));
     await waitToastsGone();
 

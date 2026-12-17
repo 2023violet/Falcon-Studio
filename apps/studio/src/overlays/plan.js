@@ -11,8 +11,9 @@ function planFmt(id, value) {
 }
 
 function planContext(session, run) {
+  const baseHz = run?.baselineBandwidthHz ?? loopBandwidthHz(session.config, MOCK_PLANT);
   return {
-    base: run?.baselineBandwidthHz ?? loopBandwidthHz(session.config, MOCK_PLANT),
+    base: fmtNum(baseHz, { decimals: 0 }),
     cand: run?.candidateBandwidthHz ?? session.config.candidateBandwidthHz ?? 80,
   };
 }
@@ -47,7 +48,7 @@ function stepsMarkup(run, view, ctx) {
     return `<li class="plan-step ${done ? 'is-done' : ''} ${active ? 'is-active' : ''}">
       <span class="plan-step-num mono">${done ? icon('check') : String(i + 1).padStart(2, '0')}</span>
       <span class="plan-step-main"><b>${esc(t(step.labelKey, vars))}</b>${view === 'running' && !active ? '' : `<small>${esc(t(step.detailKey, vars))}</small>`}</span>
-      <span class="tag tag--deck">${esc(t(`plan.tag.${step.tag}`))}</span>
+      <span class="tag">${esc(t(`plan.tag.${step.tag}`))}</span>
     </li>`;
   }).join('')}</ol>`;
 }
@@ -186,7 +187,7 @@ function runningView(app) {
     </div>
     <div class="plan-running">
       <div class="plan-running-head">
-        <div><h3 class="plan-running-title">${esc(t('plan.stepProgress', { i: Math.min(run.stepIndex + 1, PLAN_STEPS.length), n: PLAN_STEPS.length, title: t(step.labelKey) }))}</h3><p>${esc(t('plan.runningBody'))}</p></div>
+        <div><h3 class="plan-running-title">${esc(t('plan.stepProgress', { i: Math.min(run.stepIndex + 1, PLAN_STEPS.length), n: PLAN_STEPS.length, title: t(step.labelKey, vars) }))}</h3><p>${esc(t('plan.runningBody'))}</p></div>
         <span class="plan-percent mono">${pct}%</span>
       </div>
       <div class="plan-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(t('plan.steps'))}"><span class="plan-progress-fill" data-plan-progress style="width:${pct}%"></span></div>
@@ -199,6 +200,73 @@ function runningView(app) {
       <span class="spacer"></span>
       <span class="plan-foot-inline">${esc(t('plan.authorizedBy'))}</span>
     </div>`;
+}
+
+function rippleEvidence(rows, ctx) {
+  if (!rows.length) return '';
+  const width = 420;
+  const height = 116;
+  const left = 14;
+  const right = 6;
+  const baseY = 92;
+  const plotH = 74;
+  const groupW = (width - left - right) / rows.length;
+  const barW = 21;
+  const barGap = 9;
+  const values = rows.flatMap((r) => [r.before.sigma, r.after.sigma, r.band]);
+  const yMax = Math.max(...values, 0.01) * 1.05;
+  const px = (v) => Number(v).toFixed(2);
+  const y = (v) => baseY - (Math.min(Math.max(Number(v), 0), yMax) / yMax) * plotH;
+  const beforePass = rows.filter((r) => r.before.pass).length;
+  const afterPass = rows.filter((r) => r.after.pass).length;
+  const total = rows.length;
+  const hasFail = rows.some((r) => !r.before.pass || !r.after.pass);
+  const improved = rows.every((r) => r.before.sigma > 0 && r.after.sigma < r.before.sigma);
+  const reduction = improved
+    ? (() => {
+        const pcts = rows.map((r) => ((r.before.sigma - r.after.sigma) / r.before.sigma) * 100);
+        return { min: Math.round(Math.min(...pcts)), max: Math.round(Math.max(...pcts)) };
+      })()
+    : null;
+  const sub = reduction
+    ? t('plan.result.chart.sub', { n: rows.length, min: reduction.min, max: reduction.max })
+    : t('plan.result.chart.subPlain');
+  const bars = rows.map((r, i) => {
+    const center = left + groupW * (i + 0.5);
+    const x0 = center - (barW * 2 + barGap) / 2;
+    const x1 = x0 + barW + barGap;
+    const yBefore = y(r.before.sigma);
+    const yAfter = y(r.after.sigma);
+    const yLimit = y(r.band);
+    const cls = (base, pass) => `${base}${pass ? '' : ' is-fail'}`;
+    return `<line class="chart-limit" x1="${px(center - groupW * 0.32)}" y1="${px(yLimit)}" x2="${px(center + groupW * 0.32)}" y2="${px(yLimit)}" data-limit="${fmtNum(r.band, { decimals: 2 })}"/>
+      <rect class="${cls('chart-bar chart-bar--base', r.before.pass)}" data-bar="before" data-speed="${fmtNum(r.speed, { decimals: 1 })}" data-value="${fmtNum(r.before.sigma, { decimals: 3 })}" data-pass="${r.before.pass}" x="${px(x0)}" y="${px(yBefore)}" width="${barW}" height="${px(Math.max(baseY - yBefore, 1))}" rx="1.5"/>
+      <rect class="${cls('chart-bar chart-bar--cand', r.after.pass)}" data-bar="after" data-speed="${fmtNum(r.speed, { decimals: 1 })}" data-value="${fmtNum(r.after.sigma, { decimals: 3 })}" data-pass="${r.after.pass}" x="${px(x1)}" y="${px(yAfter)}" width="${barW}" height="${px(Math.max(baseY - yAfter, 1))}" rx="1.5"/>
+      <text class="${cls('chart-val chart-val--base', r.before.pass)}" x="${px(x0 + barW / 2)}" y="${px(Math.min(yBefore, yLimit) - 4.2)}" text-anchor="middle">${fmtNum(r.before.sigma, { decimals: 3 })}</text>
+      <text class="${cls('chart-val chart-val--cand', r.after.pass)}" x="${px(x1 + barW / 2)}" y="${px(Math.min(yAfter, yLimit) - 4.2)}" text-anchor="middle">${fmtNum(r.after.sigma, { decimals: 3 })}</text>
+      <text class="chart-speed" x="${px(center)}" y="${baseY + 17}" text-anchor="middle">${fmtNum(r.speed, { decimals: 1 })}</text>`;
+  }).join('');
+  return `<div class="plan-evidence" data-plan-evidence>
+    <div class="plan-evidence-head">
+      <div class="plan-evidence-heading">
+        <h3 class="plan-evidence-title">${esc(t('plan.result.chart.title'))}</h3>
+        <p class="plan-evidence-sub">${esc(sub)}</p>
+      </div>
+      <span class="plan-evidence-count" aria-hidden="true">
+        <span class="plan-evidence-count-before">${beforePass}/${total}</span>${icon('arrowRight')}<span class="plan-evidence-count-after">${afterPass}/${total}</span><small>${esc(t('plan.result.pass'))}</small>
+      </span>
+    </div>
+    <svg class="plan-evidence-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(t('plan.result.chart.aria', { total, before: beforePass, after: afterPass }))}" data-evidence-chart>
+      <line class="chart-axis" x1="${left}" y1="${baseY}" x2="${width - right}" y2="${baseY}"/>
+      ${bars}
+    </svg>
+    <div class="plan-evidence-legend" aria-hidden="true">
+      <span><i class="chart-key chart-key--base"></i>${esc(t('plan.result.chart.before', { hz: ctx.base }))}</span>
+      <span><i class="chart-key chart-key--cand"></i>${esc(t('plan.result.chart.candidate', { cand: ctx.cand }))}</span>
+      <span><i class="chart-key chart-key--limit"></i>${esc(t('plan.result.chart.limit'))}</span>
+      ${hasFail ? `<span><i class="chart-key chart-key--over"></i>${esc(t('plan.result.chart.over'))}</span>` : ''}
+    </div>
+  </div>`;
 }
 
 function resultView(app) {
@@ -214,6 +282,7 @@ function resultView(app) {
   const hasUnsaved = session.tuningUnsaved || session.calUnsaved;
   const canReviewSave = wasApplied || hasUnsaved;
   const applied = wasApplied ? (run.changes ?? []) : [];
+  const evidence = rippleEvidence(rows, ctx);
   return `
     <div class="plan-top">
       <div><h2 id="plan-title" class="plan-result-title">${esc(t(fullPass ? 'plan.result.passTitle' : 'plan.result.failTitle', vars))}</h2></div>
@@ -237,7 +306,10 @@ function resultView(app) {
       </table>
     </div>
     <div class="plan-result-meta">
-      <div class="plan-result-note">${icon('info')}<p>${esc(t('plan.result.note'))}</p></div>
+      <div class="plan-result-left">
+        ${evidence}
+        <div class="plan-result-note">${icon('info')}<p>${esc(t('plan.result.note'))}</p></div>
+      </div>
       <div class="plan-result-applied">
         ${applied.length ? `<span class="eyebrow">${esc(t('plan.result.changes'))}</span><div class="plan-applied-list">${applied.map((c) => {
           const param = PARAMETER_BY_ID.get(c.id);

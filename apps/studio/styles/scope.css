@@ -37,7 +37,10 @@
 .scope-seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .scope-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 15px; min-height: 20px; }
 .scope-legend-item { display: inline-flex; align-items: baseline; gap: 5px; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
-.scope-legend-item.is-empty { opacity: .55; }
+/* Empty series keep full text contrast; a hollow dot and muted value carry the
+   "no data yet" state without making labels unreadable. */
+.scope-legend-item.is-empty .scope-dot { background: transparent; border: 1px dashed var(--ink-4); }
+.scope-legend-item.is-empty .scope-legend-val { color: var(--ink-3); }
 .scope-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ember); flex: none; align-self: center; }
 .scope-legend-name { color: var(--ink-2); }
 .scope-legend-val { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; }

@@ -22,13 +22,13 @@ npm run serve          # 或 node tools/serve.mjs [port]；默认 http://127.0.0
 ### 测试与验证
 
 ```powershell
-npm test               # node --test；49 项单元测试（Mock 仿真、参数/i18n、会话状态机、导出）
+npm test               # node --test；50 项单元测试（Mock 仿真、参数/i18n、会话状态机、导出）
 npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与 evidence/verify-report.json
 ```
 
 `tools/verify.mjs` 可用 `node tools/verify.mjs [baseUrl]` 指定已启动的服务；环境变量 `CHROME_PATH` 可替换 Chrome 路径，`CDP_PORT` 可替换调试端口（默认 9347）。若 4400 上没有服务，脚本会自行启动一个并在结束时关闭；若已有服务则复用。验证包含截图、3 个真实下载、剪贴板读取、断言与运行时错误检查。
 
-**最近一次真实运行**（2026-12-17；浏览器验证 04:38–04:40 PST，单测同日）：`npm test` 49/49 通过；`node tools/verify.mjs` 335/335 断言通过、37 张截图、3 个下载（3,840 / 9,795 / 55,610 B）、剪贴板 276 字符、0 控制台错误、0 HTTP ≥400。详见 [verification.md](../../docs/design/gen2/verification.md) 与 [verify-report.json](evidence/verify-report.json)。
+**最近一次真实运行**（2026-12-17；独立评审收尾轮，浏览器验证 07:09–07:12 PST，单测同日）：`npm test` **50/50** 通过；`node tools/verify.mjs` **356/356** 断言通过、37 张截图、3 个下载（计划 JSON 3,860 B / 采集 CSV 7,715 B、99 行 / 运行 JSON 44,219 B；采集长度随实际录制时间略有浮动）、剪贴板 276 字符、0 控制台错误、0 HTTP ≥400。详见 [verification.md](../../docs/design/gen2/verification.md)、[verify-report.json](evidence/verify-report.json) 与 [独立评审](../../docs/design/gen2/review-gen2-independent.md)。
 
 ## 目录
 
@@ -40,16 +40,16 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 | `src/session/sim.js`、`seed-runs.js` | 确定性 Mock 被控对象/采样、80 Hz 推导、阶段波形、两条示例记录 |
 | `src/data/parameters.js` | 由 `tools/sync-parameters.mjs` 生成的 122 项参数模块（Hollow-Gimbal @ f528d65，**勿手改**） |
 | `src/data/mock-readback.js` | Mock 读回初值（Store seq 15、手动 60 Hz 增益、锁定镜像状态等；**不是**设备默认值） |
-| `src/core/` | 格式化、i18n（zh/en 各 892 键对齐）、事件文本、图标、主题、导出 |
+| `src/core/` | 格式化、i18n（zh/en 各 900 键对齐）、事件文本、图标、主题、导出（含 `runId`/`linkedPlan` 互链） |
 | `src/views/` | `connect`、`bench`、`tune`、`calibrate`、`record` |
 | `src/overlays/` | 设备信息、参数列表、P-014 计划、采集回放、Falcon 助手、命令面板、设置 |
 | `src/ui/scope.js` | 自绘 Canvas Scope：实时/回放/校准三用；缺口断线并标注；光标、缩放、平移 |
 | `styles/` | `tokens.css` → `base.css` → `shell.css` / `scope.css` / `views.css` / `overlays.css` |
 | `tools/` | `serve.mjs`、`verify.mjs`、`sync-parameters.mjs` |
 | `tests/` | `node --test` 单元测试（`sim`、`parameters-i18n`、`session`、`export`） |
-| `evidence/` | 真实验证生成的 37 张截图、`verify-report.json`、运行日志；不要手改 PNG/report |
+| `evidence/` | 真实验证生成的 37 张截图（最新一轮全部重拍）、`verify-report.json`、运行日志；不要手改 PNG/report |
 
-`evidence/tmp/`、`.tmp-chrome-profile/` 被忽略；`evidence/` 顶层 PNG 与 report 是提交的证据。改动 UI 后请重新运行验证，勿只替换单张图。第二轮精修清理了 220 个未使用键、各页重复的眉标/副标/Mock 脚注与无用保存行；后续自评审轮补齐了计划动态基线/取消语义、计划只读停止视图与重新计划、CAL-9 结果保存与重跑取消、记录页宽列布局、整定单位缩放、IME/键盘和视口裁切感知断言；证据与修复记录见 [verification.md](../../docs/design/gen2/verification.md)。
+`evidence/tmp/`、`.tmp-chrome-profile/` 被忽略；`evidence/` 顶层 PNG 与 report 是提交的证据。改动 UI 后请重新运行验证，勿只替换单张图。第二轮精修清理了 220 个未使用键、各页重复的眉标/副标/Mock 脚注与无用保存行；后续自评审轮补齐了计划动态基线/取消语义、计划只读停止视图与重新计划、CAL-9 结果保存与重跑取消、记录页宽列布局、整定单位缩放、IME/键盘和视口裁切感知断言；独立评审收尾轮补齐计划结果证据图、观察退役、Tune 运行中草稿合同、P-014 常驻入口、浮层焦点循环、关键对比度与导出互链；证据与修复记录见 [verification.md](../../docs/design/gen2/verification.md)。
 
 ## 场景与操作指南
 
@@ -82,9 +82,10 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 
 - **手动 ⇄ 自动**：Tune 左侧切换模式。手动时 `velocity-bandwidth = 0` 生效，使用手动增益字段；自动时拖动带宽（例如 80 Hz）即推导 kp/ki/position-kp 并形成待写入修改（当前 4 项：108、69、70、71）。手动/自动互转会按规则保留或清除对应待写入项。
 - **字段显示与精度**：`command-lease-us` 在 Tune 中按显示单位 **ms** 输入（`100.0 ms`，一位小数，范围 `2.5–500 ms`、步进 `10 ms`），写入草稿与 RAM 时换算回原始 µs（如 `74.5 ms → 74,500 µs`；低于下限夹取到 `2.5 ms / 2,500 µs`）；计划边界说明按 `ms` 只读显示（`100 ms`）。参数列表、变更日志与 diff 仍按参数原始单位 µs 列精确值。位置环 Kp 字段与 diff 使用 3 位小数（`47.120 → 47.124`）；锁定/只读原因按当前状态动态说明。
-- **写入 RAM**：只有 `disabled` 且无 pending、无运行中计划/校准时可用；先看到「待写入的变更」diff，再「写入 RAM」。**写入 RAM ≠ 保存到设备**。
+- **运行中编辑**：仅当锁定来自输出（`armed`/`running`）时，字段/滑条/带宽仍可编辑并**暂存在本地**（模式切换、Tab、Apply、Save 仍锁）；plan/calibration/fault/pending 下字段禁用。提示与实际一致：“修改暂存在本地；取消使能或停止输出后才能写入或保存。”放弃可用。
+- **写入 RAM**：只有 `disabled` 且无 pending、无运行中计划/校准时可用（运行中本地草稿不能 Apply）；先看到「待写入的变更」diff，再「写入 RAM」。**写入 RAM ≠ 保存到设备**。
 - **保存到设备**：输出必须 disabled；保存后存储序号递增（15 → 16…），状态栏与 Tune/Calibrate/Device 中的序号同步。
-- **计划 P-014**：从 Tune 打开计划（或 Falcon/命令面板），阅读边界（0.5/1/3/6 rad/s；不含 15 rad/s 高速段验证；计划不保存）、勾选授权后执行。运行约 5.6 s，共 5 步（运行态只展开当前步骤，已完成步骤折叠）。**基线取自当前配置的速度带宽，不是硬编码 60 Hz**：首次从手动 60 Hz 运行时显示 60 Hz 基线 `2/4`、80 Hz 候选 `4/4`（**仅 Mock 仿真**）；80 Hz 已应用后再跑同候选，则显示 `80 Hz → 80 Hz`、`4/4 → 4/4` 的「无变化」比较（`alreadyAtCandidate`，不写 RAM、无变更、不产生未保存标记）。应用后结果模态列出实际写入 RAM 的 4 项变更与未保存状态，可导出 `falcon-P-014-mock-plan.json` 或在记录中查看；结果/导出同时记录 `applied`、`cancelled`、`cancelReason`、基线与候选及 notes。
+- **计划 P-014**：入口在 Bench/Tune 的 **Falcon 分析条**——`canPlan`（校准 idle、无计划运行、无故障、无待写入修改）时显示次级「计划 P-014」，bad 状态保留原主按钮；也可从 Falcon 助手或命令面板打开；故障/校准运行/计划运行/待回执时入口不出现。阅读边界（0.5/1/3/6 rad/s；不含 15 rad/s 高速段验证；计划不保存）、勾选授权后执行。运行约 5.6 s，共 5 步（运行态只展开当前步骤，已完成步骤折叠）。**基线取自当前配置的速度带宽，不是硬编码 60 Hz**：首次从手动 60 Hz 运行时显示 60 Hz 基线 `2/4`、80 Hz 候选 `4/4`（**仅 Mock 仿真**）；80 Hz 已应用后再跑同候选，则显示 `80 Hz → 80 Hz`、`4/4 → 4/4` 的「无变化」比较（`alreadyAtCandidate`，不写 RAM、无变更、不产生未保存标记）。应用后结果模态列出实际写入 RAM 的 4 项变更与未保存状态，并在结果表下方给出**证据图**（4 速度点 × before/after 柱、允许上限、超限红/通过绿、柱顶值、图例、`2/4 → 4/4 通过`）；可导出 `falcon-P-014-mock-plan.json`（带 `runId`）或在记录中查看；结果/导出同时记录 `applied`、`cancelled`、`cancelReason`、基线与候选及 notes。
 - **STOP 取消计划**：运行中按 STOP（或计划弹层内的取消）会取消计划。**应用前**取消：保持原 60 Hz RAM、输出 disabled、不写入任何变更、不保存；**应用后**取消：已写入的 80 Hz RAM 参数保留且标为未保存（不保存到设备），输出回到 disabled，结果与提示说明保留的是哪组参数；`applied=true`、`cancelReason=stop`。计划运行中故障/重连同样取消计划：故障锁存且保留已应用的 RAM 修改；重连使新连接代次输出 disabled，已应用的 80 Hz 修改保留在 RAM 但未保存，不会自动恢复运动。取消后弹层改为**只读停止视图**（不回到“待授权”表单）：顶部 `已停止` 标签与取消前/后提示，列出实际 4 项变更（应用后 `已写入 RAM 的变更` 为 60→80、当前 80（等效 ≈80 Hz）；应用前 `原计划写入的变更（未写入）`），提供 `导出计划 JSON`、`重新计划`（清空已停止 run、不改 RAM/未保存状态、回到未授权 setup；运行中清空返回 `busy` 且不提供该动作）以及应用后的 `去整定页保存`。
 
 ### 3. 参数列表与写入门禁
@@ -108,7 +109,7 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 - 三条运行：R-042（当前实时会话）、R-041（示例、只读）、R-040（示例、只读）。左侧选择运行；中间宽列为事实/事件时间线，下方紧接协议记录（5 列 `t / 消息 / Seq / 结果 / 说明`，在约 658 px 宽列内完整显示，无内部横向滚动、表格右缘不越界）；右侧为采集与参数变更。1440×900 下示例与实时会话的协议表、关键区域通过裁切感知布局断言。
 - 示例运行导出禁用并解释「示例记录为只读」。
 - 实时会话中可在 Bench 或 Record 的工具栏点击「采集」开始/停止；片段保存为采集，可在 Record 右侧「查看」打开只读回放（含时间轴与缺口），并导出 CSV；实时采集回放 Scope 会填满抽屉。
-- 下载均为真实浏览器下载：`falcon-R-042-capture-<n>-mock.csv`、`falcon-R-042-mock-run.json`、`falcon-P-014-mock-plan.json`。CSV 头部显式 `source=mock`、采样率、单位、窗口、样本与缺口数，行内 `source=mock`；JSON 包含 schema、来源、故事、协议记录、变更、采集样本与 notes。
+- 下载均为真实浏览器下载：`falcon-R-042-capture-<n>-mock.csv`、`falcon-R-042-mock-run.json`、`falcon-P-014-mock-plan.json`。CSV 头部显式 `source=mock`、采样率、单位、窗口、样本与缺口数，行内 `source=mock`；JSON 包含 schema、来源、故事、协议记录、变更、采集样本与 notes。**导出互链**：计划 JSON 顶层带 `runId`（如 `R-042`），运行 JSON 的 `run.linkedPlan` 带 `planId/status/applied/cancelled/baselineBandwidthHz/candidateBandwidthHz/runId`；仅当计划属于当前运行时非空。事件头作者去重（`FALCON`/`操作员` 不重复；系统/采集仍显示 `Mock`）。
 - 采集回放图的横轴以采集起点为 0；上方事实条给绝对窗口与缺口数。
 
 ### 6. 其他覆盖层
@@ -116,14 +117,15 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 - **Falcon 助手**（顶栏 ✦ Falcon）：只读的脚本化观察与建议；回答标「示例回答」，语境明确为规则匹配/Mock；可提问、查看证据、打开 P-014 计划；不发起运动、不写参数，不假装是模型。证据不足/边界在抽屉内说明。
 - **设备信息**：身份/来源、输出、存储状态；操作按钮（重新连接/断开/复制摘要）在首屏；「能力声明 / 当前状态 / 启动前提」三层不再重复长门禁说明；断开结束采集（如有）并丢弃当前 Mock 会话、回到连接页（无自动续跑）；重连生成新连接代次并使输出 disabled；复制摘要使用真实剪贴板（按界面语言本地化，标题 `Falcon Studio — 设备信息摘要（Mock）`），失败有提示（若权限拒绝）。
 - **命令面板 / 设置**：设置含浅色/深色/跟随系统、简体中文/English、快捷键、关于与「真实设备与预览边界」；快捷键左列只显示按键、右列只写动作；`Ctrl/⌘ + K` 调出命令面板；主题与语言写入 `localStorage`。
-- **Falcon 标注**：基于最近 2.0 s 稳态窗的码值；bad 时提示「低速纹波高于允许上限」，可打开计划或 Falcon。
+- **Falcon 标注**：基于最近 2.0 s 稳态窗的码值；bad 时提示「低速纹波高于允许上限」，可打开计划或 Falcon。STOP 与故障会**退役当前观察**（不再显示旧 RMS/旧好/坏判断，读数值保留但归零）；故障时 Falcon 点变红并提示「故障已锁定，请先处理」。故障锁存时按 STOP 只以 warn 提示“故障已锁定，输出已关闭；请先清除故障。”，输出保持 fault。
 
 ## 键盘与指针
 
 - `Enter`（连接页）：进入虚拟台架。
-- `Ctrl / ⌘ + K`：命令面板；`↑ ↓` 选择、`Enter` 执行、`Esc` 关闭。
+- `Ctrl / ⌘ + K`：命令面板；`↑ ↓` 选择、`Enter` 执行、`Esc` 关闭；选项不进入 Tab 序列（`tabindex=-1`），焦点留在输入框，`aria-activedescendant` 与 Enter 一致。
 - `Esc`：关闭面板或抽屉、清除 Scope 光标（左列按键，右列不复述）。
-- Scope（获得焦点时）：`← →` 平移、`+ / -` 缩放、`P` 暂停视图、`Home` 复位。
+- **浮层焦点**：任何覆盖层打开时，背景导航/工作区/状态条/跳过链接为 `inert`；STOP 保持可用且可聚焦；`Tab`/`Shift+Tab` 在“面板控件 + STOP”内循环；关闭后焦点回到触发元素。
+- Scope（获得焦点时）：`← →` 平移、`+ / -` 缩放、`P` 暂停视图、`Home` 复位。T1/T2 仅指针放置（键盘等价尚未实现）。
 - 输入法（IME）组合期间以及带 `Ctrl / ⌘ / Alt` 修饰的 Scope 按键不会触发应用快捷键；组合结束后恢复（`Ctrl/⌘+K` 已验证在 `isComposing` 与 `compositionstart` 下不误开面板，`compositionend` 后恢复）。
 - `T1 / T2`：光标模式下单击放置；Shift 单击只放 A；第三次单击复位。
 - STOP：始终在顶栏，不随覆盖层变暗而失效。
@@ -134,12 +136,12 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 2. **设计预览不是设备证据**：80 Hz 的 4/4 是 Mock 被控对象仿真；真实 Board1 当前是**锁定镜像**（ARM/START 会被 `OUTPUT_LOCKED` 拒绝、不能驱动）、无故障、存储序号 15，保存的是 60 Hz 手动增益（kp 0.016114 / ki 1.5187 / pos 47.12，velocity-bandwidth 0），60/80 Hz 低速仍未达到目标（60 Hz 2/4，80 Hz 4/4 只是仿真），且 80 Hz 距 100 Hz 失稳仅 1.25 倍。Mock **有意允许使能/启动并默认让 CAL-8 成功**，以便演示运动、STOP、故障与校准结果 UI；设置页「真实设备与预览边界」与设备信息均标注此边界。这些不代表 Board1 可运动或 CAL-8 可用。详见 [固件/领域审计](../../docs/design/gen2/audit-hollow-gimbal.md) 与 [验证边界](../../docs/design/gen2/verification.md)。
 3. **真实 CAL-8 被拒（一致度 0.49，峰值 44.5 mA；旧表保留，未写入新表），CAL-9 从未上板**。Mock 默认的 CAL-8 成功只是虚拟流程演练；被拒场景才是对真实语义的对齐。
 4. **未实现**：FAST_RECORD（0x58/0x59）、基线/惯量重跑、CAN/MIT 页面、诊断/升级页、参数写回真实设备、任何形式的后端持久化、Agent 运行时/审批后端、append-only 持久账本、采集文件写盘（导出为浏览器下载快照）。
-5. **未验证**：真实键鼠人因走查、读屏/完整键盘顺序审计、真实中文/日文输入法与屏幕键盘、对比度数值审计、150%/200% DPI、<1280 窄窗、触摸、长中英文极端压力、性能/内存基准、Chrome 之外的浏览器、WebView2 壳内运行。IME 组合保护仅用合成事件验证；裁切感知布局断言只是几何检查，不替代对比度/可读性；所有截图来自 Chrome headless，不是人工验收。
+5. **未验证**：真实键鼠人因走查、读屏（NVDA/讲述人/VoiceOver）流程、Canvas T1/T2 键盘等价与随状态更新的数据表、真实中文/日文输入法与屏幕键盘、**全站逐对对比度审计**、真实 150%/200% DPI、<1280 窄窗、触摸、长中英文极端压力、性能/内存基准、Chrome 之外的浏览器、WebView2 壳内运行。本轮做了独立只读 a11y 机器审计（见 [a11y-audit](../../docs/design/gen2/a11y-audit-2026-12-17.md)）并实测了列出的关键对比度（深色 STOP/deck STOP 5.68、warn toast 10.89、plan tag 5.70）与焦点路径，但这不是读屏/真实 DPI/人工验收；IME 组合保护仅用合成事件验证；裁切感知布局断言只是几何检查，不替代可读性；所有截图来自 Chrome headless，不是人工验收。
 6. **授权是 UI 语义演示**：P-014 勾选、校准确认、写入门禁用于展示产品原则，不构成安全控制或合规审批。真实运动授权需要固件/后端/硬件安全链路。
 
 ## 已知限制与设计风险
 
-- 信息密度高，字号偏小：第二轮已把最小可见字号上调到约 9 px 起、正文 11–12 px、控件 11–12.5 px，但 9–10 px 的辅助标签与高密度表格仍需真实工程师走查；不等同于通过无障碍验收。见 [design-system.md](../../docs/design/gen2/design-system.md) 的可读性风险与 [README §10.1](../../docs/design/gen2/README.md#101-仍可改进项第二轮交付时已知至本轮仍保留)。
+- 信息密度高，字号偏小：独立 a11y 审计（1440×900）改前测得 4 主屏 57.1% 可见文本 < 11px、31.2% < 10px（record 76.9%、ledger 66.5%、device 85.3%、plan 79.1% 的节点 <11px）；本轮只把最差的 8.8–9.5px 功能元信息抬到 10–10.5px，未重测比例、未做全站 11–13px 重排；仍不等同于通过无障碍验收。见 [design-system.md](../../docs/design/gen2/design-system.md) 的可读性风险、[README §10.1](../../docs/design/gen2/README.md#101-仍可改进项第二轮交付时已知至本轮仍保留) 与 [独立评审](../../docs/design/gen2/review-gen2-independent.md)。
 - 暖纸 + 深色台架 + 衬线显示字体的方案偏离 DESIGN.md 的候选色值/neutral 方向，属于**待批准的设计提案**，不是已批准 token。
 - 运行时状态在刷新后回到初始 Mock 会话（仅主题/语言持久化）；没有真实账号、文件系统或恢复。
 - 不提供 <1280 px 的移动/窄窗布局；1440、1280、1920 为已取证尺寸。
@@ -160,5 +162,7 @@ node tools/sync-parameters.mjs [--source <Hollow-Gimbal path>]
 - [Gen 2 设计提案](../../docs/design/gen2/README.md)：概念、IA、交互模型、Agent-native 原则、与 Hollow-Gimbal 对照、范围与未验证边界。
 - [设计系统提案](../../docs/design/gen2/design-system.md)：tokens、双表面、组件、动效、可达性与偏离项。
 - [验证记录](../../docs/design/gen2/verification.md)：命令、实际结果、截图索引、修复记录与未验证项。
+- [独立评审](../../docs/design/gen2/review-gen2-independent.md)：以独立设计师/使用人视角定义“优秀”、诊断、本轮改动、未做项与待决策。
+- [无障碍量化审计](../../docs/design/gen2/a11y-audit-2026-12-17.md)：独立只读机器审计（焦点/对比度/字号/触控目标；非读屏或人工验收）。
 - [调研输入](../../docs/design/gen2/frontier-notes.md)、[Gen1 评审](../../docs/design/gen2/gen1-critique.md)、[领域审计](../../docs/design/gen2/audit-hollow-gimbal.md)。
 - 证据：[verify-report.json](evidence/verify-report.json)、[截图目录](evidence/)。

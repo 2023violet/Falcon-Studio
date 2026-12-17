@@ -498,6 +498,9 @@ export class MockBench {
       this.output = 'disabled';
       this.plant.omega = 0;
       this.plant.integral = 0;
+      // A stopped run must not keep presenting its last ripple figure as the
+      // current observation; it stays in the trace and event log only.
+      this.observation = null;
       if (this.recording) this._finishRecordingInternal();
       if (wasActive) {
         this._addEvent({ kind: 'motion', titleKey: 'ev.stop', detailKey: 'ev.stopD' });
@@ -1352,6 +1355,7 @@ export class MockBench {
     this.output = 'fault';
     this.plant.omega = 0;
     this.plant.integral = 0;
+    this.observation = null;
     this._addEvent({ kind: 'fault', titleKey: 'ev.fault', detailKey: 'ev.faultD', detailVars: { fault: this.fault.code, bit: this.fault.bit } });
     this._addTraffic({ name: 'STATUS_READ', result: 'OK', bytes: 31, note: `fault latched · bit ${this.fault.bit} · injected` });
     this._emit('fault');
