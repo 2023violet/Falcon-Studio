@@ -54,6 +54,12 @@ export function equivalentBandwidthHz({ velocityKp, plant = MOCK_PLANT }) {
   return (velocityKp * plant.kt) / (plant.inertia * 2 * Math.PI);
 }
 
+/** Bandwidth shown for a configuration: derived value, or the manual gains' equivalent. */
+export function loopBandwidthHz(config, plant = MOCK_PLANT) {
+  if (config.velocityBandwidthHz > 0) return config.velocityBandwidthHz;
+  return equivalentBandwidthHz({ velocityKp: config.velocityKp, plant });
+}
+
 export function resolveGains(config, plant = MOCK_PLANT) {
   const derived = deriveLoopGains({
     currentBandwidthHz: config.currentBandwidthHz ?? 150,
@@ -256,8 +262,10 @@ export function analyzeSteady(samples, target, { windowS = 2, band = null, sampl
 }
 
 /**
- * Compare the current manual 60 Hz-equivalent setup with the 80 Hz derived candidate.
- * Speeds are the low-speed guard set used by the prototype plan P-014.
+ * Compare the current configured velocity loop with the 80 Hz derived candidate.
+ * The baseline is whatever bandwidth is configured when the plan starts (the
+ * manual 60 Hz baseline is the normal starting point, but an auto-derived state
+ * is compared with its own bandwidth). Speeds are the P-014 guard set.
  */
 export function evaluateGuardPlan({ config, speeds = [0.5, 1, 3, 6], plant = MOCK_PLANT, duration = 6 }) {
   const beforeGains = resolveGains(config, plant);
@@ -299,6 +307,7 @@ export function evaluateGuardPlan({ config, speeds = [0.5, 1, 3, 6], plant = MOC
     total: rows.length,
     beforeGains,
     afterGains,
+    baselineBandwidthHz: loopBandwidthHz(config, plant),
     candidateBandwidthHz: config.candidateBandwidthHz ?? 80,
   };
 }

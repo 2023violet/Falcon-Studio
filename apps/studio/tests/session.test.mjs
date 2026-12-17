@@ -227,6 +227,145 @@ test('operator STOP cancels P-014 before apply, keeps 60 Hz RAM and leaves outpu
   assert.equal(s.saveSeq, 15);
 });
 
+test('P-014 baseline follows the configured bandwidth: manual ~60 Hz first, an applied 80 Hz rerun writes nothing', () => {
+  const s = new MockBench();
+  s.startPlan({ authorized: true });
+  const first = s.planRun;
+  assert.ok(Math.abs(first.baselineBandwidthHz - 60) < 0.01, `manual baseline ${first.baselineBandwidthHz}`);
+  assert.equal(first.candidateBandwidthHz, 80);
+  assert.equal(first.evaluation.beforePass, 2);
+  assert.equal(first.evaluation.afterPass, 4);
+  const six = first.evaluation.rows.find((r) => r.speed === 6);
+  assert.equal(six.before.pass, false);
+  assert.equal(six.after.pass, true);
+  advance(s, 6200);
+  assert.equal(first.status, 'done');
+  assert.equal(first.applied, true);
+  assert.equal(first.changes.length, 4);
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  assert.equal(s.tuningUnsaved, true);
+  const firstDone = s.currentRun.events.filter((e) => e.titleKey === 'ev.planDone').at(-1);
+  assert.equal(firstDone.detailKey, 'ev.planDoneD');
+  assert.equal(s.saveToDevice().ok, true);
+  assert.equal(s.saveSeq, 16);
+  assert.equal(s.tuningUnsaved, false);
+
+  // Rerun at an already applied 80 Hz: same-config comparison, no RAM write.
+  s.startPlan({ authorized: true });
+  const second = s.planRun;
+  assert.equal(second.baselineBandwidthHz, 80);
+  assert.equal(second.candidateBandwidthHz, 80);
+  assert.equal(second.evaluation.beforePass, 4);
+  assert.equal(second.evaluation.afterPass, 4);
+  advance(s, 6200);
+  assert.equal(second.status, 'done');
+  assert.equal(second.applied, false);
+  assert.equal(second.alreadyAtCandidate, true);
+  assert.equal(second.error, null, 'already at candidate is not an apply failure');
+  assert.equal(second.changes.length, 0);
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  assert.equal(s.tuningUnsaved, false);
+  assert.equal(s.saveSeq, 16);
+  const secondDone = s.currentRun.events.filter((e) => e.titleKey === 'ev.planDone').at(-1);
+  assert.equal(secondDone.detailKey, 'ev.planDoneNoChangeD');
+  assert.equal(secondDone.detailVars.cand, 80);
+  const endTraffic = s.currentRun.traffic.filter((x) => x.name === 'PARAM_READ_BATCH').at(-1);
+  assert.match(endTraffic.note, /plan end · no RAM write by plan/);
+});
+
+test('operator STOP after P-014 apply keeps the 80 Hz RAM change, marks it unsaved and explains cancelledAfter', () => {
+  const s = new MockBench();
+  s.startPlan({ authorized: true });
+  advance(s, 3000);
+  assert.equal(s.planRun.status, 'running');
+  assert.equal(s.planRun.applied, true);
+  assert.equal(s.planRun.changes.length, 4);
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  assert.equal(s.tuningUnsaved, true);
+  const res = s.stop();
+  assert.equal(res.ok, true);
+  assert.equal(res.code, 'planStopped');
+  assert.equal(s.planRun.status, 'cancelled');
+  assert.equal(s.planRun.cancelReason, 'stop');
+  assert.equal(s.planRun.applied, true);
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  assert.equal(s.tuningUnsaved, true);
+  assert.equal(s.saveSeq, 15);
+  assert.equal(s.effectiveOutput, 'disabled');
+  assert.equal(s.targets.velocity.omega, 3);
+  const cancelEv = s.currentRun.events.filter((e) => e.titleKey === 'ev.planCancel').at(-1);
+  assert.equal(cancelEv.detailKey, 'plan.cancelledAfter');
+  assert.equal(cancelEv.detailVars.cand, 80);
+  advance(s, 800);
+  assert.equal(s.planRun.status, 'cancelled');
+  assert.equal(s.effectiveOutput, 'disabled');
+});
+
+test('a stopped plan can be dismissed for a fresh authorisation while a running plan cannot', () => {
+  const s = new MockBench();
+  assert.equal(s.startPlan({ authorized: true }).ok, true);
+  assert.equal(s.clearPlanRun().code, 'busy');
+  assert.equal(s.planRun.status, 'running');
+  advance(s, 3000);
+  assert.equal(s.planRun.applied, true);
+  assert.equal(s.stop().ok, true);
+  assert.equal(s.planRun.status, 'cancelled');
+  const cleared = s.clearPlanRun();
+  assert.equal(cleared.ok, true);
+  assert.equal(s.planRun, null);
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  assert.equal(s.tuningUnsaved, true);
+  assert.equal(s.startPlan().code, 'notAuthorized');
+  assert.equal(s.startPlan({ authorized: true }).ok, true);
+  assert.equal(s.planRun.baselineBandwidthHz, 80);
+  assert.equal(s.planRun.candidateBandwidthHz, 80);
+});
+
+test('a fault after P-014 apply keeps the 80 Hz RAM change, latches fault and escapes only via clear', () => {
+  const s = new MockBench();
+  s.startPlan({ authorized: true });
+  advance(s, 3000);
+  assert.equal(s.planRun.applied, true);
+  s.injectFault('overcurrent');
+  assert.equal(s.planRun.status, 'cancelled');
+  assert.equal(s.planRun.applied, true);
+  assert.equal(s.planRun.cancelReason, 'fault');
+  assert.equal(s.effectiveOutput, 'fault');
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  assert.equal(s.tuningUnsaved, true);
+  assert.equal(s.saveSeq, 15);
+  const cancelEv = s.currentRun.events.filter((e) => e.titleKey === 'ev.planCancel').at(-1);
+  assert.equal(cancelEv.detailKey, 'plan.cancelledAfter');
+  assert.equal(s.clearFault().ok, true);
+  advance(s, 400);
+  assert.equal(s.effectiveOutput, 'disabled');
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  assert.equal(s.planRun.status, 'cancelled');
+});
+
+test('reconnect during P-014 cancels it, keeps RAM readback, bumps generation and never resumes motion', () => {
+  const s = new MockBench();
+  s.startPlan({ authorized: true });
+  advance(s, 3000);
+  assert.equal(s.planRun.applied, true);
+  const gen = s.connection.generation;
+  assert.equal(s.reconnect().ok, true);
+  assert.equal(s.planRun.status, 'cancelled');
+  assert.equal(s.planRun.cancelReason, 'reconnect');
+  assert.equal(s.planRun.applied, true);
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  assert.equal(s.pending?.action, 'reconnect');
+  advance(s, 600);
+  assert.equal(s.pending, null);
+  assert.equal(s.connection.generation, gen + 1);
+  assert.equal(s.effectiveOutput, 'disabled');
+  assert.equal(s.targets.velocity.omega, 3);
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  advance(s, 1000);
+  assert.equal(s.effectiveOutput, 'disabled');
+  assert.equal(s.planRun.status, 'cancelled');
+});
+
 test('a fault during P-014 cancels the plan and latches protection; clearing restores disabled only', () => {
   const s = new MockBench();
   s.startPlan({ authorized: true });
@@ -290,9 +429,105 @@ test('STOP aborts a running calibration without a result or a staged save', () =
   assert.equal(s.calStages.encoder.result, null);
   assert.equal(s.calUnsaved, false);
   assert.equal(s.effectiveOutput, 'disabled');
+  assert.equal(s.calLastCancelled, 'encoder');
+  assert.ok(s.currentRun.events.some((e) => e.titleKey === 'ev.calCancelled'), 'cancelled calibration event recorded');
+  assert.ok(s.currentRun.traffic.some((x) => x.name === 'CALIBRATE_ABORT'), 'CALIBRATE_ABORT traffic recorded');
   advance(s, 500);
   assert.equal(s.calibration.state, 'idle');
   assert.equal(s.calStages.encoder.status, 'ready');
+});
+
+test('reconnect during a first CAL-9 run aborts it and restores a ready stage with no save', () => {
+  const s = new MockBench();
+  assert.equal(s.startCalibration('encoder', { shaftClear: true }).ok, true);
+  advance(s, 600);
+  assert.equal(s.calibration.state, 'running');
+  const gen = s.connection.generation;
+  assert.equal(s.reconnect().ok, true);
+  advance(s, 600);
+  assert.equal(s.pending, null);
+  assert.equal(s.connection.generation, gen + 1);
+  assert.equal(s.calibration.state, 'idle');
+  assert.equal(s.calStages.encoder.status, 'ready');
+  assert.equal(s.calStages.encoder.result, null);
+  assert.equal(s.calLastCancelled, 'encoder');
+  assert.equal(s.calUnsaved, false);
+  assert.equal(s.calSavedSeq, null);
+  assert.equal(s.saveSeq, 15);
+  assert.equal(s.effectiveOutput, 'disabled');
+  const ev = s.currentRun.events.filter((e) => e.titleKey === 'ev.calCancelled').at(-1);
+  assert.ok(ev, 'cancelled calibration event recorded');
+  assert.equal(ev.ids.stageId, 'encoder');
+  assert.ok(s.currentRun.traffic.some((x) => x.name === 'CALIBRATE_ABORT' && /drive stopped/.test(x.note)));
+  advance(s, 500);
+  assert.equal(s.calibration.state, 'idle');
+  assert.equal(s.calStages.encoder.status, 'ready');
+});
+
+test('cancelling a CAL-9 rerun with STOP restores the previous unsaved result', () => {
+  const s = new MockBench();
+  assert.equal(s.startCalibration('encoder', { shaftClear: true }).ok, true);
+  advance(s, 5200);
+  const first = s.calStages.encoder.result;
+  assert.equal(s.calStages.encoder.status, 'done');
+  assert.equal(first.status, 'VALID');
+  assert.equal(s.calUnsaved, true);
+  assert.equal(s.calSavedSeq, null);
+  assert.equal(s.startCalibration('encoder', { shaftClear: true }).ok, true);
+  assert.equal(s.calStages.encoder.status, 'running');
+  assert.equal(s.calStages.encoder.result, null);
+  advance(s, 600);
+  const res = s.stop();
+  assert.equal(res.abortedCalibration, true);
+  assert.equal(s.calStages.encoder.status, 'done');
+  assert.deepEqual(s.calStages.encoder.result, first);
+  assert.equal(s.calUnsaved, true);
+  assert.equal(s.calSavedSeq, null);
+  assert.equal(s.saveSeq, 15);
+  assert.equal(s.effectiveOutput, 'disabled');
+  assert.equal(s.calLastCancelled, 'encoder');
+});
+
+test('a reconnect-cancelled CAL-9 rerun restores the saved prior table; a later success stages a fresh unsaved result', () => {
+  const s = new MockBench();
+  assert.equal(s.startCalibration('encoder', { shaftClear: true }).ok, true);
+  advance(s, 5200);
+  const first = s.calStages.encoder.result;
+  assert.equal(s.calStages.encoder.status, 'done');
+  assert.equal(first.consistency, 0.88);
+  assert.equal(first.knots, 128);
+  assert.equal(s.saveToDevice().ok, true);
+  assert.equal(s.saveSeq, 16);
+  assert.equal(s.calSavedSeq, 16);
+  assert.equal(s.calUnsaved, false);
+  // Rerun and reconnect mid-flight: previous table and its saved status return.
+  assert.equal(s.startCalibration('encoder', { shaftClear: true }).ok, true);
+  assert.equal(s.calStages.encoder.status, 'running');
+  assert.equal(s.calStages.encoder.result, null);
+  advance(s, 600);
+  const gen = s.connection.generation;
+  assert.equal(s.reconnect().ok, true);
+  advance(s, 600);
+  assert.equal(s.connection.generation, gen + 1);
+  assert.equal(s.calibration.state, 'idle');
+  assert.equal(s.calStages.encoder.status, 'done');
+  assert.equal(s.calStages.encoder.result, first);
+  assert.equal(s.calLastCancelled, 'encoder');
+  assert.equal(s.calSavedSeq, 16);
+  assert.equal(s.calUnsaved, false);
+  assert.equal(s.saveSeq, 16);
+  // A fresh success replaces the visible result and is unsaved again.
+  assert.equal(s.startCalibration('encoder', { shaftClear: true }).ok, true);
+  advance(s, 5200);
+  assert.equal(s.calStages.encoder.status, 'done');
+  assert.notEqual(s.calStages.encoder.result, first);
+  assert.equal(s.calUnsaved, true);
+  assert.equal(s.calSavedSeq, null);
+  assert.equal(s.saveSeq, 16);
+  assert.equal(s.saveToDevice().ok, true);
+  assert.equal(s.saveSeq, 17);
+  assert.equal(s.calSavedSeq, 17);
+  assert.equal(s.calUnsaved, false);
 });
 
 test('CAL-8 flagged inconsistent is refused: 0.49 consistency, old table kept, no staged save', () => {
@@ -306,10 +541,13 @@ test('CAL-8 flagged inconsistent is refused: 0.49 consistency, old table kept, n
   assert.equal(r.code, 3);
   assert.equal(r.consistency, 0.49);
   assert.equal(r.peak, 0.0445);
+  assert.equal(r.rms, 0.0133);
+  assert.equal(r.friction, 0.0292);
   assert.equal(r.table, 'previous-kept');
   assert.equal(s.readback[152], 3);
   assert.equal(s.readback[153], 0.0445);
-  assert.equal(s.readback[155], 0.018);
+  assert.equal(s.readback[154], 0.0133);
+  assert.equal(s.readback[155], 0.0292);
   assert.equal(s.readback[156], 0.49);
   assert.equal(s.calUnsaved, false, 'a refused table is not a saveable result');
   assert.deepEqual(s.saveToDevice(), { ok: false, code: 'noChanges' });

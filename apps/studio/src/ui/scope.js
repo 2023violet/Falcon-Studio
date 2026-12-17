@@ -96,7 +96,6 @@ export class ScopeController {
 
   // ── markup ────────────────────────────────────────────────────────────────
   _markup() {
-    const fixed = !!this.fixedDomain;
     let controls = '';
     if (this.mode === 'live') {
       controls += `<button type="button" class="scope-btn" data-scope-act="pause" aria-pressed="false" title="${esc(t('scope.toolbar.pauseTitle'))}">${icon('pause')}<span class="scope-pause-label">${esc(t('scope.toolbar.pause'))}</span></button>`;
@@ -141,7 +140,7 @@ export class ScopeController {
         <div class="scope-flags"></div>
       </div>
       <div class="scope-measure" hidden></div>
-      <div class="scope-hint">${esc(fixed ? t('scope.hint.static') : t('scope.readout.hint'))}</div>
+      <div class="scope-hint">${esc(this.mode === 'live' ? t('scope.readout.hint') : t('scope.hint.static'))}</div>
     `;
   }
 
@@ -413,6 +412,7 @@ export class ScopeController {
   }
 
   _onKeyDown(ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
     if (ev.key === 'Escape') {
       this._clearCursors();
       if (this.cursorMode) this._toggleCursor();
@@ -537,6 +537,7 @@ export class ScopeController {
       this.el.pause.innerHTML = `${icon(iconName)}<span class="scope-pause-label">${esc(label)}</span>`;
       this.el.pauseLabel = this.el.pause.querySelector('.scope-pause-label');
       this.el.pause.setAttribute('aria-label', this.paused ? t('scope.toolbar.resume') : t('scope.toolbar.pause'));
+      this.el.pause.title = label;
     }
     if (this.el.windowBtns) {
       for (const b of this.el.windowBtns) {

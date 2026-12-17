@@ -3,6 +3,7 @@ import { eventText, eventKindLabel, eventAuthorLabel } from './events.js';
 import { fmtParam } from './format.js';
 import { t } from './i18n.js';
 import { PARAMETER_BY_ID } from '../data/parameters.js';
+import { loopBandwidthHz, MOCK_PLANT } from '../session/sim.js';
 
 function csvCell(value) {
   if (value == null) return '';
@@ -133,15 +134,28 @@ export function buildRunExport(run, session) {
   };
 }
 
-export function buildPlanExport({ session, evaluation, changes, authorized = false, status = 'setup' }) {
+export function buildPlanExport({ session, evaluation, changes, authorized = false, status = 'setup', applied, baselineBandwidthHz, candidateBandwidthHz, cancelReason }) {
+  const run = session?.planRun ?? null;
+  const baselineHz = baselineBandwidthHz ?? run?.baselineBandwidthHz ?? evaluation?.baselineBandwidthHz ?? (session?.config ? loopBandwidthHz(session.config, MOCK_PLANT) : null);
+  const candidateHz = candidateBandwidthHz ?? run?.candidateBandwidthHz ?? evaluation?.candidateBandwidthHz ?? session?.config?.candidateBandwidthHz ?? 80;
+  const wasApplied = applied ?? run?.applied ?? false;
+  const exportedChanges = wasApplied ? (changes ?? run?.changes ?? []) : [];
+  const reason = cancelReason ?? run?.cancelReason ?? null;
   return {
     schema: 'falcon-studio.gen2.mock-plan/1',
     exportedAt: new Date().toISOString(),
     planId: 'P-014',
-    title: 'Low-speed guard test · 80 Hz candidate',
+    title: `Low-speed guard test · ${candidateHz} Hz candidate`,
     source: { kind: 'mock', note: 'Virtual bench only. Not authorized for real hardware. No automatic save.' },
     authorization: { authorized, scope: 'simulated motion + RAM parameter write on the virtual bench', stopOutsideScope: true },
     status,
+    applied: wasApplied,
+    cancelled: status === 'cancelled',
+    cancelReason: status === 'cancelled' ? reason : null,
+    configuration: {
+      baselineBandwidthHz: baselineHz,
+      candidateBandwidthHz: candidateHz,
+    },
     bounds: {
       speedsRadS: [0.5, 1, 3, 6],
       reviewRule: 'sigma <= max(5% of target, 0.1 rad/s) over a 2 s steady window',
@@ -149,7 +163,7 @@ export function buildPlanExport({ session, evaluation, changes, authorized = fal
       commandLeaseMs: session ? session.config.commandLeaseUs / 1000 : null,
       excluded: ['15 rad/s high-speed guard', 'PARAM_SAVE', 'real hardware'],
     },
-    changes: (changes ?? []).map((c) => {
+    changes: exportedChanges.map((c) => {
       const param = PARAMETER_BY_ID.get(c.id);
       return {
         id: c.id,
@@ -162,11 +176,13 @@ export function buildPlanExport({ session, evaluation, changes, authorized = fal
     evaluation: evaluation
       ? {
           model: 'Mock deterministic simulation',
+          baselineBandwidthHz: baselineHz,
+          candidateBandwidthHz: candidateHz,
           rows: evaluation.rows.map((r) => ({
             speedRadS: r.speed,
             band: r.band,
-            before60: { sigma: r.before.sigma, mean: r.before.mean, pct: r.before.pct, pass: r.before.pass },
-            after80: { sigma: r.after.sigma, mean: r.after.mean, pct: r.after.pct, pass: r.after.pass },
+            baseline: { sigma: r.before.sigma, mean: r.before.mean, pct: r.before.pct, pass: r.before.pass },
+            candidate: { sigma: r.after.sigma, mean: r.after.mean, pct: r.after.pct, pass: r.after.pass },
           })),
           beforePass: evaluation.beforePass,
           afterPass: evaluation.afterPass,
@@ -174,8 +190,11 @@ export function buildPlanExport({ session, evaluation, changes, authorized = fal
         }
       : null,
     notes: [
-      'Simulation only. 80 Hz result reflects the Mock plant, not the Board1 measurement (which still failed 6/15 rad/s).',
-      'STOP is not part of this authorization and remains available at all times.',
+      'Simulation only. The candidate result reflects the Mock plant, not Board1; on the real board the 60 Hz baseline exceeded the limit at 6 and 15 rad/s, and real 80 Hz also exceeded it at 6 and 15 rad/s.',
+      wasApplied
+        ? 'The listed changes are in RAM on the Mock bench and are not saved to the device.'
+        : 'No parameter changes were written to RAM by this plan run.',
+      'STOP is outside this authorization and stays available; a software stop takes effect on the next control cycle and is not an emergency stop or power disconnect.',
     ],
   };
 }

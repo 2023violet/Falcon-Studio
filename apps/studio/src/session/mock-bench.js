@@ -111,6 +111,7 @@ export class MockBench {
     this.drafts = new Map();
     this.tuningUnsaved = false;
     this.calUnsaved = false;
+    this.calSavedSeq = null;
     this.saveSeq = 15;
     this.tuningRevision = 14;
     this.runStartedClockMs = null;
@@ -542,7 +543,10 @@ export class MockBench {
     if (this.pending && this.clockMs >= this.pending.dueAt) {
       if (this._resolvePending()) dirty = true;
     }
-    if (this.calibration.state === 'running' || this.calibration.state === 'cancelling') {
+    // Freeze an active calibration while a reconnect is pending so it cannot
+    // finish inside the 520 ms teardown window; the reconnect then cancels it
+    // explicitly and records the cancellation.
+    if ((this.calibration.state === 'running' || this.calibration.state === 'cancelling') && this.pending?.action !== 'reconnect') {
       // Calibration elapsed uses wall-independent session time; progress in 10 ms units.
       const calDirty = this._advanceCalibrationTick();
       if (calDirty) dirty = true;
@@ -853,6 +857,7 @@ export class MockBench {
     if (!guard.ok) return guard;
     if (this.drafts.size > 0) return { ok: false, code: 'draftsPending' };
     if (!this.tuningUnsaved && !this.calUnsaved) return { ok: false, code: 'noChanges' };
+    const savedCalibration = this.calUnsaved || this.calSavedSeq != null;
     this.saveSeq += 1;
     this.readback[idOf('store-stored-sequence')] = this.saveSeq;
     this.readback[idOf('store-loaded-sequence')] = this.saveSeq;
@@ -860,6 +865,7 @@ export class MockBench {
     this.readback[idOf('store-calibration')] = 1;
     this.tuningUnsaved = false;
     this.calUnsaved = false;
+    if (savedCalibration) this.calSavedSeq = this.saveSeq;
     this._addEvent({ kind: 'config', titleKey: 'ev.save', detailKey: 'ev.saveD', detailVars: { seq: this.saveSeq } });
     this._addTraffic({ name: 'PARAM_SAVE', result: 'APPLIED', bytes: 10, note: `store sequence ${this.saveSeq}` });
     this._emit('saved');
@@ -1054,13 +1060,14 @@ export class MockBench {
     } else {
       if (this.calScenarios.cogging === 'inconsistent') {
         success = false;
-        const values = { 'cogging-status': 3, 'cogging-peak': 0.0445, 'cogging-rms': 0.022, 'cogging-friction': 0.018, 'cogging-consistency': 0.49 };
+        // Audit 2026-12-16 CAL-8: peak 44.5 mA, RMS 13.3 mA, friction 29.2 mA, consistency 0.49.
+        const values = { 'cogging-status': 3, 'cogging-peak': 0.0445, 'cogging-rms': 0.0133, 'cogging-friction': 0.0292, 'cogging-consistency': 0.49 };
         for (const [name, value] of Object.entries(values)) {
           const id = idOf(name);
           changes.push({ id, from: this.readback[id], to: value });
           this.readback[id] = value;
         }
-        result = { kind: 'cogging', status: 'INCONSISTENT', code: 3, peak: 0.0445, rms: 0.022, friction: 0.018, consistency: 0.49, table: 'previous-kept' };
+        result = { kind: 'cogging', status: 'INCONSISTENT', code: 3, peak: 0.0445, rms: 0.0133, friction: 0.0292, consistency: 0.49, table: 'previous-kept' };
       } else {
         const values = { 'cogging-enable': 1, 'cogging-status': 1, 'cogging-peak': 0.021, 'cogging-rms': 0.011, 'cogging-friction': 0.012, 'cogging-consistency': 0.82 };
         for (const [name, value] of Object.entries(values)) {
@@ -1079,7 +1086,10 @@ export class MockBench {
     // A refused calibration still writes its status registers to RAM (above),
     // but no new table became valid: it must not enable "save calibration".
     // Keep any earlier unsaved valid result; never promote a rejected one.
-    if (success) this.calUnsaved = true;
+    if (success) {
+      this.calUnsaved = true;
+      this.calSavedSeq = null;
+    }
     this.calibration = { state: 'idle', stageId: null, elapsed: 0, durationS: 0, startedClockMs: null, cancelDueAt: null };
     this.currentRun.changes.push({
       at: Date.now(),
@@ -1130,10 +1140,13 @@ export class MockBench {
       endedAt: null,
       progress: 0,
       authorized: true,
+      baselineBandwidthHz: evaluation.baselineBandwidthHz,
+      candidateBandwidthHz: evaluation.candidateBandwidthHz,
       originalTarget: this.targets.velocity.omega,
-      originalMode: this.mode,
-      applied: false,
-      changes: [],
+        originalMode: this.mode,
+        applied: false,
+        alreadyAtCandidate: false,
+        changes: [],
       evaluation,
       result: evaluation,
       cancelled: false,
@@ -1176,10 +1189,10 @@ export class MockBench {
       this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: 'snapshot before plan' });
       this._addTraffic({ name: 'LIFECYCLE_READ', result: 'OK', bytes: 18, note: 'output disabled · no faults' });
     } else if (step.id === 'baseline') {
-      this._startPlanSweep('ev.planBaseline', 'ev.planBaselineD', 'plan baseline · 60 Hz-equivalent manual gains');
+      this._startPlanSweep('ev.planBaseline', 'ev.planBaselineD', `plan baseline · current ${run.baselineBandwidthHz} Hz configuration`, { base: run.baselineBandwidthHz });
     } else if (step.id === 'apply') {
       this._stopPlanMotion('apply');
-      const candidate = this.config.candidateBandwidthHz;
+      const candidate = run.candidateBandwidthHz ?? this.config.candidateBandwidthHz;
       const g = sim.deriveLoopGains({ currentBandwidthHz: this.config.currentBandwidthHz, velocityBandwidthHz: candidate, plant: sim.MOCK_PLANT });
       this.drafts.set(idOf('velocity-bandwidth'), candidate);
       this.drafts.set(idOf('velocity-kp'), g.velocityKp);
@@ -1188,20 +1201,24 @@ export class MockBench {
       const applied = this.applyDrafts({
         source: 'plan',
         allowDuringPlan: true,
-        event: { kind: 'config', titleKey: 'ev.planApply', detailKey: 'ev.planApplyD' },
+        event: { kind: 'config', titleKey: 'ev.planApply', detailKey: 'ev.planApplyD', titleVars: { cand: candidate }, detailVars: { cand: candidate, from: this.config.velocityBandwidthHz } },
       });
       if (applied.ok) {
         run.applied = true;
         run.changes = applied.changes.map((c) => ({ id: c.id, from: c.from, to: c.to }));
+      } else if (applied.code === 'noDrafts') {
+        // Already at the 80 Hz candidate: comparison is same-config baseline vs
+        // candidate and writes nothing. This is not a failed application.
+        run.alreadyAtCandidate = true;
       } else {
         run.error = applied.code ?? 'applyFailed';
       }
     } else if (step.id === 'candidate') {
-      this._startPlanSweep('ev.planCandidate', 'ev.planCandidateD', 'plan candidate · 80 Hz derived gains');
+      this._startPlanSweep('ev.planCandidate', 'ev.planCandidateD', `plan candidate · ${run.candidateBandwidthHz} Hz derived gains`, { cand: run.candidateBandwidthHz });
     }
   }
 
-  _startPlanSweep(titleKey, detailKey, note) {
+  _startPlanSweep(titleKey, detailKey, note, vars = {}) {
     this.output = 'running';
     this.plant = sim.createPlantState();
     this.zeroOffset = 0;
@@ -1209,7 +1226,7 @@ export class MockBench {
     this.targetChangedClockMs = this.clockMs;
     this.targets.velocity.omega = PLAN_SPEEDS[0];
     this.observation = null;
-    this._addEvent({ kind: 'motion', titleKey, detailKey });
+    this._addEvent({ kind: 'motion', titleKey, detailKey, titleVars: vars, detailVars: vars });
     this._addTraffic({ name: 'ARM', result: 'APPLIED', bytes: 10, note: note });
     this._addTraffic({ name: 'START', result: 'APPLIED', bytes: 10, note: note });
     this._addTraffic({ name: 'SETPOINT', result: 'ACCEPTED', bytes: 19, note: '0.5 / 1 / 3 / 6 rad/s' });
@@ -1285,11 +1302,11 @@ export class MockBench {
     run.status = 'done';
     run.stepIndex = PLAN_STEPS.length - 1;
     run.progress = 1;
-    run.endedAt = Date.now();
-    run.lastTarget = this.targets.velocity.omega;
-    this._addEvent({ kind: 'falcon', titleKey: 'ev.planDone', titleVars: { plan: 'P-014' }, detailKey: 'ev.planDoneD' });
-    this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: 'plan end · unsaved RAM changes' });
-    this._emit('plan-done');
+      run.endedAt = Date.now();
+      run.lastTarget = this.targets.velocity.omega;
+      this._addEvent({ kind: 'falcon', titleKey: 'ev.planDone', titleVars: { plan: 'P-014' }, detailKey: run.applied ? 'ev.planDoneD' : 'ev.planDoneNoChangeD', detailVars: { cand: run.candidateBandwidthHz } });
+      this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: run.applied ? 'plan end · unsaved RAM changes' : 'plan end · no RAM write by plan' });
+      this._emit('plan-done');
   }
 
   cancelPlan(reason = 'operator') {
@@ -1306,8 +1323,15 @@ export class MockBench {
     run.endedAt = Date.now();
     run.progress = this._planProgress(run);
     const detailKey = run.applied ? 'plan.cancelledAfter' : 'plan.cancelledBefore';
-    this._addEvent({ kind: 'falcon', titleKey: 'ev.planCancel', titleVars: { plan: 'P-014' }, detailKey });
+    this._addEvent({ kind: 'falcon', titleKey: 'ev.planCancel', titleVars: { plan: 'P-014' }, detailKey, detailVars: { cand: run.candidateBandwidthHz } });
     this._emit('plan-cancelled');
+    return { ok: true };
+  }
+
+  clearPlanRun() {
+    if (this.planRun?.status === 'running') return { ok: false, code: 'busy' };
+    this.planRun = null;
+    this._emit('plan-cleared');
     return { ok: true };
   }
 
@@ -1321,11 +1345,9 @@ export class MockBench {
     this.pending = null;
     if (this.calibration.state !== 'idle') this._finishCalibrationCancel();
     if (this.planRun?.status === 'running') {
-      // A protection event ends any active plan motion immediately.
-      this.planRun.status = 'cancelled';
-      this.planRun.cancelled = true;
-      this.planRun.cancelReason = 'fault';
-      this.planRun.endedAt = Date.now();
+      // A protection event ends any active plan motion immediately: restore
+      // the pre-plan target, stop output, record the cancellation and emit.
+      this.cancelPlan('fault');
     }
     this.output = 'fault';
     this.plant.omega = 0;
@@ -1352,6 +1374,7 @@ export class MockBench {
 
   _reconnectNow() {
     if (this.recording) this._finishRecordingInternal();
+    if (this.calibration.state !== 'idle') this._finishCalibrationCancel();
     this.connection.generation += 1;
     this.connection.sessionId += 1;
     this.seq += 1;
@@ -1367,7 +1390,6 @@ export class MockBench {
     this.recording = null;
     this.calibration = { state: 'idle', stageId: null, elapsed: 0, durationS: 0, startedClockMs: null, cancelDueAt: null };
     for (const stage of Object.values(this.calStages)) {
-      if (stage.status === 'running') stage.status = stage.previousStatus ?? 'ready';
       delete stage.previousStatus;
       delete stage.previousResult;
     }
@@ -1392,7 +1414,12 @@ export class MockBench {
       output: this.effectiveOutput,
       fault: this.fault?.code ?? null,
       store: { state: rb[idOf('store-state')], sequence: this.saveSeq, restored: rb[idOf('store-calibration')] === 1 },
-      tuning: { revision: this.tuningRevision, unsaved: this.tuningUnsaved, manual: this.config.velocityBandwidthHz === 0 },
+      tuning: {
+        revision: this.tuningRevision,
+        unsaved: this.tuningUnsaved,
+        manual: this.config.velocityBandwidthHz === 0,
+        bandwidthHz: this.config.velocityBandwidthHz,
+      },
       calibration: { statuses: Object.fromEntries(Object.entries(this.calStages).map(([k, v]) => [k, v.status])), unsaved: this.calUnsaved },
       parameters: { total: 122, schema: 1, fingerprint: this.device.fingerprint, snapshot: this.device.snapshot },
     };

@@ -321,12 +321,35 @@ async function main() {
         const pr = panel?.getBoundingClientRect();
         const stop = document.querySelector('.stop-btn[data-act="stop"]');
         const sr = stop?.getBoundingClientRect();
+        const mast = document.querySelector('.masthead')?.getBoundingClientRect();
+        const stat = document.querySelector('.statusbar')?.getBoundingClientRect();
+        const visibleIn = (el) => {
+          const b = el.getBoundingClientRect();
+          if (!(b.width > 0 && b.height > 0)) return false;
+          const overlay = Boolean(el.closest('.overlay-root'));
+          const inMast = Boolean(el.closest('.masthead'));
+          const inStatus = Boolean(el.closest('.statusbar'));
+          let clip = {
+            left: 0,
+            top: overlay || inMast ? 0 : (mast ? mast.bottom : 0),
+            right: vw,
+            bottom: overlay || inStatus ? vh : (stat ? stat.top : vh),
+          };
+          for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+            const cs = getComputedStyle(p);
+            if (/(auto|scroll|hidden|clip)/.test(cs.overflowX + ' ' + cs.overflowY)) {
+              const pb = p.getBoundingClientRect();
+              clip = { left: Math.max(clip.left, pb.left), top: Math.max(clip.top, pb.top), right: Math.min(clip.right, pb.right), bottom: Math.min(clip.bottom, pb.bottom) };
+            }
+          }
+          return b.left >= clip.left - 1 && b.right <= clip.right + 1 && b.top >= clip.top - 1 && b.bottom <= clip.bottom + 1;
+        };
         const vis = {};
         for (const sel of sels) {
           const el = document.querySelector(sel);
           if (!el) { vis[sel] = null; continue; }
           const b = el.getBoundingClientRect();
-          vis[sel] = { w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top), bottom: Math.round(b.bottom), in: b.width > 0 && b.height > 0 && b.top >= 0 && b.bottom <= vh + 1 && b.left >= 0 && b.right <= vw + 1 };
+          vis[sel] = { w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top), bottom: Math.round(b.bottom), in: visibleIn(el) };
         }
         return {
           vw, vh,
@@ -429,7 +452,7 @@ async function main() {
       };
     });
     assert('bench: starts disabled in manual 60 Hz-equivalent state', benchIdle.output === 'disabled' && benchIdle.bw === 0 && Math.abs(benchIdle.kp - 0.016114) < 1e-9, JSON.stringify({ output: benchIdle.output, bw: benchIdle.bw, kp: benchIdle.kp }));
-    assert('bench: Mock source and connection are named in the status bar', /Mock/.test(benchIdle.sourceBadge) && /连接 08|Conn 08/.test(benchIdle.sourceBadge), benchIdle.sourceBadge.replace(/\n/g, ' '));
+    assert('bench: Mock source and connection are named in the status bar', /Mock/.test(benchIdle.sourceBadge) && /连接代次 08|gen(?:eration)? 08/i.test(benchIdle.sourceBadge), benchIdle.sourceBadge.replace(/\n/g, ' '));
     await scanText('bench-idle-zh');
     await checkLayout('bench idle 1440', ['[data-focus-key="mode-velocity"]', '.annotation', '.readout-band', '[data-act="arm"]']);
     await shot('03-bench-idle-1440');
@@ -473,6 +496,28 @@ async function main() {
     await scanText('bench-running-zh');
     await checkLayout('bench running 1440', ['[data-focus-key="mode-velocity"]', '.annotation', '.readout-band']);
     await shot('04-bench-running-1440');
+
+    // Scope view keyboard: P pauses/resumes only the view; ←/Home pan then reset it.
+    await js(() => document.querySelector('.bench-right canvas.scope-canvas')?.focus());
+    await pressKey('p', { code: 'KeyP', vk: 80 });
+    await waitFor(() => window.__falconStudio.scopes.some((s) => s.mode === 'live' && s.paused), 'scope P pauses the live view');
+    const scopePaused = await js(() => {
+      const s = window.__falconStudio.session;
+      const sc = window.__falconStudio.scopes.find((x) => x.mode === 'live');
+      return { paused: sc?.paused, output: s.effectiveOutput, badge: !!document.querySelector('.scope-flag--paused'), pressed: document.querySelector('[data-scope-act="pause"]')?.getAttribute('aria-pressed') };
+    });
+    assert('scope: P pauses only the view (badge + pressed button) while output keeps running', scopePaused.paused === true && scopePaused.output === 'running' && scopePaused.badge === true && scopePaused.pressed === 'true', JSON.stringify(scopePaused));
+    await pressKey('p', { code: 'KeyP', vk: 80 });
+    await waitFor(() => window.__falconStudio.scopes.every((s) => s.mode !== 'live' || !s.paused), 'scope P resumes the live view');
+    const beforePan = await js(() => { const sc = window.__falconStudio.scopes.find((x) => x.mode === 'live'); return { offset: sc?.offset ?? 0, windowS: sc?.windowS ?? 0 }; });
+    await pressKey('ArrowLeft', { code: 'ArrowLeft', vk: 37 });
+    await sleep(120);
+    const panned = await js(() => { const sc = window.__falconStudio.scopes.find((x) => x.mode === 'live'); return { offset: sc?.offset ?? 0, windowS: sc?.windowS ?? 0 }; });
+    assert('scope: ArrowLeft pans the live view without changing the window', panned.offset > beforePan.offset && Math.abs(panned.windowS - beforePan.windowS) < 1e-9, JSON.stringify({ beforePan, panned }));
+    await pressKey('Home', { code: 'Home', vk: 36 });
+    await sleep(120);
+    const homed = await js(() => { const sc = window.__falconStudio.scopes.find((x) => x.mode === 'live'); return { offset: sc?.offset ?? 0, paused: sc?.paused ?? false }; });
+    assert('scope: Home resets the live view to the latest window', homed.offset === 0 && homed.paused === false, JSON.stringify(homed));
 
     // responsive screenshots at 1280 and 1920
     await setViewport(1280, 800);
@@ -536,6 +581,41 @@ async function main() {
     await scanText('tune-manual-zh');
     await checkLayout('tune manual 1440', ['[data-act="tune-apply"]', '[data-act="tune-save"]', '[data-act="tune-mode-auto"]', '.review-card']);
     await shot('06-tune-manual-1440');
+
+    const tuneFields = await js(() => ({
+      lease: document.querySelector('[data-focus-key="tune-74"]')?.value,
+      leaseMin: document.querySelector('[data-focus-key="tune-74"]')?.getAttribute('min'),
+      leaseMax: document.querySelector('[data-focus-key="tune-74"]')?.getAttribute('max'),
+      leaseScale: document.querySelector('[data-focus-key="tune-74"]')?.dataset.scale,
+      posKp: document.querySelector('[data-focus-key="tune-71"]')?.value,
+    }));
+    assert('tune fields: commandLeaseUs shows 100.0 ms (range 2.5–500 ms, scale 1000), position Kp keeps 3 decimals', tuneFields.lease === '100.0' && tuneFields.leaseMin === '2.5' && tuneFields.leaseMax === '500' && tuneFields.leaseScale === '1000' && tuneFields.posKp === '47.120', JSON.stringify(tuneFields));
+    await js(() => {
+      const el = document.querySelector('[data-focus-key="tune-74"]');
+      el.value = '74.5';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await waitFor(() => window.__falconStudio.session.drafts.get(74) === 74500, 'lease draft converted to microseconds');
+    const leaseDraft = await js(() => {
+      const s = window.__falconStudio.session;
+      return { draftRaw: s.drafts.get(74), read: s.read(74), shown: document.querySelector('[data-focus-key="tune-74"]')?.value, changes: s.getChanges().map((c) => ({ id: c.id, to: c.to })) };
+    });
+    assert('tune units: editing 74.5 ms stages 74500 µs as a draft and does not write the 100000 µs RAM readback', leaseDraft.draftRaw === 74500 && leaseDraft.read === 100000 && leaseDraft.shown === '74.5' && leaseDraft.changes.some((c) => c.id === 74 && c.to === 74500), JSON.stringify(leaseDraft));
+    await js(() => {
+      const el = document.querySelector('[data-focus-key="tune-74"]');
+      el.value = '0.5';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await waitFor(() => window.__falconStudio.session.drafts.get(74) === 2500, 'lease below-min draft clamped to 2500 µs');
+    const leaseClamped = await js(() => {
+      const s = window.__falconStudio.session;
+      return { draftRaw: s.drafts.get(74), read: s.read(74), shown: document.querySelector('[data-focus-key="tune-74"]')?.value, diff: document.querySelector('.diff-row')?.innerText.replace(/\s+/g, ' ') ?? '' };
+    });
+    assert('tune units: a below-min 0.5 ms lease entry clamps to 2.5 ms (2500 µs) without writing RAM', leaseClamped.draftRaw === 2500 && leaseClamped.read === 100000 && leaseClamped.shown === '2.5' && /2,?500/.test(leaseClamped.diff), JSON.stringify(leaseClamped));
+    await click('[data-act="tune-discard"]');
+    await waitFor(() => window.__falconStudio.session.drafts.size === 0, 'lease draft discarded');
+    await waitToast('修改已放弃');
+    await waitToastsGone();
 
     // Auto toggle stages the equivalent 60 Hz regulation constants
     await click('[data-act="tune-mode-auto"]');
@@ -781,18 +861,74 @@ async function main() {
     const calDone = await js(() => {
       const s = window.__falconStudio.session;
       const r = s.calStages.encoder.result;
-      return { status: s.calStages.encoder.status, result: r && { status: r.status, consistency: r.consistency, knots: r.knots, peak: r.peak }, traceSamples: s.calLastTrace?.trace?.samples?.length ?? 0, saveDisabled: document.querySelector('[data-focus-key="cal-save"]')?.disabled, banner: document.querySelector('.result-banner')?.innerText ?? '' };
+      return {
+        status: s.calStages.encoder.status,
+        result: r && { status: r.status, consistency: r.consistency, knots: r.knots, peak: r.peak },
+        traceSamples: s.calLastTrace?.trace?.samples?.length ?? 0,
+        saveDisabled: document.querySelector('[data-focus-key="cal-save"]')?.disabled,
+        saveState: document.querySelector('.cal-save-state')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+        saveNote: document.querySelector('.cal-save-note')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+        runLabel: document.querySelector('[data-focus-key="cal-run"]')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+        runDisabled: document.querySelector('[data-focus-key="cal-run"]')?.disabled,
+        ack: document.querySelector('[data-change="cal-ack"]')?.checked,
+        banner: document.querySelector('.result-banner')?.innerText ?? '',
+      };
     });
     assert('calibration CAL-9: completes in Mock with VALID LUT, consistency 0.88, 128 knots, trace evidence', calDone.status === 'done' && calDone.result?.status === 'VALID' && Math.abs(calDone.result.consistency - 0.88) < 1e-9 && calDone.result.knots === 128 && calDone.traceSamples > 100, JSON.stringify(calDone.result));
-    assert('calibration CAL-9: result banner visible; save becomes available', /完成|有效|VALID/i.test(calDone.banner) && calDone.saveDisabled === false, calDone.banner.replace(/\s+/g, ' ').slice(0, 100));
+    assert('calibration CAL-9: result banner visible; save becomes available and shows the unsaved state', /完成|有效|VALID/i.test(calDone.banner) && calDone.saveDisabled === false && /未保存|not saved/i.test(calDone.saveState) && /先写入 RAM|go to RAM|saving/i.test(calDone.saveNote), JSON.stringify({ state: calDone.saveState, note: calDone.saveNote.slice(0, 80) }));
+    assert('calibration CAL-9: rerun requires a fresh shaft confirmation after completion', /重新运行|Rerun|Run again/i.test(calDone.runLabel) && calDone.runDisabled === true && calDone.ack === false, JSON.stringify({ label: calDone.runLabel, disabled: calDone.runDisabled, ack: calDone.ack }));
     await scanText('cal9-done-zh');
     await checkLayout('calibrate done 1440', ['[data-focus-key="cal-save"]', '.result-banner']);
     await shot('16-cal9-done-1440');
     await click('[data-focus-key="cal-save"]');
     await waitFor(() => window.__falconStudio.session.saveSeq === 17 && !window.__falconStudio.session.calUnsaved, 'calibration save');
     await waitToast('已保存到设备');
-    assert('calibration save: store sequence advances to 17, calUnsaved clears', await js(() => { const s = window.__falconStudio.session; return s.saveSeq === 17 && !s.calUnsaved && !s.tuningUnsaved; }));
+    const calSaved = await js(() => {
+      const s = window.__falconStudio.session;
+      return {
+        saveSeq: s.saveSeq, calUnsaved: s.calUnsaved, tuningUnsaved: s.tuningUnsaved, calSavedSeq: s.calSavedSeq,
+        saveState: document.querySelector('.cal-save-state')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+        saveDisabled: document.querySelector('[data-focus-key="cal-save"]')?.disabled,
+      };
+    });
+    assert('calibration save: store sequence advances to 17, calUnsaved clears, saved state shows seq 17', calSaved.saveSeq === 17 && calSaved.calSavedSeq === 17 && !calSaved.calUnsaved && !calSaved.tuningUnsaved && /已保存到设备 · 序号 17|Saved to device · seq 17/.test(calSaved.saveState) && calSaved.saveDisabled === true, JSON.stringify(calSaved));
     await waitToastsGone();
+
+    // Rerun CAL-9 then reconnect while it is in flight: the new run is
+    // cancelled, the previous saved table returns, and output stays disabled.
+    const genBeforeCalRerun = await js(() => window.__falconStudio.session.connection.generation);
+    await click('[data-change="cal-ack"]');
+    await waitFor(() => window.__falconStudio.ui.calAck === true && !document.querySelector('[data-focus-key="cal-run"]')?.disabled, 'CAL-9 rerun enabled after ack');
+    await click('[data-act="cal-run"]');
+    await waitFor(() => window.__falconStudio.session.calibration.state === 'running' && window.__falconStudio.session.calStages.encoder.status === 'running', 'CAL-9 rerun running');
+    await sleep(650);
+    const calRerunLive = await js(() => ({ state: window.__falconStudio.session.calibration.state, stage: window.__falconStudio.session.calStages.encoder.status, result: window.__falconStudio.session.calStages.encoder.result, previous: window.__falconStudio.session.calStages.encoder.previousStatus }));
+    assert('CAL-9 rerun: the new run clears the visible previous result while keeping it staged for restore', calRerunLive.state === 'running' && calRerunLive.stage === 'running' && calRerunLive.result === null && calRerunLive.previous === 'done', JSON.stringify(calRerunLive));
+    await click('[data-act="open-device"]');
+    await waitFor(() => document.querySelector('.device-sheet') && window.__falconStudio.state.overlay?.type === 'device', 'device drawer open for CAL-9 reconnect');
+    await sleep(260);
+    await click('[data-focus-key="device-reconnect"]');
+    await waitFor(() => window.__falconStudio.session.pending?.action === 'reconnect', 'reconnect pending during CAL-9');
+    await waitFor((g) => window.__falconStudio.session.connection.generation === g + 1 && !window.__falconStudio.session.pending, 'reconnect receipt during CAL-9', { args: [genBeforeCalRerun], timeout: 4000 });
+    await waitToast('已重新连接');
+    await sleep(320);
+    const calRerunRestored = await js(() => {
+      const s = window.__falconStudio.session;
+      return {
+        gen: s.connection.generation, calState: s.calibration.state, stage: s.calStages.encoder.status,
+        result: s.calStages.encoder.result && { status: s.calStages.encoder.result.status, consistency: s.calStages.encoder.result.consistency, knots: s.calStages.encoder.result.knots },
+        calUnsaved: s.calUnsaved, calSavedSeq: s.calSavedSeq, saveSeq: s.saveSeq, lastCancelled: s.calLastCancelled,
+        output: s.effectiveOutput, cancelEvents: s.currentRun.events.filter((e) => e.titleKey === 'ev.calCancelled').length,
+        abortTraffic: s.currentRun.traffic.some((x) => x.name === 'CALIBRATE_ABORT'),
+      };
+    });
+    assert('reconnect during CAL-9 rerun: cancels the new run, keeps the previous saved table (0.88 / 128 knots, seq 17) and never resumes', calRerunRestored.gen === genBeforeCalRerun + 1 && calRerunRestored.calState === 'idle' && calRerunRestored.stage === 'done' && calRerunRestored.result?.status === 'VALID' && calRerunRestored.result?.consistency === 0.88 && calRerunRestored.result?.knots === 128 && calRerunRestored.calUnsaved === false && calRerunRestored.calSavedSeq === 17 && calRerunRestored.saveSeq === 17 && calRerunRestored.lastCancelled === 'encoder' && calRerunRestored.output === 'disabled' && calRerunRestored.cancelEvents >= 1 && calRerunRestored.abortTraffic === true, JSON.stringify(calRerunRestored));
+    await click('[data-focus-key="device-close"]');
+    await waitNoOverlay();
+    await waitToastsGone();
+    await scanText('cal9-rerun-restored-zh');
+    await checkLayout('calibrate rerun restored 1440', ['[data-focus-key="cal-save"]', '.result-banner']);
+    await shot('16b-cal9-rerun-cancelled-1440');
 
     // palette: open with Ctrl+K, inspect, filter, run CAL-8 refusal scenario
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75, modifiers: 2 });
@@ -815,16 +951,23 @@ async function main() {
     const cal8 = await js(() => {
       const s = window.__falconStudio.session;
       return {
-        stage: window.__falconStudio.ui.calStageId, status: s.calStages.cogging.status, result: s.calStages.cogging.result && { status: s.calStages.cogging.result.status, consistency: s.calStages.cogging.result.consistency, peak: s.calStages.cogging.result.peak, table: s.calStages.cogging.result.table },
-        saveSeq: s.saveSeq, bw: s.config.velocityBandwidthHz, readback: { status: s.readback[152], consistency: s.readback[156], friction: s.readback[155] },
-      unsaved: s.calUnsaved, saveDisabled: document.querySelector('[data-act="cal-save"]')?.disabled,
-      headerPct: document.querySelector('[data-cal-progress-text]')?.textContent,
+        stage: window.__falconStudio.ui.calStageId, status: s.calStages.cogging.status, result: s.calStages.cogging.result && { status: s.calStages.cogging.result.status, consistency: s.calStages.cogging.result.consistency, peak: s.calStages.cogging.result.peak, rms: s.calStages.cogging.result.rms, friction: s.calStages.cogging.result.friction, table: s.calStages.cogging.result.table },
+        saveSeq: s.saveSeq, bw: s.config.velocityBandwidthHz, readback: { status: s.readback[152], peak: s.readback[153], rms: s.readback[154], friction: s.readback[155], consistency: s.readback[156] },
+        unsaved: s.calUnsaved, saveDisabled: document.querySelector('[data-act="cal-save"]')?.disabled,
+        saveRow: !!document.querySelector('.cal-save-row'),
+        ack: document.querySelector('[data-change="cal-ack"]')?.checked,
+        runDisabled: document.querySelector('[data-focus-key="cal-run"]')?.disabled,
+        runLabel: document.querySelector('[data-focus-key="cal-run"]')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+        headerPct: document.querySelector('[data-cal-progress-text]')?.textContent,
         banner: document.querySelector('.result-banner')?.innerText ?? '', traceSamples: s.calLastTrace?.trace?.samples?.length ?? 0,
+        metrics: document.querySelector('.result-metrics')?.innerText.replace(/\s+/g, ' ') ?? '',
         selected: document.querySelector('.cal-step.is-active')?.innerText.replace(/\s+/g, ' ') ?? '',
       };
     });
-    assert('CAL-8 scenario: table refused with consistency 0.49, status register 3, previous table kept, store seq unchanged', cal8.stage === 'cogging' && cal8.status === 'failed' && Math.abs(cal8.result?.consistency - 0.49) < 1e-9 && cal8.result?.table === 'previous-kept' && cal8.readback.status === 3 && Math.abs(cal8.readback.consistency - 0.49) < 1e-9 && Math.abs(cal8.readback.friction - 0.018) < 1e-9 && cal8.saveSeq === 15, JSON.stringify(cal8.result));
-    assert('CAL-8 refused: no saveable calibration result is staged and no Save is offered', cal8.unsaved === false && (cal8.saveDisabled === true || cal8.saveDisabled === undefined), JSON.stringify({ unsaved: cal8.unsaved, saveDisabled: cal8.saveDisabled }));
+    assert('CAL-8 scenario: table refused with consistency 0.49, peak 0.0445 / rms 0.0133 / friction 0.0292 readbacks, status 3, previous table kept, store seq unchanged', cal8.stage === 'cogging' && cal8.status === 'failed' && Math.abs(cal8.result?.consistency - 0.49) < 1e-9 && Math.abs(cal8.result?.peak - 0.0445) < 1e-9 && Math.abs(cal8.result?.rms - 0.0133) < 1e-9 && Math.abs(cal8.result?.friction - 0.0292) < 1e-9 && cal8.result?.table === 'previous-kept' && cal8.readback.status === 3 && Math.abs(cal8.readback.peak - 0.0445) < 1e-9 && Math.abs(cal8.readback.rms - 0.0133) < 1e-9 && Math.abs(cal8.readback.friction - 0.0292) < 1e-9 && Math.abs(cal8.readback.consistency - 0.49) < 1e-9 && cal8.saveSeq === 15, JSON.stringify({ result: cal8.result, readback: cal8.readback }));
+    assert('CAL-8 refused: no saveable calibration result is staged and no Save row is offered', cal8.unsaved === false && cal8.saveRow === false && (cal8.saveDisabled === true || cal8.saveDisabled === undefined), JSON.stringify({ unsaved: cal8.unsaved, saveDisabled: cal8.saveDisabled, saveRow: cal8.saveRow }));
+    assert('CAL-8 refused: metrics visibly report peak 0.0445 / rms 0.0133 / friction 0.0292 / consistency 0.49', /0\.0445/.test(cal8.metrics) && /0\.0133/.test(cal8.metrics) && /0\.0292/.test(cal8.metrics) && /0\.49/.test(cal8.metrics), cal8.metrics);
+    assert('CAL-8 refused: rerun requires a fresh shaft confirmation', /重新运行|Rerun|Run again/i.test(cal8.runLabel) && cal8.runDisabled === true && cal8.ack === false, JSON.stringify({ label: cal8.runLabel, disabled: cal8.runDisabled, ack: cal8.ack }));
     assert('CAL-8 refused: header progress reads — instead of a misleading 0%', cal8.headerPct === '—', String(cal8.headerPct));
     assert('CAL-8 scenario: failure banner explains rejection; trace is present', /未通过|不一致|INCONSISTENT|rejected/i.test(cal8.banner) && cal8.traceSamples > 100, cal8.banner.replace(/\s+/g, ' ').slice(0, 120));
     await scanText('cal8-refused-zh');
@@ -855,10 +998,105 @@ async function main() {
       return { status: r.status, applied: r.applied, reason: r.cancelReason ?? null, bw: s.config.velocityBandwidthHz, target: s.targets.velocity.omega, output: s.effectiveOutput, overlay: window.__falconStudio.state.overlay?.type, notice: document.querySelector('.plan-notice')?.innerText.replace(/\s+/g, ' ') ?? '' };
     });
     assert('plan STOP: cancels before apply, keeps RAM at 60 Hz, output disabled, overlay shows cancelled notice', planStopped.status === 'cancelled' && planStopped.applied === false && planStopped.bw === 0 && planStopped.target === 3 && planStopped.output === 'disabled' && planStopped.overlay === 'plan' && /停止|取消|stop|cancel/i.test(planStopped.notice), JSON.stringify(planStopped));
+    const stopBeforeDom = await js(() => {
+      const text = document.querySelector('.plan-modal')?.innerText.replace(/\s+/g, ' ') ?? '';
+      return {
+        tags: [...document.querySelectorAll('.plan-top-tags .tag')].map((x) => x.textContent.trim()),
+        authControl: Boolean(document.querySelector('[data-change="plan-auth"], [data-focus-key="plan-authorize"]')),
+        heading: document.querySelector('.plan-section-title')?.textContent ?? '',
+        changes: [...document.querySelectorAll('.plan-change')].map((x) => x.innerText.replace(/\s+/g, ' ')),
+        current: document.querySelector('.plan-context-line')?.textContent ?? '',
+        snapshot: document.querySelector('.plan-context-auto')?.textContent ?? '',
+        hint: document.querySelector('.plan-hint')?.innerText.replace(/\s+/g, ' ') ?? '',
+        buttons: [...document.querySelectorAll('.plan-actions button')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()),
+        allText: text,
+      };
+    });
+    assert('plan STOP before apply: read-only stopped view replaces the authorisation form', stopBeforeDom.tags.includes('已停止') && !stopBeforeDom.tags.includes('等待授权') && stopBeforeDom.authControl === false && !/准备写入的变更/.test(stopBeforeDom.allText) && stopBeforeDom.heading === '原计划写入的变更（未写入）' && stopBeforeDom.buttons.includes('重新计划') && !stopBeforeDom.buttons.includes('授权并运行'), JSON.stringify({ tags: stopBeforeDom.tags, heading: stopBeforeDom.heading, buttons: stopBeforeDom.buttons }));
+    assert('plan STOP before apply: lists the 4 unwritten changes and the 60 Hz baseline snapshot', stopBeforeDom.changes.length === 4 && stopBeforeDom.changes.every((x) => !/不变/.test(x)) && /velocity-bandwidth/.test(stopBeforeDom.changes[0]) && /0\s+80/.test(stopBeforeDom.changes[0]) && /velocity-kp/.test(stopBeforeDom.changes[1]) && /0\.016114/.test(stopBeforeDom.changes[1]) && /0\.021486/.test(stopBeforeDom.changes[1]) && /position-kp/.test(stopBeforeDom.changes[3]) && /47\.120/.test(stopBeforeDom.changes[3]) && /47\.124/.test(stopBeforeDom.changes[3]) && /velocity-bandwidth = 0（等效 ≈60 Hz）/.test(stopBeforeDom.current) && /基线 ≈60 Hz → 候选 80 Hz/.test(stopBeforeDom.snapshot) && /未写入任何参数/.test(stopBeforeDom.hint), JSON.stringify({ current: stopBeforeDom.current, snapshot: stopBeforeDom.snapshot, changes: stopBeforeDom.changes }));
     await scanText('plan-stopped-zh');
-    await checkLayout('plan stopped 1440', ['[data-focus-key="plan-close-top"]', '.plan-notice']);
+    await checkLayout('plan stopped 1440', ['[data-focus-key="plan-close-top"]', '.plan-notice', '[data-focus-key="plan-export"]', '[data-focus-key="plan-restart"]']);
     await shot('18-plan-stopped-1440');
     await waitToastsGone();
+    await click('[data-focus-key="plan-restart"]');
+    await waitFor(() => window.__falconStudio.session.planRun === null && document.querySelector('[data-change="plan-auth"]') && !document.querySelector('.plan-notice'), 'plan restart before apply returns to fresh setup');
+    const restartBefore = await js(() => ({
+      planRun: window.__falconStudio.session.planRun,
+      tags: [...document.querySelectorAll('.plan-top-tags .tag')].map((x) => x.textContent.trim()),
+      authChecked: document.querySelector('[data-change="plan-auth"]')?.checked,
+      authDisabled: document.querySelector('[data-focus-key="plan-authorize"]')?.disabled,
+      focus: document.activeElement?.dataset?.focusKey ?? null,
+      notice: Boolean(document.querySelector('.plan-notice')),
+      changes: [...document.querySelectorAll('.plan-change')].map((x) => x.innerText.replace(/\s+/g, ' ')),
+      current: document.querySelector('.plan-context-line')?.textContent ?? '',
+    }));
+    assert('plan restart before apply: clears the stopped run and returns to a fresh, unauthorised 60 Hz setup', restartBefore.planRun === null && restartBefore.tags.includes('等待授权') && !restartBefore.tags.includes('已停止') && restartBefore.authChecked === false && restartBefore.authDisabled === true && restartBefore.focus === 'plan-auth' && restartBefore.notice === false && restartBefore.changes.length === 4 && /velocity-bandwidth = 0（等效 ≈60 Hz）/.test(restartBefore.current) && /0\s+80/.test(restartBefore.changes[0]), JSON.stringify({ tags: restartBefore.tags, focus: restartBefore.focus, current: restartBefore.current }));
+    await click('[data-focus-key="plan-close-top"]');
+    await waitNoOverlay();
+    await waitView('calibrate');
+
+    // Plan STOP after the apply step: keep the 80 Hz RAM write, mark it
+    // unsaved, and explain the cancelled-after state in the plan overlay.
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75, modifiers: 2 });
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75, modifiers: 2 });
+    await waitFor(() => document.querySelector('.palette'), 'palette open for third plan');
+    await typeInto('#palette-input', 'P-014');
+    await waitFor(() => { const items = [...document.querySelectorAll('.palette-item')]; return items.length >= 1 && /P-014/.test(items[0].innerText); }, 'palette P-014 item for third plan');
+    await pressKey('Enter', { code: 'Enter', vk: 13 });
+    await waitFor(() => document.querySelector('.plan-modal') && window.__falconStudio.state.overlay?.type === 'plan', 'plan setup from palette for third plan');
+    await sleep(240);
+    await click('[data-change="plan-auth"]');
+    await waitFor(() => window.__falconStudio.ui.planAuth === true, 'third plan auth checkbox');
+    await click('[data-focus-key="plan-authorize"]');
+    await waitFor(() => window.__falconStudio.session.planRun?.status === 'running', 'third plan running');
+    await waitFor(() => window.__falconStudio.session.planRun?.applied === true, 'third plan applied before STOP', { timeout: 6500 });
+    await sleep(140);
+    await click('.stop-btn');
+    await waitFor(() => window.__falconStudio.session.planRun?.status === 'cancelled' && !window.__falconStudio.session.pending, 'third plan cancelled by STOP', { timeout: 3000 });
+    await waitToast('计划已停止');
+    const planStoppedAfter = await js(() => {
+      const s = window.__falconStudio.session;
+      const r = s.planRun;
+      return { status: r.status, applied: r.applied, reason: r.cancelReason ?? null, bw: s.config.velocityBandwidthHz, unsaved: s.tuningUnsaved, seq: s.saveSeq, target: s.targets.velocity.omega, output: s.effectiveOutput, overlay: window.__falconStudio.state.overlay?.type, notice: document.querySelector('.plan-notice')?.innerText.replace(/\s+/g, ' ') ?? '' };
+    });
+    assert('plan STOP after apply: keeps the 80 Hz RAM write, marks it unsaved and explains that it remains unsaved', planStoppedAfter.status === 'cancelled' && planStoppedAfter.applied === true && planStoppedAfter.reason === 'stop' && planStoppedAfter.bw === 80 && planStoppedAfter.unsaved === true && planStoppedAfter.seq === 15 && planStoppedAfter.target === 3 && planStoppedAfter.output === 'disabled' && planStoppedAfter.overlay === 'plan' && /80 Hz/.test(planStoppedAfter.notice) && /保留|未保存|remain|unsaved/i.test(planStoppedAfter.notice), JSON.stringify(planStoppedAfter));
+    const stopAfterDom = await js(() => {
+      const text = document.querySelector('.plan-modal')?.innerText.replace(/\s+/g, ' ') ?? '';
+      return {
+        tags: [...document.querySelectorAll('.plan-top-tags .tag')].map((x) => x.textContent.trim()),
+        authControl: Boolean(document.querySelector('[data-change="plan-auth"], [data-focus-key="plan-authorize"]')),
+        heading: document.querySelector('.plan-section-title')?.textContent ?? '',
+        changes: [...document.querySelectorAll('.plan-change')].map((x) => x.innerText.replace(/\s+/g, ' ')),
+        current: document.querySelector('.plan-context-line')?.textContent ?? '',
+        snapshot: document.querySelector('.plan-context-auto')?.textContent ?? '',
+        hint: document.querySelector('.plan-hint')?.innerText.replace(/\s+/g, ' ') ?? '',
+        buttons: [...document.querySelectorAll('.plan-actions button')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()),
+        allText: text,
+      };
+    });
+    assert('plan STOP after apply: read-only stopped view reports the 4 applied 60→80 changes, not an empty 80→80 setup', stopAfterDom.tags.includes('已停止') && !stopAfterDom.tags.includes('等待授权') && stopAfterDom.authControl === false && !/准备写入的变更/.test(stopAfterDom.allText) && stopAfterDom.heading === '已写入 RAM 的变更' && stopAfterDom.changes.length === 4 && stopAfterDom.changes.every((x) => !/不变/.test(x)) && /velocity-bandwidth/.test(stopAfterDom.changes[0]) && /0\s+80/.test(stopAfterDom.changes[0]) && /velocity-kp/.test(stopAfterDom.changes[1]) && /0\.016114/.test(stopAfterDom.changes[1]) && /0\.021486/.test(stopAfterDom.changes[1]) && /position-kp/.test(stopAfterDom.changes[3]) && /47\.120/.test(stopAfterDom.changes[3]) && /47\.124/.test(stopAfterDom.changes[3]) && /尚未保存/.test(stopAfterDom.hint), JSON.stringify({ heading: stopAfterDom.heading, changes: stopAfterDom.changes, hint: stopAfterDom.hint }));
+    assert('plan STOP after apply: current state reads 80 Hz (≈80 Hz) with the 60 Hz snapshot and a save CTA', /velocity-bandwidth = 80（等效 ≈80 Hz）/.test(stopAfterDom.current) && /速度环 Kp = 0\.021486 \/ Ki = 2\.7000/.test(stopAfterDom.current) && /基线 ≈60 Hz → 候选 80 Hz/.test(stopAfterDom.snapshot) && stopAfterDom.buttons.includes('去整定页保存') && stopAfterDom.buttons.includes('重新计划') && !stopAfterDom.buttons.includes('授权并运行'), JSON.stringify({ current: stopAfterDom.current, snapshot: stopAfterDom.snapshot, buttons: stopAfterDom.buttons }));
+    await scanText('plan-stopped-after-zh');
+    await checkLayout('plan stopped after apply 1440', ['[data-focus-key="plan-close-top"]', '.plan-notice', '[data-focus-key="plan-review-tuning"]', '[data-focus-key="plan-restart"]']);
+    await shot('18b-plan-stopped-after-apply-1440');
+    await waitToastsGone();
+    await click('[data-focus-key="plan-restart"]');
+    await waitFor(() => window.__falconStudio.session.planRun === null && document.querySelector('[data-change="plan-auth"]') && !document.querySelector('.plan-notice'), 'plan restart after apply returns to fresh setup');
+    const restartAfter = await js(() => {
+      const s = window.__falconStudio.session;
+      return {
+        planRun: s.planRun, bw: s.config.velocityBandwidthHz, unsaved: s.tuningUnsaved, seq: s.saveSeq,
+        tags: [...document.querySelectorAll('.plan-top-tags .tag')].map((x) => x.textContent.trim()),
+        authChecked: document.querySelector('[data-change="plan-auth"]')?.checked,
+        authDisabled: document.querySelector('[data-focus-key="plan-authorize"]')?.disabled,
+        focus: document.activeElement?.dataset?.focusKey ?? null,
+        notice: Boolean(document.querySelector('.plan-notice')),
+        changes: [...document.querySelectorAll('.plan-change')].map((x) => x.innerText.replace(/\s+/g, ' ')),
+        current: document.querySelector('.plan-context-line')?.textContent ?? '',
+        auto: document.querySelector('.plan-context-auto')?.textContent ?? '',
+      };
+    });
+    assert('plan restart after apply: keeps the unsaved 80 Hz RAM and returns to setup at 80 Hz marked already at candidate', restartAfter.planRun === null && restartAfter.bw === 80 && restartAfter.unsaved === true && restartAfter.seq === 15 && restartAfter.tags.includes('等待授权') && restartAfter.authChecked === false && restartAfter.authDisabled === true && restartAfter.notice === false && restartAfter.focus === 'plan-auth' && /velocity-bandwidth = 80（等效 ≈80 Hz）/.test(restartAfter.current) && /已为 80 Hz/.test(restartAfter.auto) && restartAfter.changes.length === 4 && restartAfter.changes.every((x) => /不变/.test(x)), JSON.stringify({ focus: restartAfter.focus, current: restartAfter.current, auto: restartAfter.auto, changes: restartAfter.changes }));
     await click('[data-focus-key="plan-close-top"]');
     await waitNoOverlay();
     await waitView('calibrate');
@@ -879,6 +1117,7 @@ async function main() {
     await sleep(320);
     const falconInfo = await js(() => ({
       title: document.querySelector('.falcon-obs-title')?.textContent ?? '',
+      gen: window.__falconStudio.session.connection.generation,
       planCard: !!document.querySelector('.falcon-plan-card'),
       planName: document.querySelector('.falcon-plan-card h3')?.textContent ?? '',
       obsBad: !!document.querySelector('.falcon-obs--bad'),
@@ -887,7 +1126,7 @@ async function main() {
       closeIconW: document.querySelector('[data-focus-key="falcon-close"] svg')?.getBoundingClientRect().width ?? 0,
     }));
     assert('Falcon: explains the observation from Mock data and suggests the P-014 80 Hz plan', falconInfo.obsBad && falconInfo.planCard && /80 Hz/.test(falconInfo.planName) && /低速段|low-speed/i.test(falconInfo.planName), JSON.stringify({ title: falconInfo.title, plan: falconInfo.planName }));
-    assert('Falcon: context names session, signal count and Mock trace scope', /Session|会话/i.test(falconInfo.context) && /Mock/i.test(falconInfo.context) && /3|路/.test(falconInfo.context), falconInfo.context);
+    assert('Falcon: context names the live connection generation, signal count and Mock trace scope', new RegExp(`连接代次 ${falconInfo.gen}|gen(?:eration)? ${falconInfo.gen}\\b`, 'i').test(falconInfo.context) && /Mock/i.test(falconInfo.context) && /3|路/.test(falconInfo.context), JSON.stringify({ gen: falconInfo.gen, context: falconInfo.context }));
     assert('Falcon: close icon renders (btn-icon padding fix)', falconInfo.closeIconW > 8, `${falconInfo.closeIconW}px`);
     await scanText('falcon-zh');
     await checkLayout('falcon 1440', ['[data-focus-key="falcon-close"]', '[data-focus-key="falcon-open-plan"]', '[data-input="falcon-input"]']);
@@ -1060,6 +1299,22 @@ async function main() {
     assert('record: R-041 example shows its read-only story and one stored capture', recExample.runs === 3 && recExample.stories >= 4 && recExample.captures === 1, JSON.stringify({ runs: recExample.runs, stories: recExample.stories, captures: recExample.captures, title: recExample.title }));
     assert('record: example export is explicitly disabled (CSV and JSON)', recExample.exportRunDisabled === true && captureExampleDisabled === true, recExample.readonly);
     assert('record: change log keeps gain resolution (not rounded/scientific)', /0\.002686/.test(recExample.changesText) && /0\.016114/.test(recExample.changesText) && /15\.708/.test(recExample.changesText) && /47\.120/.test(recExample.changesText), recExample.changesText.slice(0, 260));
+    const recGeom = await js(() => {
+      const box = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { left: Math.round(b.left), right: Math.round(b.right), width: Math.round(b.width), scrollW: el.scrollWidth, clientW: el.clientWidth }; };
+      const detail = document.querySelector('.rec-detail-col');
+      const wrap = document.querySelector('.traffic-wrap');
+      return {
+        vw: window.innerWidth,
+        docScrollW: document.documentElement.scrollWidth,
+        detail: box(detail),
+        grid: box(document.querySelector('.rec-grid')),
+        rail: box(document.querySelector('.rec-rail')),
+        cards: [...document.querySelectorAll('.rec-rail .rec-card, .rec-rail .rec-traffic')].map(box),
+        wrap: wrap ? { ...box(wrap), tableRight: Math.round(document.querySelector('.traffic-table').getBoundingClientRect().right) } : null,
+      };
+    });
+    assert('record example: right rail and its cards fit inside the 1440 viewport', recGeom.rail.right <= recGeom.vw && recGeom.cards.every((c) => c.right <= recGeom.vw) && recGeom.detail.scrollW <= recGeom.detail.clientW + 1, JSON.stringify(recGeom));
+    assert('record example: protocol traffic table sits in the wide timeline column and fits without hidden horizontal scroll', recGeom.wrap && recGeom.wrap.clientW >= 500 && recGeom.wrap.tableRight <= recGeom.wrap.right + 1 && recGeom.wrap.scrollW <= recGeom.wrap.clientW + 1, JSON.stringify(recGeom.wrap));
     await scanText('record-example-zh');
     await checkLayout('record example 1440', ['.run-list', '.rec-story', '.rec-captures', '.rec-changes']);
     await shot('18-record-example-1440');
@@ -1213,6 +1468,28 @@ async function main() {
     await waitNoOverlay();
     await waitToastsGone(800);
     await scanText('final-zh');
+
+    // IME / composition guard: shortcuts stay inert while composing, then work again.
+    await js(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true, isComposing: true }));
+    });
+    await sleep(140);
+    const imeDirect = await js(() => ({ overlay: window.__falconStudio.state.overlay, palette: !!document.querySelector('.palette') }));
+    await js(() => {
+      document.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true }));
+    });
+    await sleep(140);
+    const imeActive = await js(() => ({ overlay: window.__falconStudio.state.overlay, palette: !!document.querySelector('.palette'), composing: window.__falconStudio._composing }));
+    assert('keyboard: Ctrl+K stays inert during IME composition (isComposing and compositionstart)', imeDirect.overlay === null && imeDirect.palette === false && imeActive.overlay === null && imeActive.palette === false && imeActive.composing === true, JSON.stringify({ imeDirect, imeActive }));
+    await js(() => {
+      document.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true }));
+    });
+    await waitFor(() => document.querySelector('.palette'), 'palette opens after IME composition ends');
+    await pressKey('Escape', { code: 'Escape', vk: 27 });
+    await waitFor(() => !document.querySelector('.palette'), 'palette closed after IME recovery');
+    assert('keyboard: Ctrl+K opens the palette again once composition ends', await js(() => window.__falconStudio.state.overlay === null && window.__falconStudio._composing === false));
 
     // Final: console + HTTP clean, screenshot sizes match their viewport.
     assert('runtime: no uncaught exceptions or console errors during the whole run', report.consoleErrors.length === 0, JSON.stringify(report.consoleErrors.slice(0, 4)));

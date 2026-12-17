@@ -49,7 +49,7 @@ export function renderConnect(app) {
           <div class="connect-facts">
             <div class="connect-fact"><b class="mono">122</b><span>${esc(t('connect.fact.params'))}</span></div>
             <div class="connect-fact"><b class="mono">CAL-1…9</b><span>${esc(t('connect.fact.cal'))}</span></div>
-            <div class="connect-fact"><b class="mono">UART V1 · CAN</b><span>${esc(t('connect.fact.proto'))}</span></div>
+            <div class="connect-fact"><b class="mono">UART V1</b><span>${esc(t('connect.fact.proto'))}</span></div>
             <div class="connect-fact"><b class="mono">FOC 2.0.0</b><span>${esc(t('connect.fact.fw'))}</span></div>
           </div>
         </section>

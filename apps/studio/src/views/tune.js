@@ -7,11 +7,6 @@ import { deriveLoopGains, equivalentBandwidthHz, MOCK_PLANT } from '../session/s
 const LOOPS = ['current', 'velocity', 'position'];
 const LOOP_ICON = { current: 'bolt', velocity: 'gauge', position: 'target' };
 
-function numStr(value) {
-  if (value == null || !Number.isFinite(Number(value))) return '';
-  return String(Number(value));
-}
-
 function effectiveBw(session) {
   return session.drafts.has(108) ? session.drafts.get(108) : session.read(108) ?? 0;
 }
@@ -20,10 +15,14 @@ function effectiveCurrentBw(session) {
   return session.drafts.has(104) ? session.drafts.get(104) : session.read(104) ?? 150;
 }
 
-function fieldInput(session, id, { value, min, max, step = 'any', unit = '', focusKey = `tune-${id}`, disabled = false, labelKey }) {
+function fieldInput(session, id, { value, min, max, step = 'any', unit = '', focusKey = `tune-${id}`, disabled = false, labelKey, scale = 1, decimals = 0 }) {
+  const shown = fmtNum(Number(value) / scale, { decimals });
+  // min/max/step are authored in the displayed unit (e.g. ms for commandLeaseUs); only the stored value is scaled.
+  const shownMin = min ?? null;
+  const shownMax = max ?? null;
   return `<label class="field">
-    <span class="field-label">${esc(t(labelKey))}${unit ? ` <span class="mono">${esc(unit)}</span>` : ''}</span>
-    <input class="input input--num" type="number" step="${step}" ${min != null ? `min="${min}"` : ''} ${max != null ? `max="${max}"` : ''} value="${esc(numStr(value))}" data-change="tune-num" data-id="${id}" data-focus-key="${esc(focusKey)}" ${disabled ? 'disabled' : ''}>
+    <span class="field-label">${esc(t(labelKey ?? `tune.${id}`))}${unit ? ` <span class="mono">${esc(unit)}</span>` : ''}</span>
+    <input class="input input--num" type="number" step="${step}" ${shownMin != null ? `min="${shownMin}"` : ''} ${shownMax != null ? `max="${shownMax}"` : ''} value="${esc(shown)}" data-change="tune-num" data-id="${id}" data-scale="${scale}" data-focus-key="${esc(focusKey)}" ${disabled ? 'disabled' : ''}>
   </label>`;
 }
 
@@ -40,7 +39,7 @@ function envelopeFields(session, loop, locked) {
     68: { labelKey: 'tune.currentLimit', unit: 'A', step: 0.05 },
     72: { labelKey: 'tune.velocityLimit', unit: 'rad/s', step: 0.5 },
     73: { labelKey: 'tune.iqLimit', unit: 'A', step: 0.01 },
-    74: { labelKey: 'tune.lease', unit: 'µs', step: 1000 },
+    74: { labelKey: 'tune.lease', unit: 'ms', step: 10, min: 2.5, max: 500, scale: 1000, decimals: 1 },
   };
   return `<div class="env-grid">
     ${ids.map((id) => fieldInput(session, id, { value: session.drafts.has(id) ? session.drafts.get(id) : session.read(id), ...meta[id], disabled: locked })).join('')}
@@ -126,7 +125,7 @@ function loopControls(app, loop, locked) {
       <div class="gain-grid gain-grid--three">
         ${readGain('tune.kp', gains.velocityKp, 'A/(rad/s)', 4)}
         ${readGain('tune.ki', gains.velocityKi, 'A/rad', 3)}
-        ${readGain('tune.posKp', gains.positionKp, '1/s', 2)}
+        ${readGain('tune.posKp', gains.positionKp, '1/s', 3)}
       </div>
       <p class="hint">${esc(t('tune.autoBandwidthNote'))}</p>`;
   } else {
@@ -140,9 +139,9 @@ function loopControls(app, loop, locked) {
         <p class="hint">${esc(t('tune.manualBandwidthNote'))}</p>
       </div>
       <div class="gain-input-grid">
-        ${fieldInput(session, 69, { value: gear, min: 0, max: 1000, step: 'any', unit: 'A/(rad/s)', disabled: locked })}
-        ${fieldInput(session, 70, { value: gearKi, min: 0, max: 100000, step: 'any', unit: 'A/rad', disabled: locked })}
-        ${fieldInput(session, 71, { value: pos, min: 0, max: 1000, step: 'any', unit: '1/s', disabled: locked })}
+        ${fieldInput(session, 69, { value: gear, min: 0, max: 1000, step: 'any', unit: 'A/(rad/s)', disabled: locked, labelKey: 'tune.kp', decimals: 4 })}
+        ${fieldInput(session, 70, { value: gearKi, min: 0, max: 100000, step: 'any', unit: 'A/rad', disabled: locked, labelKey: 'tune.ki', decimals: 3 })}
+        ${fieldInput(session, 71, { value: pos, min: 0, max: 1000, step: 'any', unit: '1/s', disabled: locked, labelKey: 'tune.posKp', decimals: 3 })}
       </div>
       ${loop === 'position' ? `<p class="hint">${esc(t('tune.positionOnlyAuto'))}</p>` : ''}`;
   }
@@ -153,20 +152,38 @@ function loopControls(app, loop, locked) {
     ${loop === 'current' ? '' : `<div class="rule-card"><span class="rule-dot"></span><span>${esc(t('tune.rule'))}</span></div>`}`;
 }
 
+function tuneLock(session) {
+  const effective = session.effectiveOutput;
+  if (effective === 'fault') return { titleKey: 'tune.lock.faultTitle', bodyKey: 'tune.lock.faultBody' };
+  if (session.calibration.state !== 'idle') return { titleKey: 'tune.lock.calTitle', bodyKey: 'tune.lock.calBody' };
+  if (session.planRun?.status === 'running') return { titleKey: 'tune.lock.planTitle', bodyKey: 'tune.lock.planBody' };
+  if (session.output !== 'disabled') return { titleKey: 'tune.lock.outputTitle', bodyKey: 'tune.lock.outputBody' };
+  if (session.pending) return { titleKey: 'tune.lock.pendingTitle', bodyKey: 'tune.lock.pendingBody' };
+  return null;
+}
+
 function commitPanel(app) {
   const session = app.session;
   const changes = session.getChanges();
-  const locked = !(session.output === 'disabled' && session.calibration.state === 'idle' && !session.pending && session.planRun?.status !== 'running');
-  const lockedTitle = session.output !== 'disabled' ? t('tune.lockedTitle') : session.calibration.state !== 'idle' ? t('falcon.busyTitle') : t('plan.executing');
-  const lockedBody = session.output !== 'disabled' ? t('tune.lockedBody') : session.calibration.state !== 'idle' ? t('falcon.busyBody') : t('note.planRunning');
+  const lock = tuneLock(session);
+  const locked = !!lock;
+  const lockedTitle = lock ? t(lock.titleKey) : '';
+  const lockedBody = lock ? t(lock.bodyKey) : '';
+  const unsaved = session.tuningUnsaved || session.calUnsaved;
   const applyDisabled = locked || changes.length === 0;
-  const saveDisabled = locked || session.drafts.size > 0 || !(session.tuningUnsaved || session.calUnsaved);
+  const saveDisabled = locked || session.drafts.size > 0 || !unsaved;
   const active = session.effectiveOutput;
   let stateLine = '';
   if (locked) stateLine = `<span class="review-state review-state--lock">${icon('lock')}<span>${esc(lockedBody)}</span></span>`;
   else if (session.drafts.size > 0) stateLine = `<span class="review-state">${esc(t('tune.reviewDirtyDrafts', { n: session.drafts.size }))}</span>`;
-  else if (session.tuningUnsaved || session.calUnsaved) stateLine = `<span class="review-state review-state--warn">${icon('info')}<span>${esc(session.tuningUnsaved ? t('tune.unsavedRam') : t('cal.unsaved'))}</span></span>`;
+  else if (unsaved) stateLine = `<span class="review-state review-state--warn">${icon('info')}<span>${esc(session.tuningUnsaved ? t('tune.unsavedRam') : t('cal.unsaved'))}</span></span>`;
   else stateLine = `<span class="review-state">${esc(t('tune.storeSeq', { seq: session.saveSeq }))}</span>`;
+  const reviewTag = changes.length
+    ? `<span class="tag tag--ember">${esc(t('tune.drafts', { n: changes.length }))}</span>`
+    : unsaved
+      ? `<span class="tag tag--amber">${esc(session.tuningUnsaved ? t('tune.unsaved') : t('cal.unsaved'))}</span>`
+      : `<span class="tag">${esc(t('tune.noDrafts'))}</span>`;
+  const emptyText = locked ? lockedBody : unsaved ? t('tune.reviewUnsavedNoDrafts') : t('tune.reviewNoChanges');
   return `
     <section class="review-card" aria-label="${esc(t('tune.commit'))}">
       <div class="review-head">
@@ -174,13 +191,11 @@ function commitPanel(app) {
           <h3 class="review-title">${esc(t('tune.commit'))}</h3>
           <p class="review-sub">${esc(t('tune.commitSub'))}</p>
         </div>
-        <div class="review-tags">
-          <span class="tag ${changes.length ? 'tag--ember' : ''}">${esc(changes.length ? t('tune.drafts', { n: changes.length }) : t('tune.noDrafts'))}</span>
-        </div>
+        <div class="review-tags">${reviewTag}</div>
       </div>
       ${locked ? `<div class="review-lock" role="status">${icon('lock')}<div><b>${esc(lockedTitle)}</b><span>${esc(lockedBody)}</span></div>${active === 'running' || session.calibration.state !== 'idle' || session.planRun?.status === 'running' ? `<button type="button" class="btn btn-stop btn-sm" data-act="stop">${icon('stop')}<span>${esc(t('tune.stopToApply'))}</span></button>` : active === 'fault' ? `<button type="button" class="btn btn-secondary btn-sm" data-act="clear-fault">${icon('refresh')}<span>${esc(t('bench.clearFault'))}</span></button>` : ''}</div>` : ''}
       <div class="review-diff">
-        ${changes.length === 0 ? `<div class="review-empty">${icon('sliders')}<p>${esc(t('tune.reviewNoChanges'))}</p></div>` : `
+        ${changes.length === 0 ? `<div class="review-empty">${icon('sliders')}<p>${esc(emptyText)}</p></div>` : `
           <div class="diff-list">
             ${changes.map((c) => {
               const unit = c.param.unitText || '';
@@ -197,8 +212,8 @@ function commitPanel(app) {
       <div class="review-actions">
         <button type="button" class="btn btn-ghost btn-sm" data-act="tune-discard" data-focus-key="tune-discard" ${changes.length === 0 || locked ? 'disabled' : ''}>${esc(t('tune.revert'))}</button>
         <span class="review-spacer"></span>
-        <button type="button" class="btn btn-secondary" data-act="tune-save" data-focus-key="tune-save" ${saveDisabled ? 'disabled' : ''} title="${esc(session.drafts.size > 0 ? t('tune.saveBlockedDrafts') : locked ? t('tune.saveBlocked') : '')}">${icon('download')}<span>${esc(t('tune.save'))}</span></button>
-        <button type="button" class="btn btn-primary" data-act="tune-apply" data-focus-key="tune-apply" ${applyDisabled ? 'disabled' : ''} title="${esc(locked ? t('tune.applyBlocked') : '')}">${icon('check')}<span>${esc(t('tune.apply'))}</span></button>
+        <button type="button" class="btn ${!changes.length && !saveDisabled ? 'btn-primary' : 'btn-secondary'}" data-act="tune-save" data-focus-key="tune-save" ${saveDisabled ? 'disabled' : ''} title="${esc(session.drafts.size > 0 ? t('tune.saveBlockedDrafts') : locked ? t('tune.saveBlocked') : '')}">${icon('download')}<span>${esc(t('tune.save'))}</span></button>
+        <button type="button" class="btn ${changes.length ? 'btn-primary' : 'btn-secondary'}" data-act="tune-apply" data-focus-key="tune-apply" ${applyDisabled ? 'disabled' : ''} title="${esc(locked ? t('tune.applyBlocked') : '')}">${icon('check')}<span>${esc(t('tune.apply'))}</span></button>
       </div>
     </section>`;
 }
@@ -207,8 +222,8 @@ export function renderTune(app) {
   const session = app.session;
   const mode = session.mode;
   const activeLoop = LOOPS.includes(mode) ? mode : null;
-  const pw = session.pending;
-  const modeLocked = session.output !== 'disabled' || session.calibration.state !== 'idle' || !!pw || session.planRun?.status === 'running';
+  const lock = tuneLock(session);
+  const modeLocked = !!lock;
   const locked = modeLocked;
   const info = outputInfo(session);
   return `
@@ -232,7 +247,7 @@ export function renderTune(app) {
             </div>
           </div>
           <div class="console-scroll">
-            ${locked ? `<div class="console-inline-note console-inline-note--warn">${icon('lock')}<span>${esc(session.output !== 'disabled' ? t('tune.lockedBody') : session.calibration.state !== 'idle' ? t('falcon.busyBody') : t('note.planRunning'))}</span></div>` : ''}
+            ${locked ? `<div class="console-inline-note console-inline-note--warn">${icon('lock')}<span>${esc(t(lock.bodyKey))}</span></div>` : ''}
             ${activeLoop == null ? `
               <div class="tune-empty-loop">
                 <div class="tune-empty-mark" aria-hidden="true">${icon('wave')}</div>

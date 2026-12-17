@@ -146,6 +146,10 @@ export function renderBench(app) {
   const info = outputInfo(session);
   const mode = session.mode;
   const canSwitchMode = session.output === 'disabled' && session.calibration.state === 'idle' && !session.pending && session.planRun?.status !== 'running';
+  const modeLockKey = canSwitchMode ? null
+    : session.output === 'fault' ? 'bench.faultBlocked'
+      : session.output !== 'disabled' ? 'bench.modeLocked'
+        : 'bench.modeLockedBusy';
   const targetLocked = session.calibration.state !== 'idle' || session.planRun?.status === 'running';
   const targetLockKey = session.calibration.state !== 'idle' ? 'bench.targetLockedCal' : session.planRun?.status === 'running' ? 'bench.targetLockedPlan' : null;
   const lim = session._modesTargetLimits ? session._modesTargetLimits() : { iq: 0.6, speed: 12 };
@@ -181,11 +185,11 @@ export function renderBench(app) {
             <section class="console-section">
               <div class="section-head">
                 <span class="eyebrow eyebrow--deck">${esc(t('bench.modeEyebrow'))}</span>
-                ${!canSwitchMode ? `<span class="section-note">${esc(t('bench.modeLocked'))}</span>` : ''}
+                ${modeLockKey ? `<span class="section-note">${esc(t(modeLockKey))}</span>` : ''}
               </div>
               <div class="mode-grid" role="group" aria-label="${esc(t('bench.modeEyebrow'))}">
                 ${MODE_IDS.map((m) => `
-                  <button type="button" class="mode-tile ${m === mode ? 'is-active' : ''}" data-act="set-mode" data-mode="${m}" data-focus-key="mode-${m}" aria-pressed="${m === mode}" ${canSwitchMode ? '' : 'disabled'} title="${!canSwitchMode ? esc(t('bench.modeLocked')) : esc(t(`mode.${m}.sub`))}">
+                  <button type="button" class="mode-tile ${m === mode ? 'is-active' : ''}" data-act="set-mode" data-mode="${m}" data-focus-key="mode-${m}" aria-pressed="${m === mode}" ${canSwitchMode ? '' : 'disabled'} title="${modeLockKey ? esc(t(modeLockKey)) : esc(t(`mode.${m}.sub`))}">
                     <span class="mode-icon" aria-hidden="true">${icon(MODE_ICON[m])}</span>
                     <span class="mode-text"><b>${esc(t(`mode.${m}`))}</b></span>
                     ${m === mode ? `<span class="mode-check">${icon('check')}</span>` : ''}

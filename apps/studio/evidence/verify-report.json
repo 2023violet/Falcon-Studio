@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T02:07:13.461Z",
+  "generatedAt": "2026-12-17T12:38:08.904Z",
   "url": "http://127.0.0.1:4400/",
   "node": "v24.24.0",
   "chromeVersion": "Chrome/158.0.8127.108",
@@ -98,7 +98,7 @@
     {
       "name": "bench: Mock source and connection are named in the status bar",
       "ok": true,
-      "detail": "Mock · 虚拟台架 无传输连接 连接 08 Mock 100 Hz 输出 · 未使能 故障 · 无 控制 · 操作员 存储序号 15 设计预览"
+      "detail": "Mock · 虚拟台架 无传输连接 连接代次 08 Mock 100 Hz 输出 · 未使能 故障 · 无 控制 · 操作员 存储序号 15 设计预览"
     },
     {
       "name": "i18n bench-idle-zh: no raw keys or placeholders",
@@ -148,7 +148,7 @@
     {
       "name": "layout bench idle 1280: [data-act=\"arm\"] visible",
       "ok": true,
-      "detail": "{\"w\":190,\"h\":42,\"top\":661,\"bottom\":703,\"in\":true}"
+      "detail": "{\"w\":190,\"h\":42,\"top\":647,\"bottom\":689,\"in\":true}"
     },
     {
       "name": "layout bench idle 1280: .annotation visible",
@@ -183,17 +183,17 @@
     {
       "name": "observation: 3 rad/s on manual 60 Hz exceeds the allowed limit",
       "ok": true,
-      "detail": "{\"severity\":\"bad\",\"sigma\":0.2403916928239837,\"band\":0.15000000000000002,\"speed\":3,\"samples\":201,\"from\":5.35,\"to\":7.35,\"pct\":8.013056427466124}"
+      "detail": "{\"severity\":\"bad\",\"sigma\":0.2403916928239837,\"band\":0.15000000000000002,\"speed\":3,\"samples\":201,\"from\":5.25,\"to\":7.25,\"pct\":8.013056427466124}"
     },
     {
       "name": "bench running: live Mock waveform + readout + Falcon plan suggestion",
       "ok": true,
-      "detail": "{\"samples\":740,\"canvas\":\"975x461\",\"annotationBad\":true,\"planBtn\":true}"
+      "detail": "{\"samples\":725,\"canvas\":\"975x461\",\"annotationBad\":true,\"planBtn\":true}"
     },
     {
       "name": "bench running: readout shows feedback speed, target and deviation",
       "ok": true,
-      "detail": "运行中 速度反馈 3.009 rad/s 目标 3.000 rad/s · 偏差 +0.009 rad/s 位置反馈 6.43 rad 电流反馈 0.040 A 母线电压 12.04 V"
+      "detail": "运行中 速度反馈 2.506 rad/s 目标 3.000 rad/s · 偏差 −0.494 rad/s 位置反馈 6.29 rad 电流反馈 0.026 A 母线电压 12.05 V"
     },
     {
       "name": "i18n bench-running-zh: no raw keys or placeholders",
@@ -224,6 +224,21 @@
       "name": "layout bench running 1440: .readout-band visible",
       "ok": true,
       "detail": "{\"w\":1007,\"h\":120,\"top\":72,\"bottom\":192,\"in\":true}"
+    },
+    {
+      "name": "scope: P pauses only the view (badge + pressed button) while output keeps running",
+      "ok": true,
+      "detail": "{\"paused\":true,\"output\":\"running\",\"badge\":true,\"pressed\":\"true\"}"
+    },
+    {
+      "name": "scope: ArrowLeft pans the live view without changing the window",
+      "ok": true,
+      "detail": "{\"beforePan\":{\"offset\":0,\"windowS\":5},\"panned\":{\"offset\":0.5999999999999996,\"windowS\":5}}"
+    },
+    {
+      "name": "scope: Home resets the live view to the latest window",
+      "ok": true,
+      "detail": "{\"offset\":0,\"paused\":false}"
     },
     {
       "name": "layout bench running 1280: no horizontal overflow",
@@ -351,6 +366,21 @@
       "detail": "{\"w\":998,\"h\":168,\"top\":690,\"bottom\":858,\"in\":true}"
     },
     {
+      "name": "tune fields: commandLeaseUs shows 100.0 ms (range 2.5–500 ms, scale 1000), position Kp keeps 3 decimals",
+      "ok": true,
+      "detail": "{\"lease\":\"100.0\",\"leaseMin\":\"2.5\",\"leaseMax\":\"500\",\"leaseScale\":\"1000\",\"posKp\":\"47.120\"}"
+    },
+    {
+      "name": "tune units: editing 74.5 ms stages 74500 µs as a draft and does not write the 100000 µs RAM readback",
+      "ok": true,
+      "detail": "{\"draftRaw\":74500,\"read\":100000,\"shown\":\"74.5\",\"changes\":[{\"id\":74,\"to\":74500}]}"
+    },
+    {
+      "name": "tune units: a below-min 0.5 ms lease entry clamps to 2.5 ms (2500 µs) without writing RAM",
+      "ok": true,
+      "detail": "{\"draftRaw\":2500,\"read\":100000,\"shown\":\"2.5\",\"diff\":\"#074 command-lease-us 修改 100,000 2,500 µs\"}"
+    },
+    {
       "name": "tune auto: manual 60 Hz equivalent → auto 60 Hz with derived gains (4 drafts)",
       "ok": true,
       "detail": "[\"108=60\",\"69=0.01611\",\"70=1.51876\",\"71=47.12389\"]"
@@ -468,7 +498,7 @@
     {
       "name": "plan running: progress and disarm are visible",
       "ok": true,
-      "detail": "{\"step\":1,\"pct\":13,\"output\":\"running\",\"progressBar\":\"13%\"}"
+      "detail": "{\"step\":1,\"pct\":14,\"output\":\"running\",\"progressBar\":\"14%\"}"
     },
     {
       "name": "layout plan running 1440: no horizontal overflow",
@@ -508,7 +538,7 @@
     {
       "name": "plan result: title and 4 result rows rendered",
       "ok": true,
-      "detail": "80 Hz 候选通过低速段判定"
+      "detail": "Mock 结果：80 Hz 候选通过低速段判定"
     },
     {
       "name": "plan result: applied changes are formatted with names/units, not raw float tails",
@@ -548,7 +578,7 @@
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-review-tuning\"] visible",
       "ok": true,
-      "detail": "{\"w\":91,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-export\"] visible",
@@ -563,7 +593,7 @@
     {
       "name": "plan export: JSON download has schema, authorization, 4 changes and 4/4 evaluation",
       "ok": true,
-      "detail": "falcon-P-014-mock-plan.json (3326 B)"
+      "detail": "falcon-P-014-mock-plan.json (3840 B)"
     },
     {
       "name": "plan export: scope and non-save caveats are explicit",
@@ -598,7 +628,7 @@
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-review-tuning\"] visible",
       "ok": true,
-      "detail": "{\"w\":91,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":527,\"bottom\":562,\"in\":true}"
     },
     {
       "name": "tune: applied 80 Hz auto state is unsaved in RAM with Save enabled",
@@ -738,17 +768,17 @@
     {
       "name": "layout calibrate setup 1440: [data-focus-key=\"cal-ack\"] visible",
       "ok": true,
-      "detail": "{\"w\":15,\"h\":15,\"top\":463,\"bottom\":478,\"in\":true}"
+      "detail": "{\"w\":15,\"h\":15,\"top\":513,\"bottom\":528,\"in\":true}"
     },
     {
       "name": "layout calibrate setup 1440: [data-focus-key=\"cal-run\"] visible",
       "ok": true,
-      "detail": "{\"w\":177,\"h\":32,\"top\":495,\"bottom\":527,\"in\":true}"
+      "detail": "{\"w\":177,\"h\":32,\"top\":545,\"bottom\":577,\"in\":true}"
     },
     {
       "name": "layout calibrate setup 1440: [data-act=\"cal-select\"][data-stage=\"cogging\"] visible",
       "ok": true,
-      "detail": "{\"w\":310,\"h\":86,\"top\":410,\"bottom\":495,\"in\":true}"
+      "detail": "{\"w\":310,\"h\":86,\"top\":425,\"bottom\":511,\"in\":true}"
     },
     {
       "name": "layout calibrate setup 1280: no horizontal overflow",
@@ -763,12 +793,12 @@
     {
       "name": "layout calibrate setup 1280: [data-focus-key=\"cal-ack\"] visible",
       "ok": true,
-      "detail": "{\"w\":15,\"h\":15,\"top\":461,\"bottom\":476,\"in\":true}"
+      "detail": "{\"w\":15,\"h\":15,\"top\":511,\"bottom\":526,\"in\":true}"
     },
     {
       "name": "layout calibrate setup 1280: [data-focus-key=\"cal-run\"] visible",
       "ok": true,
-      "detail": "{\"w\":177,\"h\":32,\"top\":493,\"bottom\":525,\"in\":true}"
+      "detail": "{\"w\":177,\"h\":32,\"top\":543,\"bottom\":575,\"in\":true}"
     },
     {
       "name": "calibration CAL-9: running progress, elapsed time and phase are visible",
@@ -798,12 +828,12 @@
     {
       "name": "layout calibrate running 1440: [data-act=\"cal-cancel\"] visible",
       "ok": true,
-      "detail": "{\"w\":87,\"h\":32,\"top\":331,\"bottom\":363,\"in\":true}"
+      "detail": "{\"w\":87,\"h\":32,\"top\":366,\"bottom\":398,\"in\":true}"
     },
     {
       "name": "layout calibrate running 1440: .scope-card visible",
       "ok": true,
-      "detail": "{\"w\":594,\"h\":360,\"top\":233,\"bottom\":593,\"in\":true}"
+      "detail": "{\"w\":594,\"h\":585,\"top\":251,\"bottom\":836,\"in\":true}"
     },
     {
       "name": "calibration CAL-9: completes in Mock with VALID LUT, consistency 0.88, 128 knots, trace evidence",
@@ -811,9 +841,14 @@
       "detail": "{\"status\":\"VALID\",\"consistency\":0.88,\"knots\":128,\"peak\":0.0042}"
     },
     {
-      "name": "calibration CAL-9: result banner visible; save becomes available",
+      "name": "calibration CAL-9: result banner visible; save becomes available and shows the unsaved state",
       "ok": true,
-      "detail": "有效表已写入 RAM 编码器修正表有效，已写入 RAM；重新初始化后生效。"
+      "detail": "{\"state\":\"有未保存的校准结果\",\"note\":\"Mock 结果先写入 RAM；保存会递增存储序号。真实 CAL-8/9 表与 LUT 的保存/恢复从未在板卡上验证。\"}"
+    },
+    {
+      "name": "calibration CAL-9: rerun requires a fresh shaft confirmation after completion",
+      "ok": true,
+      "detail": "{\"label\":\"重新运行\",\"disabled\":true,\"ack\":false}"
     },
     {
       "name": "i18n cal9-done-zh: no raw keys or placeholders",
@@ -838,12 +873,47 @@
     {
       "name": "layout calibrate done 1440: .result-banner visible",
       "ok": true,
-      "detail": "{\"w\":420,\"h\":50,\"top\":620,\"bottom\":670,\"in\":true}"
+      "detail": "{\"w\":420,\"h\":66,\"top\":691,\"bottom\":757,\"in\":true}"
     },
     {
-      "name": "calibration save: store sequence advances to 17, calUnsaved clears",
+      "name": "calibration save: store sequence advances to 17, calUnsaved clears, saved state shows seq 17",
+      "ok": true,
+      "detail": "{\"saveSeq\":17,\"calUnsaved\":false,\"tuningUnsaved\":false,\"calSavedSeq\":17,\"saveState\":\"已保存到设备 · 序号 17\",\"saveDisabled\":true}"
+    },
+    {
+      "name": "CAL-9 rerun: the new run clears the visible previous result while keeping it staged for restore",
+      "ok": true,
+      "detail": "{\"state\":\"running\",\"stage\":\"running\",\"result\":null,\"previous\":\"done\"}"
+    },
+    {
+      "name": "reconnect during CAL-9 rerun: cancels the new run, keeps the previous saved table (0.88 / 128 knots, seq 17) and never resumes",
+      "ok": true,
+      "detail": "{\"gen\":9,\"calState\":\"idle\",\"stage\":\"done\",\"result\":{\"status\":\"VALID\",\"consistency\":0.88,\"knots\":128},\"calUnsaved\":false,\"calSavedSeq\":17,\"saveSeq\":17,\"lastCancelled\":\"encoder\",\"output\":\"disabled\",\"cancelEvents\":1,\"abortTraffic\":true}"
+    },
+    {
+      "name": "i18n cal9-rerun-restored-zh: no raw keys or placeholders",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "layout calibrate rerun restored 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout calibrate rerun restored 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout calibrate rerun restored 1440: [data-focus-key=\"cal-save\"] visible",
+      "ok": true,
+      "detail": "{\"w\":96,\"h\":32,\"top\":775,\"bottom\":807,\"in\":true}"
+    },
+    {
+      "name": "layout calibrate rerun restored 1440: .result-banner visible",
+      "ok": true,
+      "detail": "{\"w\":420,\"h\":66,\"top\":691,\"bottom\":757,\"in\":true}"
     },
     {
       "name": "palette: Ctrl+K opens, search focused, all four groups and scenario items present",
@@ -881,14 +951,24 @@
       "detail": "{\"w\":616,\"h\":37,\"top\":156,\"bottom\":193,\"in\":true}"
     },
     {
-      "name": "CAL-8 scenario: table refused with consistency 0.49, status register 3, previous table kept, store seq unchanged",
+      "name": "CAL-8 scenario: table refused with consistency 0.49, peak 0.0445 / rms 0.0133 / friction 0.0292 readbacks, status 3, previous table kept, store seq unchanged",
       "ok": true,
-      "detail": "{\"status\":\"INCONSISTENT\",\"consistency\":0.49,\"peak\":0.0445,\"table\":\"previous-kept\"}"
+      "detail": "{\"result\":{\"status\":\"INCONSISTENT\",\"consistency\":0.49,\"peak\":0.0445,\"rms\":0.0133,\"friction\":0.0292,\"table\":\"previous-kept\"},\"readback\":{\"status\":3,\"peak\":0.0445,\"rms\":0.0133,\"friction\":0.0292,\"consistency\":0.49}}"
     },
     {
-      "name": "CAL-8 refused: no saveable calibration result is staged and no Save is offered",
+      "name": "CAL-8 refused: no saveable calibration result is staged and no Save row is offered",
       "ok": true,
-      "detail": "{\"unsaved\":false}"
+      "detail": "{\"unsaved\":false,\"saveRow\":false}"
+    },
+    {
+      "name": "CAL-8 refused: metrics visibly report peak 0.0445 / rms 0.0133 / friction 0.0292 / consistency 0.49",
+      "ok": true,
+      "detail": "峰值 0.0445 A RMS 0.0133 A 摩擦电流 0.0292 A 一致性 0.49"
+    },
+    {
+      "name": "CAL-8 refused: rerun requires a fresh shaft confirmation",
+      "ok": true,
+      "detail": "{\"label\":\"重新运行\",\"disabled\":true,\"ack\":false}"
     },
     {
       "name": "CAL-8 refused: header progress reads — instead of a misleading 0%",
@@ -898,7 +978,7 @@
     {
       "name": "CAL-8 scenario: failure banner explains rejection; trace is present",
       "ok": true,
-      "detail": "补偿表未通过校验，保留旧表 正反两次扫掠的形状不一致（一致性 0.49，低于 0.50）。补偿表未写入，原状态保持不变。裸转子上可能是扫掠时存在粘滞或打滑。 这不是安全故障，输出保持关闭。不会自动重试；请检查台架后手动重试。"
+      "detail": "齿槽补偿表被拒，保留旧表 正反两次扫掠的形状不一致（一致性 0.49，低于 0.50），补偿表被拒。旧表保持不变；裸转子上可能是扫掠时存在粘滞或打滑。 这不是安全故障，输出保持关闭。不会自动重试；请检查台架后手动重试。"
     },
     {
       "name": "i18n cal8-refused-zh: no raw keys or placeholders",
@@ -918,17 +998,27 @@
     {
       "name": "layout cal8 refused 1440: .result-banner--fail visible",
       "ok": true,
-      "detail": "{\"w\":420,\"h\":84,\"top\":620,\"bottom\":705,\"in\":true}"
+      "detail": "{\"w\":420,\"h\":84,\"top\":673,\"bottom\":757,\"in\":true}"
     },
     {
       "name": "layout cal8 refused 1440: [data-act=\"cal-select\"][data-stage=\"cogging\"] visible",
       "ok": true,
-      "detail": "{\"w\":310,\"h\":86,\"top\":410,\"bottom\":495,\"in\":true}"
+      "detail": "{\"w\":310,\"h\":86,\"top\":425,\"bottom\":511,\"in\":true}"
     },
     {
       "name": "plan STOP: cancels before apply, keeps RAM at 60 Hz, output disabled, overlay shows cancelled notice",
       "ok": true,
-      "detail": "{\"status\":\"cancelled\",\"applied\":false,\"reason\":\"stop\",\"bw\":0,\"target\":3,\"output\":\"disabled\",\"overlay\":\"plan\",\"notice\":\"已停止 未写入任何参数；输出已回到未使能。\"}"
+      "detail": "{\"status\":\"cancelled\",\"applied\":false,\"reason\":\"stop\",\"bw\":0,\"target\":3,\"output\":\"disabled\",\"overlay\":\"plan\",\"notice\":\"已停止 尚未写入任何参数；输出已回到未使能。\"}"
+    },
+    {
+      "name": "plan STOP before apply: read-only stopped view replaces the authorisation form",
+      "ok": true,
+      "detail": "{\"tags\":[\"P-014\",\"已停止\"],\"heading\":\"原计划写入的变更（未写入）\",\"buttons\":[\"关闭\",\"导出计划 JSON\",\"重新计划\"]}"
+    },
+    {
+      "name": "plan STOP before apply: lists the 4 unwritten changes and the 60 Hz baseline snapshot",
+      "ok": true,
+      "detail": "{\"current\":\"当前：velocity-bandwidth = 0（等效 ≈60 Hz）· 速度环 Kp = 0.016114 / Ki = 1.5187。\",\"snapshot\":\"本次计划：基线 ≈60 Hz → 候选 80 Hz\",\"changes\":[\"#108 velocity-bandwidth 0 80 Hz\",\"#069 velocity-kp 0.016114 0.021486 A/(rad/s)\",\"#070 velocity-ki 1.5187 2.7000 A/rad\",\"#071 position-kp 47.120 47.124 1/s\"]}"
     },
     {
       "name": "i18n plan-stopped-zh: no raw keys or placeholders",
@@ -943,7 +1033,7 @@
     {
       "name": "layout plan stopped 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":250,\"top\":89,\"right\":1190,\"bottom\":851}"
+      "detail": "{\"left\":250,\"top\":88,\"right\":1190,\"bottom\":489}"
     },
     {
       "name": "layout plan stopped 1440: STOP visible",
@@ -953,12 +1043,87 @@
     {
       "name": "layout plan stopped 1440: [data-focus-key=\"plan-close-top\"] visible",
       "ok": true,
-      "detail": "{\"w\":28,\"h\":28,\"top\":107,\"bottom\":135,\"in\":true}"
+      "detail": "{\"w\":28,\"h\":28,\"top\":105,\"bottom\":133,\"in\":true}"
     },
     {
       "name": "layout plan stopped 1440: .plan-notice visible",
       "ok": true,
-      "detail": "{\"w\":895,\"h\":49,\"top\":150,\"bottom\":199,\"in\":true}"
+      "detail": "{\"w\":895,\"h\":49,\"top\":149,\"bottom\":198,\"in\":true}"
+    },
+    {
+      "name": "layout plan stopped 1440: [data-focus-key=\"plan-export\"] visible",
+      "ok": true,
+      "detail": "{\"w\":123,\"h\":35,\"top\":417,\"bottom\":452,\"in\":true}"
+    },
+    {
+      "name": "layout plan stopped 1440: [data-focus-key=\"plan-restart\"] visible",
+      "ok": true,
+      "detail": "{\"w\":90,\"h\":35,\"top\":417,\"bottom\":452,\"in\":true}"
+    },
+    {
+      "name": "plan restart before apply: clears the stopped run and returns to a fresh, unauthorised 60 Hz setup",
+      "ok": true,
+      "detail": "{\"tags\":[\"P-014\",\"等待授权\"],\"focus\":\"plan-auth\",\"current\":\"当前：velocity-bandwidth = 0（等效 ≈60 Hz）· 速度环 Kp = 0.016114 / Ki = 1.5187。\"}"
+    },
+    {
+      "name": "plan STOP after apply: keeps the 80 Hz RAM write, marks it unsaved and explains that it remains unsaved",
+      "ok": true,
+      "detail": "{\"status\":\"cancelled\",\"applied\":true,\"reason\":\"stop\",\"bw\":80,\"unsaved\":true,\"seq\":15,\"target\":3,\"output\":\"disabled\",\"overlay\":\"plan\",\"notice\":\"已停止 已写入 RAM 的 80 Hz 参数保留且尚未保存；输出已回到未使能。\"}"
+    },
+    {
+      "name": "plan STOP after apply: read-only stopped view reports the 4 applied 60→80 changes, not an empty 80→80 setup",
+      "ok": true,
+      "detail": "{\"heading\":\"已写入 RAM 的变更\",\"changes\":[\"#108 velocity-bandwidth 0 80 Hz\",\"#069 velocity-kp 0.016114 0.021486 A/(rad/s)\",\"#070 velocity-ki 1.5187 2.7000 A/rad\",\"#071 position-kp 47.120 47.124 1/s\"],\"hint\":\"写入 RAM 的变更尚未保存；确认后请到整定页手动保存到设备。\"}"
+    },
+    {
+      "name": "plan STOP after apply: current state reads 80 Hz (≈80 Hz) with the 60 Hz snapshot and a save CTA",
+      "ok": true,
+      "detail": "{\"current\":\"当前：velocity-bandwidth = 80（等效 ≈80 Hz）· 速度环 Kp = 0.021486 / Ki = 2.7000。\",\"snapshot\":\"本次计划：基线 ≈60 Hz → 候选 80 Hz\",\"buttons\":[\"关闭\",\"导出计划 JSON\",\"重新计划\",\"去整定页保存\"]}"
+    },
+    {
+      "name": "i18n plan-stopped-after-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout plan stopped after apply 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout plan stopped after apply 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":249,\"top\":85,\"right\":1191,\"bottom\":487}"
+    },
+    {
+      "name": "layout plan stopped after apply 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout plan stopped after apply 1440: [data-focus-key=\"plan-close-top\"] visible",
+      "ok": true,
+      "detail": "{\"w\":28,\"h\":28,\"top\":102,\"bottom\":130,\"in\":true}"
+    },
+    {
+      "name": "layout plan stopped after apply 1440: .plan-notice visible",
+      "ok": true,
+      "detail": "{\"w\":897,\"h\":49,\"top\":146,\"bottom\":195,\"in\":true}"
+    },
+    {
+      "name": "layout plan stopped after apply 1440: [data-focus-key=\"plan-review-tuning\"] visible",
+      "ok": true,
+      "detail": "{\"w\":114,\"h\":35,\"top\":415,\"bottom\":450,\"in\":true}"
+    },
+    {
+      "name": "layout plan stopped after apply 1440: [data-focus-key=\"plan-restart\"] visible",
+      "ok": true,
+      "detail": "{\"w\":90,\"h\":35,\"top\":415,\"bottom\":450,\"in\":true}"
+    },
+    {
+      "name": "plan restart after apply: keeps the unsaved 80 Hz RAM and returns to setup at 80 Hz marked already at candidate",
+      "ok": true,
+      "detail": "{\"focus\":\"plan-auth\",\"current\":\"当前：velocity-bandwidth = 80（等效 ≈80 Hz）· 速度环 Kp = 0.021486 / Ki = 2.7000。\",\"auto\":\"当前 velocity-bandwidth 已为 80 Hz；计划将对比当前带宽与 80 Hz 候选。\",\"changes\":[\"#108 velocity-bandwidth 80 80 Hz 不变\",\"#069 velocity-kp 0.021486 0.021486 A/(rad/s) 不变\",\"#070 velocity-ki 2.7000 2.7000 A/rad 不变\",\"#071 position-kp 47.124 47.124 1/s 不变\"]}"
     },
     {
       "name": "Falcon: explains the observation from Mock data and suggests the P-014 80 Hz plan",
@@ -966,9 +1131,9 @@
       "detail": "{\"title\":\"低速纹波超出允许范围\",\"plan\":\"低速段纹波验证 · 80 Hz 候选\"}"
     },
     {
-      "name": "Falcon: context names session, signal count and Mock trace scope",
+      "name": "Falcon: context names the live connection generation, signal count and Mock trace scope",
       "ok": true,
-      "detail": "会话 8 · 3 路信号 · Mock 波形 只读"
+      "detail": "{\"gen\":8,\"context\":\"连接代次 8 · 3 路信号 · Mock 波形 只读\"}"
     },
     {
       "name": "Falcon: close icon renders (btn-icon padding fix)",
@@ -1013,7 +1178,7 @@
     {
       "name": "Falcon: rule-based \"why\" prompt answers with an explicit example label",
       "ok": true,
-      "detail": "纹波意味着什么 示例回答 速度纹波是稳态转速围绕指令的快速波动。它会引起转速抖动、干扰位置环的速度参考，并影响摩擦与齿槽补偿的对比。这里用 2 s 窗口内的标准差 σ 衡量；低于允许上限说明当前转速较稳定，但不等于整机性能验收。"
+      "detail": "纹波意味着什么 示例回答 速度纹波是稳态转速围绕指令的快速波动，会引起转速抖动、干扰位置环的速度参考，并影响摩擦与齿槽补偿的对比。这里用 2 s 窗口内的标准差 σ 衡量；低于允许上限说明当前转速较稳定，但不等于整机性能验收。"
     },
     {
       "name": "plan ↔ Falcon: closing a plan opened from Falcon returns to the Falcon drawer",
@@ -1033,7 +1198,7 @@
     {
       "name": "layout settings 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":410,\"top\":92,\"right\":1030,\"bottom\":701}"
+      "detail": "{\"left\":410,\"top\":92,\"right\":1030,\"bottom\":743}"
     },
     {
       "name": "layout settings 1440: STOP visible",
@@ -1048,12 +1213,12 @@
     {
       "name": "layout settings 1440: [data-focus-key=\"settings-theme-dark\"] visible",
       "ok": true,
-      "detail": "{\"w\":59,\"h\":31,\"top\":168,\"bottom\":199,\"in\":true}"
+      "detail": "{\"w\":59,\"h\":31,\"top\":175,\"bottom\":206,\"in\":true}"
     },
     {
       "name": "layout settings 1440: [data-focus-key=\"settings-lang-en\"] visible",
       "ok": true,
-      "detail": "{\"w\":56,\"h\":31,\"top\":226,\"bottom\":257,\"in\":true}"
+      "detail": "{\"w\":56,\"h\":31,\"top\":241,\"bottom\":272,\"in\":true}"
     },
     {
       "name": "i18n bench-dark-zh: no raw keys or placeholders",
@@ -1133,12 +1298,12 @@
     {
       "name": "device: info names Mock source, firmware 2.0.0, protocol and the three condition layers",
       "ok": true,
-      "detail": "FalconFOC 02 Mock · 虚拟台架 · 会话 8 · 连接 8 · 100 Hz 运行中 按当前目标闭环跟踪 操作 重新连接 断开 复制摘要 重新连接会建立新会话并更新连接标识；输出保持未使能，不会自动恢复运行。 断开将结束当前会话，不会保留后台运行。 身份与来源 来源 MOCK · 虚拟台架 固件 Fa"
+      "detail": "FalconFOC 02 Mock · 虚拟台架 · 会话 8 · 连接代次 8 · 100 Hz 运行中 按当前目标闭环跟踪 操作 重新连接 断开 复制摘要 重新连接会建立新会话并更新连接代次；输出保持未使能，不会自动恢复运行。 断开仅结束上位机会话；正在进行的校准可能仍在驱动器上自主运行至结束；不会保留后台任务。 "
     },
     {
       "name": "device: close icon renders and reconnect/copy actions are in the first screen",
       "ok": true,
-      "detail": "18px · at 67"
+      "detail": "18px · at 69"
     },
     {
       "name": "i18n device-zh: no raw keys or placeholders",
@@ -1193,12 +1358,12 @@
     {
       "name": "device copy: gives a clear copied/failed feedback toast",
       "ok": true,
-      "detail": "已重新连接 · 连接 9 · 输出未使能 | 设备摘要已复制"
+      "detail": "已重新连接 · 连接代次 9 · 输出未使能 | 设备摘要已复制"
     },
     {
       "name": "device copy: clipboard contains the Mock dossier header",
       "ok": true,
-      "detail": "270 chars"
+      "detail": "276 chars"
     },
     {
       "name": "fault: over-current scenario latches output fault and blocks ARM/mode change",
@@ -1258,7 +1423,17 @@
     {
       "name": "record: change log keeps gain resolution (not rounded/scientific)",
       "ok": true,
-      "detail": "参数变更 4 15:13:44 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s"
+      "detail": "参数变更 4 01:45:00 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s"
+    },
+    {
+      "name": "record example: right rail and its cards fit inside the 1440 viewport",
+      "ok": true,
+      "detail": "{\"vw\":1440,\"docScrollW\":1440,\"detail\":{\"left\":336,\"right\":1440,\"width\":1104,\"scrollW\":1104,\"clientW\":1104},\"grid\":{\"left\":352,\"right\":1422,\"width\":1070,\"scrollW\":1070,\"clientW\":1070},\"rail\":{\"left\":1049,\"right\":1422,\"width\":373,\"scrollW\":373,\"clientW\":373},\"cards\":[{\"left\":1049,\"right\":1422,\"width\":373,\"scrollW\":371,\"clientW\":371},{\"left\":1049,\"right\":1422,\"width\":373,\"scrollW\":371,\"clientW\":371}],\"wrap\":{\"left\":366,\"right\":1024,\"width\":658,\"scrollW\":656,\"clientW\":656,\"tableRight\":1023}}"
+    },
+    {
+      "name": "record example: protocol traffic table sits in the wide timeline column and fits without hidden horizontal scroll",
+      "ok": true,
+      "detail": "{\"left\":366,\"right\":1024,\"width\":658,\"scrollW\":656,\"clientW\":656,\"tableRight\":1023}"
     },
     {
       "name": "i18n record-example-zh: no raw keys or placeholders",
@@ -1353,12 +1528,12 @@
     {
       "name": "record live: recording state and live timer are visible in the Record view",
       "ok": true,
-      "detail": "{\"live\":{\"startedClockMs\":4950,\"fromT\":4.95,\"startedAt\":1797473340818},\"time\":\"采集 0:00\",\"stopBtn\":true,\"selected\":\"R-042\"}"
+      "detail": "{\"live\":{\"startedClockMs\":5450,\"fromT\":5.45,\"startedAt\":1797511220513},\"time\":\"采集 0:00\",\"stopBtn\":true,\"selected\":\"R-042\"}"
     },
     {
       "name": "record live: stop-recording creates a Mock capture backed by samples",
       "ok": true,
-      "detail": "{\"captures\":1,\"id\":\"cap-R-042-1\",\"samples\":86,\"rate\":100,\"duration\":0.8,\"gap\":0,\"exportDisabled\":false,\"exportRunDisabled\":false}"
+      "detail": "{\"captures\":1,\"id\":\"cap-R-042-1\",\"samples\":111,\"rate\":100,\"duration\":1.1,\"gap\":0,\"exportDisabled\":false,\"exportRunDisabled\":false}"
     },
     {
       "name": "i18n record-live-zh: no raw keys or placeholders",
@@ -1398,7 +1573,7 @@
     {
       "name": "capture live: export enabled and trace rendered",
       "ok": true,
-      "detail": "{\"exportDisabled\":false,\"canvas\":{\"w\":677,\"h\":464},\"meta\":\"运行 R-042 来源 Mock · 虚拟台架 窗口 4.95–5.80 s · 86 样本 · 100 Hz 数据缺失 无\"}"
+      "detail": "{\"exportDisabled\":false,\"canvas\":{\"w\":677,\"h\":464},\"meta\":\"运行 R-042 来源 Mock · 虚拟台架 窗口 5.45–6.55 s · 111 样本 · 100 Hz 数据缺失 无\"}"
     },
     {
       "name": "i18n capture-live-zh: no raw keys or placeholders",
@@ -1433,7 +1608,7 @@
     {
       "name": "capture export: CSV download has provenance preamble, gap count and mock source column",
       "ok": true,
-      "detail": "falcon-R-042-capture-1-mock.csv · 99 lines · 7729 B"
+      "detail": "falcon-R-042-capture-1-mock.csv · 124 lines · 9795 B"
     },
     {
       "name": "capture export: CSV gaps are missing rows, not fabricated samples",
@@ -1477,6 +1652,16 @@
     },
     {
       "name": "i18n final-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard: Ctrl+K stays inert during IME composition (isComposing and compositionstart)",
+      "ok": true,
+      "detail": "{\"imeDirect\":{\"overlay\":null,\"palette\":false},\"imeActive\":{\"overlay\":null,\"palette\":false,\"composing\":true}}"
+    },
+    {
+      "name": "keyboard: Ctrl+K opens the palette again once composition ends",
       "ok": true,
       "detail": ""
     },
@@ -1608,6 +1793,11 @@
       "height": 900
     },
     {
+      "name": "16b-cal9-rerun-cancelled-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
       "name": "23-palette-1440.png",
       "width": 1440,
       "height": 900
@@ -1619,6 +1809,11 @@
     },
     {
       "name": "18-plan-stopped-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "18b-plan-stopped-after-apply-1440.png",
       "width": 1440,
       "height": 900
     },
@@ -1691,24 +1886,24 @@
   "downloads": [
     {
       "name": "falcon-P-014-mock-plan.json",
-      "bytes": 3326,
+      "bytes": 3840,
       "prefix": "falcon-P-014-mock-plan"
     },
     {
       "name": "falcon-R-042-capture-1-mock.csv",
-      "bytes": 7729,
+      "bytes": 9795,
       "prefix": "falcon-R-042-capture-1-mock"
     },
     {
       "name": "falcon-R-042-mock-run.json",
-      "bytes": 44192,
+      "bytes": 55610,
       "prefix": "falcon-R-042-mock-run"
     }
   ],
   "clipboard": {
     "granted": true,
-    "toast": "已重新连接 · 连接 9 · 输出未使能 | 设备摘要已复制",
-    "text": "Falcon Studio — 设备信息摘要（Mock）\r\n设备：FalconFOC 02 · 固件 2.0.0 · 协议 1\r\n会话：9 · 连接代次 9\r\n来源：Mock · 虚拟台架\r\n输出：输出未使能\r\n模式：速度\r\n存储：已载入 · 序号 15 · 校准已恢复\r\n整定：版本 14 · 已保存 · 手动增益\r\n参数：122 项 · schema 1 · 指纹 0xCD9961E4 · 快照 @ f528d659bde9fb85ad61984bfe2b657580de70a7\r\n仅 Mock：未访问任何真实串口、桥臂或物理输出。"
+    "toast": "已重新连接 · 连接代次 9 · 输出未使能 | 设备摘要已复制",
+    "text": "Falcon Studio — 设备信息摘要（Mock）\r\n设备：FalconFOC 02 · 固件 2.0.0 · 协议 1\r\n会话：9 · 连接代次 9\r\n来源：Mock · 虚拟台架\r\n输出：输出未使能\r\n模式：速度\r\n存储：已载入 · 序号 15 · 校准已恢复\r\n整定：版本 14 · 已保存 · 手动增益（带宽 0）\r\n参数：122 项 · schema 1 · 指纹 0xCD9961E4 · 快照 @ f528d659bde9fb85ad61984bfe2b657580de70a7\r\n仅 Mock：未访问任何真实串口、桥臂或物理输出。"
   },
   "consoleErrors": [],
   "httpErrors": [],
@@ -1719,13 +1914,13 @@
   ],
   "server": "reused existing server",
   "downloadMode": "Page.setDownloadBehavior",
-  "finishedAt": "2026-12-17T02:09:12.998Z",
+  "finishedAt": "2026-12-17T12:40:34.850Z",
   "fatal": null,
   "summary": {
-    "assertions": 298,
-    "passed": 298,
+    "assertions": 335,
+    "passed": 335,
     "failed": 0,
-    "screenshots": 35,
+    "screenshots": 37,
     "downloads": 3
   }
 }

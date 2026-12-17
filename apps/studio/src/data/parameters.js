@@ -636,7 +636,7 @@ export const PARAMETERS = Object.freeze([
     "type": "f32",
     "unit": "1/s",
     "unitText": "1/s",
-    "decimals": 1,
+    "decimals": 3,
     "access": "tuning",
     "group": "motion",
     "persisted": true,

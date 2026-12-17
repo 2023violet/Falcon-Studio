@@ -11,9 +11,13 @@ function statusLabel(status) {
   return t(`cal.status.${status === 'running' ? 'running' : status}`);
 }
 
-function motionChip(stageId) {
-  if (stageId === 'encoder') return { key: 'cal.motion.turns', powered: true };
-  if (stageId === 'cogging') return { key: 'cal.motion.turns', powered: true };
+function motionChip(app, stageId) {
+  const session = app.session;
+  const stage = session.calStages[stageId];
+  const recent = stage.status === 'done' && session.calLastTrace?.stageId === stageId;
+  if (stageId === 'baseline' || stageId === 'inertia' || (stage.status === 'done' && !recent)) {
+    return { key: 'cal.storedChip', powered: false };
+  }
   return { key: 'cal.motion.turns', powered: true };
 }
 
@@ -101,11 +105,12 @@ function preconditions(app, stageId, idle) {
   };
   return states.map((s) => {
     const ok = s.manual ? app.ui.calAck : s.ok;
+    const stateText = s.manual ? (ok ? t('cal.pre.confirmed') : t('cal.pre.manual')) : (ok ? t('cal.pre.pass') : t('cal.pre.fail'));
     return `<div class="cal-pre-row ${ok ? 'is-ok' : 'is-missing'}" data-pre="${s.key}">
       <span class="cal-pre-icon" aria-hidden="true">${icon(ok ? 'checkCircle' : 'alert')}</span>
       <span class="cal-pre-label">${esc(t(map[s.key] ?? s.key))}</span>
-      <span class="cal-pre-state">${esc(ok ? t('cal.pre.pass') : s.manual ? t('cal.pre.manual') : t('cal.pre.fail'))}</span>
-      ${!ok ? `<span class="cal-pre-why">${esc(t(failMap[s.key] ?? 'cal.pre.missing'))}</span>` : ''}
+      <span class="cal-pre-state">${esc(stateText)}</span>
+      ${!ok && !s.manual ? `<span class="cal-pre-why">${esc(t(failMap[s.key] ?? 'cal.pre.missing'))}</span>` : ''}
     </div>`;
   }).join('');
 }
@@ -153,6 +158,7 @@ function runCard(app, stageId, ready) {
     </section>`;
   }
   const idle = cal.state === 'idle' && session.output === 'disabled' && !session.pending && session.planRun?.status !== 'running';
+  const busy = cal.state !== 'idle' || Boolean(session.pending) || session.planRun?.status === 'running';
   const can = session.canStartCalibration?.(stageId) ?? { ok: false };
   const preOk = idle && preconditionsAllOk(app, stageId);
   const stage = session.calStages[stageId];
@@ -161,13 +167,17 @@ function runCard(app, stageId, ready) {
   let blockReason = '';
   if (session.drafts.size > 0) blockReason = t('cal.draftsBlocked', { n: session.drafts.size });
   else if (!idle) blockReason = session.output !== 'disabled' && session.calibration.state === 'idle' ? t('cal.pre.outputFail') : t('cal.busyNow');
-  else if (!preOk) blockReason = !app.ui.calAck ? t('cal.ackRequired') : t('cal.pre.missing');
+  else if (!app.ui.calAck) blockReason = t('cal.ackRequired');
+  else if (!preOk) blockReason = t('cal.pre.missing');
+  const tagText = preOk ? t('cal.status.ready') : busy ? t('cal.pre.busyTag') : can.ok && !app.ui.calAck ? (rerun ? t('cal.pre.reconfirmTag') : t('cal.pre.manual')) : t('cal.pre.fail');
   return `<section class="cal-run-card" aria-label="${esc(t('cal.preHeading'))}">
     <div class="cal-card-head">
       <div><h3 class="cal-card-title">${esc(t('cal.preHeading'))}</h3></div>
-      <span class="tag ${can.ok ? 'tag--jade' : ''}">${esc(can.ok ? t('cal.status.ready') : t('cal.pre.fail'))}</span>
+      <span class="tag ${preOk ? 'tag--jade' : can.ok && !app.ui.calAck ? 'tag--amber' : ''}">${esc(tagText)}</span>
     </div>
     <div class="cal-pre-list">${preconditions(app, stageId, idle)}</div>
+    ${rerun && !app.ui.calAck ? `<p class="hint cal-reconfirm">${icon('info')}<span>${esc(t('cal.pre.reconfirm'))}</span></p>` : ''}
+    <p class="hint cal-autonomy">${icon('info')}<span>${esc(t('cal.autonomyNote'))}</span></p>
     <label class="cal-ack">
       <input type="checkbox" data-change="cal-ack" data-focus-key="cal-ack" ${app.ui.calAck ? 'checked' : ''} ${activeHere ? 'disabled' : ''}>
       <span>${esc(t('cal.confirmShaft'))}</span>
@@ -189,10 +199,29 @@ function resultCard(app, stageId) {
   const stage = session.calStages[stageId];
   const result = stage.result;
   const model = CALIBRATION_STAGE_MODEL[stageId];
-  const activeHere = (session.calibration.state === 'running' || session.calibration.state === 'cancelling') && session.calibration.stageId === stageId;
-  let headTag;
+  const storedStage = stageId === 'baseline' || stageId === 'inertia';
+  const canWrite = session.calibration.state === 'idle' && session.output === 'disabled' && !session.pending && session.planRun?.status !== 'running';
+  const saveDisabled = !session.calUnsaved || !canWrite;
+  const saved = session.calSavedSeq != null && !session.calUnsaved;
+  const savedSeq = session.calSavedSeq ?? session.saveSeq;
+  const saveBlock = !canWrite ? (session.calibration.state !== 'idle' ? t('cal.saveBlockedRunning') : t('cal.saveBlocked')) : '';
+  const saveTitle = saveBlock || (saved ? t('cal.saved', { seq: savedSeq }) : '');
+  const showSaveRow = !storedStage && stage.status === 'done';
+  const saveRow = showSaveRow ? `
+      <div class="cal-save-row">
+        <div class="cal-save-state">
+          ${session.calUnsaved
+            ? `<span class="state" data-tone="warn"><i class="led"></i>${esc(t('cal.unsaved'))}</span>`
+            : saved
+              ? `<span class="state" data-tone="ok"><i class="led"></i>${esc(t('cal.saved', { seq: savedSeq }))}</span>`
+              : `<span class="state" data-tone="neutral"><i class="led"></i>${esc(t('cal.storeSeq', { seq: session.saveSeq }))}</span>`}
+        </div>
+        <button type="button" class="btn btn-secondary" data-act="cal-save" data-focus-key="cal-save" ${saveDisabled ? 'disabled' : ''} title="${esc(saveDisabled ? saveTitle : '')}">${icon('download')}<span>${esc(t('cal.save'))}</span></button>
+      </div>` : '';
+  const saveNote = saveRow ? `<p class="hint cal-save-note">${icon('info')}<span>${esc(t('cal.saveNote'))}</span></p>` : '';
+  let headTag = '';
   let content;
-  if (stageId === 'baseline' || stageId === 'inertia') {
+  if (storedStage) {
     headTag = `<span class="tag tag--jade">${esc(t('cal.result.initial'))}</span>`;
     content = `<div class="result-metrics result-metrics--wide">${storedValues(stageId, result).map((cell) => `<div class="result-metric"><span class="result-label">${esc(t(cell.labelKey))}</span><span class="result-value mono">${esc(cell.value)} <small>${esc(cell.unit)}</small></span></div>`).join('')}</div>`;
     if (stageId === 'inertia') {
@@ -200,24 +229,21 @@ function resultCard(app, stageId) {
     } else {
       content += `<p class="hint result-note">${esc(t('cal.baseline.facts'))}</p>`;
     }
-  } else if (activeHere) {
-    headTag = `<span class="tag tag--ember">${esc(t('cal.status.running'))}</span>`;
-    content = `<div class="result-empty"><div class="result-empty-mark">${icon('activity')}</div><p>${esc(t('cal.result.emptyResult'))}</p></div>`;
   } else if (!result || stage.status === 'ready') {
-    headTag = `<span class="tag">${esc(t('cal.status.ready'))}</span>`;
     content = `<div class="result-empty"><div class="result-empty-mark">${icon('wave')}</div><p>${esc(t('cal.result.empty'))}</p></div>`;
   } else {
     const valid = result.status === 'VALID';
-    headTag = valid ? `<span class="tag tag--jade">${esc(t('cal.result.valid'))}</span>` : `<span class="tag tag--danger">${esc(t('cal.result.inconsistent'))}</span>`;
+    const rejectedKey = stageId === 'encoder' ? 'cal.result.rejectedLut' : 'cal.result.rejectedCogging';
     content = `
       <div class="result-banner ${valid ? 'result-banner--ok' : 'result-banner--fail'}" role="status">
         <span class="result-banner-icon" aria-hidden="true">${icon(valid ? 'checkCircle' : 'alert')}</span>
         <div>
-          <div class="result-banner-title">${esc(valid ? t('cal.result.validTable') : t('cal.result.rejectedHead'))}</div>
+          <div class="result-banner-title">${esc(valid ? t('cal.result.validTable') : t(rejectedKey))}</div>
           <div class="result-banner-body">${esc(valid ? t(`cal.done.${stageId}`) : t(`cal.fail.${stageId}`, { corr: fmtNum(result.consistency, { decimals: 2 }) }))}</div>
           ${!valid ? `<div class="result-banner-sub">${esc(t('cal.fail.note'))}</div>` : ''}
         </div>
       </div>
+      ${saveRow}
       <div class="result-metrics">
         ${resultMetrics(stageId, result).map((cell) => `<div class="result-metric"><span class="result-label">${esc(t(cell.labelKey))}</span><span class="result-value mono">${esc(cell.value)} <small>${esc(cell.unit)}</small></span></div>`).join('')}
       </div>
@@ -226,10 +252,6 @@ function resultCard(app, stageId) {
         <span class="tag ${valid ? 'tag--jade' : 'tag--amber'}">${esc(valid ? t('cal.result.valid') : t('cal.result.previousKept'))}</span>
       </div>`;
   }
-  const canWrite = session.calibration.state === 'idle' && session.output === 'disabled' && !session.pending && session.planRun?.status !== 'running';
-  const saveDisabled = !session.calUnsaved || !canWrite;
-  const saved = app.ui.calSaved && !session.calUnsaved;
-  const saveBlock = !canWrite ? (session.calibration.state !== 'idle' ? t('cal.saveBlockedRunning') : t('cal.saveBlocked')) : '';
   return `
     <section class="cal-result-card" aria-label="${esc(t('cal.result'))}">
       <div class="cal-card-head">
@@ -239,18 +261,7 @@ function resultCard(app, stageId) {
         ${headTag}
       </div>
       ${content}
-      ${stage.status === 'failed' && !session.calUnsaved ? '' : `
-      <div class="cal-save-row">
-        <div class="cal-save-state">
-          ${session.calUnsaved
-            ? `<span class="state" data-tone="warn"><i class="led"></i>${esc(t('cal.unsaved'))}</span>`
-            : saved
-              ? `<span class="state" data-tone="ok"><i class="led"></i>${esc(t('cal.saved', { seq: session.saveSeq }))}</span>`
-              : `<span class="state" data-tone="neutral"><i class="led"></i>${esc(t('cal.storeSeq', { seq: session.saveSeq }))}</span>`}
-        </div>
-        <button type="button" class="btn btn-secondary" data-act="cal-save" data-focus-key="cal-save" ${saveDisabled ? 'disabled' : ''} title="${esc(saveDisabled ? (saveBlock || t('cal.unsaved')) : '')}">${icon('download')}<span>${esc(t('cal.save'))}</span></button>
-      </div>
-        <p class="hint cal-save-note">${icon('info')}<span>${esc(t('cal.saveNote'))}</span></p>`}
+      ${saveNote}
       </section>`;
 }
 
@@ -259,15 +270,16 @@ export function renderCalibrate(app) {
   const stageId = app.ui.calStageId;
   const model = CALIBRATION_STAGE_MODEL[stageId] ?? CALIBRATION_STAGE_MODEL.encoder;
   const stage = session.calStages[stageId];
-  const activeTrace = ((session.calibration.state === 'running' || session.calibration.state === 'cancelling') && session.calibration.stageId === stageId)
-    ? session.calibration.trace
-    : (session.calLastTrace?.stageId === stageId ? session.calLastTrace.trace : null);
   const hasScope = stageId === 'encoder' || stageId === 'cogging';
-  const motion = motionChip(stageId);
+  const motion = motionChip(app, stageId);
   const running = (session.calibration.state === 'running' || session.calibration.state === 'cancelling') && session.calibration.stageId === stageId;
+  const cancelling = session.calibration.state === 'cancelling';
   const stateTag = running
-    ? `<span class="tag tag--ember">${esc(session.calibration.state === 'cancelling' ? t('cal.cancellingShort') : t('cal.status.running'))}</span>`
+    ? `<span class="tag tag--ember">${esc(cancelling ? t('cal.cancellingShort') : t('cal.status.running'))}</span>`
     : `<span class="tag ${stage.status === 'failed' ? 'tag--danger' : stage.status === 'done' ? 'tag--jade' : ''}">${esc(statusLabel(stage.status))}</span>`;
+  const traceNote = running
+    ? t('cal.cancelNote')
+    : session.calLastTrace?.stageId === stageId ? t('cal.traceReadNote') : '';
   return `
     <div class="view cal-view" data-view="calibrate">
       <div class="stage-grid cal-grid">
@@ -302,7 +314,7 @@ export function renderCalibrate(app) {
               <p class="cal-stage-sub">${esc(t(`cal.stageDesc.${stageId}`))}</p>
               <div class="cal-chips">
                 <span class="chip chip--motion">${icon('refresh')}<span>${esc(t(motion.key))}</span></span>
-                <span class="chip">${icon('bolt')}<span>${esc(t('cal.motion.powered'))}</span></span>
+                ${motion.powered ? `<span class="chip">${icon('bolt')}<span>${esc(t('cal.motion.powered'))}</span></span>` : ''}
                 <span class="chip chip--mock">${esc(t('cal.accelerated'))}</span>
               </div>
             </div>
@@ -317,7 +329,7 @@ export function renderCalibrate(app) {
                 <section class="scope-card cal-scope-card" data-scope-card aria-label="${esc(t('scope.stageTitle'))}">
                   <div class="scope-host" data-scope-host="calibration" data-cal-stage="${stageId}"></div>
                 </section>
-                <div class="cal-trace-note">${icon('info')}<span>${esc(t('cal.cancelNote'))}</span></div>` : `
+                ${traceNote ? `<div class="cal-trace-note">${icon('info')}<span>${esc(traceNote)}</span></div>` : ''}` : `
                 <section class="cal-trace-placeholder paper-card">
                   <div class="cal-trace-mark">${icon('book')}</div>
                   <span class="eyebrow">${esc(t('scope.stageTitle'))}</span>
@@ -327,7 +339,7 @@ export function renderCalibrate(app) {
             </div>
             <div class="cal-side-col">
               ${runCard(app, stageId)}
-              ${resultCard(app, stageId)}
+              ${running ? '' : resultCard(app, stageId)}
             </div>
           </div>
         </section>

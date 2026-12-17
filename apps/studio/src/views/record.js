@@ -271,13 +271,15 @@ function detailMarkup(app, run) {
         ${factsMarkup(app, run)}
       </header>
       <div class="rec-grid">
-        ${storyMarkup(app, run, app.ui.recQuery.trim().toLowerCase())}
+        <div class="rec-main">
+          ${storyMarkup(app, run, app.ui.recQuery.trim().toLowerCase())}
+          ${trafficMarkup(run)}
+        </div>
         <aside class="rec-rail">
           ${capturesMarkup(app, run)}
           ${changesMarkup(app, run)}
         </aside>
       </div>
-      ${trafficMarkup(run)}
     </div>`;
 }
 

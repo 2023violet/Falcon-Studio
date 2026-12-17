@@ -130,12 +130,87 @@ test('plan export records authorization bounds, excluded high-speed guard and si
   assert.equal(exp.evaluation.beforePass, 2);
   assert.equal(exp.evaluation.afterPass, 4);
   assert.equal(exp.evaluation.rows.length, 4);
+  assert.equal(exp.applied, true);
+  assert.equal(exp.cancelled, false);
+  assert.equal(exp.cancelReason, null);
+  assert.equal(exp.configuration.candidateBandwidthHz, 80);
+  assert.ok(Math.abs(exp.configuration.baselineBandwidthHz - (s.planRun.baselineBandwidthHz)) < 1e-9, 'baseline is the configured bandwidth at plan start');
+  assert.ok(Math.abs(exp.configuration.baselineBandwidthHz - 59.998) < 0.01, `manual baseline reads ~60 Hz, got ${exp.configuration.baselineBandwidthHz}`);
+  const first = exp.evaluation.rows[0];
+  assert.equal(first.speedRadS, 0.5);
+  assert.equal(first.baseline.pass, true);
+  assert.equal(first.candidate.pass, true);
+  assert.ok(first.baseline.sigma > 0 && first.candidate.sigma > 0 && first.candidate.sigma < first.baseline.sigma);
   assert.ok(exp.notes.some((n) => /Simulation only/.test(n)));
   assert.ok(exp.notes.some((n) => /Board1/.test(n)));
+  assert.ok(exp.notes.some((n) => /changes are in RAM on the Mock bench/i.test(n)));
   assert.equal(exp.changes.length, 4);
   const kp = exp.changes.find((c) => c.id === 69);
   assert.equal(kp.name, 'velocity-kp');
   assert.equal(kp.unit, 'A/(rad/s)');
+});
+
+test('plan export follows the configured baseline; an 80 Hz rerun is a no-change same-config comparison', () => {
+  const s = new MockBench();
+  s.startPlan({ authorized: true });
+  advance(s, 6200);
+  assert.equal(s.planRun.status, 'done');
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  s.startPlan({ authorized: true });
+  const second = s.planRun;
+  assert.equal(second.baselineBandwidthHz, 80, 'an applied 80 Hz configuration is its own baseline');
+  assert.equal(second.evaluation.beforePass, 4);
+  assert.equal(second.evaluation.afterPass, 4);
+  advance(s, 6200);
+  assert.equal(second.status, 'done');
+  assert.equal(second.applied, false);
+  assert.equal(second.alreadyAtCandidate, true);
+  assert.equal(second.changes.length, 0);
+  const exp = buildPlanExport({ session: s, evaluation: second.evaluation, changes: second.changes, authorized: true, status: 'done' });
+  assert.equal(exp.configuration.baselineBandwidthHz, 80);
+  assert.equal(exp.configuration.candidateBandwidthHz, 80);
+  assert.equal(exp.applied, false);
+  assert.equal(exp.cancelled, false);
+  assert.deepEqual(exp.changes, []);
+  assert.equal(exp.evaluation.rows.length, 4);
+  assert.ok(exp.evaluation.rows.every((r) => r.baseline.pass && r.candidate.pass));
+  assert.ok(exp.notes.some((n) => /No parameter changes were written to RAM by this plan run/i.test(n)));
+  assert.ok(!exp.notes.some((n) => /changes are in RAM on the Mock bench/i.test(n)));
+});
+
+test('plan export for a cancelled run keeps the applied RAM change but marks it unsaved and cancelled', () => {
+  const s = new MockBench();
+  s.startPlan({ authorized: true });
+  advance(s, 3000);
+  assert.equal(s.planRun.applied, true);
+  assert.equal(s.planRun.status, 'running');
+  assert.equal(s.stop().code, 'planStopped');
+  assert.equal(s.planRun.status, 'cancelled');
+  assert.equal(s.planRun.cancelReason, 'stop');
+  const exp = buildPlanExport({ session: s, evaluation: s.planRun.result, authorized: true, status: 'cancelled' });
+  assert.equal(exp.status, 'cancelled');
+  assert.equal(exp.applied, true);
+  assert.equal(exp.cancelled, true);
+  assert.equal(exp.cancelReason, 'stop');
+  assert.ok(Math.abs(exp.configuration.baselineBandwidthHz - 60) < 0.01, 'manual baseline is reported as approximately 60 Hz');
+  assert.equal(exp.changes.length, 4);
+  assert.ok(exp.notes.some((n) => /in RAM on the Mock bench/i.test(n)));
+  assert.equal(s.config.velocityBandwidthHz, 80);
+  assert.equal(s.saveSeq, 15);
+});
+
+test('plan export for a pre-apply stop has no applied changes', () => {
+  const s = new MockBench();
+  s.startPlan({ authorized: true });
+  advance(s, 700);
+  assert.equal(s.stop().code, 'planStopped');
+  assert.equal(s.planRun.applied, false);
+  const exp = buildPlanExport({ session: s, evaluation: s.planRun.result, authorized: true, status: 'cancelled' });
+  assert.equal(exp.applied, false);
+  assert.equal(exp.cancelled, true);
+  assert.deepEqual(exp.changes, []);
+  assert.ok(exp.notes.some((n) => /No parameter changes were written/i.test(n)));
+  assert.equal(s.config.velocityBandwidthHz, 0);
 });
 
 test('export filenames are safe stems', () => {

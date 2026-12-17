@@ -1,8 +1,30 @@
 import { t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { esc, fmtNum } from '../core/format.js';
+import { deriveLoopGains, loopBandwidthHz, MOCK_PLANT } from '../session/sim.js';
 
 const ANSWER_KEYS = { why: 'falcon.answerWhy', next: 'falcon.answerNext', prev: 'falcon.answerPrev', fallback: 'falcon.answerFallback' };
+
+function falconVars(session) {
+  const cfg = session.config;
+  const run = session.planRun;
+  const base = run?.baselineBandwidthHz ?? loopBandwidthHz(cfg, MOCK_PLANT);
+  const cand = run?.candidateBandwidthHz ?? cfg.candidateBandwidthHz ?? 80;
+  const gains = deriveLoopGains({ currentBandwidthHz: cfg.currentBandwidthHz, velocityBandwidthHz: cand, plant: MOCK_PLANT });
+  const bw = fmtNum(cfg.velocityBandwidthHz, { decimals: 0 });
+  const baseText = fmtNum(base, { decimals: 0 });
+  return {
+    base: baseText,
+    cand: fmtNum(cand, { decimals: 0 }),
+    bwLabel: cfg.velocityBandwidthHz > 0 ? `${bw} Hz` : `0（手动，等效 ${baseText} Hz）`,
+    kp: fmtNum(cfg.velocityKp, { decimals: 4 }),
+    ki: fmtNum(cfg.velocityKi, { decimals: 3 }),
+    candKp: fmtNum(gains.velocityKp, { decimals: 4 }),
+    candKi: fmtNum(gains.velocityKi, { decimals: 3 }),
+    posKp: fmtNum(gains.positionKp, { decimals: 3 }),
+    plan: t('plan.title', { cand: fmtNum(cand, { decimals: 0 }) }),
+  };
+}
 
 export function falconAnswerFor(input) {
   const q = String(input ?? '').trim().toLowerCase();
@@ -15,10 +37,10 @@ export function falconAnswerFor(input) {
 
 export function renderFalcon(app) {
   const session = app.session;
+  const vars = falconVars(session);
   const obs = session.observation;
   const busyCal = session.calibration.state !== 'idle';
   const planRunning = session.planRun?.status === 'running';
-  const rate = 100;
   let observationHtml = '';
   if (busyCal) {
     observationHtml = `<div class="falcon-obs falcon-obs--busy"><div class="falcon-obs-mark">${icon('gauge')}</div><div><div class="falcon-obs-title">${esc(t('falcon.busyTitle'))}</div><p>${esc(t('falcon.busyBody'))}</p></div></div>`;
@@ -40,8 +62,8 @@ export function renderFalcon(app) {
           limit: fmtNum(obs.band, { decimals: 2 }),
         }))}</p>
         <div class="falcon-obs-metrics">
-          <div><span class="eyebrow">${esc(t('falcon.analysisWindow'))}</span><span class="mono">${esc(t('falcon.evidenceWindow', { from: fmtNum(obs.from, { decimals: 1 }), to: fmtNum(obs.to, { decimals: 1 }), samples: obs.samples, rate }))}</span></div>
-          <div><span class="eyebrow">${esc(t('falcon.rule'))}</span><span class="mono">${esc(t('falcon.reviewBandValue'))} · ${esc(fmtNum(obs.band, { decimals: 2 }))} rad/s</span></div>
+          <div><span class="eyebrow">${esc(t('falcon.analysisWindow'))}</span><span class="mono">${esc(t('falcon.evidenceWindow', { from: fmtNum(obs.from, { decimals: 1 }), to: fmtNum(obs.to, { decimals: 1 }), samples: obs.samples }))}</span></div>
+          <div><span class="eyebrow">${esc(t('falcon.rule'))}</span><span class="mono">${esc(t('falcon.reviewBandValue', { limit: fmtNum(obs.band, { decimals: 2 }) }))}</span></div>
         </div>
         <div class="falcon-evidence-actions">
           <button type="button" class="btn btn-ghost btn-sm" data-act="falcon-evidence">${icon('history')}<span>${esc(t('falcon.reviewObservation'))}</span></button>
@@ -49,10 +71,10 @@ export function renderFalcon(app) {
       </div>
       ${bad ? `<div class="falcon-plan-card">
         <div class="falcon-plan-head">
-          <div><h3>${esc(t('falcon.planName'))}</h3></div>
+          <div><h3>${esc(t('falcon.planName', vars))}</h3></div>
           <span class="tag tag--ember">P-014</span>
         </div>
-        <p>${esc(t('falcon.planSummary'))}</p>
+        <p>${esc(t('falcon.planSummary', vars))}</p>
         <div class="falcon-plan-tags"><span class="tag tag--deck">${esc(t('falcon.planTags'))}</span></div>
         <div class="falcon-plan-actions">
           <button type="button" class="btn btn-primary" data-act="open-plan" data-focus-key="falcon-open-plan">${icon('sliders')}<span>${esc(t('falcon.reviewPlan'))}</span></button>
@@ -60,15 +82,15 @@ export function renderFalcon(app) {
       </div>` : ''}
     `;
   } else if (session.effectiveOutput === 'running') {
-    observationHtml = `<div class="falcon-obs falcon-obs--busy"><div class="falcon-obs-mark">${icon('activity')}</div><div><div class="falcon-obs-title">${esc(t('note.reading'))}</div><p>${esc(t('falcon.noMotionBody'))}</p></div></div>`;
+    observationHtml = `<div class="falcon-obs falcon-obs--busy"><div class="falcon-obs-mark">${icon('activity')}</div><div><div class="falcon-obs-title">${esc(t('note.reading'))}</div><p>${esc(t('note.readingBody'))}</p></div></div>`;
   } else {
     observationHtml = `<div class="falcon-obs falcon-obs--empty"><div class="falcon-obs-mark">${icon('wave')}</div><div><div class="falcon-obs-title">${esc(t('falcon.noMotionTitle'))}</div><p>${esc(t('falcon.noMotionBody'))}</p></div></div>`;
   }
   const answer = app.ui.falconAnswer;
   const answerHtml = answer ? `
     <div class="falcon-answer" role="status">
-      <div class="falcon-answer-head"><span class="eyebrow">${esc(t(`falcon.answer${answer === 'why' ? 'Why' : answer === 'next' ? 'Next' : answer === 'prev' ? 'Prev' : 'Fallback'}Title`))}</span><span class="tag tag--cobalt">${esc(t('falcon.scriptedTag'))}</span></div>
-      <p>${esc(t(ANSWER_KEYS[answer]))}</p>
+      <div class="falcon-answer-head"><span class="eyebrow">${esc(t(`falcon.answer${answer === 'why' ? 'Why' : answer === 'next' ? 'Next' : answer === 'prev' ? 'Prev' : 'Fallback'}Title`, vars))}</span><span class="tag tag--cobalt">${esc(t('falcon.scriptedTag'))}</span></div>
+      <p>${esc(t(ANSWER_KEYS[answer], vars))}</p>
       ${answer === 'next' ? `<button type="button" class="btn btn-secondary btn-sm" data-act="open-plan">${icon('sliders')}<span>${esc(t('falcon.reviewPlan'))}</span></button>` : ''}
     </div>` : '';
   return `

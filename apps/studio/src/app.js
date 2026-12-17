@@ -43,7 +43,6 @@ function freshUi() {
   return {
     calStageId: 'encoder',
     calAck: false,
-    calSaved: false,
     recQuery: '',
     recFilter: 'all',
     storyKind: 'all',
@@ -325,7 +324,7 @@ export class App {
           duration: CALIBRATION_STAGE_MODEL[stageId]?.durationS ?? 5,
           lanes: stageLanes(stageId),
           getSamples: () => this._calScopeSamples(stageId),
-          empty: { titleKey: 'cal.traceEmptyTitle', bodyKey: 'cal.traceEmptyBody' },
+          empty: { titleKey: 'cal.traceEmptyTitle', bodyKey: stageId === 'cogging' ? 'cal.traceEmptyBodyCogging' : 'cal.traceEmptyBody' },
         });
         this.scopes.push(sc);
       }
@@ -608,7 +607,7 @@ export class App {
       session = new MockBench();
     }
     this._installSession(session, { view, calStageId });
-    this.toast(toastMsg, 'ok');
+    this.toast(toastMsg, 'info');
   }
 
   // ── event delegation ─────────────────────────────────────────────────────
@@ -640,9 +639,10 @@ export class App {
       case 'plan-cancel': this._doPlanCancel(); break;
       case 'plan-authorize': this._doPlanAuthorize(); break;
       case 'export-plan': this._doExportPlan(); break;
-      case 'plan-open-record': this._doPlanOpenRecord(); break;
-      case 'plan-review-tuning': this._doPlanReviewTuning(); break;
-      case 'arm': this._doArm(); break;
+  case 'plan-open-record': this._doPlanOpenRecord(); break;
+  case 'plan-review-tuning': this._doPlanReviewTuning(); break;
+  case 'plan-restart': this._doPlanRestart(); break;
+  case 'arm': this._doArm(); break;
       case 'start': this._doStart(); break;
       case 'stop': this._doStop(); break;
       case 'clear-fault': this._doClearFault(); break;
@@ -762,7 +762,7 @@ export class App {
       case 'target-number': this._doTargetNumber(el.dataset.field, el.value); break;
       case 'target-range': this.render(); break;
       case 'tune-bandwidth': this.render(); break;
-      case 'tune-num': this._doTuneValue(Number(el.dataset.id), el.value); break;
+      case 'tune-num': this._doTuneValue(Number(el.dataset.id), el.value, Number(el.dataset.scale) || 1); break;
       case 'plan-auth': this.ui.planAuth = el.checked; this.render(); break;
       case 'cal-ack': this.ui.calAck = el.checked; this.render(); break;
       case 'ledger-edit': this._doLedgerEdit(Number(el.dataset.id), el.value); break;
@@ -773,12 +773,13 @@ export class App {
   _commitInput(el) {
     const name = el?.dataset?.change;
     if (!name) return;
-    if (name === 'tune-num') this._doTuneValue(Number(el.dataset.id), el.value);
+    if (name === 'tune-num') this._doTuneValue(Number(el.dataset.id), el.value, Number(el.dataset.scale) || 1);
     else if (name === 'target-number') this._doTargetNumber(el.dataset.field, el.value);
     else if (name === 'ledger-edit') this._doLedgerEdit(Number(el.dataset.id), el.value);
   }
 
   _onKeyDown(ev) {
+    if (ev.isComposing || ev.keyCode === 229 || this._composing) return;
     const overlay = this.state.overlay;
     const target = ev.target;
     const isPalette = overlay?.type === 'palette';
@@ -979,9 +980,18 @@ export class App {
     this.render();
   }
 
-  _doTuneValue(id, raw) {
+  _doTuneValue(id, raw, scale = 1) {
     const s = this.session;
     if (!s) return;
+    if (scale !== 1) {
+      const parsed = parseNumberInput(raw);
+      if (parsed === null) {
+        this.render();
+        this.toast(t('toast.invalidValue'), 'error');
+        return;
+      }
+      raw = String(parsed * scale);
+    }
     const res = s.stageDraft(id, raw);
     const param = PARAMETER_BY_ID.get(id);
     this.render();
@@ -1018,12 +1028,12 @@ export class App {
   _doSave(where) {
     const s = this.session;
     if (!s) return;
+    const includesCal = s.calUnsaved;
     const res = this._dispatch(() => s.saveToDevice());
     this.ui.ledgerNotice = null;
-    if (res.ok && where === 'cal') this.ui.calSaved = true;
     this.render();
     if (res.ok) {
-      const msg = where === 'cal' ? t('toast.calSaved', { seq: res.seq }) : t('toast.tuningSaved', { seq: res.seq });
+      const msg = where === 'cal' || includesCal ? t('toast.calSaved', { seq: res.seq }) : t('toast.tuningSaved', { seq: res.seq });
       this.toast(msg, 'ok');
     } else {
       this.toast(this._errorText(res.code), 'error');
@@ -1070,7 +1080,6 @@ export class App {
     if (this.session.calibration.stageId && this.session.calibration.stageId !== stage) return;
     this.ui.calStageId = stage;
     this.ui.calAck = false;
-    this.ui.calSaved = false;
     this._focusNext = `[data-focus-key="cal-stage-${stage}"]`;
     this.render();
   }
@@ -1089,7 +1098,6 @@ export class App {
     }
     const res = this._dispatch(() => s.startCalibration(stage, { shaftClear: true }));
     this.ui.calAck = false;
-    this.ui.calSaved = false;
     this.render();
     if (!res.ok) this.toast(this._errorText(res.code), 'error');
   }
@@ -1182,19 +1190,10 @@ export class App {
     const s = this.session;
     if (!s) return;
     const run = s.planRun;
-    const cfg = s.config;
-    const g = deriveLoopGains({ currentBandwidthHz: cfg.currentBandwidthHz, velocityBandwidthHz: 80, plant: MOCK_PLANT });
-    const preview = [
-      { id: 108, from: cfg.velocityBandwidthHz, to: 80 },
-      { id: 69, from: cfg.velocityKp, to: g.velocityKp },
-      { id: 70, from: cfg.velocityKi, to: g.velocityKi },
-      { id: 71, from: cfg.positionKp, to: g.positionKp },
-    ];
-    const changes = run?.changes?.length ? run.changes : preview;
     const data = buildPlanExport({
       session: s,
       evaluation: run?.status === 'done' ? run.result : null,
-      changes,
+      changes: run?.changes ?? [],
       authorized: run?.authorized ?? this.ui.planAuth,
       status: run?.status ?? 'setup',
     });
@@ -1263,6 +1262,16 @@ export class App {
     this.render();
   }
 
+  _doPlanRestart() {
+    const s = this.session;
+    if (!s) return;
+    const res = this._dispatch(() => s.clearPlanRun());
+    this.ui.planAuth = false;
+    if (res.ok) this._focusNext = '[data-focus-key="plan-auth"]';
+    this.render();
+    if (!res.ok) this.toast(this._errorText(res.code), 'error');
+  }
+
   // ── device ────────────────────────────────────────────────────────────────
   _doReconnect() {
     const s = this.session;
@@ -1279,6 +1288,7 @@ export class App {
     const snap = s.dossierSnapshot();
     const restored = snap.store.restored ? t('copy.restored') : t('copy.notRestored');
     const saved = snap.tuning.unsaved ? t('copy.unsaved') : t('copy.saved');
+    const gains = snap.tuning.manual ? t('copy.gainsManual') : t('copy.gainsAuto', { bw: fmtNum(snap.tuning.bandwidthHz, { decimals: 0 }) });
     const lines = [
       t('copy.header'),
       t('copy.device', { name: s.device.name, fw: s.device.firmware, protocol: s.device.protocol }),
@@ -1287,7 +1297,7 @@ export class App {
       t('copy.output', { state: t(`out.${snap.output}`), fault: snap.fault ? ` · ${snap.fault}` : '' }),
       t('copy.mode', { mode: t(`mode.${snap.mode}`) }),
       t('copy.store', { seq: snap.store.sequence, restored }),
-      t('copy.tuning', { rev: snap.tuning.revision, saved }),
+      t('copy.tuning', { rev: snap.tuning.revision, saved, gains }),
       t('copy.parameters', { fp: snap.parameters.fingerprint, commit: s.device.snapshot?.commit ?? 'f528d65' }),
       t('copy.mockOnly'),
     ];

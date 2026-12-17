@@ -1,6 +1,6 @@
 import { t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
-import { esc } from '../core/format.js';
+import { esc, fmtNum } from '../core/format.js';
 import { outputInfo } from '../ui/parts.js';
 
 function row(labelKey, value, mono = false) {
@@ -14,6 +14,13 @@ export function renderDevice(app) {
   const rb = s.readback;
   const storeLoaded = rb[49] ?? s.saveSeq;
   const calRestore = rb[51];
+  const preOk = s.effectiveOutput === 'disabled' && s.calibration.state === 'idle' && !s.pending;
+  const activeOutput = s.effectiveOutput === 'armed' || s.effectiveOutput === 'running' || s.effectiveOutput === 'calibrating';
+  const bandwidthHz = s.config.velocityBandwidthHz ?? rb[108] ?? 0;
+  const gainsValue = bandwidthHz > 0
+    ? t('device.g.gainsAuto', { bw: fmtNum(bandwidthHz, { decimals: 0 }) })
+    : t('device.g.gainsManual');
+  const outputReason = s.effectiveOutput === 'fault' ? t('device.pre.fault') : s.effectiveOutput !== 'disabled' ? t('cal.pre.outputFail') : t('cal.busyNow');
   const modeList = ['current', 'velocity', 'position', 'impedance'].map((m) => t(`mode.${m}`)).join(' / ');
   const calSummary = ['baseline', 'inertia', 'encoder', 'cogging'].map((k) => `${t(`cal.step.${k}Code`)} ${t(`cal.status.${s.calStages[k].status}`)}`).join(' · ');
   const copy = `<button type="button" class="btn btn-secondary" data-act="device-copy" data-focus-key="device-copy">${icon('copy')}<span>${esc(t('device.copy'))}</span></button>`;
@@ -65,12 +72,13 @@ export function renderDevice(app) {
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.sensor'))}</span><span class="gate-val">${icon('checkCircle')}${esc(t('device.g.sensorValue'))}</span></div>
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.commutation'))}</span><span class="gate-val">${icon('checkCircle')}${esc(t('device.g.commutationValue'))}</span></div>
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.adc'))}</span><span class="gate-val">${icon('checkCircle')}${esc(t('device.g.adcValue'))}</span></div>
-            <div class="gate-row"><span class="gate-key">${esc(t('device.g.gains'))}</span><span class="gate-val">${icon('checkCircle')}${esc(t('device.g.gainsValue'))}</span></div>
+            <div class="gate-row"><span class="gate-key">${esc(t('device.g.gains'))}</span><span class="gate-val">${icon('checkCircle')}${esc(gainsValue)}</span></div>
           </div>
           <div class="gate-layer">
             <span class="gate-eyebrow">${esc(t('device.layer.pre'))}</span>
-            <div class="gate-row"><span class="gate-key">${esc(t('cal.pre.output'))}</span><span class="gate-val">${icon(s.effectiveOutput === 'disabled' && s.calibration.state === 'idle' && !s.pending ? 'checkCircle' : 'alert')}${esc(s.effectiveOutput === 'disabled' && s.calibration.state === 'idle' && !s.pending ? t('cal.pre.pass') : t('cal.pre.fail'))}</span></div>
-            <div class="gate-row"><span class="gate-key">${esc(t('cal.pre.shaft'))}</span><span class="gate-val">${icon('info')}${esc(t('cal.pre.manualNote'))}</span></div>
+            ${activeOutput ? `<div class="gate-row"><span class="gate-key">${esc(t('device.pre.activeKey'))}</span><span class="gate-val">${icon('info')}${esc(t('device.pre.activeValue'))}</span></div>` : `
+            <div class="gate-row"><span class="gate-key">${esc(t('cal.pre.output'))}</span><span class="gate-val"${preOk ? '' : ` title="${esc(outputReason)}"`}>${icon(preOk ? 'checkCircle' : 'alert')}${esc(preOk ? t('cal.pre.pass') : t('cal.pre.fail'))}</span></div>
+            <div class="gate-row"><span class="gate-key">${esc(t('cal.pre.shaft'))}</span><span class="gate-val">${icon('info')}${esc(t('cal.pre.manualNote'))}</span></div>`}
           </div>
           <div class="gate-extra">
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.ntc'))}</span><span class="gate-val">${esc(t('device.g.ntcValue'))}</span></div>
