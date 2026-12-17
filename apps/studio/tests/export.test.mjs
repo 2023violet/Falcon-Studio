@@ -1,7 +1,4 @@
-/**
- * Export builders are pure; the provenance/read-only wording is part of the
- * deliverable, so tests pin "mock, not device evidence" on every export.
- */
+/** Export provenance: every file must stay marked mock and non-device-evidence. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSeedRuns } from '../src/session/seed-runs.js';

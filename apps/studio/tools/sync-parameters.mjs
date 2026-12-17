@@ -1,18 +1,9 @@
 #!/usr/bin/env node
 /**
- * One-way sync: Hollow-Gimbal firmware/at32f415/parameters.json
- *   -> apps/studio/src/data/parameters.js
- *
- * The firmware file is the authority for IDs, names, types, units, access,
- * bounds and persistence. This script adds only:
- *   - a UI grouping (purpose-oriented; one group per parameter, full coverage),
- *   - display metadata (unit typography, decimal places, UI relation hints).
- *
- * Usage (from apps/studio):
- *   node tools/sync-parameters.mjs [--source <Hollow-Gimbal path>]
- *
- * No runtime dependency on the firmware repository is created: the generated
- * module is committed with a source snapshot hash.
+ * Sync Hollow-Gimbal firmware/at32f415/parameters.json -> src/data/parameters.js.
+ * Firmware stays authoritative for IDs, types, units, access, bounds and
+ * persistence; this script only adds UI grouping and display metadata.
+ * Usage (from apps/studio): node tools/sync-parameters.mjs [--source <path>]
  */
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';

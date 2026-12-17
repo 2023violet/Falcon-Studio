@@ -59,16 +59,6 @@ export function fmtChangeValue(param, value) {
   return fmtParam(param, value);
 }
 
-export function withUnit(text, unit) {
-  if (!unit) return text;
-  return `${text} ${unit}`;
-}
-
-export function fmtInt(value) {
-  if (value == null || !Number.isFinite(Number(value))) return '—';
-  return Math.round(Number(value)).toLocaleString('en-US');
-}
-
 export function fmtDuration(totalSeconds, { hours = false } = {}) {
   const s = Math.max(0, Math.round(Number(totalSeconds) || 0));
   const h = Math.floor(s / 3600);
@@ -99,13 +89,4 @@ export function parseNumberInput(raw) {
   if (!text) return null;
   const n = Number(text);
   return Number.isFinite(n) ? n : null;
-}
-
-export function plural(n, one, many) {
-  return Number(n) === 1 ? one : many;
-}
-
-/** Convert unknown tree values into safe JSON (no undefined leaked into DOM). */
-export function safeJson(value) {
-  return JSON.stringify(value, (_key, v) => (v === undefined ? null : v), 2);
 }

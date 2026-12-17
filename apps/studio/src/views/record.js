@@ -3,7 +3,6 @@ import { icon } from '../core/icons.js';
 import { esc, fmtNum, fmtChangeValue, fmtDuration, clockTime, dateLabel } from '../core/format.js';
 import { eventText, eventKindLabel, eventAuthorLabel } from '../core/events.js';
 import { PARAMETER_BY_ID } from '../data/parameters.js';
-import { modeName } from '../ui/parts.js';
 import { equivalentBandwidthHz, MOCK_PLANT } from '../session/sim.js';
 
 const KINDS = ['motion', 'config', 'calibration', 'capture', 'falcon', 'fault', 'system'];
@@ -21,7 +20,7 @@ function runTitle(run) {
 }
 
 function runSummary(run, session) {
-  if (run.live) return t('rec.liveRun.summary', { mode: modeName(session.mode), loop: liveLoopLabel(session) });
+  if (run.live) return t('rec.liveRun.summary', { mode: t(`bench.loop.${session.mode}`), loop: liveLoopLabel(session) });
   return run.summaryKey ? t(run.summaryKey) : '';
 }
 
@@ -109,7 +108,7 @@ function storyMarkup(app, run, query) {
   </div>`;
   let body;
   if (!events.length) {
-    body = `<div class="story-empty">${icon('book')}<p>${esc(t(query ? 'rec.filterEmpty' : 'rec.filterEmpty'))}</p></div>`;
+    body = `<div class="story-empty">${icon('book')}<p>${esc(t('rec.filterEmpty'))}</p></div>`;
   } else {
     body = `<ol class="story-list">${events.map((ev) => {
       const text = eventText(ev);
@@ -132,7 +131,7 @@ function storyMarkup(app, run, query) {
   return `
     <section class="rec-story" aria-label="${esc(t('rec.story'))}">
       <div class="rec-section-head">
-        <div><span class="eyebrow">STORY</span><h2 class="rec-section-title">${esc(t('rec.story'))}</h2><p class="rec-section-sub">${esc(t('rec.storySub'))}</p></div>
+        <div><h2 class="rec-section-title">${esc(t('rec.story'))}</h2><p class="rec-section-sub">${esc(t('rec.storySub'))}</p></div>
         <span class="rec-count mono">${esc(t('rec.eventsCount', { n: allEvents.length }))}</span>
       </div>
       ${filterChips}
@@ -149,7 +148,7 @@ function capturesMarkup(app, run) {
     rows.push(`<div class="capture-row capture-row--recording">
       <div class="capture-icon">${icon('recordDot')}</div>
       <div class="capture-main">
-        <div class="capture-name"><span class="pulse-dot"></span>${esc(t('rec.recordingNow'))} <span class="mono" data-rec-live-time>REC 0:00</span></div>
+        <div class="capture-name"><span class="pulse-dot"></span>${esc(t('rec.recordingNow'))} <span class="mono" data-rec-live-time>${esc(t('scope.recordingBadge', { time: '00:00' }))}</span></div>
         <div class="capture-meta">${esc(t('rec.recordingSub'))}</div>
       </div>
       <button type="button" class="btn btn-secondary btn-sm" data-act="stop-recording" data-focus-key="rec-stop-recording">${icon('stop')}<span>${esc(t('rec.stopRecording'))}</span></button>
@@ -174,8 +173,7 @@ function capturesMarkup(app, run) {
   }
   return `
     <section class="rec-card rec-captures" aria-label="${esc(t('rec.captures'))}">
-      <div class="rec-card-head"><div><span class="eyebrow">CAPTURES</span><h2 class="rec-section-title">${esc(t('rec.captures'))}</h2></div><span class="rec-count mono">${captures.length}</span></div>
-      <p class="rec-card-sub">${esc(t('rec.capturesSub'))}</p>
+      <div class="rec-card-head"><h2 class="rec-section-title">${esc(t('rec.captures'))}</h2><span class="rec-count mono">${captures.length}</span></div>
       <div class="capture-list">${rows.join('')}</div>
     </section>`;
 }
@@ -199,8 +197,7 @@ function changesMarkup(app, run) {
     : `<div class="rec-empty-inline">${icon('sliders')}<span>${esc(t('rec.noChanges'))}</span></div>`;
   return `
     <section class="rec-card rec-changes" aria-label="${esc(t('rec.changes'))}">
-      <div class="rec-card-head"><div><span class="eyebrow">CHANGES</span><h2 class="rec-section-title">${esc(t('rec.changes'))}</h2></div><span class="rec-count mono">${groups.reduce((a, g) => a + g.changes.length, 0)}</span></div>
-      <p class="rec-card-sub">${esc(t('rec.changesSub'))}</p>
+      <div class="rec-card-head"><h2 class="rec-section-title">${esc(t('rec.changes'))}</h2><span class="rec-count mono">${groups.reduce((a, g) => a + g.changes.length, 0)}</span></div>
       <div class="change-list">${body}</div>
     </section>`;
 }
@@ -210,7 +207,7 @@ function trafficMarkup(run) {
   return `
     <section class="rec-traffic" aria-label="${esc(t('rec.traffic'))}">
       <div class="rec-section-head">
-        <div><span class="eyebrow">PROTOCOL</span><h2 class="rec-section-title">${esc(t('rec.traffic'))}</h2><p class="rec-section-sub">${esc(t('rec.trafficSub'))}</p></div>
+        <div><h2 class="rec-section-title">${esc(t('rec.traffic'))}</h2><p class="rec-section-sub">${esc(t('rec.trafficSub'))}</p></div>
         <span class="rec-count mono">${esc(t('rec.trafficCount', { n: rows.length }))}</span>
       </div>
       ${rows.length ? `<div class="traffic-wrap">
@@ -227,7 +224,6 @@ function trafficMarkup(run) {
           </tbody>
         </table>
       </div>` : `<div class="rec-empty-inline">${icon('terminal')}<span>${esc(t('rec.noTraffic'))}</span></div>`}
-      <p class="traffic-caption">${icon('info')}<span>${esc(t('rec.trafficNote'))}</span></p>
     </section>`;
 }
 
@@ -236,11 +232,11 @@ function factsMarkup(app, run) {
   const live = Boolean(run.live);
   const out = live ? t(`out.${session.effectiveOutput}`) : t('out.disabled');
   const facts = [
-    { labelKey: 'rec.fact.source', value: live ? 'Mock · Virtual Motor' : 'Mock archive' },
+    { labelKey: 'rec.fact.source', value: live ? t('rec.sourceLive') : t('rec.sourceExample') },
     { labelKey: 'rec.fact.device', value: `${session.device.name} · Mock` },
     { labelKey: 'rec.fact.firmware', value: session.device.firmware },
-    { labelKey: 'rec.fact.protocol', value: 'UART V1 · 1' },
-    { labelKey: 'rec.fact.control', value: live ? 'Operator' : 'Mock archive' },
+    { labelKey: 'rec.fact.protocol', value: 'UART V1' },
+    { labelKey: 'rec.fact.control', value: live ? t('rec.controlOperator') : t('rec.controlExample') },
     { labelKey: 'rec.fact.started', value: clockTime(run.startedAt) },
     { labelKey: 'rec.fact.duration', value: fmtDuration(runDuration(run, session)) },
     { labelKey: 'rec.fact.captures', value: String(run.captures?.length ?? 0) },
@@ -258,15 +254,15 @@ function detailMarkup(app, run) {
   const tags = [];
   if (run.live) tags.push(`<span class="tag tag--ember"><i class="pulse-dot"></i>${esc(t('rec.live'))}</span>`);
   if (run.example) tags.push(`<span class="tag">${esc(t('rec.example'))}</span>`);
+  if (run.example) tags.push(`<span class="tag">${esc(t('common.readOnly'))}</span>`);
   if (run.kind === 'calibration') tags.push(`<span class="tag tag--amber">${esc(t('rec.calibration'))}</span>`);
   const example = Boolean(run.example);
   return `
     <div class="rec-detail" data-rec-detail data-rec-live data-run-id="${esc(run.id)}">
       <header class="rec-head">
         <div class="rec-head-top">
-          <div class="rec-head-tags"><span class="eyebrow">${esc(t('rec.eyebrow'))} · ${esc(run.id)}</span>${tags.join('')}</div>
+          <div class="rec-head-tags"><span class="run-id mono">${esc(run.id)}</span>${tags.join('')}</div>
           <div class="rec-head-actions">
-            ${example ? `<span class="readonly-note">${icon('lock')}<span>${esc(t('rec.exampleReadOnly'))}</span></span>` : ''}
             <button type="button" class="btn btn-secondary btn-sm" data-act="export-run" data-focus-key="rec-export-run" ${example ? `disabled title="${esc(t('rec.exportExampleDisabled'))}"` : ''}>${icon('download')}<span>${esc(t('rec.exportRun'))}</span></button>
           </div>
         </div>
@@ -307,7 +303,6 @@ export function renderRecord(app) {
     <div class="view rec-view" data-view="record">
       <aside class="rec-list-col" aria-label="${esc(t('rec.runs'))}">
         <div class="rec-list-head">
-          <span class="eyebrow">${esc(t('rec.eyebrow'))}</span>
           <h1 class="rec-list-title">${esc(t('rec.title'))}</h1>
           <p class="rec-list-sub">${esc(t('rec.sub'))}</p>
           <div class="rec-search">

@@ -28,7 +28,7 @@ function stepsMarkup(run, view) {
     const active = view === 'running' && i === activeIndex;
     return `<li class="plan-step ${done ? 'is-done' : ''} ${active ? 'is-active' : ''}">
       <span class="plan-step-num mono">${done ? icon('check') : String(i + 1).padStart(2, '0')}</span>
-      <span class="plan-step-main"><b>${esc(t(step.labelKey))}</b><small>${esc(t(step.detailKey))}</small></span>
+      <span class="plan-step-main"><b>${esc(t(step.labelKey))}</b>${view === 'running' && !active ? '' : `<small>${esc(t(step.detailKey))}</small>`}</span>
       <span class="tag tag--deck">${esc(t(`plan.tag.${step.tag}`))}</span>
     </li>`;
   }).join('')}</ol>`;
@@ -77,7 +77,7 @@ function setupView(app) {
     : '';
   return `
     <div class="plan-top">
-      <div><span class="eyebrow eyebrow--ember">${esc(t('plan.eyebrow'))}</span><h2 id="plan-title" class="plan-title">${esc(t('plan.title'))}</h2></div>
+      <div><h2 id="plan-title" class="plan-title">${esc(t('plan.title'))}</h2></div>
       <div class="plan-top-tags"><span class="tag tag--ember">P-014</span><span class="tag">${esc(t('plan.status.awaiting'))}</span><button type="button" class="btn btn-ghost btn-icon" data-act="plan-close" data-focus-key="plan-close-top" aria-label="${esc(t('common.close'))}">${icon('close')}</button></div>
     </div>
     ${notice}
@@ -104,7 +104,7 @@ function setupView(app) {
         <input type="checkbox" data-change="plan-auth" data-focus-key="plan-auth" ${auth ? 'checked' : ''} ${blocker ? 'disabled' : ''}>
         <span>${esc(t('plan.authorize'))}</span>
       </label>
-      <span class="plan-save-note">${icon('lock')}<span>${esc(t('plan.noSave'))} ${esc(t('plan.stopNote'))}</span></span>
+      <span class="plan-save-note">${icon('lock')}<span>${esc(t('plan.noSave'))}</span></span>
     </div>
     ${blocker ? `<div class="plan-blocker" role="status">${icon('alert')}<span>${esc(blocker)}</span></div>` : ''}
     <div class="plan-actions">
@@ -122,12 +122,12 @@ function runningView(app) {
   const pct = Math.round((run.progress ?? 0) * 100);
   return `
     <div class="plan-top">
-      <div><span class="eyebrow eyebrow--ember">${esc(t('plan.eyebrow'))}</span><h2 id="plan-title" class="plan-title">${esc(t('plan.title'))}</h2></div>
+      <div><h2 id="plan-title" class="plan-title">${esc(t('plan.title'))}</h2></div>
       <div class="plan-top-tags"><span class="tag tag--ember">P-014</span><span class="tag tag--ember"><i class="pulse-dot"></i>${esc(t('plan.status.running'))}</span><button type="button" class="btn btn-ghost btn-icon" disabled aria-label="${esc(t('common.close'))}">${icon('close')}</button></div>
     </div>
     <div class="plan-running">
       <div class="plan-running-head">
-        <div><span class="eyebrow">${esc(t('plan.executing'))}</span><h3 class="plan-running-title">${esc(t('plan.stepProgress', { i: Math.min(run.stepIndex + 1, PLAN_STEPS.length), n: PLAN_STEPS.length, title: t(step.labelKey) }))}</h3><p>${esc(t('plan.runningBody'))}</p></div>
+        <div><h3 class="plan-running-title">${esc(t('plan.stepProgress', { i: Math.min(run.stepIndex + 1, PLAN_STEPS.length), n: PLAN_STEPS.length, title: t(step.labelKey) }))}</h3><p>${esc(t('plan.runningBody'))}</p></div>
         <span class="plan-percent mono">${pct}%</span>
       </div>
       <div class="plan-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(t('plan.steps'))}"><span class="plan-progress-fill" data-plan-progress style="width:${pct}%"></span></div>
@@ -150,7 +150,7 @@ function resultView(app) {
   const applied = run.changes ?? [];
   return `
     <div class="plan-top">
-      <div><span class="eyebrow eyebrow--ember">${esc(t('plan.result.eyebrow'))}</span><h2 id="plan-title" class="plan-result-title">${esc(t(fullPass ? 'plan.result.passTitle' : 'plan.result.failTitle'))}</h2></div>
+      <div><h2 id="plan-title" class="plan-result-title">${esc(t(fullPass ? 'plan.result.passTitle' : 'plan.result.failTitle'))}</h2></div>
       <div class="plan-top-tags"><span class="tag tag--ember">P-014</span><span class="tag tag--jade">${icon('check')}${esc(t('plan.status.done'))}</span><button type="button" class="btn btn-ghost btn-icon" data-act="plan-close" data-focus-key="plan-close-top" aria-label="${esc(t('common.close'))}">${icon('close')}</button></div>
     </div>
     <p class="plan-result-body">${esc(t('plan.result.body', { before: evaluation?.beforePass ?? 0, after: evaluation?.afterPass ?? 0 }))}</p>

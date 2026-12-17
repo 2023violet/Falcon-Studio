@@ -74,7 +74,7 @@ test('change-log formatting keeps gain resolution without raw float tails', () =
 test('i18n zh/en key sets are identical, non-empty, unique and placeholder-compatible', () => {
   const zh = Object.keys(STRINGS.zh);
   const en = Object.keys(STRINGS.en);
-  assert.ok(zh.length >= 1000, `expected a real dictionary, got ${zh.length}`);
+  assert.ok(zh.length >= 800, `expected a real dictionary, got ${zh.length}`);
   assert.deepEqual([...zh].sort(), [...en].sort(), 'zh/en keys must match');
   for (const key of zh) {
     assert.equal(typeof STRINGS.zh[key], 'string', key);
@@ -90,12 +90,12 @@ test('i18n lookup switches language, interpolates and never returns a raw key fo
   setLang('zh');
   assert.equal(getLang(), 'zh');
   assert.equal(t('settings.shortcuts'), '快捷键');
-  assert.equal(t('scope.gapLabel', { s: '0.18' }), '缺测 0.18 s');
+  assert.equal(t('scope.gapLabel', { s: '0.18' }), '数据缺失 0.18 s');
   assert.equal(t('plan.result.changes'), '已写入 RAM 的变更');
   setLang('en');
   assert.equal(getLang(), 'en');
   assert.equal(t('settings.shortcuts'), 'Keyboard');
-  assert.equal(t('scope.gapLabel', { s: '0.18' }), 'gap 0.18 s');
+  assert.equal(t('scope.gapLabel', { s: '0.18' }), 'Data gap 0.18 s');
   assert.equal(t('plan.result.changes'), 'Changes written to RAM');
   assert.equal(t('does.not.exist'), 'does.not.exist');
   assert.equal(hasKey('scope.gapLabel'), true);

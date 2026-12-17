@@ -7,9 +7,14 @@ function groupLabel(group) {
   return getLang() === 'zh' ? group.labelZh : group.label;
 }
 
-function numStr(value) {
+function compactInput(value) {
   if (value == null || !Number.isFinite(Number(value))) return '';
-  return String(Number(value));
+  const n = Number(value);
+  if (n === 0) return '0';
+  const abs = Math.abs(n);
+  if (abs >= 100) return String(Number(n.toFixed(2)));
+  if (abs >= 1) return String(Number(n.toFixed(4)));
+  return String(Number(n.toFixed(6)));
 }
 
 function accessTag(access) {
@@ -51,7 +56,7 @@ export function renderLedger(app) {
     const lockKey = lockFor(p);
     const notice = app.ui.ledgerNotice?.id === p.id ? app.ui.ledgerNotice : null;
     const valuePart = p.editable
-      ? `<input class="input input--num ledger-input" type="number" step="any" value="${esc(numStr(display))}" data-change="ledger-edit" data-id="${p.id}" data-focus-key="ledger-input-${p.id}" aria-label="${esc(p.name)}" ${lockKey ? 'disabled' : ''} title="${esc(lockKey ? t(lockKey) : '')}">
+      ? `<input class="input input--num ledger-input" type="number" step="any" value="${esc(compactInput(display))}" title="${esc(lockKey ? t(lockKey) : display == null ? '' : fmtParam(p, display))}" data-change="ledger-edit" data-id="${p.id}" data-focus-key="ledger-input-${p.id}" aria-label="${esc(p.name)}" ${lockKey ? 'disabled' : ''}>
          <span class="ledger-unit mono">${esc(p.unitText ?? '')}</span>`
       : `<span class="ledger-ro mono ${display == null ? 'is-unknown' : ''}" title="${display == null ? esc(t('tune.ledger.notRead')) : ''}">${esc(display == null ? '—' : fmtParam(p, display))}</span>
          <span class="ledger-unit mono">${esc(p.unitText ?? '')}</span>`;
@@ -60,16 +65,15 @@ export function renderLedger(app) {
         <button type="button" class="ledger-toggle" data-act="ledger-toggle" data-id="${p.id}" data-focus-key="ledger-toggle-${p.id}" aria-expanded="${isOpen}">
           <span class="ledger-id mono">#${String(p.id).padStart(3, '0')}</span>
           <span class="ledger-name mono">${esc(p.name)}</span>
-          <span class="ledger-badges">${accessTag(p.access)}${p.derivedFrom != null ? `<span class="tag tag--cobalt">${esc(t('tune.derivedTag'))}</span>` : ''}${draft ? `<span class="tag tag--ember">${esc(t('tune.ledger.draft'))}</span>` : ''}${lockKey ? `<span class="ledger-lock" title="${esc(t(lockKey))}">${icon('lock')}</span>` : ''}</span>
+          <span class="ledger-badges">${p.derivedFrom != null ? `<span class="tag tag--cobalt">${esc(t('tune.derivedTag'))}</span>` : accessTag(p.access)}${draft ? `<span class="tag tag--ember">${esc(t('tune.ledger.draft'))}</span>` : ''}${lockKey ? `<span class="ledger-lock" title="${esc(t(lockKey))}">${icon('lock')}</span>` : ''}</span>
         </button>
         <div class="ledger-value">${valuePart}</div>
         <button type="button" class="ledger-chevron" data-act="ledger-toggle" data-id="${p.id}" aria-label="${esc(p.name)}" aria-expanded="${isOpen}">${icon('chevronDown')}</button>
       </div>
       ${isOpen ? `<div class="ledger-detail">
-        <p class="ledger-brief">${esc(p.brief ?? '')}</p>
+        <p class="ledger-brief"><b>${esc(t('tune.ledger.brief'))}</b> ${esc(p.brief ?? '')}</p>
         <div class="ledger-meta">
           <span><b>${esc(t('tune.ledger.access'))}</b> ${esc(t(`access.${p.access}`))}${p.access === 'ro' ? '' : p.editable ? ` · ${esc(t('tune.editParam'))}` : ''}</span>
-          <span><b>${esc(t('tune.ledger.group'))}</b> ${esc(groupLabel(PARAM_GROUPS.find((g) => g.id === p.group)))}</span>
           <span><b>${esc(t('tune.ledger.range'))}</b> <span class="mono">${esc(p.rangeText ?? '—')}</span>${p.unitText ? ` ${esc(p.unitText)}` : ''}</span>
           <span><b>${esc(t('tune.ledger.persist'))}</b> ${esc(p.editable ? (p.persisted ? t('tune.ledger.persisted') : t('tune.ledger.ram')) : '—')}</span>
           ${p.derivedFrom != null ? `<span><b>${esc(t('tune.derivedTag'))}</b> ${esc(t('tune.ledger.derived', { id: p.derivedFrom }))}</span>` : ''}
@@ -108,7 +112,7 @@ export function renderLedger(app) {
     <div class="overlay-backdrop" data-dismiss="overlay"></div>
     <aside class="sheet ledger-sheet" role="dialog" aria-modal="true" aria-labelledby="ledger-title" tabindex="-1" data-overlay-panel>
       <div class="sheet-head ledger-head">
-        <div class="sheet-brand"><span class="ledger-glyph" aria-hidden="true">${icon('list')}</span><div><span class="eyebrow">${esc(t('tune.ledger.eyebrow'))}</span><h2 id="ledger-title" class="sheet-title">${esc(t('tune.ledger.title'))}</h2><p class="sheet-sub">${esc(t('tune.ledger.sub', { commit: 'f528d65' }))}</p></div></div>
+        <div class="sheet-brand"><span class="ledger-glyph" aria-hidden="true">${icon('list')}</span><div><h2 id="ledger-title" class="sheet-title">${esc(t('tune.ledger.title'))}</h2><p class="sheet-sub">${esc(t('tune.ledger.sub', { commit: 'f528d65' }))}</p></div></div>
         <button type="button" class="btn btn-ghost btn-icon" data-act="ledger-close" data-focus-key="ledger-close" aria-label="${esc(t('tune.ledger.close'))}">${icon('close')}</button>
       </div>
       <div class="ledger-toolbar">

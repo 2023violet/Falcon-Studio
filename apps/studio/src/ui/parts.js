@@ -52,24 +52,6 @@ export function calPhaseInfo(session) {
   return { label: t(phases[idx].key), index: idx + 1, total: phases.length };
 }
 
-export function bandwidthState(session) {
-  const bw = session.drafts.has(108) ? session.drafts.get(108) : session.read(108) ?? 0;
-  return { bw, auto: bw > 0 };
-}
-
-export function currentBandwidthState(session) {
-  const bw = session.drafts.has(104) ? session.drafts.get(104) : session.read(104) ?? 150;
-  return { bw, auto: true };
-}
-
-export function manualEquivalentHz(session) {
-  const kp = session.drafts.has(69) ? session.drafts.get(69) : session.read(69) ?? 0;
-  const kt = session.read(84) ?? 0.0357;
-  const j = session.read(85) ?? 1.526e-6;
-  if (!(kp > 0)) return 60;
-  return (kp * kt) / (j * 2 * Math.PI);
-}
-
 function measuredTarget(session) {
   const mode = session.mode;
   const last = session.liveSamples[session.liveSamples.length - 1] ?? null;
@@ -92,7 +74,7 @@ export function readoutBandInner(session) {
   if (session.mode === 'velocity') {
     secondary = [
       { labelKey: 'readout.position', value: last?.theta ?? 0, unit: 'rad', decimals: 2 },
-      { labelKey: 'readout.current', value: last?.iq ?? 0, unit: 'A', decimals: 3 },
+      { labelKey: 'readout.currentShort', value: last?.iq ?? 0, unit: 'A', decimals: 3 },
       { labelKey: 'readout.bus', value: last?.bus ?? 12, unit: 'V', decimals: 2 },
     ];
   } else if (session.mode === 'current') {
@@ -104,17 +86,14 @@ export function readoutBandInner(session) {
   } else {
     secondary = [
       { labelKey: 'readout.velocity', value: last?.omega ?? 0, unit: 'rad/s', decimals: 3 },
-      { labelKey: 'readout.current', value: last?.iq ?? 0, unit: 'A', decimals: 3 },
+      { labelKey: 'readout.currentShort', value: last?.iq ?? 0, unit: 'A', decimals: 3 },
       { labelKey: 'readout.bus', value: last?.bus ?? 12, unit: 'V', decimals: 2 },
     ];
   }
   return `
     <div class="readout-head">
-      <span class="eyebrow">${esc(t('readout.eyebrow'))}</span>
-      <span class="readout-mode mono">${esc(t(`bench.mode.${session.mode}`))} · ${esc(modeName(session.mode))}</span>
       <span class="readout-spacer"></span>
       <span class="state" data-tone="${info.tone}"><i class="led"></i>${esc(info.label)}</span>
-      <span class="tag tag--ember">${esc(t('readout.mock'))}</span>
     </div>
     <div class="readout-grid">
       <div class="readout-primary">
@@ -140,30 +119,25 @@ export function annotationMarkup(app) {
   let tone = 'neutral';
   let titleKey;
   let body;
-  let bodyVars = {};
   let actions = '';
-  let meta = t('note.threshold');
+  let meta = '';
   let showPlan = false;
   if (session.calibration.state !== 'idle') {
     tone = 'warn';
     titleKey = 'falcon.busyTitle';
     body = t('falcon.busyBody');
-    meta = t('note.mock');
   } else if (session.planRun?.status === 'running') {
     tone = 'warn';
-    titleKey = 'plan.executing';
+    titleKey = 'note.planTitle';
     body = t('note.planRunning');
-    meta = t('plan.eyebrow');
   } else if (session.effectiveOutput === 'fault') {
     tone = 'danger';
     titleKey = 'note.faultTitle';
     body = t('note.faultBody');
-    meta = t('note.mock');
   } else if (session.effectiveOutput === 'armed') {
     tone = 'warn';
     titleKey = 'note.armedTitle';
     body = t('note.armedBody');
-    meta = t('note.mock');
   } else if (obs) {
     tone = obs.severity === 'bad' ? 'bad' : 'good';
     titleKey = obs.severity === 'bad' ? 'note.rippleBadTitle' : 'note.rippleGoodTitle';
@@ -175,17 +149,15 @@ export function annotationMarkup(app) {
     });
     showPlan = obs.severity === 'bad';
     actions = `${showPlan ? `<button type="button" class="btn btn-sm btn-primary" data-act="open-plan" data-focus-key="note-open-plan">${icon('sliders')}<span>${esc(t('note.planP'))}</span></button>` : ''}`;
-    meta = `${t('note.window')} · ${fmtNum(obs.from, { decimals: 1 })}–${fmtNum(obs.to, { decimals: 1 })} s · ${obs.samples} samples`;
+    meta = `${t('note.window')} ${fmtNum(obs.from, { decimals: 1 })}–${fmtNum(obs.to, { decimals: 1 })} s · ${obs.samples} ${t('note.samples')}`;
   } else if (session.effectiveOutput === 'running') {
     tone = 'reading';
     titleKey = 'note.reading';
-    body = t('note.threshold');
-    meta = t('note.mock');
+    body = t('note.readingBody');
   } else {
     tone = 'neutral';
     titleKey = 'note.idle';
-    body = t('note.mockFoot');
-    meta = t('note.threshold');
+    body = t('note.idleBody');
   }
   return `
     <aside class="annotation annotation--${esc(tone)}" data-annotation>
@@ -201,7 +173,6 @@ export function annotationMarkup(app) {
           ${actions}
           ${session.planRun?.status === 'running' ? '' : `<button type="button" class="btn btn-sm btn-secondary" data-act="open-falcon" data-focus-key="note-open-falcon">${icon('spark')}<span>${esc(t('note.openFalcon'))}</span></button>`}
         </div>
-        <div class="annotation-foot">${esc(t('note.analysisOnly'))}</div>
       </div>
     </aside>`;
 }
@@ -228,7 +199,7 @@ export function annotationLiveText(session) {
       pct: obs.pct == null ? '—' : fmtNum(obs.pct, { decimals: 1 }),
       limit: fmtNum(obs.band, { decimals: 2 }),
     }),
-    meta: `${t('note.window')} · ${fmtNum(obs.from, { decimals: 1 })}–${fmtNum(obs.to, { decimals: 1 })} s · ${obs.samples} samples`,
+    meta: `${t('note.window')} ${fmtNum(obs.from, { decimals: 1 })}–${fmtNum(obs.to, { decimals: 1 })} s · ${obs.samples} ${t('note.samples')}`,
   };
 }
 
@@ -239,5 +210,5 @@ export function falconDotInfo(session) {
   if (session.planRun?.status === 'running') return { tone: 'warn', text: t('plan.executing') };
   const obs = session.observation;
   if (obs) return { tone: obs.severity === 'bad' ? 'bad' : 'good', text: obs.severity === 'bad' ? t('note.rippleBadTitle') : t('note.rippleGoodTitle') };
-  return { tone: 'neutral', text: t('note.mock') };
+  return { tone: 'neutral', text: t('note.none') };
 }

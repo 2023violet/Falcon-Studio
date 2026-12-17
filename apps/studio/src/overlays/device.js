@@ -23,7 +23,7 @@ export function renderDevice(app) {
     <div class="overlay-backdrop" data-dismiss="overlay"></div>
     <aside class="sheet device-sheet" role="dialog" aria-modal="true" aria-labelledby="device-title" tabindex="-1" data-overlay-panel>
       <div class="sheet-head">
-        <div class="sheet-brand"><span class="device-glyph" aria-hidden="true">${icon('activity')}</span><div><span class="eyebrow">${esc(t('device.eyebrow'))}</span><h2 id="device-title" class="sheet-title">${esc(t('device.title'))}</h2><p class="sheet-sub">${esc(t('device.sub'))} · ${esc(t('device.sessionLine', { session: s.connection.sessionId, gen: s.connection.generation }))}</p></div></div>
+        <div class="sheet-brand"><span class="device-glyph" aria-hidden="true">${icon('activity')}</span><div><h2 id="device-title" class="sheet-title">${esc(t('device.title'))}</h2><p class="sheet-sub">${esc(t('device.sub'))} · ${esc(t('device.sessionLine', { session: s.connection.sessionId, gen: s.connection.generation }))}</p></div></div>
         <button type="button" class="btn btn-ghost btn-icon" data-act="close-overlay" data-focus-key="device-close" aria-label="${esc(t('device.close'))}">${icon('close')}</button>
       </div>
       <div class="sheet-body device-body">
@@ -44,7 +44,6 @@ export function renderDevice(app) {
           <h3 class="dossier-title">${esc(t('device.identity'))}</h3>
           <dl class="dossier-list">
             ${row('device.f.source', `<span class="tag tag--ember">${esc(t('device.v.source'))}</span>`)}
-            ${row('device.f.hardware', esc(t('device.v.hardware')))}
             ${row('device.f.firmware', esc(t('device.v.firmware')), true)}
             ${row('device.f.protocol', esc(t('device.v.protocol')), true)}
             ${row('device.f.schema', esc(t('device.v.schema')), true)}
@@ -56,21 +55,20 @@ export function renderDevice(app) {
 
         <section class="dossier-section">
           <h3 class="dossier-title">${esc(t('device.gates'))}</h3>
-          <p class="dossier-note">${esc(t('device.gatesNote'))}</p>
           <div class="gate-layer">
-            <span class="gate-eyebrow">${esc(t('device.gatesTitle'))} · 1</span>
+            <span class="gate-eyebrow">${esc(t('device.layer.capability'))}</span>
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.lock'))}</span><span class="gate-val">${icon('lock')}${esc(t('device.g.lockValue'))}</span></div>
           </div>
           <div class="gate-layer">
-            <span class="gate-eyebrow">${esc(t('device.gatesTitle'))} · 2</span>
-            <div class="gate-row"><span class="gate-key">${esc(t('device.g.output'))}</span><span class="gate-val"><span class="state" data-tone="${info.tone}"><i class="led"></i>${esc(info.label)}</span> · ${esc(t('device.g.outputValue'))}</span></div>
+            <span class="gate-eyebrow">${esc(t('device.layer.state'))}</span>
+            <div class="gate-row"><span class="gate-key">${esc(t('device.g.output'))}</span><span class="gate-val"><span class="state" data-tone="${info.tone}"><i class="led"></i>${esc(info.label)}</span> · ${esc(info.desc)}</span></div>
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.sensor'))}</span><span class="gate-val">${icon('checkCircle')}${esc(t('device.g.sensorValue'))}</span></div>
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.commutation'))}</span><span class="gate-val">${icon('checkCircle')}${esc(t('device.g.commutationValue'))}</span></div>
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.adc'))}</span><span class="gate-val">${icon('checkCircle')}${esc(t('device.g.adcValue'))}</span></div>
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.gains'))}</span><span class="gate-val">${icon('checkCircle')}${esc(t('device.g.gainsValue'))}</span></div>
           </div>
           <div class="gate-layer">
-            <span class="gate-eyebrow">${esc(t('device.gatesTitle'))} · 3</span>
+            <span class="gate-eyebrow">${esc(t('device.layer.pre'))}</span>
             <div class="gate-row"><span class="gate-key">${esc(t('cal.pre.output'))}</span><span class="gate-val">${icon(s.effectiveOutput === 'disabled' && s.calibration.state === 'idle' && !s.pending ? 'checkCircle' : 'alert')}${esc(s.effectiveOutput === 'disabled' && s.calibration.state === 'idle' && !s.pending ? t('cal.pre.pass') : t('cal.pre.fail'))}</span></div>
             <div class="gate-row"><span class="gate-key">${esc(t('cal.pre.shaft'))}</span><span class="gate-val">${icon('info')}${esc(t('cal.pre.manualNote'))}</span></div>
           </div>
@@ -103,7 +101,6 @@ export function renderDevice(app) {
             ${row('device.f.stream', esc(t('device.v.stream')), true)}
           </dl>
           <p class="dossier-note">${icon('info')}<span>${esc(t('device.ratesNote'))}</span></p>
-          <p class="dossier-note dossier-note--mock">${icon('lock')}<span>${esc(t('device.physicalNote'))}</span></p>
         </section>
 
       </div>

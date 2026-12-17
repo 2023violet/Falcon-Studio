@@ -1,10 +1,6 @@
 /**
- * Canvas signal scope for the Gen 2 preview.
- *
- * One controller renders the live bench/tune traces, a read-only captured
- * window, and a calibration stage trace. It never samples a device: every
- * sample comes from the Mock session (or a capture of it). Gaps in the sample
- * timestamps break the pen instead of being bridged.
+ * Canvas scope shared by live, capture and calibration views. Never samples a
+ * device; timestamp gaps break the trace instead of being bridged.
  */
 import { t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
@@ -24,10 +20,6 @@ export function lanesForMode(mode) {
   if (mode === 'position') return [position, velocity, iq];
   if (mode === 'impedance') return [position, velocity, iq];
   return [velocity, iq, position];
-}
-
-export function lanesForCalibration(lanes) {
-  return lanes.map((lane) => ({ ...lane, minSpan: lane.minSpan ?? 0.2 }));
 }
 
 function resolveColor(name, fallback) {
@@ -119,7 +111,6 @@ export class ScopeController {
       <div class="scope-head">
         <div class="scope-head-main">
           <div class="scope-title-wrap">
-            <span class="eyebrow">${esc(t('scope.eyebrow'))}</span>
             <div class="scope-title-line">
               <span class="scope-title">${esc(this.title)}</span>
               <span class="scope-rate mono">${esc(t('scope.rateBadge', { rate: 100 }))}</span>
@@ -150,7 +141,7 @@ export class ScopeController {
         <div class="scope-flags"></div>
       </div>
       <div class="scope-measure" hidden></div>
-      <div class="scope-hint">${esc(fixed ? t('scope.hint.static') : t('scope.readout.hint'))} <span class="scope-hint-mock">· ${esc(t('scope.note.mock'))}</span></div>
+      <div class="scope-hint">${esc(fixed ? t('scope.hint.static') : t('scope.readout.hint'))}</div>
     `;
   }
 
@@ -557,7 +548,7 @@ export class ScopeController {
       this.el.recBtn.classList.toggle('is-recording', !!rec);
       this.el.recBtn.setAttribute('aria-pressed', String(!!rec));
       if (this.el.recLabel) {
-        this.el.recLabel.textContent = rec ? `REC ${this._recTime()}` : t('scope.toolbar.record');
+        this.el.recLabel.textContent = rec ? t('scope.recordingBadge', { time: this._recTime() }) : t('scope.toolbar.record');
         this.el.recBtn.title = rec ? t('scope.toolbar.recording') : t('scope.toolbar.recordTitle');
       }
     }

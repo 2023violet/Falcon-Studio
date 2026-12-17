@@ -1,6 +1,6 @@
 import { t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
-import { esc, fmtNum, clamp } from '../core/format.js';
+import { esc, fmtNum, fmtChangeValue, clamp } from '../core/format.js';
 import { annotationMarkup, outputInfo } from '../ui/parts.js';
 import { deriveLoopGains, equivalentBandwidthHz, MOCK_PLANT } from '../session/sim.js';
 
@@ -90,7 +90,7 @@ function loopControls(app, loop, locked) {
         ${readGain('tune.currentKiD', gainOf(66), 'V/(A·s)', 1)}
         ${readGain('tune.currentKiQ', gainOf(67), 'V/(A·s)', 1)}
       </div>
-      <p class="hint">${esc(t('tune.derivedNote'))} ${esc(t('tune.currentGainNote'))}</p>`;
+      <p class="hint">${esc(t('tune.currentGainNote'))}</p>`;
   }
   const auto = effectiveBw(session) > 0;
   const bw = effectiveBw(session);
@@ -111,7 +111,6 @@ function loopControls(app, loop, locked) {
         <button type="button" data-act="tune-mode-auto" aria-pressed="${auto}" data-focus-key="tune-mode-auto" ${locked ? 'disabled' : ''}>${icon('spark')}<span>${esc(t('tune.autoMode'))}</span></button>
         <button type="button" data-act="tune-mode-manual" aria-pressed="${!auto}" data-focus-key="tune-mode-manual" ${locked ? 'disabled' : ''}>${icon('sliders')}<span>${esc(t('tune.manualMode'))}</span></button>
       </div>
-      <span class="tune-mode-state mono">${esc(auto ? t('tune.autoLabel') : t('tune.manualLabel'))}</span>
     </div>`;
   let body = '';
   if (auto) {
@@ -129,7 +128,7 @@ function loopControls(app, loop, locked) {
         ${readGain('tune.ki', gains.velocityKi, 'A/rad', 3)}
         ${readGain('tune.posKp', gains.positionKp, '1/s', 2)}
       </div>
-      <p class="hint">${esc(t('tune.autoBandwidthNote'))} ${esc(t('tune.derivedNote'))}</p>`;
+      <p class="hint">${esc(t('tune.autoBandwidthNote'))}</p>`;
   } else {
     body = `
       <div class="bw-block bw-block--manual">
@@ -137,7 +136,7 @@ function loopControls(app, loop, locked) {
           <span class="field-label">${esc(t('tune.velocityBandwidth'))}</span>
           <span class="bw-readout mono">0 Hz</span>
         </div>
-        <div class="manual-equiv">${icon('info')}<span>${esc(t('tune.manualEquivalent', { hz: fmtNum(eq, { decimals: 1 }) }))} · ${esc(t('tune.equivBandwidth', { hz: fmtNum(eq, { decimals: 1 }) }))}</span></div>
+        <div class="manual-equiv">${icon('info')}<span>${esc(t('tune.manualEquivalent', { hz: fmtNum(eq, { decimals: 1 }) }))}</span></div>
         <p class="hint">${esc(t('tune.manualBandwidthNote'))}</p>
       </div>
       <div class="gain-input-grid">
@@ -151,7 +150,7 @@ function loopControls(app, loop, locked) {
     <p class="loop-desc">${esc(t(loop === 'velocity' ? 'tune.velocityDesc' : 'tune.positionDesc'))}</p>
     ${modeToggle}
     ${body}
-    <div class="rule-card"><span class="rule-dot"></span><span>${esc(t('tune.rule'))}</span></div>`;
+    ${loop === 'current' ? '' : `<div class="rule-card"><span class="rule-dot"></span><span>${esc(t('tune.rule'))}</span></div>`}`;
 }
 
 function commitPanel(app) {
@@ -172,7 +171,6 @@ function commitPanel(app) {
     <section class="review-card" aria-label="${esc(t('tune.commit'))}">
       <div class="review-head">
         <div>
-          <span class="eyebrow">CHANGESET</span>
           <h3 class="review-title">${esc(t('tune.commit'))}</h3>
           <p class="review-sub">${esc(t('tune.commitSub'))}</p>
         </div>
@@ -190,7 +188,7 @@ function commitPanel(app) {
                 <span class="diff-id mono">#${String(c.id).padStart(3, '0')}</span>
                 <span class="diff-name mono">${esc(c.param.name)}</span>
                 <span class="diff-tag">${c.explicit ? esc(t('tune.previewTag')) : esc(t('tune.derivedTag'))}</span>
-                <span class="diff-value mono"><span class="diff-from">${esc(fmtNum(c.from, { decimals: c.param.decimals ?? 3, sci: Boolean(c.param.sci) }))}</span>${icon('arrowRight')}<b>${esc(fmtNum(c.to, { decimals: c.param.decimals ?? 3, sci: Boolean(c.param.sci) }))}</b> <small>${esc(unit)}</small></span>
+                <span class="diff-value mono"><span class="diff-from">${esc(fmtChangeValue(c.param, c.from))}</span>${icon('arrowRight')}<b>${esc(fmtChangeValue(c.param, c.to))}</b> <small>${esc(unit)}</small></span>
               </div>`;
             }).join('')}
           </div>`}
@@ -202,7 +200,6 @@ function commitPanel(app) {
         <button type="button" class="btn btn-secondary" data-act="tune-save" data-focus-key="tune-save" ${saveDisabled ? 'disabled' : ''} title="${esc(session.drafts.size > 0 ? t('tune.saveBlockedDrafts') : locked ? t('tune.saveBlocked') : '')}">${icon('download')}<span>${esc(t('tune.save'))}</span></button>
         <button type="button" class="btn btn-primary" data-act="tune-apply" data-focus-key="tune-apply" ${applyDisabled ? 'disabled' : ''} title="${esc(locked ? t('tune.applyBlocked') : '')}">${icon('check')}<span>${esc(t('tune.apply'))}</span></button>
       </div>
-      <p class="review-foot">${esc(locked ? t('tune.applyBlocked') : changes.length === 0 ? t('tune.applyHint') : t('tune.applyHint'))}</p>
     </section>`;
 }
 
@@ -219,16 +216,15 @@ export function renderTune(app) {
       <div class="stage-grid tune-grid">
         <aside class="console deck tune-console" aria-label="${esc(t('tune.eyebrow'))}">
           <div class="console-head">
-            <div class="console-head-top">
-              <span class="eyebrow eyebrow--deck">${esc(t('tune.eyebrow'))}</span>
-              <span class="tag tag--deck">${esc(t('common.mock'))}</span>
-            </div>
             <div class="console-title-row">
               <div>
-                <h2 class="console-title">${esc(t('tune.title'))} <span class="console-title-cn">TUNE</span></h2>
+                <h2 class="console-title console-title--cn">${esc(t('tune.title'))}</h2>
                 <div class="console-sub">${esc(t('tune.schema', { commit: 'f528d65' }))}</div>
               </div>
-              <span class="state console-state" data-tone="${info.tone}"><i class="led"></i>${esc(info.label)}</span>
+              <div class="console-head-status">
+                <span class="state" data-tone="${info.tone}"><i class="led"></i>${esc(info.label)}</span>
+                <span class="tag tag--deck">${esc(t('common.mock'))}</span>
+              </div>
             </div>
             <div class="tune-tabs" role="tablist" aria-label="${esc(t('tune.title'))}">
               ${LOOPS.map((m) => `<button type="button" role="tab" aria-selected="${activeLoop === m}" class="tune-tab ${activeLoop === m ? 'is-active' : ''}" data-act="tune-tab" data-mode="${m}" data-focus-key="tune-tab-${m}" ${modeLocked ? 'disabled' : ''} title="${modeLocked ? esc(t('tune.tabLocked')) : ''}">${icon(LOOP_ICON[m])}<span>${esc(t(`tune.tab.${m}`))}</span></button>`).join('')}
@@ -255,9 +251,6 @@ export function renderTune(app) {
                 <div class="section-head"><span class="eyebrow eyebrow--deck">${esc(t('tune.model'))}</span></div>
                 ${modelContext(session)}
               </section>`}
-          </div>
-          <div class="console-foot console-foot--compact">
-            <p class="console-foot-note">${icon('lock')}<span>${esc(t('tune.applyHint'))}</span></p>
           </div>
         </aside>
 

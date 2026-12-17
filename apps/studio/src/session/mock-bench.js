@@ -1,17 +1,9 @@
 /**
- * MockBench — a deterministic, UI-independent session for the Gen 2 design
- * preview. It models the protocol-visible facts a future Rust adapter would
- * expose: connection generation, output lifecycle, tuning transactions,
- * calibration stages, captures, story events and protocol receipts.
- *
- * Nothing here is a real device, wire frame, calibration or save. All values
- * are Mock; the UI labels them as such. The model deliberately keeps:
- *   - capability / runtime / precondition as separate facts,
- *   - tuning writes locked while output is active,
- *   - ARM / START / STOP as distinct pending → receipt transitions,
- *   - calibration only from DISABLED, with explicit physical-behaviour notes,
- *   - auto-save never happening; PARAM_SAVE is always explicit,
- *   - no automatic motion resume on reconnect.
+ * Deterministic Mock session for the Gen 2 preview: no device, frames or real
+ * calibration. Invariants worth preserving: capability/runtime/precondition
+ * stay separate; writes are locked while output is active; ARM/START/STOP each
+ * go through pending → receipt; calibration starts only from DISABLED; nothing
+ * is auto-saved; reconnect never resumes motion.
  */
 import { PARAMETERS, PARAMETER_BY_ID, PARAM_SNAPSHOT } from '../data/parameters.js';
 import { READBACK_BY_NAME, UNREAD_NAMES } from '../data/mock-readback.js';
@@ -234,7 +226,7 @@ export class MockBench {
       seq: spec.seq ?? this._nextSeq(),
       result: spec.result ?? 'OK',
       bytes: spec.bytes ?? 10,
-      note: spec.note ?? 'Mock protocol summary',
+      note: spec.note ?? 'protocol summary',
       mock: true,
     };
     run.traffic.push(entry);
@@ -244,11 +236,11 @@ export class MockBench {
   _bootstrap() {
     this._addEvent({ kind: 'system', titleKey: 'ev.sessionOpened', detailKey: 'ev.sessionOpenedD', detailVars: { gen: this.connection.generation } });
     this._addEvent({ kind: 'system', titleKey: 'ev.handshake', detailKey: 'ev.handshakeD', detailVars: { protocol: this.device.protocol, fw: this.device.firmware, params: this.device.paramCount } });
-    this._addTraffic({ name: 'HELLO', seq: 0, result: 'OK', bytes: 14, note: 'mock session 08 opened' });
+    this._addTraffic({ name: 'HELLO', seq: 0, result: 'OK', bytes: 14, note: 'session 08 opened' });
     this._addTraffic({ name: 'CAPABILITY_READ', result: 'OK', bytes: 29, note: 'capability 0x00FF · protocol 1 · FW 2.0.0' });
-    this._addTraffic({ name: 'STATUS_READ', result: 'OK', bytes: 31, note: 'output locked declared · no faults · Mock' });
+    this._addTraffic({ name: 'STATUS_READ', result: 'OK', bytes: 31, note: 'output locked · no faults' });
     this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: '122 parameters · fingerprint 0xCD9961E4' });
-    this._addTraffic({ name: 'TELEMETRY_STREAM', result: 'ACCEPTED', bytes: 10, note: 'Mock 100 Hz host trace' });
+    this._addTraffic({ name: 'TELEMETRY_STREAM', result: 'ACCEPTED', bytes: 10, note: '100 Hz host trace' });
   }
 
   _createLiveRun(now) {
@@ -480,7 +472,7 @@ export class MockBench {
       if (this.output !== 'disabled') return false;
       this.output = 'armed';
       this._addEvent({ kind: 'motion', titleKey: 'ev.arm', detailKey: 'ev.armD' });
-      this._addTraffic({ name: 'ARM', result: 'APPLIED', bytes: 10, note: 'bridge ready · no torque · Mock' });
+      this._addTraffic({ name: 'ARM', result: 'APPLIED', bytes: 10, note: 'bridge ready · no torque' });
       return true;
     }
     if (action === 'start') {
@@ -493,7 +485,7 @@ export class MockBench {
       this.observation = null;
       const targetLabel = this._targetSummary();
       this._addEvent({ kind: 'motion', titleKey: 'ev.start', detailKey: 'ev.startD', detailVars: { target: targetLabel } });
-      this._addTraffic({ name: 'START', result: 'APPLIED', bytes: 10, note: 'running · Mock' });
+      this._addTraffic({ name: 'START', result: 'APPLIED', bytes: 10, note: 'running' });
       this._addTraffic({ name: 'SETPOINT', result: 'ACCEPTED', bytes: 19, note: `initial target ${targetLabel}` });
       return true;
     }
@@ -508,7 +500,7 @@ export class MockBench {
       if (this.recording) this._finishRecordingInternal();
       if (wasActive) {
         this._addEvent({ kind: 'motion', titleKey: 'ev.stop', detailKey: 'ev.stopD' });
-        this._addTraffic({ name: 'STOP', result: 'ACCEPTED', bytes: 10, note: 'revoke + request INHIBIT · Mock' });
+        this._addTraffic({ name: 'STOP', result: 'ACCEPTED', bytes: 10, note: 'revoke + request INHIBIT' });
       }
       return true;
     }
@@ -517,7 +509,7 @@ export class MockBench {
       this.fault = null;
       this.output = 'disabled';
       this._addEvent({ kind: 'fault', titleKey: 'ev.faultClear', detailKey: 'ev.faultClearD' });
-      this._addTraffic({ name: 'FAULT_CLEAR', result: 'APPLIED', bytes: 10, note: 'rechecked · output disabled · Mock' });
+      this._addTraffic({ name: 'FAULT_CLEAR', result: 'APPLIED', bytes: 10, note: 'rechecked · output disabled' });
       return true;
     }
     if (action === 'reconnect') {
@@ -646,7 +638,7 @@ export class MockBench {
     this.targetChangedClockMs = this.clockMs;
     this.pendingTargetLog = null;
     this._addEvent({ kind: 'config', titleKey: 'ev.mode', detailKey: 'ev.modeD', ids: { mode } });
-    this._addTraffic({ name: 'SET_MODE', result: 'APPLIED', bytes: 11, note: `${mode.toUpperCase()} · output disabled · Mock` });
+    this._addTraffic({ name: 'SET_MODE', result: 'APPLIED', bytes: 11, note: `${mode.toUpperCase()} · output disabled` });
     this._emit('mode');
     return { ok: true, capture };
   }
@@ -687,7 +679,7 @@ export class MockBench {
       this.pending = null;
       if (this.recording) this._finishRecordingInternal();
       this._addEvent({ kind: 'motion', titleKey: 'ev.stop', detailKey: 'ev.stopD' });
-      this._addTraffic({ name: 'STOP', result: 'ACCEPTED', bytes: 10, note: 'STOP aborted calibration · Mock' });
+      this._addTraffic({ name: 'STOP', result: 'ACCEPTED', bytes: 10, note: 'STOP aborted calibration' });
       this._emit('change');
       return { ok: true, abortedCalibration: true };
     }
@@ -716,7 +708,7 @@ export class MockBench {
     }
     this.zeroOffset = this.plant.theta;
     this._addEvent({ kind: 'config', titleKey: 'ev.zero', detailKey: 'ev.zeroD' });
-    this._addTraffic({ name: 'SET_ZERO', result: 'APPLIED', bytes: 10, note: 'output zero set · Mock' });
+    this._addTraffic({ name: 'SET_ZERO', result: 'APPLIED', bytes: 10, note: 'output zero set' });
     this._emit('change');
     return { ok: true };
   }
@@ -844,8 +836,8 @@ export class MockBench {
     this.tuningUnsaved = true;
     const event = options.event ?? { kind: 'config', titleKey: 'ev.apply', detailKey: 'ev.applyD', detailVars: { n: changes.length } };
     this._addEvent(event);
-    this._addTraffic({ name: 'PARAM_WRITE', result: 'APPLIED', bytes: 10, note: `${changes.length} item(s) · mock RAM write` });
-    this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: 'readback confirmed · Mock' });
+    this._addTraffic({ name: 'PARAM_WRITE', result: 'APPLIED', bytes: 10, note: `${changes.length} item(s) · RAM write` });
+    this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: 'readback confirmed' });
     this.currentRun.changes.push({
       at: Date.now(),
       elapsedS: Math.round(this.elapsedS * 10) / 10,
@@ -869,7 +861,7 @@ export class MockBench {
     this.tuningUnsaved = false;
     this.calUnsaved = false;
     this._addEvent({ kind: 'config', titleKey: 'ev.save', detailKey: 'ev.saveD', detailVars: { seq: this.saveSeq } });
-    this._addTraffic({ name: 'PARAM_SAVE', result: 'APPLIED', bytes: 10, note: `mock store sequence ${this.saveSeq}` });
+    this._addTraffic({ name: 'PARAM_SAVE', result: 'APPLIED', bytes: 10, note: `store sequence ${this.saveSeq}` });
     this._emit('saved');
     return { ok: true, seq: this.saveSeq };
   }
@@ -991,7 +983,7 @@ export class MockBench {
       result: null,
     };
     this._addEvent({ kind: 'calibration', titleKey: 'ev.calStart', detailKey: 'ev.calStartD', detailVars: { mask: model.mask }, ids: { stageId } });
-    this._addTraffic({ name: 'CALIBRATE_START', result: 'ACCEPTED', bytes: 11, note: `mask ${model.mask} · ${stageId} · Mock` });
+    this._addTraffic({ name: 'CALIBRATE_START', result: 'ACCEPTED', bytes: 11, note: `mask ${model.mask} · ${stageId}` });
     this._emit('calibration');
     return { ok: true };
   }
@@ -1030,7 +1022,7 @@ export class MockBench {
     this.calLastCancelled = stageId;
     this.calibration = { state: 'idle', stageId: null, elapsed: 0, durationS: 0, startedClockMs: null, cancelDueAt: null };
     this._addEvent({ kind: 'calibration', titleKey: 'ev.calCancelled', detailKey: 'ev.calCancelledD', ids: { stageId } });
-    this._addTraffic({ name: 'CALIBRATE_ABORT', result: 'APPLIED', bytes: 10, note: 'drive stopped · previous table kept · Mock' });
+    this._addTraffic({ name: 'CALIBRATE_ABORT', result: 'APPLIED', bytes: 10, note: 'drive stopped · previous table kept' });
   }
 
   _completeCalibration() {
@@ -1108,13 +1100,13 @@ export class MockBench {
       name: 'CALIBRATE_READ',
       result: 'OK',
       bytes: 98,
-      note: success ? `${stageId} · commit VALID · Mock` : `${stageId} · INCONSISTENT · previous table kept · Mock`,
+      note: success ? `${stageId} · commit VALID` : `${stageId} · INCONSISTENT · previous table kept`,
     });
     this._addTraffic({
       name: stageId === 'encoder' ? 'ENCODER_LUT_READ' : 'COGGING_READ',
       result: success ? 'OK' : 'INCONSISTENT',
       bytes: 20,
-      note: success ? 'result quality readback · Mock' : 'result quality · previous table kept · Mock',
+      note: success ? 'result quality readback' : 'result quality · previous table kept',
     });
     this._emit('calibration-done', { stageId, success });
   }
@@ -1170,7 +1162,7 @@ export class MockBench {
       this.plant.integral = 0;
       if (wasActive) {
         this._addEvent({ kind: 'motion', titleKey: 'ev.stop', detailKey: 'ev.stopD' });
-        this._addTraffic({ name: 'STOP', result: 'ACCEPTED', bytes: 10, note: 'plan pre-step · disarm · Mock' });
+        this._addTraffic({ name: 'STOP', result: 'ACCEPTED', bytes: 10, note: 'plan pre-step · disarm' });
       }
       if (this.mode !== 'velocity') {
         this.mode = 'velocity';
@@ -1179,10 +1171,10 @@ export class MockBench {
         this.liveSamples = [];
         this._sampleClockMs = this.clockMs;
         this._addEvent({ kind: 'config', titleKey: 'ev.mode', detailKey: 'ev.modeD', ids: { mode: 'velocity' } });
-        this._addTraffic({ name: 'SET_MODE', result: 'APPLIED', bytes: 11, note: 'VELOCITY · plan baseline · Mock' });
+        this._addTraffic({ name: 'SET_MODE', result: 'APPLIED', bytes: 11, note: 'VELOCITY · plan baseline' });
       }
-      this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: 'snapshot before plan · Mock' });
-      this._addTraffic({ name: 'LIFECYCLE_READ', result: 'OK', bytes: 18, note: 'output disabled · no faults · Mock' });
+      this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: 'snapshot before plan' });
+      this._addTraffic({ name: 'LIFECYCLE_READ', result: 'OK', bytes: 18, note: 'output disabled · no faults' });
     } else if (step.id === 'baseline') {
       this._startPlanSweep('ev.planBaseline', 'ev.planBaselineD', 'plan baseline · 60 Hz-equivalent manual gains');
     } else if (step.id === 'apply') {
@@ -1218,9 +1210,9 @@ export class MockBench {
     this.targets.velocity.omega = PLAN_SPEEDS[0];
     this.observation = null;
     this._addEvent({ kind: 'motion', titleKey, detailKey });
-    this._addTraffic({ name: 'ARM', result: 'APPLIED', bytes: 10, note: `${note} · Mock` });
-    this._addTraffic({ name: 'START', result: 'APPLIED', bytes: 10, note: `${note} · Mock` });
-    this._addTraffic({ name: 'SETPOINT', result: 'ACCEPTED', bytes: 19, note: '0.5 / 1 / 3 / 6 rad/s · Mock' });
+    this._addTraffic({ name: 'ARM', result: 'APPLIED', bytes: 10, note: note });
+    this._addTraffic({ name: 'START', result: 'APPLIED', bytes: 10, note: note });
+    this._addTraffic({ name: 'SETPOINT', result: 'ACCEPTED', bytes: 19, note: '0.5 / 1 / 3 / 6 rad/s' });
   }
 
   _stopPlanMotion(reason) {
@@ -1229,7 +1221,7 @@ export class MockBench {
       this.plant.omega = 0;
       this.plant.integral = 0;
       this._addEvent({ kind: 'motion', titleKey: 'ev.stop', detailKey: 'ev.stopD' });
-      this._addTraffic({ name: 'STOP', result: 'ACCEPTED', bytes: 10, note: `plan · ${reason} · Mock` });
+      this._addTraffic({ name: 'STOP', result: 'ACCEPTED', bytes: 10, note: `plan · ${reason}` });
     } else {
       this.output = 'disabled';
     }
@@ -1296,7 +1288,7 @@ export class MockBench {
     run.endedAt = Date.now();
     run.lastTarget = this.targets.velocity.omega;
     this._addEvent({ kind: 'falcon', titleKey: 'ev.planDone', titleVars: { plan: 'P-014' }, detailKey: 'ev.planDoneD' });
-    this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: 'plan end · unsaved RAM changes · Mock' });
+    this._addTraffic({ name: 'PARAM_READ_BATCH', result: 'OK', bytes: 122, note: 'plan end · unsaved RAM changes' });
     this._emit('plan-done');
   }
 
@@ -1339,7 +1331,7 @@ export class MockBench {
     this.plant.omega = 0;
     this.plant.integral = 0;
     this._addEvent({ kind: 'fault', titleKey: 'ev.fault', detailKey: 'ev.faultD', detailVars: { fault: this.fault.code, bit: this.fault.bit } });
-    this._addTraffic({ name: 'STATUS_READ', result: 'OK', bytes: 31, note: `fault latched · bit ${this.fault.bit} · Mock injection` });
+    this._addTraffic({ name: 'STATUS_READ', result: 'OK', bytes: 31, note: `fault latched · bit ${this.fault.bit} · injected` });
     this._emit('fault');
     return { ok: true, fault: this.fault };
   }
@@ -1381,8 +1373,8 @@ export class MockBench {
     }
     this.targetChangedClockMs = this.clockMs;
     this._addEvent({ kind: 'system', titleKey: 'ev.reconnect', detailKey: 'ev.reconnectD', detailVars: { gen: this.connection.generation } });
-    this._addTraffic({ name: 'HELLO', result: 'OK', bytes: 14, note: `new generation ${this.connection.generation} · motion does not resume · Mock` });
-    this._addTraffic({ name: 'STATUS_READ', result: 'OK', bytes: 31, note: 'output disabled · no faults · Mock' });
+    this._addTraffic({ name: 'HELLO', result: 'OK', bytes: 14, note: `new generation ${this.connection.generation} · motion does not resume` });
+    this._addTraffic({ name: 'STATUS_READ', result: 'OK', bytes: 31, note: 'output disabled · no faults' });
     this._emit('reconnect');
   }
 

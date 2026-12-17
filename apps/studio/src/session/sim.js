@@ -1,20 +1,10 @@
 /**
- * Deterministic mock plant + loop model for the design preview.
- *
- * This is NOT firmware, NOT a validated motor model and NOT physical evidence.
- * It exists so the interaction prototype can draw coherent, reproducible traces
- * and compute review metrics from the same samples it plots.
- *
- * Model values follow the public Board1 evidence snapshot (2026-12-16):
- *   2804 bare rotor, 7 pole pairs, 12 V, Rs ≈ 3.2 Ω, Ld ≈ 0.90 mH, Lq ≈ 0.95 mH,
- *   flux ≈ 3.4 mWb, J ≈ 1.53e-6 kg·m², B ≈ 2.1e-4 N·m·s/rad.
- * Gain rules mirror the public Host tuning script, used here as a preview rule:
+ * Deterministic Mock plant and loop model. Not firmware, not a validated motor
+ * model and not physical evidence. Model values follow the public 2026-12-16
+ * Board1 snapshot; gain rules mirror the public Host tuning script:
  *   current: Kp = L·ωc, Ki = Rs·ωc
  *   velocity: Kp = J·ωc / Kt, Ki = 0.25·Kp·ωc
  *   position: Kp = 0.25·min(ωc, 2π·30 Hz)
- *
- * The mock profile starts where the bench snapshot stands: 60 Hz-equivalent
- * manual gains, velocity bandwidth 0. The 80 Hz candidate is derived.
  */
 
 export const MOCK_PLANT = Object.freeze({
@@ -323,7 +313,6 @@ const smooth = (x) => {
 const ramp = (t, a, b) => smooth((t - a) / (b - a));
 
 function travelFromSpeed(t, speed, segments) {
-  // Integrate a piecewise speed profile analytically by stepping at 1 ms.
   let theta = 0;
   const dt = 0.001;
   for (let s = 0; s < t; s += dt) {
@@ -353,7 +342,6 @@ export function buildStageTrace(stageId, { outcome = 'valid' } = {}) {
       { from: 3.45, to: 4.35, value: -1.8 },
       { from: 4.35, to: 4.55, value: -0.9, ease: 'smooth' },
     ];
-    // Easier to integrate incrementally for the plotted trace.
     let theta = 0;
     let w = 0;
     let field = 0;

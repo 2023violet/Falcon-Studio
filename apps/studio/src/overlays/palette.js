@@ -38,7 +38,6 @@ export function renderPalette(app, items, activeIndex) {
         <span><kbd>↑</kbd><kbd>↓</kbd> ${esc(t('palette.hintMove'))}</span>
         <span><kbd>↵</kbd> ${esc(t('palette.hintRun'))}</span>
         <span><kbd>esc</kbd> ${esc(t('palette.hintClose'))}</span>
-        <span class="palette-foot-note">${esc(t('common.mock'))} · ${esc(t('common.preview'))}</span>
       </div>
     </div>`;
 }

@@ -1,7 +1,4 @@
-/**
- * Deterministic simulation tests. Everything in this file is a MOCK model:
- * these numbers describe the design-preview plant, not Board1 hardware.
- */
+/** Deterministic Mock plant/gain tests; not Board1 hardware evidence. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {

@@ -1,9 +1,4 @@
-/**
- * MockBench state-machine tests.
- *
- * The session is a deterministic Mock bench: its receipts, faults, gaps and
- * store sequence describe the preview only. Nothing here is hardware evidence.
- */
+/** MockBench state-machine tests; receipts, faults and store state are Mock only. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MockBench } from '../src/session/mock-bench.js';

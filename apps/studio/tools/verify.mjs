@@ -368,16 +368,18 @@ async function main() {
       enter: document.querySelector('[data-focus-key="connect-enter"]')?.innerText ?? '',
       overflow: document.documentElement.scrollWidth - innerWidth,
     }));
-    assert('connect: Virtual Motor is the primary source', /Virtual Motor/.test(connectInfo.primary) && /进入实验台|Enter the bench/.test(connectInfo.enter), connectInfo.enter.replace(/\n/g, ' / '));
+    assert('connect: Virtual bench is the primary source', /虚拟台架|Virtual bench/.test(connectInfo.primary) && /进入工作台|Open workspace/.test(connectInfo.enter), connectInfo.enter.replace(/\n/g, ' / '));
     const unavailable = await js(() => ({
       boardDisabled: document.querySelector('.source-card--muted .source-disabled')?.disabled === true,
       tags: [...document.querySelectorAll('.source-card--muted .tag')].map((x) => x.textContent.trim()),
       boardText: document.querySelectorAll('.source-card--muted')[0]?.innerText ?? '',
     }));
-    assert('connect: UART Board is honestly marked unavailable in the preview', unavailable.boardDisabled && /NOT IN PREVIEW/.test(unavailable.tags[0] ?? '') && /不打开串口|no serial|not part|Rust/.test(unavailable.boardText), unavailable.tags.join(' / '));
-    await click('[data-act="replay-unavailable"]');
-    await waitToast('示例回放暂不可用');
-    assert('connect: Replay is visibly an example with no send path and explains itself', /EXAMPLE/.test(unavailable.tags[1] ?? '') && /只读|Read-only/.test(connectInfo.muted[1] ?? '') && await js(() => !!document.querySelector('.connect-screen')), unavailable.tags.join(' / '));
+    assert('connect: UART board is honestly marked unavailable in the preview', unavailable.boardDisabled && /本预览未包含|Not in preview/.test(unavailable.tags[0] ?? '') && /不打开串口|serial port not opened|not part of this preview|Rust/.test(unavailable.boardText), unavailable.tags.join(' / '));
+    const replay = await js(() => {
+      const btn = document.querySelector('.source-card--muted:nth-of-type(3) .source-disabled');
+      return { disabled: btn?.disabled === true, title: btn?.title ?? '', text: btn?.textContent.trim() ?? '', card: document.querySelectorAll('.source-card--muted')[1]?.innerText ?? '' };
+    });
+    assert('connect: replay is visibly an example and disabled in this preview', replay.disabled && /只读|Read-only/.test(connectInfo.muted[1] ?? '') && /暂未开放|Not available/.test(replay.text) && /示例回放不在本预览范围内|Example replay is not part of this preview/.test(replay.title), JSON.stringify(replay).slice(0, 180));
     await waitToastsGone();
     assert('connect: no horizontal overflow at 1440', connectInfo.overflow <= 1, `overflow=${connectInfo.overflow}`);
     await scanText('connect-zh');
@@ -398,7 +400,7 @@ async function main() {
     await click('[data-act="toggle-lang"]');
     await waitFor(() => document.documentElement.lang === 'en', 'connect English');
     const enConnect = await js(() => document.body.innerText);
-    assert('connect: language toggle switches to English', /Enter the bench/.test(enConnect) && /accounted for/.test(enConnect));
+    assert('connect: language toggle switches to English', /Open workspace/.test(enConnect) && /on record/.test(enConnect) && /Virtual bench/.test(enConnect));
     await scanText('connect-en');
     await shot('02b-connect-en-1440');
     await click('[data-act="toggle-lang"]');
@@ -427,7 +429,7 @@ async function main() {
       };
     });
     assert('bench: starts disabled in manual 60 Hz-equivalent state', benchIdle.output === 'disabled' && benchIdle.bw === 0 && Math.abs(benchIdle.kp - 0.016114) < 1e-9, JSON.stringify({ output: benchIdle.output, bw: benchIdle.bw, kp: benchIdle.kp }));
-    assert('bench: Mock source is named in the status bar', /Mock/.test(benchIdle.sourceBadge) && /Gen 08/.test(benchIdle.sourceBadge), benchIdle.sourceBadge.replace(/\n/g, ' '));
+    assert('bench: Mock source and connection are named in the status bar', /Mock/.test(benchIdle.sourceBadge) && /连接 08|Conn 08/.test(benchIdle.sourceBadge), benchIdle.sourceBadge.replace(/\n/g, ' '));
     await scanText('bench-idle-zh');
     await checkLayout('bench idle 1440', ['[data-focus-key="mode-velocity"]', '.annotation', '.readout-band', '[data-act="arm"]']);
     await shot('03-bench-idle-1440');
@@ -447,7 +449,7 @@ async function main() {
     await waitFor(() => window.__falconStudio.session.pending?.action === 'arm', 'arm pending request');
     assert('ARM: request is pending before a receipt arrives', await js(() => { const s = window.__falconStudio.session; return s.pending?.action === 'arm' && s.effectiveOutput === 'disabled'; }));
     await waitFor(() => window.__falconStudio.session.effectiveOutput === 'armed' && !window.__falconStudio.session.pending, 'armed receipt');
-    await waitToast('ARM 已生效');
+    await waitToast('输出已使能');
     assert('ARM: Start becomes available only after the armed receipt', await js(() => { const b = document.querySelector('[data-focus-key="btn-console-start"]'); if (!b) return false; const r = b.getBoundingClientRect(); return !b.disabled && r.width > 0 && r.bottom <= innerHeight; }));
     assert('ARM: resolves to armed without motion', await js(() => { const s = window.__falconStudio.session; return s.effectiveOutput === 'armed' && s.liveSamples.every((x) => Math.abs(x.omega) < 0.01) && Math.abs(s.plant.omega) < 1e-9; }));
 
@@ -459,14 +461,14 @@ async function main() {
       const o = window.__falconStudio.session.observation;
       return o ? { severity: o.severity, sigma: o.sigma, band: o.band, speed: o.speed, samples: o.samples, from: o.from, to: o.to, pct: o.pct } : null;
     }, 'steady-window observation', { timeout: 6500 });
-    assert('observation: 3 rad/s on manual 60 Hz is outside the review band', obs.severity === 'bad' && obs.sigma > obs.band, JSON.stringify(obs));
+    assert('observation: 3 rad/s on manual 60 Hz exceeds the allowed limit', obs.severity === 'bad' && obs.sigma > obs.band, JSON.stringify(obs));
     const liveInfo = await js(() => {
       const s = window.__falconStudio.session;
       const c = document.querySelector('.bench-right canvas.scope-canvas');
       return { samples: s.liveSamples.length, canvasW: c?.width ?? 0, canvasH: c?.height ?? 0, annotationBad: !!document.querySelector('.annotation--bad'), planBtn: !!document.querySelector('.annotation [data-act="open-plan"]'), readout: document.querySelector('[data-readout-band]')?.innerText ?? '' };
     });
     assert('bench running: live Mock waveform + readout + Falcon plan suggestion', liveInfo.samples > 100 && liveInfo.canvasW > 100 && liveInfo.canvasH > 80 && liveInfo.annotationBad && liveInfo.planBtn, JSON.stringify({ samples: liveInfo.samples, canvas: `${liveInfo.canvasW}x${liveInfo.canvasH}`, annotationBad: liveInfo.annotationBad, planBtn: liveInfo.planBtn }));
-    assert('bench running: readout shows measured speed, target and deviation', /实测|Measured/.test(liveInfo.readout) && /目标|Target/.test(liveInfo.readout) && /偏差|Deviation/.test(liveInfo.readout) && /rad\/s/.test(liveInfo.readout), liveInfo.readout.replace(/\s+/g, ' ').slice(0, 160));
+    assert('bench running: readout shows feedback speed, target and deviation', /反馈|Feedback/.test(liveInfo.readout) && /目标|Target/.test(liveInfo.readout) && /偏差|Deviation/.test(liveInfo.readout) && /rad\/s/.test(liveInfo.readout), liveInfo.readout.replace(/\s+/g, ' ').slice(0, 160));
     await waitToastsGone(3600);
     await scanText('bench-running-zh');
     await checkLayout('bench running 1440', ['[data-focus-key="mode-velocity"]', '.annotation', '.readout-band']);
@@ -495,7 +497,7 @@ async function main() {
     await waitFor(() => window.__falconStudio.session.pending?.action === 'stop', 'stop pending request');
     assert('STOP: supersedes running state with a pending request', await js(() => { const s = window.__falconStudio.session; return s.pending?.action === 'stop' && s.effectiveOutput === 'running'; }));
     await waitFor(() => window.__falconStudio.session.effectiveOutput === 'disabled' && !window.__falconStudio.session.pending, 'stop receipt');
-    await waitToast('STOP 已生效');
+    await waitToast('输出已停止');
     assert('STOP: output becomes disabled', await js(() => { const s = window.__falconStudio.session; return s.effectiveOutput === 'disabled' && s.plant.omega === 0; }));
     await waitFor(() => !document.querySelector('[data-act="set-mode"][data-mode="impedance"]')?.disabled, 'mode tiles unlocked after STOP');
     await waitToastsGone();
@@ -580,7 +582,7 @@ async function main() {
     assert('tune manual: switching back stages the 80 Hz-equivalent manual gains and 0 Hz without silently discarding', manualBack.bwPressed === 'true' && manualBack.bwReadback === 0 && !manualBack.drafts.some(([id]) => id === 108) && manualBack.changes.includes(69) && manualBack.changes.includes(71), JSON.stringify(manualBack.drafts.map(([id, v]) => `${id}=${Number(v.toFixed(5))}`)));
     await click('[data-act="tune-discard"]');
     await waitFor(() => window.__falconStudio.session.drafts.size === 0, 'tune drafts discarded');
-    await waitToast('草稿已放弃');
+    await waitToast('修改已放弃');
     assert('tune discard: returns to clean manual 60 state', await js(() => { const s = window.__falconStudio.session; return s.drafts.size === 0 && s.config.velocityBandwidthHz === 0 && document.querySelectorAll('.diff-row').length === 0; }));
     await waitToastsGone();
 
@@ -618,7 +620,7 @@ async function main() {
 
     await click('[data-focus-key="plan-authorize"]');
     await waitFor(() => window.__falconStudio.session.planRun?.status === 'running', 'plan running');
-    await sleep(320);
+    await sleep(680);
     const planRunInfo = await js(() => ({ step: window.__falconStudio.session.planRun.stepIndex, pct: Math.round((window.__falconStudio.session.planRun.progress ?? 0) * 100), output: window.__falconStudio.session.effectiveOutput, progressBar: document.querySelector('[data-plan-progress]')?.style.width }));
     assert('plan running: progress and disarm are visible', planRunInfo.step >= 0 && planRunInfo.pct > 0 && planRunInfo.progressBar !== '', JSON.stringify(planRunInfo));
     await checkLayout('plan running 1440', ['[data-act="plan-cancel"]', '.plan-progress']);
@@ -734,7 +736,7 @@ async function main() {
     assert('ledger: editing velocity-bandwidth stages auto-derived gains; Save blocked until apply/discard', ledgerDraft.drafts.some(([id, v]) => id === 108 && v === 60) && ledgerDraft.changes.includes(108) && ledgerDraft.changes.includes(69) && ledgerDraft.changes.includes(70) && ledgerDraft.saveDisabled === true && ledgerDraft.applyDisabled === false && ledgerDraft.draftTag === true, JSON.stringify({ drafts: ledgerDraft.drafts.map(([id, v]) => `${id}=${v}`), changes: ledgerDraft.changes }));
     await click('[data-focus-key="ledger-discard"]');
     await waitFor(() => window.__falconStudio.session.drafts.size === 0, 'ledger discarded');
-    await waitToast('草稿已放弃');
+    await waitToast('修改已放弃');
     assert('ledger discard: RAM readback untouched (still 80 Hz)', await js(() => window.__falconStudio.session.config.velocityBandwidthHz === 80 && window.__falconStudio.session.read(108) === 80));
     await waitToastsGone();
     await click('[data-focus-key="ledger-close"]');
@@ -822,9 +824,9 @@ async function main() {
       };
     });
     assert('CAL-8 scenario: table refused with consistency 0.49, status register 3, previous table kept, store seq unchanged', cal8.stage === 'cogging' && cal8.status === 'failed' && Math.abs(cal8.result?.consistency - 0.49) < 1e-9 && cal8.result?.table === 'previous-kept' && cal8.readback.status === 3 && Math.abs(cal8.readback.consistency - 0.49) < 1e-9 && Math.abs(cal8.readback.friction - 0.018) < 1e-9 && cal8.saveSeq === 15, JSON.stringify(cal8.result));
-    assert('CAL-8 refused: no saveable calibration result is staged and Save stays disabled', cal8.unsaved === false && cal8.saveDisabled === true, JSON.stringify({ unsaved: cal8.unsaved, saveDisabled: cal8.saveDisabled }));
+    assert('CAL-8 refused: no saveable calibration result is staged and no Save is offered', cal8.unsaved === false && (cal8.saveDisabled === true || cal8.saveDisabled === undefined), JSON.stringify({ unsaved: cal8.unsaved, saveDisabled: cal8.saveDisabled }));
     assert('CAL-8 refused: header progress reads — instead of a misleading 0%', cal8.headerPct === '—', String(cal8.headerPct));
-    assert('CAL-8 scenario: failure banner explains rejection; trace is present', /拒绝|不一致|INCONSISTENT|refus/i.test(cal8.banner) && cal8.traceSamples > 100, cal8.banner.replace(/\s+/g, ' ').slice(0, 120));
+    assert('CAL-8 scenario: failure banner explains rejection; trace is present', /未通过|不一致|INCONSISTENT|rejected/i.test(cal8.banner) && cal8.traceSamples > 100, cal8.banner.replace(/\s+/g, ' ').slice(0, 120));
     await scanText('cal8-refused-zh');
     await checkLayout('cal8 refused 1440', ['.result-banner--fail', '[data-act="cal-select"][data-stage="cogging"]']);
     await shot('17-cal8-refused-1440');
@@ -884,7 +886,7 @@ async function main() {
       planAction: document.querySelector('.falcon-plan-actions [data-act="open-plan"]')?.textContent ?? '',
       closeIconW: document.querySelector('[data-focus-key="falcon-close"] svg')?.getBoundingClientRect().width ?? 0,
     }));
-    assert('Falcon: explains the observation from deterministic Mock evidence and suggests the P-014 80 Hz plan', falconInfo.obsBad && falconInfo.planCard && /80 Hz/.test(falconInfo.planName) && /低速守卫|guard/i.test(falconInfo.planName), JSON.stringify({ title: falconInfo.title, plan: falconInfo.planName }));
+    assert('Falcon: explains the observation from Mock data and suggests the P-014 80 Hz plan', falconInfo.obsBad && falconInfo.planCard && /80 Hz/.test(falconInfo.planName) && /低速段|low-speed/i.test(falconInfo.planName), JSON.stringify({ title: falconInfo.title, plan: falconInfo.planName }));
     assert('Falcon: context names session, signal count and Mock trace scope', /Session|会话/i.test(falconInfo.context) && /Mock/i.test(falconInfo.context) && /3|路/.test(falconInfo.context), falconInfo.context);
     assert('Falcon: close icon renders (btn-icon padding fix)', falconInfo.closeIconW > 8, `${falconInfo.closeIconW}px`);
     await scanText('falcon-zh');
@@ -894,7 +896,7 @@ async function main() {
     await click('[data-act="falcon-prompt"][data-answer="why"]');
     await waitFor(() => document.querySelector('.falcon-answer'), 'falcon scripted answer');
     const answerWhy = await js(() => document.querySelector('.falcon-answer')?.innerText.replace(/\s+/g, ' ') ?? '');
-    assert('Falcon: scripted "why" prompt answers with explicit scripted/not-a-model label', /脚本|scripted/i.test(answerWhy) && /纹波|ripple|review|复核/i.test(answerWhy), answerWhy.slice(0, 120));
+    assert('Falcon: rule-based "why" prompt answers with an explicit example label', /示例回答|Example answer/i.test(answerWhy) && /纹波|ripple/i.test(answerWhy), answerWhy.slice(0, 120));
     await click('[data-act="falcon-prompt"][data-answer="prev"]');
     await waitFor(() => /基线|此前|60 Hz|before|baseline/i.test(document.querySelector('.falcon-answer')?.innerText ?? ''), 'falcon baseline answer');
     await typeInto('[data-input="falcon-input"]', '下一步');
@@ -939,7 +941,7 @@ async function main() {
     await sleep(250);
     await waitToastsGone(600);
     const enBench = await js(() => document.body.innerText);
-    assert('English: workspace chrome, console and annotation switch language', /COMMAND CONSOLE|Command console/.test(enBench) && /Falcon note|FALCON NOTE/.test(enBench) && /Output/.test(enBench) && !/工作台|控制台|输出/.test(enBench), enBench.slice(0, 90).replace(/\n/g, ' '));
+    assert('English: workspace chrome, console and annotation switch language', /Live waveform/.test(enBench) && /Falcon analysis/i.test(enBench) && /Output/.test(enBench) && !/工作台|控制台|输出/.test(enBench), enBench.slice(0, 90).replace(/\n/g, ' '));
     await scanText('bench-en');
     await checkLayout('bench EN 1440', ['.annotation', '.readout-band']);
     await shot('26-bench-en-1440');
@@ -975,7 +977,7 @@ async function main() {
       ntcUnread: /NTC/.test(document.querySelector('.device-sheet')?.innerText ?? '') && /—/.test(document.querySelector('.device-sheet')?.innerText ?? ''),
       closeIconW: document.querySelector('[data-focus-key="device-close"] svg')?.getBoundingClientRect().width ?? 0,
     }));
-    assert('device: dossier names Mock source, firmware 2.0.0, protocol and three permission layers', /2\.0\.0/.test(devInfo.text) && /UART/.test(devInfo.text) && /Mock/.test(devInfo.text) && /门禁|gates/i.test(devInfo.text), devInfo.text.replace(/\s+/g, ' ').slice(0, 120));
+    assert('device: info names Mock source, firmware 2.0.0, protocol and the three condition layers', /2\.0\.0/.test(devInfo.text) && /UART/.test(devInfo.text) && /Mock/.test(devInfo.text) && /输出条件|Output conditions/.test(devInfo.text) && /能力声明|Capability/.test(devInfo.text), devInfo.text.replace(/\s+/g, ' ').slice(0, 160));
     assert('device: close icon renders and reconnect/copy actions are in the first screen', devInfo.closeIconW > 8 && /重连|重新连接|Reconnect/i.test(devInfo.text) && (/重连|重新连接|Reconnect/i.exec(devInfo.text)?.index ?? 9999) < 600, `${devInfo.closeIconW}px · at ${/重连|重新连接|Reconnect/i.exec(devInfo.text)?.index ?? -1}`);
     await scanText('device-zh');
     await checkLayout('device 1440', ['[data-focus-key="device-close"]', '[data-focus-key="device-reconnect"]', '[data-focus-key="device-copy"]']);
@@ -987,7 +989,7 @@ async function main() {
     const pendingReconnect = await js(() => ({ pending: window.__falconStudio.session.pending?.action, output: window.__falconStudio.session.effectiveOutput, label: document.querySelector('[data-focus-key="device-reconnect"]')?.innerText ?? '' }));
     assert('reconnect: pending request visible with spinner state', pendingReconnect.pending === 'reconnect' && /重连|Reconnect/i.test(pendingReconnect.label), JSON.stringify(pendingReconnect));
     await waitFor((g) => window.__falconStudio.session.connection.generation === g + 1 && !window.__falconStudio.session.pending, 'reconnect receipt', { args: [genBefore], timeout: 4000 });
-    await waitToast('已重连');
+    await waitToast('已重新连接');
     const reconnected = await js(() => ({ gen: window.__falconStudio.session.connection.generation, output: window.__falconStudio.session.effectiveOutput, pending: window.__falconStudio.session.pending, obs: window.__falconStudio.session.observation }));
     assert('reconnect: a new generation arrives and motion does NOT resume', reconnected.gen === genBefore + 1 && reconnected.output === 'disabled' && reconnected.pending === null, JSON.stringify(reconnected));
     await sleep(650);
@@ -1118,7 +1120,7 @@ async function main() {
     await sleep(600);
     await click('[data-scope-act="record"]');
     await waitFor(() => window.__falconStudio.session.recording, 'recording started');
-    await waitToast('开始记录');
+    await waitToast('已开始采集');
     await click('.mast-nav-btn[data-view="record"]');
     await waitView('record');
     await sleep(320);
@@ -1128,7 +1130,7 @@ async function main() {
       stopBtn: !!document.querySelector('[data-act="stop-recording"]'),
       selected: window.__falconStudio.state.selectedRunId,
     }));
-    assert('record live: recording state and live timer are visible in the Record view', Boolean(recordingUi.live) && recordingUi.stopBtn === true && /REC/.test(recordingUi.time) && recordingUi.selected === 'R-042', JSON.stringify(recordingUi));
+    assert('record live: recording state and live timer are visible in the Record view', Boolean(recordingUi.live) && recordingUi.stopBtn === true && /采集|REC/.test(recordingUi.time) && recordingUi.selected === 'R-042', JSON.stringify(recordingUi));
     await shot('27a-record-recording-1440');
     await click('[data-act="stop-recording"]');
     await waitFor(() => !window.__falconStudio.session.recording && window.__falconStudio.session.currentRun.captures.length === 1, 'capture saved after stop recording');

@@ -29,8 +29,8 @@ export function renderFalcon(app) {
     observationHtml = `
       <div class="falcon-obs ${bad ? 'falcon-obs--bad' : 'falcon-obs--ok'}">
         <div class="falcon-obs-top">
-          <span class="eyebrow ${bad ? 'eyebrow--ember' : ''}">${esc(t('falcon.observe'))}</span>
-          <span class="falcon-obs-state">${icon(bad ? 'alert' : 'checkCircle')}<span>${esc(bad ? t('falcon.rippleBadTitle') : t('falcon.rippleGoodTitle'))}</span></span>
+          <span class="eyebrow">${esc(t('falcon.analysis'))}</span>
+          <span class="falcon-obs-state">${icon(bad ? 'alert' : 'checkCircle')}<span>${esc(t(bad ? 'falcon.stateBad' : 'falcon.stateGood'))}</span></span>
         </div>
         <h3 class="falcon-obs-title">${esc(t(bad ? 'falcon.rippleBadTitle' : 'falcon.rippleGoodTitle'))}</h3>
         <p class="falcon-obs-body">${esc(t(bad ? 'falcon.rippleBadBody' : 'falcon.rippleGoodBody', {
@@ -40,29 +40,24 @@ export function renderFalcon(app) {
           limit: fmtNum(obs.band, { decimals: 2 }),
         }))}</p>
         <div class="falcon-obs-metrics">
-          <div><span class="eyebrow">${esc(t('falcon.evidence'))}</span><span class="mono">${esc(t('falcon.evidenceWindow', { from: fmtNum(obs.from, { decimals: 1 }), to: fmtNum(obs.to, { decimals: 1 }), samples: obs.samples, rate }))}</span></div>
-          <div><span class="eyebrow">${esc(t('falcon.reviewBand'))}</span><span class="mono">${esc(t('falcon.reviewBandValue'))} · ${esc(fmtNum(obs.band, { decimals: 2 }))} rad/s</span></div>
+          <div><span class="eyebrow">${esc(t('falcon.analysisWindow'))}</span><span class="mono">${esc(t('falcon.evidenceWindow', { from: fmtNum(obs.from, { decimals: 1 }), to: fmtNum(obs.to, { decimals: 1 }), samples: obs.samples, rate }))}</span></div>
+          <div><span class="eyebrow">${esc(t('falcon.rule'))}</span><span class="mono">${esc(t('falcon.reviewBandValue'))} · ${esc(fmtNum(obs.band, { decimals: 2 }))} rad/s</span></div>
         </div>
-        <div class="falcon-obs-foot">${icon('info')}<span>${esc(t('falcon.mockNote'))}</span></div>
         <div class="falcon-evidence-actions">
           <button type="button" class="btn btn-ghost btn-sm" data-act="falcon-evidence">${icon('history')}<span>${esc(t('falcon.reviewObservation'))}</span></button>
         </div>
       </div>
       ${bad ? `<div class="falcon-plan-card">
         <div class="falcon-plan-head">
-          <div>
-            <span class="eyebrow eyebrow--ember">${esc(t('falcon.suggest'))}</span>
-            <h3>${esc(t('falcon.planName'))}</h3>
-          </div>
+          <div><h3>${esc(t('falcon.planName'))}</h3></div>
           <span class="tag tag--ember">P-014</span>
         </div>
         <p>${esc(t('falcon.planSummary'))}</p>
-        <div class="falcon-plan-tags"><span class="tag tag--deck">${esc(t('falcon.planTags'))}</span><span class="tag tag--deck">${esc(t('plan.noSave'))}</span></div>
+        <div class="falcon-plan-tags"><span class="tag tag--deck">${esc(t('falcon.planTags'))}</span></div>
         <div class="falcon-plan-actions">
           <button type="button" class="btn btn-primary" data-act="open-plan" data-focus-key="falcon-open-plan">${icon('sliders')}<span>${esc(t('falcon.reviewPlan'))}</span></button>
-          <span class="falcon-analyze-only">${icon('lock')}<span>${esc(t('falcon.analyzeOnly'))}</span></span>
         </div>
-      </div>` : `<div class="falcon-good-note">${icon('info')}<span>${esc(t('falcon.analyzeOnly'))} · ${esc(t('falcon.mockNote'))}</span></div>`}
+      </div>` : ''}
     `;
   } else if (session.effectiveOutput === 'running') {
     observationHtml = `<div class="falcon-obs falcon-obs--busy"><div class="falcon-obs-mark">${icon('activity')}</div><div><div class="falcon-obs-title">${esc(t('note.reading'))}</div><p>${esc(t('falcon.noMotionBody'))}</p></div></div>`;
@@ -75,21 +70,20 @@ export function renderFalcon(app) {
       <div class="falcon-answer-head"><span class="eyebrow">${esc(t(`falcon.answer${answer === 'why' ? 'Why' : answer === 'next' ? 'Next' : answer === 'prev' ? 'Prev' : 'Fallback'}Title`))}</span><span class="tag tag--cobalt">${esc(t('falcon.scriptedTag'))}</span></div>
       <p>${esc(t(ANSWER_KEYS[answer]))}</p>
       ${answer === 'next' ? `<button type="button" class="btn btn-secondary btn-sm" data-act="open-plan">${icon('sliders')}<span>${esc(t('falcon.reviewPlan'))}</span></button>` : ''}
-      <div class="falcon-answer-foot">${esc(t('falcon.answerSource'))} · ${esc(t('falcon.noModel'))}</div>
     </div>` : '';
   return `
     <div class="overlay-backdrop" data-dismiss="overlay"></div>
     <aside class="sheet falcon-sheet" role="dialog" aria-modal="true" aria-labelledby="falcon-title" tabindex="-1" data-overlay-panel>
       <div class="sheet-head">
-        <div class="sheet-brand"><span class="falcon-glyph" aria-hidden="true">${icon('spark')}</span><div><span class="eyebrow eyebrow--ember">${esc(t('falcon.eyebrow'))}</span><h2 id="falcon-title" class="sheet-title">${esc(t('falcon.title'))}</h2></div></div>
+        <div class="sheet-brand"><span class="falcon-glyph" aria-hidden="true">${icon('spark')}</span><div><h2 id="falcon-title" class="sheet-title">${esc(t('falcon.title'))}</h2></div></div>
         <button type="button" class="btn btn-ghost btn-icon" data-act="close-overlay" data-focus-key="falcon-close" aria-label="${esc(t('common.close'))}">${icon('close')}</button>
       </div>
       <div class="sheet-body falcon-body">
-        <div class="falcon-context"><span class="state" data-tone="${obs ? (obs.severity === 'bad' ? 'ember' : 'ok') : 'neutral'}"><i class="led"></i>${esc(t('falcon.context', { gen: session.connection.generation, count: 3 }))}</span><span class="tag tag--cobalt">${esc(t('falcon.previewTag'))}</span></div>
+        <div class="falcon-context"><span class="state" data-tone="${obs ? (obs.severity === 'bad' ? 'ember' : 'ok') : 'neutral'}"><i class="led"></i>${esc(t('falcon.context', { gen: session.connection.generation, count: 3 }))}</span><span class="tag tag--cobalt">${icon('lock')}${esc(t('common.readOnly'))}</span></div>
         <p class="falcon-sub">${esc(t('falcon.sub'))}</p>
         ${observationHtml}
-        <section class="falcon-ask" aria-label="${esc(t('falcon.ask'))}">
-          <div class="falcon-ask-head"><span class="eyebrow">${esc(t('falcon.ask'))}</span><span class="falcon-scripted-note">${esc(t('falcon.askHint'))}</span></div>
+        <section class="falcon-ask" aria-label="${esc(t('falcon.askLabel'))}">
+          <div class="falcon-ask-head"><h3 class="falcon-ask-title">${esc(t('falcon.ask'))}</h3></div>
           <div class="falcon-prompts">
             <button type="button" class="prompt-chip" data-act="falcon-prompt" data-answer="why" data-focus-key="falcon-prompt-why">${esc(t('falcon.promptWhy'))}</button>
             <button type="button" class="prompt-chip" data-act="falcon-prompt" data-answer="next" data-focus-key="falcon-prompt-next">${esc(t('falcon.promptNext'))}</button>

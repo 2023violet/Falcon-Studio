@@ -1,12 +1,7 @@
 /**
- * MOCK READBACK VALUES — not device defaults, not firmware authority.
- *
- * Numeric values mirror the public 2026-12-16 Board1 snapshot where known
- * (manual 60 Hz-equivalent gains, model values, limits, store sequence) so the
- * prototype tells a coherent story. Unknown read-only diagnostics stay
- * undefined and render as "—"; they are never filled with zero.
- *
- * Writable values are synthetic demo configuration, labelled Mock in the UI.
+ * Mock readback values: not device defaults, not firmware authority. Known
+ * values mirror the 2026-12-16 Board1 snapshot; unknown diagnostics stay
+ * undefined and render as "—", never zero. Writable values are synthetic.
  */
 export const READBACK_BY_NAME = Object.freeze({
   // current loop (derived by preview rule at 150 Hz)

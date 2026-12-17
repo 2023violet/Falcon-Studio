@@ -33,10 +33,6 @@ export function renderConnect(app) {
 
       <main class="connect-main" id="connect-main" tabindex="-1">
         <section class="connect-hero">
-          <div class="connect-hero-top">
-            <span class="eyebrow connect-hero-eyebrow">${esc(t('connect.eyebrow'))}</span>
-            <span class="connect-rule" aria-hidden="true"></span>
-          </div>
           <h1 class="connect-title">
             <span>${esc(t('connect.titleA'))}</span>
             <span class="connect-title-accent">${esc(t('connect.titleB'))}</span>
@@ -53,14 +49,14 @@ export function renderConnect(app) {
           <div class="connect-facts">
             <div class="connect-fact"><b class="mono">122</b><span>${esc(t('connect.fact.params'))}</span></div>
             <div class="connect-fact"><b class="mono">CAL-1…9</b><span>${esc(t('connect.fact.cal'))}</span></div>
-            <div class="connect-fact"><b class="mono">UART V1</b><span>${esc(t('connect.fact.proto'))}</span></div>
+            <div class="connect-fact"><b class="mono">UART V1 · CAN</b><span>${esc(t('connect.fact.proto'))}</span></div>
             <div class="connect-fact"><b class="mono">FOC 2.0.0</b><span>${esc(t('connect.fact.fw'))}</span></div>
           </div>
         </section>
 
         <section class="connect-sources" aria-label="${esc(t('connect.choose'))}">
           <div class="sources-head">
-            <span class="eyebrow">${esc(t('connect.choose'))}</span>
+            <h2 class="sources-title">${esc(t('connect.choose'))}</h2>
             <span class="sources-head-note">${esc(t('connect.chooseSub'))}</span>
           </div>
 
@@ -70,7 +66,6 @@ export function renderConnect(app) {
               <div class="source-top">
                 <span class="source-mark" aria-hidden="true">${icon('activity')}</span>
                 <span class="tag tag--ember">${esc(t('connect.virtual.tag'))}</span>
-                <span class="source-code mono">${esc(t('connect.virtual.code'))}</span>
                 <span class="source-selected">${icon('check')}</span>
               </div>
               <h2 class="source-name">${esc(t('connect.virtual.name'))}</h2>
@@ -85,9 +80,9 @@ export function renderConnect(app) {
           </article>
 
           <article class="source-card source-card--muted">
-            <div class="source-top">
-              <span class="source-mark" aria-hidden="true">${icon('plug')}</span>
-              <span class="tag">${esc(t('connect.board.tag'))}</span>
+              <div class="source-top">
+                <span class="source-mark" aria-hidden="true">${icon('plug')}</span>
+                <span class="tag">${esc(t('connect.board.tag'))}</span>
               <span class="source-code mono">${esc(t('connect.board.code'))}</span>
             </div>
             <div class="source-row">
@@ -101,9 +96,9 @@ export function renderConnect(app) {
           </article>
 
           <article class="source-card source-card--muted">
-            <div class="source-top">
-              <span class="source-mark" aria-hidden="true">${icon('history')}</span>
-              <span class="tag">${esc(t('connect.replay.tag'))}</span>
+              <div class="source-top">
+                <span class="source-mark" aria-hidden="true">${icon('history')}</span>
+                <span class="tag">${esc(t('connect.replay.tag'))}</span>
               <span class="source-code mono">${esc(t('connect.replay.code'))}</span>
             </div>
             <div class="source-row">
@@ -112,16 +107,13 @@ export function renderConnect(app) {
                 <p class="source-desc">${esc(t('connect.replay.desc'))}</p>
                 <div class="source-foot source-foot--plain"><span>${icon('lock')} ${esc(t('connect.replay.foot'))}</span></div>
               </div>
-              <button type="button" class="btn btn-secondary" data-act="replay-unavailable" title="${esc(t('connect.replayUnavailable'))}">${esc(t('connect.replay.action'))}</button>
+              <button type="button" class="btn btn-secondary source-disabled" disabled title="${esc(t('connect.replayUnavailable'))}">${esc(t('connect.replay.action'))}</button>
             </div>
           </article>
 
           <div class="connect-memo">
             <span class="connect-memo-dot" aria-hidden="true"></span>
-            <div>
-              <b>${esc(t('connect.previewMemo'))}</b>
-              <span>${esc(t('connect.previewMemoSub'))}</span>
-            </div>
+            <span>${esc(t('connect.previewMemo'))}</span>
           </div>
           <div class="connect-enter-hint">${icon('keyboard')}<span>${esc(t('connect.enterHint'))}</span></div>
         </section>

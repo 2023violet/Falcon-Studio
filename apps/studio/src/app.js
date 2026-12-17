@@ -87,7 +87,7 @@ function topbarMarkup(app) {
       <button type="button" class="btn-icon mast-icon" data-act="open-settings" data-focus-key="top-settings" aria-label="${esc(t('top.settings'))}" title="${esc(t('top.settings'))}">${icon('settings')}</button>
       <button type="button" class="device-chip" data-act="open-device" data-focus-key="top-device" title="${esc(t('top.device'))}">
         <i class="device-chip-led" data-tone="${info.tone}"></i>
-        <span class="device-chip-text"><span class="device-chip-name">Mock</span><span class="device-chip-meta mono">Gen ${String(s.connection.generation).padStart(2, '0')}</span></span>
+        <span class="device-chip-text"><span class="device-chip-name">Mock</span><span class="device-chip-meta mono">${esc(t('status.gen', { n: String(s.connection.generation).padStart(2, '0') }))}</span></span>
         ${icon('chevronDown')}
       </button>
       <button type="button" class="stop-btn" data-act="stop" data-focus-key="top-stop" title="${esc(t('top.stopTitle'))}" aria-label="${esc(t('top.stop'))}">${icon('stop')}<span>STOP</span></button>
@@ -102,7 +102,7 @@ function statusbarMarkup(app) {
     <div class="status-left">
       <span class="status-item status-mock"><i class="status-led"></i>${esc(t('status.mock'))}</span>
       <span class="status-item status-wire">${esc(t('status.noWire'))}</span>
-      <span class="status-item status-gen mono">Gen ${String(s.connection.generation).padStart(2, '0')}</span>
+      <span class="status-item status-gen mono">${esc(t('status.gen', { n: String(s.connection.generation).padStart(2, '0') }))}</span>
       <span class="status-item status-stream" title="${esc(t('status.streamTitle'))}">${esc(t('status.stream'))}</span>
       <span class="status-item mono" data-status-out></span>
       <span class="status-item" data-status-faults></span>
@@ -424,7 +424,7 @@ export class App {
     }
     // record live timers
     const recTimeEl = document.querySelector('[data-rec-live-time]');
-    if (recTimeEl) recTimeEl.textContent = `REC ${this._recClock()}`;
+    if (recTimeEl) recTimeEl.textContent = t('scope.recordingBadge', { time: this._recClock() });
     document.querySelectorAll('[data-rec-live-duration]').forEach((el) => { el.textContent = fmtDuration(s.elapsedS); });
     if (this.state.view === 'record') {
       const liveCounts = document.querySelectorAll('.run-item .run-item-meta');
@@ -1277,17 +1277,19 @@ export class App {
     const s = this.session;
     if (!s) return;
     const snap = s.dossierSnapshot();
+    const restored = snap.store.restored ? t('copy.restored') : t('copy.notRestored');
+    const saved = snap.tuning.unsaved ? t('copy.unsaved') : t('copy.saved');
     const lines = [
-      `Falcon Studio — device dossier (Mock)`,
-      `Device: ${s.device.name} · FW ${s.device.firmware} · protocol ${s.device.protocol}`,
-      `Session: ${snap.session} · generation ${snap.generation}`,
-      `Source: ${snap.source}`,
-      `Output: ${snap.output}${snap.fault ? ` · fault ${snap.fault}` : ''}`,
-      `Mode: ${snap.mode}`,
-      `Store: state ${snap.store.state} · sequence ${snap.store.sequence} · calibration ${snap.store.restored ? 'restored' : 'not restored'}`,
-      `Tuning: rev ${snap.tuning.revision} · unsaved ${snap.tuning.unsaved} · manual gains ${snap.tuning.manual}`,
-      `Parameters: ${snap.parameters.total} · schema ${snap.parameters.schema} · fingerprint ${snap.parameters.fingerprint} · snapshot @ ${s.device.snapshot?.commit ?? 'f528d65'}`,
-      `Mock only — no serial port, bridge or physical output was accessed.`,
+      t('copy.header'),
+      t('copy.device', { name: s.device.name, fw: s.device.firmware, protocol: s.device.protocol }),
+      t('copy.session', { session: snap.session, gen: snap.generation }),
+      t('copy.source'),
+      t('copy.output', { state: t(`out.${snap.output}`), fault: snap.fault ? ` · ${snap.fault}` : '' }),
+      t('copy.mode', { mode: t(`mode.${snap.mode}`) }),
+      t('copy.store', { seq: snap.store.sequence, restored }),
+      t('copy.tuning', { rev: snap.tuning.revision, saved }),
+      t('copy.parameters', { fp: snap.parameters.fingerprint, commit: s.device.snapshot?.commit ?? 'f528d65' }),
+      t('copy.mockOnly'),
     ];
     const text = lines.join('\n');
     const done = (ok) => this.toast(t(ok ? 'device.copied' : 'toast.copyFailed'), ok ? 'ok' : 'error');

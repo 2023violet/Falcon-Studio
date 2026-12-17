@@ -120,7 +120,6 @@ function progressCard(app, stageId) {
     <section class="cal-run-card" aria-label="${esc(t('cal.running'))}">
       <div class="cal-card-head">
         <div>
-          <span class="eyebrow eyebrow--ember">${esc(t('cal.running'))}</span>
           <h3 class="cal-card-title">${esc(stageName(stageId))} <span class="mono cal-card-code">${esc(CALIBRATION_STAGE_MODEL[stageId].code)}</span></h3>
         </div>
         <span class="tag ${cancelling ? 'tag--amber' : 'tag--ember'}">${esc(cancelling ? t('cal.cancellingShort') : t('cal.accelerated'))}</span>
@@ -146,7 +145,7 @@ function runCard(app, stageId, ready) {
   if (stageId === 'baseline' || stageId === 'inertia') {
     return `<section class="cal-run-card cal-run-card--stored">
       <div class="cal-card-head">
-        <div><span class="eyebrow eyebrow--ember">${esc(t('cal.result.initial'))}</span><h3 class="cal-card-title">${esc(stageName(stageId))}</h3></div>
+        <div><h3 class="cal-card-title">${esc(stageName(stageId))}</h3></div>
         <span class="tag tag--jade">${esc(t('cal.status.done'))}</span>
       </div>
       <p class="hint">${esc(t('cal.storedNote'))}</p>
@@ -165,10 +164,7 @@ function runCard(app, stageId, ready) {
   else if (!preOk) blockReason = !app.ui.calAck ? t('cal.ackRequired') : t('cal.pre.missing');
   return `<section class="cal-run-card" aria-label="${esc(t('cal.preHeading'))}">
     <div class="cal-card-head">
-      <div>
-        <span class="eyebrow eyebrow--ember">${esc(t('cal.preHeading'))}</span>
-        <h3 class="cal-card-title">${esc(t('cal.preHeading'))} <span class="cal-card-sub">${esc(t('cal.mockCheck'))}</span></h3>
-      </div>
+      <div><h3 class="cal-card-title">${esc(t('cal.preHeading'))}</h3></div>
       <span class="tag ${can.ok ? 'tag--jade' : ''}">${esc(can.ok ? t('cal.status.ready') : t('cal.pre.fail'))}</span>
     </div>
     <div class="cal-pre-list">${preconditions(app, stageId, idle)}</div>
@@ -178,9 +174,8 @@ function runCard(app, stageId, ready) {
     </label>
     <div class="cal-run-actions">
       <button type="button" class="btn btn-primary" data-act="cal-run" data-focus-key="cal-run" ${can.ok && preOk ? '' : 'disabled'} title="${esc(blockReason)}">${icon('play')}<span>${esc(title)}</span></button>
-      <span class="cal-run-note">${icon('lock')}<span>${esc(t('cal.saveNote'))}</span></span>
     </div>
-    ${blockReason ? `<p class="hint cal-run-block">${esc(blockReason)}</p>` : `<p class="hint cal-run-block">${esc(t('cal.mockNote'))}</p>`}
+    ${blockReason ? `<p class="hint cal-run-block">${esc(blockReason)}</p>` : ''}
   </section>`;
 }
 
@@ -228,9 +223,8 @@ function resultCard(app, stageId) {
       </div>
       <div class="result-table-row">
         <span class="result-label">${esc(t(stageId === 'encoder' ? 'cal.result.lut' : 'cal.result.cogging'))}</span>
-        <span class="tag ${valid ? 'tag--jade' : 'tag--amber'}">${esc(valid ? t('cal.result.validTable') : t('cal.result.previousKept'))}</span>
-      </div>
-      <p class="hint result-note">${esc(valid ? (stageId === 'encoder' ? t('cal.done.encoder') : t('cal.done.cogging')) : t('cal.fail.note'))}</p>`;
+        <span class="tag ${valid ? 'tag--jade' : 'tag--amber'}">${esc(valid ? t('cal.result.valid') : t('cal.result.previousKept'))}</span>
+      </div>`;
   }
   const canWrite = session.calibration.state === 'idle' && session.output === 'disabled' && !session.pending && session.planRun?.status !== 'running';
   const saveDisabled = !session.calUnsaved || !canWrite;
@@ -240,23 +234,24 @@ function resultCard(app, stageId) {
     <section class="cal-result-card" aria-label="${esc(t('cal.result'))}">
       <div class="cal-card-head">
         <div>
-          <span class="eyebrow">${esc(t('cal.result'))}</span>
           <h3 class="cal-card-title">${esc(stageName(stageId))} <span class="mono cal-card-code">${esc(model.code)}</span></h3>
         </div>
         ${headTag}
       </div>
       ${content}
+      ${stage.status === 'failed' && !session.calUnsaved ? '' : `
       <div class="cal-save-row">
         <div class="cal-save-state">
           ${session.calUnsaved
-            ? `<span class="state" data-tone="warn"><i class="led"></i>${esc(t('cal.unsaved'))}</span><span class="hint">${esc(t('cal.saveNote'))}</span>`
+            ? `<span class="state" data-tone="warn"><i class="led"></i>${esc(t('cal.unsaved'))}</span>`
             : saved
-              ? `<span class="state" data-tone="ok"><i class="led"></i>${esc(t('cal.saved', { seq: session.saveSeq }))}</span><span class="hint">${esc(t('cal.saveNote'))}</span>`
-              : `<span class="state" data-tone="neutral"><i class="led"></i>${esc(t('cal.storeSeq', { seq: session.saveSeq }))}</span><span class="hint">${esc(t('cal.saveNote'))}</span>`}
+              ? `<span class="state" data-tone="ok"><i class="led"></i>${esc(t('cal.saved', { seq: session.saveSeq }))}</span>`
+              : `<span class="state" data-tone="neutral"><i class="led"></i>${esc(t('cal.storeSeq', { seq: session.saveSeq }))}</span>`}
         </div>
         <button type="button" class="btn btn-secondary" data-act="cal-save" data-focus-key="cal-save" ${saveDisabled ? 'disabled' : ''} title="${esc(saveDisabled ? (saveBlock || t('cal.unsaved')) : '')}">${icon('download')}<span>${esc(t('cal.save'))}</span></button>
       </div>
-    </section>`;
+        <p class="hint cal-save-note">${icon('info')}<span>${esc(t('cal.saveNote'))}</span></p>`}
+      </section>`;
 }
 
 export function renderCalibrate(app) {
@@ -278,31 +273,21 @@ export function renderCalibrate(app) {
       <div class="stage-grid cal-grid">
         <aside class="console deck cal-sidebar" aria-label="${esc(t('cal.protocol'))}">
           <div class="console-head">
-            <div class="console-head-top">
-              <span class="eyebrow eyebrow--deck">${esc(t('cal.eyebrow'))}</span>
+            <div class="console-title-row">
+              <div>
+                <h2 class="console-title console-title--cn">${esc(t('cal.title'))}</h2>
+                <p class="cal-side-sub">${esc(t('cal.sub'))}</p>
+              </div>
               <span class="tag tag--deck">${esc(t('common.mock'))}</span>
             </div>
-            <h2 class="console-title">${esc(t('cal.title'))} <span class="console-title-cn">COMMISSIONING</span></h2>
-            <p class="cal-side-sub">${esc(t('cal.sub'))}</p>
           </div>
           <div class="console-scroll">
-            <div class="section-head"><span class="eyebrow eyebrow--deck">${esc(t('cal.protocol'))}</span><span class="section-note">${esc(t('cal.protocolSub'))}</span></div>
+            <div class="section-head"><span class="eyebrow eyebrow--deck">${esc(t('cal.protocol'))}</span></div>
             <div class="cal-steps" role="list">${stageList(app)}</div>
-            <div class="cal-side-note">
-              <div class="cal-side-note-head">${icon('info')}<span>${esc(t('cal.heardAbout'))}</span></div>
-              <p>${esc(t(`cal.stageDesc.${stageId}`))}</p>
-              <ul class="cal-fact-list">
-                <li>${esc(t(`cal.${stageId}.facts`))}</li>
-                <li>${esc(t(`cal.motionNote.${stageId}`))}</li>
-              </ul>
-            </div>
             <div class="cal-reality">
-              <div class="cal-reality-head">${icon('info')}<span>${esc(t('cal.mockNote'))}</span></div>
+              <div class="cal-reality-head">${icon('info')}<span>${esc(t('cal.realityTitle'))}</span></div>
               <p>${esc(t('cal.realityNote'))}</p>
             </div>
-          </div>
-          <div class="console-foot console-foot--compact">
-            <p class="console-foot-note">${icon('lock')}<span>${esc(t('cal.mockNote'))}</span></p>
           </div>
         </aside>
 
@@ -319,12 +304,10 @@ export function renderCalibrate(app) {
                 <span class="chip chip--motion">${icon('refresh')}<span>${esc(t(motion.key))}</span></span>
                 <span class="chip">${icon('bolt')}<span>${esc(t('cal.motion.powered'))}</span></span>
                 <span class="chip chip--mock">${esc(t('cal.accelerated'))}</span>
-                <span class="chip chip--quiet">${esc(t(`cal.${stageId}.facts`))}</span>
               </div>
             </div>
             <div class="cal-header-side">
               <div class="cal-side-fact"><span class="eyebrow">${esc(t('cal.progress'))}</span><span class="mono" data-cal-progress-text>${session.calibration.state === 'idle' ? (stage.status === 'done' ? '100%' : '—') : `${Math.round((session.calibration.elapsed / Math.max(0.1, session.calibration.durationS)) * 100)}%`}</span></div>
-              <div class="cal-side-fact"><span class="eyebrow">SOURCE</span><span class="mono">Mock · 100 Hz</span></div>
             </div>
           </header>
 

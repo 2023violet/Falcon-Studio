@@ -55,7 +55,7 @@ export function createSeedRuns({ now }) {
     startedAt: threeHoursAgo,
     endedAt: threeHoursAgo + 6 * 60 * 1000 + 12 * 1000,
     durationS: 372,
-    source: 'Mock archive',
+    source: 'Mock example',
     events: [
       { at: threeHoursAgo, elapsedS: 0, kind: 'system', titleKey: 'seed.r041.e1', detailKey: 'seed.r041.e1d' },
       { at: threeHoursAgo + 12_000, elapsedS: 12, kind: 'motion', titleKey: 'seed.r041.e2', detailKey: 'seed.r041.e2d' },
@@ -75,16 +75,16 @@ export function createSeedRuns({ now }) {
       ],
     }],
     traffic: [
-      { t: 0.0, id: '0x01', seq: 0, name: 'HELLO', result: 'OK', bytes: 14, note: 'mock example · session 07' },
+      { t: 0.0, id: '0x01', seq: 0, name: 'HELLO', result: 'OK', bytes: 14, note: 'session 07 opened' },
       { t: 0.01, id: '0x02', seq: 1, name: 'CAPABILITY_READ', result: 'OK', bytes: 29, note: 'capability 0x00FF · 122 params' },
       { t: 0.02, id: '0x03', seq: 2, name: 'STATUS_READ', result: 'OK', bytes: 31, note: 'output locked · no faults' },
-      { t: 0.1, id: '0x41', seq: 3, name: 'TELEMETRY_STREAM', result: 'ACCEPTED', bytes: 10, note: 'mock example stream' },
+      { t: 0.1, id: '0x41', seq: 3, name: 'TELEMETRY_STREAM', result: 'ACCEPTED', bytes: 10, note: 'stream accepted' },
       { t: 0.6, id: '0x14', seq: 5, name: 'SET_MODE', result: 'APPLIED', bytes: 11, note: 'VELOCITY · output disabled' },
-      { t: 12.0, id: '0x12', seq: 6, name: 'ARM', result: 'APPLIED', bytes: 10, note: 'example only' },
+      { t: 12.0, id: '0x12', seq: 6, name: 'ARM', result: 'APPLIED', bytes: 10, note: 'enabled' },
       { t: 12.1, id: '0x13', seq: 7, name: 'START', result: 'APPLIED', bytes: 10, note: 'output-side target' },
       { t: 12.2, id: '0x10', seq: 8, name: 'SETPOINT', result: 'ACCEPTED', bytes: 19, note: 'sweep 0.5 → 6 rad/s' },
       { t: 364.0, id: '0x11', seq: 12, name: 'STOP', result: 'ACCEPTED', bytes: 10, note: 'INHIBIT confirmed' },
-      { t: 365.0, id: '0x32', seq: 14, name: 'PARAM_SAVE', result: 'APPLIED', bytes: 10, note: 'mock example · seq 14' },
+      { t: 365.0, id: '0x32', seq: 14, name: 'PARAM_SAVE', result: 'APPLIED', bytes: 10, note: 'saved · seq 14' },
     ],
   };
 
@@ -98,7 +98,7 @@ export function createSeedRuns({ now }) {
     startedAt: yesterday,
     endedAt: yesterday + 2 * 60 * 1000 + 48 * 1000,
     durationS: 168,
-    source: 'Mock archive',
+    source: 'Mock example',
     events: [
       { at: yesterday, elapsedS: 0, kind: 'system', titleKey: 'seed.r040.e1', detailKey: 'seed.r040.e1d' },
       { at: yesterday + 14_000, elapsedS: 14, kind: 'calibration', titleKey: 'seed.r040.e2', detailKey: 'seed.r040.e2d' },
@@ -132,16 +132,16 @@ export function createSeedRuns({ now }) {
       ],
     }],
     traffic: [
-      { t: 0.0, id: '0x01', seq: 0, name: 'HELLO', result: 'OK', bytes: 14, note: 'mock example · session 06' },
+      { t: 0.0, id: '0x01', seq: 0, name: 'HELLO', result: 'OK', bytes: 14, note: 'session 06 opened' },
       { t: 0.02, id: '0x02', seq: 1, name: 'CAPABILITY_READ', result: 'OK', bytes: 29, note: 'capability 0x00FF' },
-      { t: 0.1, id: '0x41', seq: 2, name: 'TELEMETRY_STREAM', result: 'ACCEPTED', bytes: 10, note: 'mock example stream' },
+      { t: 0.1, id: '0x41', seq: 2, name: 'TELEMETRY_STREAM', result: 'ACCEPTED', bytes: 10, note: 'stream accepted' },
       { t: 13.0, id: '0x50', seq: 4, name: 'CALIBRATE_START', result: 'ACCEPTED', bytes: 11, note: 'mask 3 · CAL-1…5' },
       { t: 58.0, id: '0x51', seq: 5, name: 'CALIBRATE_READ', result: 'OK', bytes: 98, note: 'baseline committed' },
       { t: 69.0, id: '0x50', seq: 6, name: 'CALIBRATE_START', result: 'ACCEPTED', bytes: 11, note: 'mask 8 · CAL-7' },
       { t: 110.0, id: '0x51', seq: 7, name: 'CALIBRATE_READ', result: 'OK', bytes: 98, note: 'inertia committed' },
       { t: 112.0, id: '0x50', seq: 8, name: 'CALIBRATE_START', result: 'ACCEPTED', bytes: 11, note: 'mask 32 · CAL-9' },
       { t: 147.0, id: '0x56', seq: 9, name: 'ENCODER_LUT_READ', result: 'OK', bytes: 20, note: 'status 1 · peak 0.0042 rad' },
-      { t: 154.0, id: '0x32', seq: 10, name: 'PARAM_SAVE', result: 'APPLIED', bytes: 10, note: 'mock example · seq 13' },
+      { t: 154.0, id: '0x32', seq: 10, name: 'PARAM_SAVE', result: 'APPLIED', bytes: 10, note: 'saved · seq 13' },
     ],
   };
 

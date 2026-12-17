@@ -149,10 +149,12 @@ export function renderBench(app) {
   const targetLocked = session.calibration.state !== 'idle' || session.planRun?.status === 'running';
   const targetLockKey = session.calibration.state !== 'idle' ? 'bench.targetLockedCal' : session.planRun?.status === 'running' ? 'bench.targetLockedPlan' : null;
   const lim = session._modesTargetLimits ? session._modesTargetLimits() : { iq: 0.6, speed: 12 };
-  const stateHint = session.output === 'disabled' ? 'bench.armHint'
-    : session.output === 'armed' ? 'bench.armedHint'
-      : session.output === 'running' ? 'bench.runningHint'
-        : 'bench.faultBlocked';
+  const stateHint = session.pending || session.calibration.state !== 'idle' || session.planRun?.status === 'running'
+    ? null
+    : session.output === 'disabled' ? 'bench.armHint'
+      : session.output === 'armed' ? 'bench.armedHint'
+        : session.output === 'running' ? 'bench.runningHint'
+          : session.output === 'fault' ? 'bench.faultBlocked' : null;
   const env = [
     { labelKey: 'bench.iqLimit', value: `${fmtNum(lim.iq, { decimals: 2 })} A` },
     { labelKey: 'bench.speedLimit', value: `${fmtNum(lim.speed, { decimals: 1 })} rad/s` },
@@ -161,18 +163,17 @@ export function renderBench(app) {
   return `
     <div class="view bench-view" data-view="bench">
       <div class="stage-grid bench-grid">
-        <aside class="console deck bench-console" aria-label="${esc(t('bench.eyebrow'))}">
+        <aside class="console deck bench-console" aria-label="${esc(t('bench.consoleLabel'))}">
           <div class="console-head">
-            <div class="console-head-top">
-              <span class="eyebrow eyebrow--deck">${esc(t('bench.eyebrow'))}</span>
-              <span class="tag tag--deck">${esc(t('common.mock'))}</span>
-            </div>
             <div class="console-title-row">
               <div>
-                <h2 class="console-title">${esc(t(`bench.mode.${mode}`))} <span class="console-title-cn">${esc(t(`mode.${mode}`))}</span></h2>
+                <h2 class="console-title console-title--cn">${esc(t(`bench.loop.${mode}`))}</h2>
                 <div class="console-sub">${esc(t(`mode.${mode}.sub`))}</div>
               </div>
-              <span class="state console-state" data-tone="${info.tone}"><i class="led"></i>${esc(info.label)}</span>
+              <div class="console-head-status">
+                <span class="state" data-tone="${info.tone}"><i class="led"></i>${esc(info.label)}</span>
+                <span class="tag tag--deck">${esc(t('common.mock'))}</span>
+              </div>
             </div>
           </div>
 
@@ -180,13 +181,13 @@ export function renderBench(app) {
             <section class="console-section">
               <div class="section-head">
                 <span class="eyebrow eyebrow--deck">${esc(t('bench.modeEyebrow'))}</span>
-                ${!canSwitchMode ? `<span class="section-note">${esc(t('bench.modeLocked'))}</span>` : `<span class="section-note">${esc(t('bench.mode.velocity'))} · ${esc(t('bench.mode.position'))}</span>`}
+                ${!canSwitchMode ? `<span class="section-note">${esc(t('bench.modeLocked'))}</span>` : ''}
               </div>
               <div class="mode-grid" role="group" aria-label="${esc(t('bench.modeEyebrow'))}">
                 ${MODE_IDS.map((m) => `
                   <button type="button" class="mode-tile ${m === mode ? 'is-active' : ''}" data-act="set-mode" data-mode="${m}" data-focus-key="mode-${m}" aria-pressed="${m === mode}" ${canSwitchMode ? '' : 'disabled'} title="${!canSwitchMode ? esc(t('bench.modeLocked')) : esc(t(`mode.${m}.sub`))}">
                     <span class="mode-icon" aria-hidden="true">${icon(MODE_ICON[m])}</span>
-                    <span class="mode-text"><b>${esc(t(`mode.${m}`))}</b><small>${esc(t(`bench.mode.${m}`))}</small></span>
+                    <span class="mode-text"><b>${esc(t(`mode.${m}`))}</b></span>
                     ${m === mode ? `<span class="mode-check">${icon('check')}</span>` : ''}
                   </button>`).join('')}
               </div>
@@ -211,15 +212,10 @@ export function renderBench(app) {
               <div class="envelope-row">
                 ${env.map((cell) => `<div class="envelope-cell"><span class="envelope-label">${esc(t(cell.labelKey))}</span><span class="envelope-value mono">${esc(cell.value)}</span></div>`).join('')}
               </div>
-              <div class="shaft-row">
-                <span class="envelope-label">${esc(t('bench.shaft'))}</span>
-                <span class="envelope-value">${esc(t('bench.shaftValue'))}</span>
-                <span class="shaft-tag">${esc(t('common.mock'))}</span>
-              </div>
             </section>
 
             ${faultBlock(session)}
-            <p class="console-note">${esc(t(stateHint))}</p>
+            ${stateHint ? `<p class="console-note">${esc(t(stateHint))}</p>` : ''}
           </div>
 
           <div class="console-foot">
@@ -229,7 +225,7 @@ export function renderBench(app) {
         </aside>
 
         <section class="bench-right">
-          <section class="readout-band" data-readout-band aria-label="${esc(t('readout.eyebrow'))}">
+          <section class="readout-band" data-readout-band aria-label="${esc(t('readout.region'))}">
             ${readoutBandInner(session)}
           </section>
           <section class="scope-card" data-scope-card aria-label="${esc(t('scope.live'))}">

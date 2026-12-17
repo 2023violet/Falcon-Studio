@@ -18,7 +18,7 @@ export function renderSettings(app) {
     <div class="overlay-backdrop" data-dismiss="overlay"></div>
     <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" data-overlay-panel>
       <div class="modal-head">
-        <div><span class="eyebrow">${esc(t('settings.title'))}</span><h2 id="settings-title" class="modal-title">${esc(t('settings.title'))}</h2></div>
+        <div><h2 id="settings-title" class="modal-title">${esc(t('settings.title'))}</h2></div>
         <button type="button" class="btn btn-ghost btn-icon" data-act="close-overlay" data-focus-key="settings-close" aria-label="${esc(t('settings.close'))}">${icon('close')}</button>
       </div>
       <div class="settings-body">
@@ -41,14 +41,18 @@ export function renderSettings(app) {
             <li><span class="shortcut-key"><kbd>Esc</kbd></span><span>${esc(t('settings.sc.escape'))}</span></li>
             <li><span class="shortcut-key"><kbd>←</kbd> <kbd>→</kbd> · <kbd>+</kbd> <kbd>−</kbd> · <kbd>P</kbd> · <kbd>Home</kbd></span><span>${esc(t('settings.sc.canvas'))}</span></li>
             <li><span class="shortcut-key"><kbd>Enter</kbd></span><span>${esc(t('settings.sc.enter'))}</span></li>
-        <li><span class="shortcut-key"><kbd>STOP</kbd></span><span>${esc(t('settings.stop'))} — ${esc(t('settings.stopNote'))}</span></li>
+            <li><span class="shortcut-key"><kbd>STOP</kbd></span><span>${esc(t('settings.stopNote'))}</span></li>
           </ul>
         </section>
         <section class="settings-about">
           <div class="settings-about-mark" aria-hidden="true">${icon('spark')}</div>
           <div>
-            <div class="settings-about-head"><span class="eyebrow eyebrow--ember">${esc(t('settings.about'))}</span><span class="tag tag--ember">${esc(t('common.preview'))}</span></div>
+            <div class="settings-about-head"><h3>${esc(t('settings.about'))}</h3><span class="tag tag--ember">${esc(t('common.preview'))}</span></div>
             <p>${esc(t('settings.aboutBody'))}</p>
+            <div class="settings-boundary">
+              <h4>${esc(t('settings.boundaryTitle'))}</h4>
+              <p>${esc(t('settings.boundaryBody'))}</p>
+            </div>
             <div class="settings-source mono">${esc(t('settings.sourceValue'))}</div>
           </div>
         </section>
