@@ -28,7 +28,7 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 
 `tools/verify.mjs` 可用 `node tools/verify.mjs [baseUrl]` 指定已启动的服务；环境变量 `CHROME_PATH` 可替换 Chrome 路径，`CDP_PORT` 可替换调试端口（默认 9347）。若 4400 上没有服务，脚本会自行启动一个并在结束时关闭；若已有服务则复用。验证包含截图、10 个真实下载、剪贴板读取、IndexedDB 刷新/重开/损坏/不可用路径、断言与运行时错误检查。
 
-**最近一次真实运行**（2026-12-18；本地运行集 + 证据 manifest 窄切片，浏览器验证 04:15–04:18 PST，单测同日）：`npm test` **68/68** 通过；`node tools/verify.mjs` **545/545** 断言通过、**55 张截图**（原 37 张重拍 + 18 张新增）、**10 个下载**（P-014 计划 JSON、R-046 运行 JSON ×2、采集 CSV ×2、证据 manifest r1/r2/r3、可读报告 r3）、剪贴板真实读取、0 控制台错误、0 HTTP ≥400。详见 [verification.md](../../docs/design/gen2/verification.md)、[本轮执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)、[verify-report.json](evidence/verify-report.json) 与 [独立评审](../../docs/design/gen2/review-gen2-independent.md)。
+**最近一次真实运行**（2026-12-18；本地运行集 + 证据 manifest 窄切片，同日「留白 · 克制」视觉打磨后复验；浏览器验证 08:44–08:47 PST，Chrome 159.0.8154.110 headless，单测同日）：`npm test` **68/68** 通过；`node tools/verify.mjs` **545/545** 断言通过、**55 张截图**（原 37 张重拍 + 18 张新增；打磨后全部重拍）、**10 个下载**（P-014 计划 JSON、R-046 运行 JSON ×2、采集 CSV ×2、证据 manifest r1/r2/r3、可读报告 r3）、剪贴板真实读取、0 控制台错误、0 HTTP ≥400。详见 [verification.md](../../docs/design/gen2/verification.md)、[本轮执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)、[verify-report.json](evidence/verify-report.json) 与 [独立评审](../../docs/design/gen2/review-gen2-independent.md)。
 
 ## 目录
 
@@ -40,7 +40,7 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 | `src/session/sim.js`、`seed-runs.js` | 确定性 Mock 被控对象/采样、80 Hz 推导、阶段波形、两条示例记录 |
 | `src/data/parameters.js` | 由 `tools/sync-parameters.mjs` 生成的 122 项参数模块（Hollow-Gimbal @ f528d65，**勿手改**） |
 | `src/data/mock-readback.js` | Mock 读回初值（Store seq 15、手动 60 Hz 增益、锁定镜像状态等；**不是**设备默认值） |
-| `src/core/` | 格式化、i18n（zh/en 各 1,089 键对齐）、事件文本、图标、主题、导出（含 `runId`/`linkedPlan` 互链）；`evidence.js`（canonical JSON/SHA-256、manifest、报告/摘要）、`run-archive.js`（自动草稿/标注修订/封存）、`run-store.js`（IndexedDB/内存后端、20 条保留、损坏与降级） |
+| `src/core/` | 格式化、i18n（zh/en 各 1,090 键对齐）、事件文本、图标、主题、导出（含 `runId`/`linkedPlan` 互链）；`evidence.js`（canonical JSON/SHA-256、manifest、报告/摘要）、`run-archive.js`（自动草稿/标注修订/封存）、`run-store.js`（IndexedDB/内存后端、20 条保留、损坏与降级） |
 | `src/ui/evidence.js` | 记录页证据块与连接页/记录页本地存储、损坏、内存降级提示条 |
 | `src/views/` | `connect`、`bench`、`tune`、`calibrate`、`record` |
 | `src/overlays/` | 设备信息、参数列表、P-014 计划、采集回放、Falcon 助手、命令面板、设置 |
@@ -50,7 +50,7 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 | `tests/` | `node --test` 单元测试（`sim`、`parameters-i18n`、`session`、`export`、`evidence`、`run-archive`、`run-store`；共 68 项） |
 | `evidence/` | 真实验证生成的 55 张截图（2026-12-18 全部重拍，新增 30–44）、`verify-report.json`、运行日志；不要手改 PNG/report |
 
-`evidence/tmp/`、`.tmp-chrome-profile/` 被忽略；`evidence/` 顶层 PNG 与 report 是提交的证据。改动 UI 后请重新运行验证，勿只替换单张图。第二轮精修清理了 220 个未使用键、各页重复的眉标/副标/Mock 脚注与无用保存行；后续自评审轮补齐了计划动态基线/取消语义、计划只读停止视图与重新计划、CAL-9 结果保存与重跑取消、记录页宽列布局、整定单位缩放、IME/键盘和视口裁切感知断言；独立评审收尾轮补齐计划结果证据图、观察退役、Tune 运行中草稿合同、P-014 常驻入口、浮层焦点循环、关键对比度与导出互链；2026-12-18 切片补齐本地运行集、只读重开、采集标注修订/封存、证据 manifest/报告/摘要、删除/清空与损坏/内存降级。证据与修复记录见 [verification.md](../../docs/design/gen2/verification.md) 与 [本轮记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)。
+`evidence/tmp/`、`.tmp-chrome-profile/` 被忽略；`evidence/` 顶层 PNG 与 report 是提交的证据。改动 UI 后请重新运行验证，勿只替换单张图。第二轮精修清理了 220 个未使用键、各页重复的眉标/副标/Mock 脚注与无用保存行；后续自评审轮补齐了计划动态基线/取消语义、计划只读停止视图与重新计划、CAL-9 结果保存与重跑取消、记录页宽列布局、整定单位缩放、IME/键盘和视口裁切感知断言；独立评审收尾轮补齐计划结果证据图、观察退役、Tune 运行中草稿合同、P-014 常驻入口、浮层焦点循环、关键对比度与导出互链；2026-12-18 切片补齐本地运行集、只读重开、采集标注修订/封存、证据 manifest/报告/摘要、删除/清空与损坏/内存降级；同日「留白 · 克制」视觉打磨把证据块改为开放发丝线带、统一每面一个主操作、收紧记录页预算并清理连接页/确认条/采集标注/空态视觉与重复文案（见 §5.2）。证据与修复记录见 [verification.md](../../docs/design/gen2/verification.md) 与 [本轮记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)。
 
 ## 场景与操作指南
 
@@ -121,6 +121,12 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 - 清理：单条删除与全部本地记录清空均有内联二次确认；示例 `R-040/R-041` 与当前实时会话不受影响。损坏 raw 记录会被跳过并计数、保留在后端直到显式清空；IndexedDB 不可用或读写失败时降级为页面内存并明确提示“刷新后会丢失”，不阻塞台架流程。
 - 边界：数据只在当前浏览器 profile；不提供云同步/后端/跨设备/崩溃恢复/逐点持久化；本地哈希只作完整性/版本辅助，不替代真机证据或安全验收。详见 [本轮执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)。
 
+### 5.2 视觉打磨：留白 · 克制（2026-12-18 同日，仅视觉/文案）
+
+- 记录页与计划结果的证据块去掉嵌套卡片/圆角/阴影/色边，改为发丝线分隔的开放带：标题优先、边界行、4×2（记录）或 2 列 3 行（计划）字段、虚线下划线的历史修订链接；计划结果 `封存修订` 为次级描边，唯一橙色主操作为页脚「去整定页保存」；记录头部保存/导出为 ghost，删除为末位描边危险。
+- 连接页本地卡去嵌套盒：说明两行无孤字、元信息拆两行开放行（保留完整 manifest 哈希 tooltip）、底部按钮右对齐（含英文空态换行）；清空确认条改两行右对齐；采集标注表单去内盒改发丝线；示例/空态证据块去重复文案（本次新增 `rec.evidenceContentValue`，zh/en 各 1,090 键）。
+- 不改功能/API/状态机/manifest 语义与断言；前后对照旧图在 [docs/design/gen2/assets/2026-12-18-before/](../../docs/design/gen2/assets/2026-12-18-before/)，取舍、逐文件改动、目检与边界见 [本轮记录 §10](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md#visual-polish)。仅设计自查，未重测字号比例/全站对比度/真实 DPI/其他浏览器。
+
 ### 6. 其他覆盖层
 
 - **Falcon 助手**（顶栏 ✦ Falcon）：只读的脚本化观察与建议；回答标「示例回答」，语境明确为规则匹配/Mock；可提问、查看证据、打开 P-014 计划；不发起运动、不写参数，不假装是模型。证据不足/边界在抽屉内说明。
@@ -171,7 +177,7 @@ node tools/sync-parameters.mjs [--source <Hollow-Gimbal path>]
 - [Gen 2 设计提案](../../docs/design/gen2/README.md)：概念、IA、交互模型、Agent-native 原则、与 Hollow-Gimbal 对照、范围与未验证边界。
 - [设计系统提案](../../docs/design/gen2/design-system.md)：tokens、双表面、组件、动效、可达性与偏离项。
 - [验证记录](../../docs/design/gen2/verification.md)：命令、实际结果、截图索引、修复记录与未验证项。
-- [2026-12-18 本地运行集与证据 manifest 执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)：本轮范围、实际实现、验证数字、未做项与待批准契约。
+- [2026-12-18 本地运行集与证据 manifest 执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)：本轮范围、实际实现、验证数字、未做项与待批准契约；含同日「留白 · 克制」视觉打磨（§10）与前后对照旧图。
 - [独立评审](../../docs/design/gen2/review-gen2-independent.md)：以独立设计师/使用人视角定义“优秀”、诊断、本轮改动、未做项与待决策。
 - [无障碍量化审计](../../docs/design/gen2/a11y-audit-2026-12-17.md)：独立只读机器审计（焦点/对比度/字号/触控目标；非读屏或人工验收）。
 - [调研输入](../../docs/design/gen2/frontier-notes.md)、[Gen1 评审](../../docs/design/gen2/gen1-critique.md)、[领域审计](../../docs/design/gen2/audit-hollow-gimbal.md)。

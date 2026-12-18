@@ -335,9 +335,9 @@ function detailMarkup(app, run) {
         <div class="rec-head-top">
           <div class="rec-head-tags"><span class="run-id mono">${esc(run.id)}</span>${tags.join('')}</div>
           <div class="rec-head-actions">
-            ${!example && run.live ? `<button type="button" class="btn btn-secondary btn-sm" data-act="save-local-snapshot" data-run="${esc(run.id)}" data-focus-key="rec-save-local">${icon('save')}<span>${esc(t('rec.saveSnapshot'))}</span></button>` : ''}
-            ${archived ? `<button type="button" class="btn btn-stop btn-sm" data-act="rec-delete-run" data-run="${esc(run.id)}" data-focus-key="rec-delete-run">${icon('trash')}<span>${esc(t('rec.deleteRun'))}</span></button>` : ''}
-            <button type="button" class="btn btn-secondary btn-sm" data-act="export-run" data-focus-key="rec-export-run" ${example ? `disabled title="${esc(t('rec.exportExampleDisabled'))}"` : ''}>${icon('download')}<span>${esc(t('rec.exportRun'))}</span></button>
+            ${!example && run.live ? `<button type="button" class="btn btn-ghost btn-sm" data-act="save-local-snapshot" data-run="${esc(run.id)}" data-focus-key="rec-save-local">${icon('save')}<span>${esc(t('rec.saveSnapshot'))}</span></button>` : ''}
+            <button type="button" class="btn btn-ghost btn-sm" data-act="export-run" data-focus-key="rec-export-run" ${example ? `disabled title="${esc(t('rec.exportExampleDisabled'))}"` : ''}>${icon('download')}<span>${esc(t('rec.exportRun'))}</span></button>
+            ${archived ? `<button type="button" class="btn btn-outline-danger btn-sm" data-act="rec-delete-run" data-run="${esc(run.id)}" data-focus-key="rec-delete-run">${icon('trash')}<span>${esc(t('rec.deleteRun'))}</span></button>` : ''}
           </div>
         </div>
         <h1 class="rec-title">${esc(runTitle(run))}</h1>

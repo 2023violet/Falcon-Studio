@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T12:15:20.513Z",
+  "generatedAt": "2026-12-18T16:44:05.861Z",
   "url": "http://127.0.0.1:4400/",
   "node": "v24.24.0",
-  "chromeVersion": "Chrome/158.0.8127.108",
+  "chromeVersion": "Chrome/159.0.8154.110",
   "viewports": {
     "default": [
       1440,
@@ -58,17 +58,17 @@
     {
       "name": "layout connect 1440: [data-focus-key=\"connect-enter\"] visible",
       "ok": true,
-      "detail": "{\"w\":113,\"h\":36,\"top\":287,\"bottom\":323,\"in\":true}"
+      "detail": "{\"w\":113,\"h\":36,\"top\":300,\"bottom\":336,\"in\":true}"
     },
     {
       "name": "layout connect 1440: .connect-title visible",
       "ok": true,
-      "detail": "{\"w\":668,\"h\":168,\"top\":248,\"bottom\":416,\"in\":true}"
+      "detail": "{\"w\":668,\"h\":168,\"top\":246,\"bottom\":414,\"in\":true}"
     },
     {
       "name": "layout connect 1440: .connect-facts visible",
       "ok": true,
-      "detail": "{\"w\":668,\"h\":42,\"top\":650,\"bottom\":692,\"in\":true}"
+      "detail": "{\"w\":668,\"h\":42,\"top\":649,\"bottom\":691,\"in\":true}"
     },
     {
       "name": "theme: cycle light → dark",
@@ -183,17 +183,17 @@
     {
       "name": "observation: 3 rad/s on manual 60 Hz exceeds the allowed limit",
       "ok": true,
-      "detail": "{\"severity\":\"bad\",\"sigma\":0.243344260904261,\"band\":0.15000000000000002,\"speed\":3,\"samples\":201,\"from\":5.45,\"to\":7.45,\"pct\":8.111475363475366}"
+      "detail": "{\"severity\":\"bad\",\"sigma\":0.2403916928239837,\"band\":0.15000000000000002,\"speed\":3,\"samples\":201,\"from\":5.3,\"to\":7.3,\"pct\":8.013056427466124}"
     },
     {
       "name": "bench running: live Mock waveform + readout + Falcon plan suggestion",
       "ok": true,
-      "detail": "{\"samples\":745,\"canvas\":\"975x461\",\"annotationBad\":true,\"planBtn\":true}"
+      "detail": "{\"samples\":730,\"canvas\":\"975x461\",\"annotationBad\":true,\"planBtn\":true}"
     },
     {
       "name": "bench running: readout shows feedback speed, target and deviation",
       "ok": true,
-      "detail": "运行中 速度反馈 3.009 rad/s 目标 3.000 rad/s · 偏差 +0.009 rad/s 位置反馈 6.43 rad 电流反馈 0.039 A 母线电压 12.04 V"
+      "detail": "运行中 速度反馈 2.506 rad/s 目标 3.000 rad/s · 偏差 −0.494 rad/s 位置反馈 6.29 rad 电流反馈 0.026 A 母线电压 12.05 V"
     },
     {
       "name": "i18n bench-running-zh: no raw keys or placeholders",
@@ -538,7 +538,7 @@
     {
       "name": "layout plan running 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":249,\"top\":85,\"right\":1191,\"bottom\":563}"
+      "detail": "{\"left\":250,\"top\":88,\"right\":1190,\"bottom\":565}"
     },
     {
       "name": "layout plan running 1440: STOP visible",
@@ -548,12 +548,12 @@
     {
       "name": "layout plan running 1440: [data-act=\"plan-cancel\"] visible",
       "ok": true,
-      "detail": "{\"w\":90,\"h\":35,\"top\":513,\"bottom\":548,\"in\":true}"
+      "detail": "{\"w\":90,\"h\":35,\"top\":516,\"bottom\":550,\"in\":true}"
     },
     {
       "name": "layout plan running 1440: .plan-progress visible",
       "ok": true,
-      "detail": "{\"w\":869,\"h\":8,\"top\":212,\"bottom\":220,\"in\":true}"
+      "detail": "{\"w\":867,\"h\":8,\"top\":215,\"bottom\":223,\"in\":true}"
     },
     {
       "name": "plan result: 4/4 pass at 80 Hz (Mock simulation), baseline 2/4",
@@ -598,17 +598,17 @@
     {
       "name": "plan evidence: figure sits in the left column, inside the modal and viewport, clear of RAM changes",
       "ok": true,
-      "detail": "{\"evRect\":{\"left\":269.01788330078125,\"right\":758.4984741210938,\"top\":369.583251953125,\"bottom\":568.3878784179688},\"meta\":{\"appliedLeft\":770.4979858398438,\"modal\":{\"left\":246.018798828125,\"right\":1193.981201171875,\"top\":76.06362915039062,\"bottom\":786.9416809082031}}}"
+      "detail": "{\"evRect\":{\"left\":269.2171325683594,\"right\":758.4815063476562,\"top\":370.16015625,\"bottom\":568.876953125},\"meta\":{\"appliedLeft\":770.4757080078125,\"modal\":{\"left\":246.22821044921875,\"right\":1193.771728515625,\"top\":76.77023315429688,\"bottom\":776.3394470214844}}}"
     },
     {
       "name": "plan evidence: plan result shows the P-014 local evidence block bound to the stored manifest",
       "ok": true,
-      "detail": "{\"runId\":\"R-042\",\"rev\":\"1\",\"manifest\":\"961fa188fd64\"}"
+      "detail": "{\"runId\":\"R-042\",\"rev\":\"1\",\"manifest\":\"bed2d136d35b\"}"
     },
     {
       "name": "plan evidence: names method, Mock/non-hardware boundary and integrity limits",
       "ok": true,
-      "detail": "本地证据 · MOCK · 非真机 · 不写设备 · 不上传 R-042 本地草稿 REV 1 MANIFEST 961fa188fd64e8913c7f… 判定方法 mock.p014.guard-evaluation v1 · 6s / 2s 稳态 窗口 / 采集 1 窗口 · 0 采集 产物 2 个 · 0 B 保存时间 12 月 18 日 04:16:12 导出 manifest 可读报告 复制摘要 封存修订 在记录页核对 只锁定本地修订；不改变设备状态，不是法律签署或真机证据。"
+      "detail": "R-042 本地证据 · 本机 本地草稿 REV 1 MANIFEST bed2d136d35bf9bab8b1… 保存时间 12 月 18 日 08:44:55 判定方法 mock.p014.guard-evaluation v1 · 6s / 2s 稳态 窗口 / 采集 1 窗口 · 0 采集 产物 2 个 · 0 B 导出 manifest 可读报告 复制摘要 封存修订 在记录页核对 Mock · 非真机 · 不写设备 · 不上传；仅封存本地修订，不改变设备状态，不是法律签署。"
     },
     {
       "name": "plan evidence: offers manifest, readable report, copy, seal and open-in-record actions",
@@ -628,7 +628,7 @@
     {
       "name": "layout plan result 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":787}"
+      "detail": "{\"left\":246,\"top\":77,\"right\":1194,\"bottom\":776}"
     },
     {
       "name": "layout plan result 1440: STOP visible",
@@ -638,42 +638,42 @@
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-done\"] visible",
       "ok": true,
-      "detail": "{\"w\":67,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
+      "detail": "{\"w\":67,\"h\":35,\"top\":726,\"bottom\":761,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-review-tuning\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":726,\"bottom\":761,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-export\"] visible",
       "ok": true,
-      "detail": "{\"w\":124,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
+      "detail": "{\"w\":124,\"h\":35,\"top\":726,\"bottom\":761,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-open-record\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":726,\"bottom\":761,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-plan-evidence] visible",
       "ok": true,
-      "detail": "{\"w\":490,\"h\":199,\"top\":370,\"bottom\":568,\"in\":true}"
+      "detail": "{\"w\":489,\"h\":199,\"top\":370,\"bottom\":569,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: .plan-evidence-count visible",
       "ok": true,
-      "detail": "{\"w\":88,\"h\":21,\"top\":380,\"bottom\":400,\"in\":true}"
+      "detail": "{\"w\":88,\"h\":20,\"top\":380,\"bottom\":401,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-evidence-block][data-evidence-variant=\"plan\"] visible",
       "ok": true,
-      "detail": "{\"w\":401,\"h\":200,\"top\":526,\"bottom\":726,\"in\":true}"
+      "detail": "{\"w\":400,\"h\":192,\"top\":523,\"bottom\":715,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-evidence-block][data-evidence-variant=\"plan\"] [data-act=\"plan-open-record\"] visible",
       "ok": true,
-      "detail": "{\"w\":90,\"h\":25,\"top\":676,\"bottom\":701,\"in\":true}"
+      "detail": "{\"w\":90,\"h\":25,\"top\":673,\"bottom\":698,\"in\":true}"
     },
     {
       "name": "plan export: JSON download has schema, runId, authorization, 4 changes and 4/4 evaluation",
@@ -693,7 +693,7 @@
     {
       "name": "layout plan result 1280: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":166,\"top\":76,\"right\":1114,\"bottom\":784}"
+      "detail": "{\"left\":166,\"top\":76,\"right\":1114,\"bottom\":776}"
     },
     {
       "name": "layout plan result 1280: STOP visible",
@@ -703,17 +703,17 @@
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-done\"] visible",
       "ok": true,
-      "detail": "{\"w\":67,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
+      "detail": "{\"w\":67,\"h\":35,\"top\":726,\"bottom\":761,\"in\":true}"
     },
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-export\"] visible",
       "ok": true,
-      "detail": "{\"w\":124,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
+      "detail": "{\"w\":124,\"h\":35,\"top\":726,\"bottom\":761,\"in\":true}"
     },
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-review-tuning\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":726,\"bottom\":761,\"in\":true}"
     },
     {
       "name": "layout plan result 1280: [data-plan-evidence] visible",
@@ -728,12 +728,12 @@
     {
       "name": "layout plan result 1280: [data-evidence-block][data-evidence-variant=\"plan\"] visible",
       "ok": true,
-      "detail": "{\"w\":401,\"h\":200,\"top\":526,\"bottom\":726,\"in\":true}"
+      "detail": "{\"w\":401,\"h\":193,\"top\":522,\"bottom\":715,\"in\":true}"
     },
     {
       "name": "layout plan result 1280: [data-evidence-block][data-evidence-variant=\"plan\"] [data-act=\"plan-open-record\"] visible",
       "ok": true,
-      "detail": "{\"w\":90,\"h\":25,\"top\":676,\"bottom\":701,\"in\":true}"
+      "detail": "{\"w\":90,\"h\":25,\"top\":672,\"bottom\":697,\"in\":true}"
     },
     {
       "name": "tune: applied 80 Hz auto state is unsaved in RAM with Save enabled",
@@ -1558,7 +1558,7 @@
     {
       "name": "record: change log keeps gain resolution (not rounded/scientific)",
       "ok": true,
-      "detail": "参数变更 4 01:22:22 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s"
+      "detail": "参数变更 4 05:51:01 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s"
     },
     {
       "name": "record: kind and author never repeat the same actor (no \"FALCON Falcon\" / \"操作员 操作员\")",
@@ -1568,12 +1568,12 @@
     {
       "name": "record example: right rail and its cards fit inside the 1440 viewport",
       "ok": true,
-      "detail": "{\"vw\":1440,\"docScrollW\":1440,\"detail\":{\"left\":336,\"right\":1440,\"width\":1104,\"scrollW\":1104,\"clientW\":1104},\"grid\":{\"left\":352,\"right\":1422,\"width\":1070,\"scrollW\":1070,\"clientW\":1070},\"rail\":{\"left\":1049,\"right\":1422,\"width\":373,\"scrollW\":373,\"clientW\":373},\"cards\":[{\"left\":1049,\"right\":1422,\"width\":373,\"scrollW\":371,\"clientW\":371},{\"left\":1049,\"right\":1422,\"width\":373,\"scrollW\":371,\"clientW\":371}],\"wrap\":{\"left\":366,\"right\":1024,\"width\":658,\"scrollW\":656,\"clientW\":656,\"tableRight\":1023}}"
+      "detail": "{\"vw\":1440,\"docScrollW\":1440,\"detail\":{\"left\":336,\"right\":1440,\"width\":1104,\"scrollW\":1104,\"clientW\":1104},\"grid\":{\"left\":358,\"right\":1416,\"width\":1058,\"scrollW\":1058,\"clientW\":1058},\"rail\":{\"left\":1049,\"right\":1416,\"width\":367,\"scrollW\":367,\"clientW\":367},\"cards\":[{\"left\":1049,\"right\":1416,\"width\":367,\"scrollW\":365,\"clientW\":365},{\"left\":1049,\"right\":1416,\"width\":367,\"scrollW\":365,\"clientW\":365}],\"wrap\":{\"left\":372,\"right\":1021,\"width\":649,\"scrollW\":647,\"clientW\":647,\"tableRight\":1020}}"
     },
     {
       "name": "record example: protocol traffic table sits in the wide timeline column and fits without hidden horizontal scroll",
       "ok": true,
-      "detail": "{\"left\":366,\"right\":1024,\"width\":658,\"scrollW\":656,\"clientW\":656,\"tableRight\":1023}"
+      "detail": "{\"left\":372,\"right\":1021,\"width\":649,\"scrollW\":647,\"clientW\":647,\"tableRight\":1020}"
     },
     {
       "name": "i18n record-example-zh: no raw keys or placeholders",
@@ -1593,22 +1593,22 @@
     {
       "name": "layout record example 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":553,\"top\":272,\"bottom\":825,\"in\":true}"
     },
     {
       "name": "layout record example 1440: .rec-story visible",
       "ok": true,
-      "detail": "{\"w\":686,\"h\":353,\"top\":330,\"bottom\":683,\"in\":true}"
+      "detail": "{\"w\":677,\"h\":340,\"top\":295,\"bottom\":634,\"in\":true}"
     },
     {
       "name": "layout record example 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":133,\"top\":330,\"bottom\":463,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":139,\"top\":295,\"bottom\":434,\"in\":true}"
     },
     {
       "name": "layout record example 1440: .rec-changes visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":219,\"top\":473,\"bottom\":692,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":224,\"top\":446,\"bottom\":669,\"in\":true}"
     },
     {
       "name": "record: search narrows runs to the slow-speed example",
@@ -1628,7 +1628,7 @@
     {
       "name": "capture drawer: read-only example, CSV disabled, scope renders the stored trace",
       "ok": true,
-      "detail": "{\"canvas\":{\"w\":677,\"h\":270},\"readonly\":\"只读回放 · 不发送指令\"}"
+      "detail": "{\"canvas\":{\"w\":677,\"h\":249},\"readonly\":\"只读回放 · 不发送指令\"}"
     },
     {
       "name": "i18n capture-example-zh: no raw keys or placeholders",
@@ -1658,7 +1658,7 @@
     {
       "name": "layout capture example 1440: .capture-scope-card visible",
       "ok": true,
-      "detail": "{\"w\":709,\"h\":374,\"top\":245,\"bottom\":620,\"in\":true}"
+      "detail": "{\"w\":709,\"h\":353,\"top\":245,\"bottom\":599,\"in\":true}"
     },
     {
       "name": "layout capture example 1440: [data-focus-key=\"capture-export\"] visible",
@@ -1668,7 +1668,7 @@
     {
       "name": "record live: recording state and live timer are visible in the Record view",
       "ok": true,
-      "detail": "{\"live\":{\"startedClockMs\":4950,\"fromT\":4.95,\"startedAt\":1797596262506},\"time\":\"采集 0:00\",\"stopBtn\":true,\"selected\":\"R-046\",\"liveRunId\":\"R-046\"}"
+      "detail": "{\"live\":{\"startedClockMs\":4850,\"fromT\":4.85,\"startedAt\":1797612381799},\"time\":\"采集 0:00\",\"stopBtn\":true,\"selected\":\"R-046\",\"liveRunId\":\"R-046\"}"
     },
     {
       "name": "record live: stop-recording creates a Mock capture backed by samples",
@@ -1693,27 +1693,27 @@
     {
       "name": "layout record live 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":553,\"top\":272,\"bottom\":825,\"in\":true}"
     },
     {
       "name": "layout record live 1440: .rec-story visible",
       "ok": true,
-      "detail": "{\"w\":686,\"h\":479,\"top\":379,\"bottom\":858,\"in\":true}"
+      "detail": "{\"w\":677,\"h\":462,\"top\":394,\"bottom\":856,\"in\":true}"
     },
     {
       "name": "layout record live 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":116,\"top\":379,\"bottom\":496,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":123,\"top\":394,\"bottom\":517,\"in\":true}"
     },
     {
       "name": "layout record live 1440: .rec-changes visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":73,\"top\":506,\"bottom\":579,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":79,\"top\":529,\"bottom\":607,\"in\":true}"
     },
     {
       "name": "capture live: export enabled and trace rendered",
       "ok": true,
-      "detail": "{\"exportDisabled\":false,\"canvas\":{\"w\":677,\"h\":270},\"meta\":\"运行 R-046 来源 Mock · 虚拟台架 窗口 4.95–5.85 s · 91 样本 · 100 Hz 数据缺失 无\"}"
+      "detail": "{\"exportDisabled\":false,\"canvas\":{\"w\":677,\"h\":249},\"meta\":\"运行 R-046 来源 Mock · 虚拟台架 窗口 4.85–5.75 s · 91 样本 · 100 Hz 数据缺失 无\"}"
     },
     {
       "name": "i18n capture-live-zh: no raw keys or placeholders",
@@ -1743,12 +1743,12 @@
     {
       "name": "layout capture live 1440: .capture-scope-card visible",
       "ok": true,
-      "detail": "{\"w\":709,\"h\":374,\"top\":245,\"bottom\":620,\"in\":true}"
+      "detail": "{\"w\":709,\"h\":353,\"top\":245,\"bottom\":599,\"in\":true}"
     },
     {
       "name": "capture export: CSV download has provenance preamble, gap count and mock source column",
       "ok": true,
-      "detail": "falcon-R-046-capture-1-mock.csv · 107 lines · 8234 B"
+      "detail": "falcon-R-046-capture-1-mock.csv · 107 lines · 8226 B"
     },
     {
       "name": "capture export: CSV gaps are missing rows, not fabricated samples",
@@ -1788,7 +1788,7 @@
     {
       "name": "archive reopen: captured live run opens as archived rev 1 draft with no annotations yet",
       "ok": true,
-      "detail": "{\"revision\":1,\"status\":\"draft\",\"history\":0,\"annotations\":0,\"manifest\":\"c0eaf25342c31494c6c4079c7b795dbeee3bf14ca7a35249eb3f2cbb368f21c0\",\"archived\":true,\"captureId\":\"cap-R-046-1\",\"captureFrom\":4.95,\"captureTo\":5.85,\"selected\":\"R-046\"}"
+      "detail": "{\"revision\":1,\"status\":\"draft\",\"history\":0,\"annotations\":0,\"manifest\":\"c4c6b4f790bc4683cee7943c5904e2efc976553c709882c0d086f1989ddbf453\",\"archived\":true,\"captureId\":\"cap-R-046-1\",\"captureFrom\":4.85,\"captureTo\":5.75,\"selected\":\"R-046\"}"
     },
     {
       "name": "capture annotation: archived capture opens with no saved view and explains the next revision",
@@ -1803,7 +1803,7 @@
     {
       "name": "capture annotation: saving creates rev 2 draft, keeps rev 1 in history and writes the view into manifest.annotations",
       "ok": true,
-      "detail": "{\"rev\":2,\"history\":1,\"ann\":{\"note\":\"T1–T2 电流尖峰需复核，先记录为 Mock 观察。\",\"cursors\":{\"a\":0.3,\"b\":0.66},\"cursorMode\":true,\"updatedAt\":\"2026-12-18T12:17:55.982Z\"},\"manifestAnnotations\":[{\"captureId\":\"cap-R-046-1\",\"note\":\"T1–T2 电流尖峰需复核，先记录为 Mock 观察。\",\"cursors\":{\"a\":0.3,\"b\":0.66},\"cursorMode\":true,\"updatedAt\":\"2026-12-18T12:17:55.982Z\"}]}"
+      "detail": "{\"rev\":2,\"history\":1,\"ann\":{\"note\":\"T1–T2 电流尖峰需复核，先记录为 Mock 观察。\",\"cursors\":{\"a\":0.3,\"b\":0.66},\"cursorMode\":true,\"updatedAt\":\"2026-12-18T16:46:35.169Z\"},\"manifestAnnotations\":[{\"captureId\":\"cap-R-046-1\",\"note\":\"T1–T2 电流尖峰需复核，先记录为 Mock 观察。\",\"cursors\":{\"a\":0.3,\"b\":0.66},\"cursorMode\":true,\"updatedAt\":\"2026-12-18T16:46:35.169Z\"}]}"
     },
     {
       "name": "capture annotation: saved state, cursors and note are shown and no extra revision is autosaved afterwards",
@@ -1838,12 +1838,12 @@
     {
       "name": "layout capture annot 1440: .capture-scope-card visible",
       "ok": true,
-      "detail": "{\"w\":709,\"h\":373,\"top\":245,\"bottom\":619,\"in\":true}"
+      "detail": "{\"w\":709,\"h\":352,\"top\":245,\"bottom\":598,\"in\":true}"
     },
     {
       "name": "layout capture annot 1440: [data-capture-saved-state=\"saved\"] visible",
       "ok": true,
-      "detail": "{\"w\":687,\"h\":20,\"top\":785,\"bottom\":805,\"in\":true}"
+      "detail": "{\"w\":683,\"h\":22,\"top\":781,\"bottom\":803,\"in\":true}"
     },
     {
       "name": "layout capture annot 1440: [data-focus-key=\"capture-save\"] visible",
@@ -1853,7 +1853,7 @@
     {
       "name": "record evidence: rev 2 draft block matches the stored manifest and exposes one prior revision",
       "ok": true,
-      "detail": "{\"dataset\":{\"rev\":\"2\",\"status\":\"draft\",\"manifest\":\"3aed296e4474366908f7d76eb598fdbd87ee128239e9c27cd36c046a6f9d9ceb\",\"run\":\"R-046\"},\"cells\":8,\"history\":1,\"historyRev\":\"1\"}"
+      "detail": "{\"dataset\":{\"rev\":\"2\",\"status\":\"draft\",\"manifest\":\"bdc0601e17a12e97418a6cddbfa083347e367b27eb5cbfbf3b209a71c7b80b7c\",\"run\":\"R-046\"},\"cells\":8,\"history\":1,\"historyRev\":\"1\"}"
     },
     {
       "name": "record evidence: capture card shows the saved T1/T2 and note",
@@ -1863,7 +1863,7 @@
     {
       "name": "record evidence: boundary and integrity scope are explicit, not a device or legal claim",
       "ok": true,
-      "detail": "本地证据 MANIFEST R-046 本地草稿 REV 2 本机 MANIFEST 摘要 3aed296e4474366908f7d76eb598… 来源边界 Mock · 非真机 · 不写设备 · 不上传 关联计划 无关联计划 配置指纹 2c501a37811c7c4f… 判定方法 无 窗口 / 采集 0 窗口 · 1 采集 · 2 产物 · 1 标注 保存时间 12 月 18 日 04:17:55 封存时间 未封存 前版历史 re"
+      "detail": "R-046 本地证据 MANIFEST · 本机 本地草稿 REV 2 Mock · 非真机 · 不写设备 · 不上传 MANIFEST 摘要 bdc0601e17a12e97418a6cdd… 关联计划 无关联计划 判定方法 无 配置指纹 2c501a37811c7c4f… 窗口 / 采集 0 窗口 · 1 采集 产物 / 标注 2 产物 · 1 标注 保存时间 12 月 18 日 08:46:35 封存时间 未封存 前版历史 rev"
     },
     {
       "name": "i18n record-rev2-zh: no raw keys or placeholders",
@@ -1883,47 +1883,47 @@
     {
       "name": "layout record rev2 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":553,\"top\":272,\"bottom\":825,\"in\":true}"
     },
     {
       "name": "layout record rev2 1440: .rec-story .rec-section-head visible",
       "ok": true,
-      "detail": "{\"w\":658,\"h\":41,\"top\":455,\"bottom\":496,\"in\":true}"
+      "detail": "{\"w\":649,\"h\":41,\"top\":465,\"bottom\":506,\"in\":true}"
     },
     {
       "name": "layout record rev2 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":163,\"top\":443,\"bottom\":606,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":183,\"top\":455,\"bottom\":638,\"in\":true}"
     },
     {
       "name": "layout record rev2 1440: .evidence-block visible",
       "ok": true,
-      "detail": "{\"w\":1070,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+      "detail": "{\"w\":1058,\"h\":182,\"top\":264,\"bottom\":445,\"in\":true}"
     },
     {
       "name": "layout record rev2 1440: [data-evidence-history] visible",
       "ok": true,
-      "detail": "{\"w\":1047,\"h\":28,\"top\":372,\"bottom\":400,\"in\":true}"
+      "detail": "{\"w\":1054,\"h\":29,\"top\":385,\"bottom\":414,\"in\":true}"
     },
     {
       "name": "layout record rev2 1440: [data-act=\"seal-record\"] visible",
       "ok": true,
-      "detail": "{\"w\":76,\"h\":26,\"top\":404,\"bottom\":430,\"in\":true}"
+      "detail": "{\"w\":80,\"h\":26,\"top\":419,\"bottom\":445,\"in\":true}"
     },
     {
       "name": "layout record rev2: archived record content is scroll-reachable above the status bar",
       "ok": true,
-      "detail": "{\"scrollH\":1252,\"clientH\":814,\"scrollable\":true,\"storyBottom\":484,\"statusTop\":872,\"reachable\":true}"
+      "detail": "{\"scrollH\":1244,\"clientH\":814,\"scrollable\":true,\"storyBottom\":487,\"statusTop\":872,\"reachable\":true}"
     },
     {
       "name": "seal: rev 2 becomes sealed in place with sealedHash equal to the manifest digest; manifest.record keeps the seal non-self-referential and history retained",
       "ok": true,
-      "detail": "{\"rev\":2,\"status\":\"sealed\",\"sealedHash\":\"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\",\"manifestHash\":\"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\",\"manifestRecordSeal\":null,\"history\":1}"
+      "detail": "{\"rev\":2,\"status\":\"sealed\",\"sealedHash\":\"261dd86b536af4fd736cb32df57f46c274c1a0f62351fd2df32398e20f27526b\",\"manifestHash\":\"261dd86b536af4fd736cb32df57f46c274c1a0f62351fd2df32398e20f27526b\",\"manifestRecordSeal\":null,\"history\":1}"
     },
     {
       "name": "seal: DOM shows sealed state, locked seal button and sealed digest; revision count does not change",
       "ok": true,
-      "detail": "{\"tags\":[\"已封存\",\"REV 2\",\"本机\"],\"sealDisabled\":true,\"sealTitle\":\"当前修订已封存\"}"
+      "detail": "{\"tags\":[\"已封存\",\"REV 2\"],\"sealDisabled\":true,\"sealTitle\":\"当前修订已封存\"}"
     },
     {
       "name": "manifest: sealed manifest carries schema, Mock/non-hardware boundary, config fingerprint and annotation counts",
@@ -1948,22 +1948,22 @@
     {
       "name": "layout record sealed 1440: .rec-story .rec-section-head visible",
       "ok": true,
-      "detail": "{\"w\":658,\"h\":41,\"top\":455,\"bottom\":496,\"in\":true}"
+      "detail": "{\"w\":649,\"h\":41,\"top\":465,\"bottom\":506,\"in\":true}"
     },
     {
       "name": "layout record sealed 1440: .evidence-block visible",
       "ok": true,
-      "detail": "{\"w\":1070,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+      "detail": "{\"w\":1058,\"h\":182,\"top\":264,\"bottom\":445,\"in\":true}"
     },
     {
       "name": "layout record sealed 1440: [data-evidence-history] visible",
       "ok": true,
-      "detail": "{\"w\":1047,\"h\":28,\"top\":372,\"bottom\":400,\"in\":true}"
+      "detail": "{\"w\":1054,\"h\":29,\"top\":385,\"bottom\":414,\"in\":true}"
     },
     {
       "name": "layout record sealed: archived record content is scroll-reachable above the status bar",
       "ok": true,
-      "detail": "{\"scrollH\":1252,\"clientH\":814,\"scrollable\":true,\"storyBottom\":484,\"statusTop\":872,\"reachable\":true}"
+      "detail": "{\"scrollH\":1244,\"clientH\":814,\"scrollable\":true,\"storyBottom\":487,\"statusTop\":872,\"reachable\":true}"
     },
     {
       "name": "copy summary: sealed revision copies a full evidence summary, not the short device dossier",
@@ -1978,12 +1978,12 @@
     {
       "name": "edit after seal: creates rev 3 draft, keeps rev 1 draft and rev 2 sealed in history with its seal hash",
       "ok": true,
-      "detail": "{\"rev\":3,\"status\":\"draft\",\"history\":[{\"rev\":1,\"status\":\"draft\"},{\"rev\":2,\"status\":\"sealed\",\"seal\":\"b4ed7756\"}]}"
+      "detail": "{\"rev\":3,\"status\":\"draft\",\"history\":[{\"rev\":1,\"status\":\"draft\"},{\"rev\":2,\"status\":\"sealed\",\"seal\":\"261dd86b\"}]}"
     },
     {
       "name": "edit after seal: manifest history mirrors two prior revisions and artifact bytes stay unchanged",
       "ok": true,
-      "detail": "{\"hist\":[{\"revision\":1,\"status\":\"draft\",\"manifestSha256\":\"c0eaf25342c31494c6c4079c7b795dbeee3bf14ca7a35249eb3f2cbb368f21c0\",\"sealedHash\":null},{\"revision\":2,\"status\":\"sealed\",\"manifestSha256\":\"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\",\"sealedHash\":\"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\"}],\"artifacts\":[{\"id\":\"run-export\",\"filename\":\"falcon-R-046-mock-run.json\"},{\"id\":\"capture-cap-R-046-1\",\"filename\":\"falcon-R-046-capture-1-mock.csv\"}]}"
+      "detail": "{\"hist\":[{\"revision\":1,\"status\":\"draft\",\"manifestSha256\":\"c4c6b4f790bc4683cee7943c5904e2efc976553c709882c0d086f1989ddbf453\",\"sealedHash\":null},{\"revision\":2,\"status\":\"sealed\",\"manifestSha256\":\"261dd86b536af4fd736cb32df57f46c274c1a0f62351fd2df32398e20f27526b\",\"sealedHash\":\"261dd86b536af4fd736cb32df57f46c274c1a0f62351fd2df32398e20f27526b\"}],\"artifacts\":[{\"id\":\"run-export\",\"filename\":\"falcon-R-046-mock-run.json\"},{\"id\":\"capture-cap-R-046-1\",\"filename\":\"falcon-R-046-capture-1-mock.csv\"}]}"
     },
     {
       "name": "edit after seal: capture drawer shows saved rev 3 and the revised note; no extra revision after settling",
@@ -1998,7 +1998,7 @@
     {
       "name": "record evidence after revision: shows rev 3 draft, two history entries (rev 1, rev 2 sealed) and re-enabled seal",
       "ok": true,
-      "detail": "{\"dataset\":{\"rev\":\"3\",\"status\":\"draft\",\"manifest\":\"111fdfe6045cceadaf2bceac0ff2f0b1f55daf2416fdef7f03f3620b8adadc5e\",\"run\":\"R-046\"},\"history\":[{\"rev\":\"1\",\"text\":\"rev 1 · 本地草稿 · c0eaf25342c3…\"},{\"rev\":\"2\",\"text\":\"rev 2 · 已封存 · b4ed775605eb…\"}],\"actions\":[\"export-manifest\",\"export-report\",\"copy-summary\",\"seal-record\"]}"
+      "detail": "{\"dataset\":{\"rev\":\"3\",\"status\":\"draft\",\"manifest\":\"7c5f23610e21e3a0c13e80c0de8f7343c37497971e2b7d001071533864635680\",\"run\":\"R-046\"},\"history\":[{\"rev\":\"1\",\"text\":\"rev 1 · 本地草稿 · c4c6b4f790bc…\"},{\"rev\":\"2\",\"text\":\"rev 2 · 已封存 · 261dd86b536a…\"}],\"actions\":[\"export-manifest\",\"export-report\",\"copy-summary\",\"seal-record\"]}"
     },
     {
       "name": "i18n record-rev3-zh: no raw keys or placeholders",
@@ -2018,47 +2018,47 @@
     {
       "name": "layout record rev3 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":553,\"top\":272,\"bottom\":825,\"in\":true}"
     },
     {
       "name": "layout record rev3 1440: .rec-story .rec-section-head visible",
       "ok": true,
-      "detail": "{\"w\":658,\"h\":41,\"top\":455,\"bottom\":496,\"in\":true}"
+      "detail": "{\"w\":649,\"h\":41,\"top\":465,\"bottom\":506,\"in\":true}"
     },
     {
       "name": "layout record rev3 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":163,\"top\":443,\"bottom\":606,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":183,\"top\":455,\"bottom\":638,\"in\":true}"
     },
     {
       "name": "layout record rev3 1440: .evidence-block visible",
       "ok": true,
-      "detail": "{\"w\":1070,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+      "detail": "{\"w\":1058,\"h\":182,\"top\":264,\"bottom\":445,\"in\":true}"
     },
     {
       "name": "layout record rev3 1440: [data-evidence-history] visible",
       "ok": true,
-      "detail": "{\"w\":1047,\"h\":28,\"top\":372,\"bottom\":400,\"in\":true}"
+      "detail": "{\"w\":1054,\"h\":29,\"top\":385,\"bottom\":414,\"in\":true}"
     },
     {
       "name": "layout record rev3 1440: [data-act=\"seal-record\"] visible",
       "ok": true,
-      "detail": "{\"w\":76,\"h\":26,\"top\":404,\"bottom\":430,\"in\":true}"
+      "detail": "{\"w\":80,\"h\":26,\"top\":419,\"bottom\":445,\"in\":true}"
     },
     {
       "name": "layout record rev3: archived record content is scroll-reachable above the status bar",
       "ok": true,
-      "detail": "{\"scrollH\":1252,\"clientH\":814,\"scrollable\":true,\"storyBottom\":484,\"statusTop\":872,\"reachable\":true}"
+      "detail": "{\"scrollH\":1244,\"clientH\":814,\"scrollable\":true,\"storyBottom\":487,\"statusTop\":872,\"reachable\":true}"
     },
     {
       "name": "manifest export: rev 3 manifest JSON matches the stored record, canonical digest and history",
       "ok": true,
-      "detail": "falcon-R-046-mock-evidence-manifest-r3.json · 11 KB · sha=111fdfe6045c…"
+      "detail": "falcon-R-046-mock-evidence-manifest-r3.json · 11 KB · sha=7c5f23610e21…"
     },
     {
       "name": "manifest export: local digest and both artifact hashes verify against stored bytes; stored run artifact is the run JSON and capture artifact is CSV",
       "ok": true,
-      "detail": "{\"errors\":[],\"artifacts\":[{\"id\":\"run-export\",\"ok\":true,\"bytes\":46837},{\"id\":\"capture-cap-R-046-1\",\"ok\":true,\"bytes\":8234}]}"
+      "detail": "{\"errors\":[],\"artifacts\":[{\"id\":\"run-export\",\"ok\":true,\"bytes\":46854},{\"id\":\"capture-cap-R-046-1\",\"ok\":true,\"bytes\":8226}]}"
     },
     {
       "name": "manifest export: records Mock/non-hardware boundary, capture window, annotation view and no plan join",
@@ -2073,12 +2073,12 @@
     {
       "name": "history export: prior rev 2 manifest is the sealed version with its own digest and original note",
       "ok": true,
-      "detail": "falcon-R-046-mock-evidence-manifest-r2.json · 10549 B · sha=b4ed775605eb…"
+      "detail": "falcon-R-046-mock-evidence-manifest-r2.json · 10549 B · sha=261dd86b536a…"
     },
     {
       "name": "history export: prior rev 1 manifest is the original draft with no annotations and its own digest",
       "ok": true,
-      "detail": "falcon-R-046-mock-evidence-manifest-r1.json · 9918 B · sha=c0eaf25342c3…"
+      "detail": "falcon-R-046-mock-evidence-manifest-r1.json · 9918 B · sha=c4c6b4f790bc…"
     },
     {
       "name": "copy summary: draft rev 3 summary reflects the revision, revised note, history count and boundary",
@@ -2088,22 +2088,22 @@
     {
       "name": "artifact reuse: archived run export downloads the stored run-export bytes unchanged",
       "ok": true,
-      "detail": "falcon-R-046-mock-run.json · 46837 B · sha=cc5fdaac9f8e…"
+      "detail": "falcon-R-046-mock-run.json · 46854 B · sha=9e9ce29fb6c1…"
     },
     {
       "name": "artifact reuse: archived capture CSV export downloads the stored capture-csv bytes unchanged",
       "ok": true,
-      "detail": "falcon-R-046-capture-1-mock.csv · 8234 B · sha=07674239db63…"
+      "detail": "falcon-R-046-capture-1-mock.csv · 8226 B · sha=c535b444fc57…"
     },
     {
       "name": "refresh: connect restores the latest persisted record as rev 3 draft with count, identity and manifest digest",
       "ok": true,
-      "detail": "{\"run\":\"R-046\",\"rev\":\"3\",\"status\":\"draft\",\"summary\":{\"count\":5,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":true,\"degraded\":false,\"unavailable\":false,\"reason\":null,\"detail\":null},\"hash\":\"111fdfe6045c\"}"
+      "detail": "{\"run\":\"R-046\",\"rev\":\"3\",\"status\":\"draft\",\"summary\":{\"count\":5,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":true,\"degraded\":false,\"unavailable\":false,\"reason\":null,\"detail\":null},\"hash\":\"7c5f23610e21\"}"
     },
     {
       "name": "refresh: local card shows latest revision line, count, kept examples note, artifact counts and open action",
       "ok": true,
-      "detail": "本地 本地草稿 仅此浏览器 本地运行集 继续最近一次 Mock 会话的本地草稿或存档：查看采集标注、计划证据、manifest/报告，或封存与清理。刷新浏览器不会恢复正在运行的会话。 最近 R-046 · rev 3 · 本地草稿 5 条本地记录 · 最多 20 条 · 保存于 12 月 18 日 04:18:02 manifest 111fdfe6045ccead… 0 窗口 · 1 采集 · 2 产物 · 1 标注 记录只存在此浏览器，不写设备、不上传；示例不参与删除或封存。 打开最近记录"
+      "detail": "本地 本地草稿 仅此浏览器 本地运行集 继续最近一次 Mock 会话的本地草稿或存档：查看采集标注、计划证据、manifest/报告，或封存与清理。刷新浏览器不会恢复正在运行的会话。 最近 R-046 · rev 3 · 本地草稿 5 条本地记录 · 最多 20 条 · 保存于 12 月 18 日 08:46:41 manifest 7c5f23610e21e3a0… 0 窗口 · 1 采集 · 2 产物 · 1 标注 记录只存在此浏览器，不写设备、不上传；示例不参与删除或封存。 打开最近记录"
     },
     {
       "name": "refresh: local card exposes open-latest and separates entering a new session",
@@ -2123,22 +2123,22 @@
     {
       "name": "layout connect local reload 1440: [data-connect-local] visible",
       "ok": true,
-      "detail": "{\"w\":578,\"h\":246,\"top\":629,\"bottom\":875,\"in\":true}"
+      "detail": "{\"w\":578,\"h\":216,\"top\":629,\"bottom\":845,\"in\":true}"
     },
     {
       "name": "layout connect local reload 1440: .connect-local-id visible",
       "ok": true,
-      "detail": "{\"w\":530,\"h\":15,\"top\":757,\"bottom\":772,\"in\":true}"
+      "detail": "{\"w\":176,\"h\":16,\"top\":754,\"bottom\":770,\"in\":true}"
     },
     {
       "name": "layout connect local reload 1440: .connect-local-hash visible",
       "ok": true,
-      "detail": "{\"w\":530,\"h\":15,\"top\":791,\"bottom\":805,\"in\":true}"
+      "detail": "{\"w\":153,\"h\":15,\"top\":776,\"bottom\":791,\"in\":true}"
     },
     {
       "name": "layout connect local reload 1440: [data-act=\"open-latest-record\"] visible",
       "ok": true,
-      "detail": "{\"w\":101,\"h\":28,\"top\":836,\"bottom\":864,\"in\":true}"
+      "detail": "{\"w\":107,\"h\":30,\"top\":800,\"bottom\":830,\"in\":true}"
     },
     {
       "name": "refresh: opening the latest record starts a fresh, disabled live session and selects the archived rev 3 draft",
@@ -2168,37 +2168,37 @@
     {
       "name": "layout record reopen 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":553,\"top\":272,\"bottom\":825,\"in\":true}"
     },
     {
       "name": "layout record reopen 1440: .rec-story .rec-section-head visible",
       "ok": true,
-      "detail": "{\"w\":658,\"h\":41,\"top\":455,\"bottom\":496,\"in\":true}"
+      "detail": "{\"w\":649,\"h\":41,\"top\":465,\"bottom\":506,\"in\":true}"
     },
     {
       "name": "layout record reopen 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":163,\"top\":443,\"bottom\":606,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":183,\"top\":455,\"bottom\":638,\"in\":true}"
     },
     {
       "name": "layout record reopen 1440: .evidence-block visible",
       "ok": true,
-      "detail": "{\"w\":1070,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+      "detail": "{\"w\":1058,\"h\":182,\"top\":264,\"bottom\":445,\"in\":true}"
     },
     {
       "name": "layout record reopen 1440: [data-evidence-history] visible",
       "ok": true,
-      "detail": "{\"w\":1047,\"h\":28,\"top\":372,\"bottom\":400,\"in\":true}"
+      "detail": "{\"w\":1054,\"h\":29,\"top\":385,\"bottom\":414,\"in\":true}"
     },
     {
       "name": "layout record reopen 1440: [data-act=\"seal-record\"] visible",
       "ok": true,
-      "detail": "{\"w\":76,\"h\":26,\"top\":404,\"bottom\":430,\"in\":true}"
+      "detail": "{\"w\":80,\"h\":26,\"top\":419,\"bottom\":445,\"in\":true}"
     },
     {
       "name": "layout record reopen: archived record content is scroll-reachable above the status bar",
       "ok": true,
-      "detail": "{\"scrollH\":1252,\"clientH\":814,\"scrollable\":true,\"storyBottom\":484,\"statusTop\":872,\"reachable\":true}"
+      "detail": "{\"scrollH\":1244,\"clientH\":814,\"scrollable\":true,\"storyBottom\":487,\"statusTop\":872,\"reachable\":true}"
     },
     {
       "name": "layout record reopen 1280: no horizontal overflow",
@@ -2213,17 +2213,17 @@
     {
       "name": "layout record reopen 1280: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":280,\"h\":460,\"top\":265,\"bottom\":725,\"in\":true}"
+      "detail": "{\"w\":277,\"h\":453,\"top\":272,\"bottom\":725,\"in\":true}"
     },
     {
       "name": "layout record reopen 1280: .evidence-block visible",
       "ok": true,
-      "detail": "{\"w\":945,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+      "detail": "{\"w\":933,\"h\":182,\"top\":263,\"bottom\":445,\"in\":true}"
     },
     {
       "name": "layout record reopen 1280: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":329,\"h\":177,\"top\":443,\"bottom\":619,\"in\":true}"
+      "detail": "{\"w\":323,\"h\":212,\"top\":455,\"bottom\":666,\"in\":true}"
     },
     {
       "name": "refresh: reopened capture restores T1/T2, cursor mode, revised note and rev 3 saved state from the persisted annotation",
@@ -2258,12 +2258,12 @@
     {
       "name": "layout capture reopen 1440: [data-capture-saved-state=\"saved\"] visible",
       "ok": true,
-      "detail": "{\"w\":687,\"h\":20,\"top\":785,\"bottom\":805,\"in\":true}"
+      "detail": "{\"w\":683,\"h\":22,\"top\":781,\"bottom\":803,\"in\":true}"
     },
     {
       "name": "layout capture reopen 1440: [data-capture-note] visible",
       "ok": true,
-      "detail": "{\"w\":646,\"h\":44,\"top\":736,\"bottom\":780,\"in\":true}"
+      "detail": "{\"w\":642,\"h\":47,\"top\":726,\"bottom\":774,\"in\":true}"
     },
     {
       "name": "layout capture reopen 1440: [data-focus-key=\"capture-save\"] visible",
@@ -2278,12 +2278,12 @@
     {
       "name": "plan archive: record evidence links P-014 and the guard method and enables exporting the stored plan artifact",
       "ok": true,
-      "detail": "{\"run\":\"R-043\",\"data\":[\"1\",\"draft\"],\"acts\":[\"export-manifest\",\"export-report\",\"copy-summary\",\"seal-record\",\"export-record-plan\"],\"text\":\"本地证据 MANIFEST R-043 本地草稿 REV 1 本机 MANIFEST 摘要 eb826aed33b9c881973032ca0576… 来源边界 Mock · 非真机 · 不写设备 · 不上传 关联计划 P-014 · 已停止 配置指纹 69b710cf01ef98cd… 判定方法 mock.p014.guard-evaluation v1 · 6s / 2s 稳态 窗口 / 采集 1 窗口 · 0 采集 · 2 产物 · 0 标注 保存时间 12 月 18 \"}"
+      "detail": "{\"run\":\"R-043\",\"data\":[\"1\",\"draft\"],\"acts\":[\"export-manifest\",\"export-report\",\"copy-summary\",\"seal-record\",\"export-record-plan\"],\"text\":\"R-043 本地证据 MANIFEST · 本机 本地草稿 REV 1 Mock · 非真机 · 不写设备 · 不上传 MANIFEST 摘要 9e8310bcf73c0b1bf0f2873a… 关联计划 P-014 · 已停止 判定方法 mock.p014.guard-evaluation v1 · 6s / 2s 稳态 配置指纹 69b710cf01ef98cd… 窗口 / 采集 1 窗口 · 0 采集 产物 / 标注 2 产物 · 0 标注 保存时间 12 月 18 日\"}"
     },
     {
       "name": "plan archive: re-exporting the archived plan downloads the stored plan artifact bytes unchanged",
       "ok": true,
-      "detail": "falcon-P-014-mock-plan.json · 5011 B · sha=1041820fd10f…"
+      "detail": "falcon-P-014-mock-plan.json · 5011 B · sha=fe11ced8a50b…"
     },
     {
       "name": "i18n record-plan-zh: no raw keys or placeholders",
@@ -2303,32 +2303,32 @@
     {
       "name": "layout record plan 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":553,\"top\":272,\"bottom\":825,\"in\":true}"
     },
     {
       "name": "layout record plan 1440: .evidence-block visible",
       "ok": true,
-      "detail": "{\"w\":1070,\"h\":97,\"top\":306,\"bottom\":403,\"in\":true}"
+      "detail": "{\"w\":1058,\"h\":146,\"top\":264,\"bottom\":409,\"in\":true}"
     },
     {
       "name": "layout record plan 1440: [data-act=\"export-record-plan\"] visible",
       "ok": true,
-      "detail": "{\"w\":76,\"h\":26,\"top\":371,\"bottom\":397,\"in\":true}"
+      "detail": "{\"w\":80,\"h\":26,\"top\":383,\"bottom\":409,\"in\":true}"
     },
     {
       "name": "layout record plan 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":73,\"top\":410,\"bottom\":484,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":79,\"top\":419,\"bottom\":498,\"in\":true}"
     },
     {
       "name": "layout record plan 1440: .rec-story .rec-section-head visible",
       "ok": true,
-      "detail": "{\"w\":658,\"h\":41,\"top\":422,\"bottom\":463,\"in\":true}"
+      "detail": "{\"w\":649,\"h\":41,\"top\":429,\"bottom\":470,\"in\":true}"
     },
     {
       "name": "layout record plan: scrolling the long archived record brings the full plan change log above the status bar",
       "ok": true,
-      "detail": "{\"scrollH\":1865,\"clientH\":814,\"scrollable\":true,\"changesTop\":431,\"changesBottom\":864,\"statusTop\":872,\"reachable\":true}"
+      "detail": "{\"scrollH\":1844,\"clientH\":814,\"scrollable\":true,\"changesTop\":426,\"changesBottom\":864,\"statusTop\":872,\"reachable\":true}"
     },
     {
       "name": "delete: confirmation is an alertdialog naming the record and focuses the destructive confirm; record is not removed yet",
@@ -2353,17 +2353,17 @@
     {
       "name": "layout record delete confirm 1440: .confirm-strip[data-confirm=\"delete\"] visible",
       "ok": true,
-      "detail": "{\"w\":1070,\"h\":41,\"top\":202,\"bottom\":243,\"in\":true}"
+      "detail": "{\"w\":1058,\"h\":41,\"top\":185,\"bottom\":226,\"in\":true}"
     },
     {
       "name": "layout record delete confirm 1440: [data-act=\"rec-delete-confirm\"] visible",
       "ok": true,
-      "detail": "{\"w\":62,\"h\":27,\"top\":209,\"bottom\":236,\"in\":true}"
+      "detail": "{\"w\":62,\"h\":27,\"top\":192,\"bottom\":219,\"in\":true}"
     },
     {
       "name": "layout record delete confirm 1440: [data-act=\"rec-delete-cancel\"] visible",
       "ok": true,
-      "detail": "{\"w\":41,\"h\":27,\"top\":209,\"bottom\":236,\"in\":true}"
+      "detail": "{\"w\":41,\"h\":27,\"top\":192,\"bottom\":219,\"in\":true}"
     },
     {
       "name": "delete: cancel keeps the record, selection and count and returns focus to the delete button",
@@ -2393,17 +2393,17 @@
     {
       "name": "layout record deleted 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":553,\"top\":272,\"bottom\":825,\"in\":true}"
     },
     {
       "name": "layout record deleted 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":73,\"top\":362,\"bottom\":436,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":79,\"top\":331,\"bottom\":409,\"in\":true}"
     },
     {
       "name": "layout record deleted 1440: .rec-story .rec-section-head visible",
       "ok": true,
-      "detail": "{\"w\":658,\"h\":41,\"top\":374,\"bottom\":415,\"in\":true}"
+      "detail": "{\"w\":649,\"h\":41,\"top\":341,\"bottom\":381,\"in\":true}"
     },
     {
       "name": "clear: the retained rev 3 record can be selected before clearing",
@@ -2433,17 +2433,17 @@
     {
       "name": "layout record clear confirm 1440: .confirm-strip[data-confirm=\"clear\"] visible",
       "ok": true,
-      "detail": "{\"w\":305,\"h\":73,\"top\":271,\"bottom\":344,\"in\":true}"
+      "detail": "{\"w\":302,\"h\":75,\"top\":278,\"bottom\":353,\"in\":true}"
     },
     {
       "name": "layout record clear confirm 1440: [data-act=\"rec-clear-confirm\"] visible",
       "ok": true,
-      "detail": "{\"w\":56,\"h\":25,\"top\":280,\"bottom\":305,\"in\":true}"
+      "detail": "{\"w\":58,\"h\":25,\"top\":320,\"bottom\":345,\"in\":true}"
     },
     {
       "name": "layout record clear confirm 1440: [data-act=\"rec-clear-cancel\"] visible",
       "ok": true,
-      "detail": "{\"w\":36,\"h\":25,\"top\":312,\"bottom\":337,\"in\":true}"
+      "detail": "{\"w\":38,\"h\":25,\"top\":320,\"bottom\":345,\"in\":true}"
     },
     {
       "name": "clear: cancel leaves all four records and selection intact and restores focus",
@@ -2473,22 +2473,22 @@
     {
       "name": "layout record cleared 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":574,\"top\":265,\"bottom\":839,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":567,\"top\":272,\"bottom\":839,\"in\":true}"
     },
     {
       "name": "layout record cleared 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":73,\"top\":362,\"bottom\":436,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":79,\"top\":331,\"bottom\":409,\"in\":true}"
     },
     {
       "name": "layout record cleared 1440: .rec-story .rec-section-head visible",
       "ok": true,
-      "detail": "{\"w\":658,\"h\":41,\"top\":374,\"bottom\":415,\"in\":true}"
+      "detail": "{\"w\":649,\"h\":41,\"top\":341,\"bottom\":381,\"in\":true}"
     },
     {
       "name": "layout record cleared 1440: .rec-list-foot visible",
       "ok": true,
-      "detail": "{\"w\":305,\"h\":23,\"top\":839,\"bottom\":862,\"in\":true}"
+      "detail": "{\"w\":302,\"h\":23,\"top\":839,\"bottom\":862,\"in\":true}"
     },
     {
       "name": "corrupt: an unvalidated raw record is skipped (count 0), surfaced as corrupt and kept in IndexedDB rather than auto-deleted",
@@ -2513,17 +2513,17 @@
     {
       "name": "layout connect corrupt 1440: [data-connect-local] visible",
       "ok": true,
-      "detail": "{\"w\":578,\"h\":191,\"top\":629,\"bottom\":819,\"in\":true}"
+      "detail": "{\"w\":578,\"h\":216,\"top\":629,\"bottom\":845,\"in\":true}"
     },
     {
       "name": "layout connect corrupt 1440: [data-storage-warning=\"corrupt\"] visible",
       "ok": true,
-      "detail": "{\"w\":548,\"h\":41,\"top\":733,\"bottom\":774,\"in\":true}"
+      "detail": "{\"w\":539,\"h\":47,\"top\":745,\"bottom\":793,\"in\":true}"
     },
     {
       "name": "layout connect corrupt 1440: [data-act=\"enter\"][data-focus-key=\"connect-local-enter\"] visible",
       "ok": true,
-      "detail": "{\"w\":133,\"h\":28,\"top\":780,\"bottom\":808,\"in\":true}"
+      "detail": "{\"w\":140,\"h\":30,\"top\":800,\"bottom\":830,\"in\":true}"
     },
     {
       "name": "corrupt: record view shows the corrupt banner and index mode, lists no R-999 run, and enables clear for the corrupt raw data",
@@ -2558,22 +2558,22 @@
     {
       "name": "layout record corrupt cleared 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":574,\"top\":265,\"bottom\":839,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":567,\"top\":272,\"bottom\":839,\"in\":true}"
     },
     {
       "name": "layout record corrupt cleared 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":73,\"top\":362,\"bottom\":436,\"in\":true}"
+      "detail": "{\"w\":367,\"h\":79,\"top\":331,\"bottom\":409,\"in\":true}"
     },
     {
       "name": "layout record corrupt cleared 1440: .rec-story .rec-section-head visible",
       "ok": true,
-      "detail": "{\"w\":658,\"h\":41,\"top\":374,\"bottom\":415,\"in\":true}"
+      "detail": "{\"w\":649,\"h\":41,\"top\":341,\"bottom\":381,\"in\":true}"
     },
     {
       "name": "layout record corrupt cleared 1440: .rec-list-foot visible",
       "ok": true,
-      "detail": "{\"w\":305,\"h\":23,\"top\":839,\"bottom\":862,\"in\":true}"
+      "detail": "{\"w\":302,\"h\":23,\"top\":839,\"bottom\":862,\"in\":true}"
     },
     {
       "name": "memory fallback: unavailable IndexedDB degrades to memory mode with warning and empty local card",
@@ -2593,17 +2593,17 @@
     {
       "name": "layout connect memory 1440: [data-connect-local] visible",
       "ok": true,
-      "detail": "{\"w\":578,\"h\":191,\"top\":629,\"bottom\":819,\"in\":true}"
+      "detail": "{\"w\":578,\"h\":216,\"top\":629,\"bottom\":845,\"in\":true}"
     },
     {
       "name": "layout connect memory 1440: [data-storage-warning=\"memory\"] visible",
       "ok": true,
-      "detail": "{\"w\":548,\"h\":41,\"top\":733,\"bottom\":774,\"in\":true}"
+      "detail": "{\"w\":539,\"h\":47,\"top\":745,\"bottom\":793,\"in\":true}"
     },
     {
       "name": "layout connect memory 1440: [data-act=\"enter\"][data-focus-key=\"connect-local-enter\"] visible",
       "ok": true,
-      "detail": "{\"w\":133,\"h\":28,\"top\":780,\"bottom\":808,\"in\":true}"
+      "detail": "{\"w\":140,\"h\":30,\"top\":800,\"bottom\":830,\"in\":true}"
     },
     {
       "name": "memory fallback: record view explains memory-only storage and offers manual save",
@@ -2633,22 +2633,22 @@
     {
       "name": "layout record memory fallback 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":513,\"top\":326,\"bottom\":839,\"in\":true}"
+      "detail": "{\"w\":312,\"h\":496,\"top\":343,\"bottom\":839,\"in\":true}"
     },
     {
       "name": "layout record memory fallback 1440: [data-storage-warning=\"memory\"] visible",
       "ok": true,
-      "detail": "{\"w\":305,\"h\":55,\"top\":143,\"bottom\":198,\"in\":true}"
+      "detail": "{\"w\":302,\"h\":63,\"top\":149,\"bottom\":212,\"in\":true}"
     },
     {
       "name": "layout record memory fallback 1440: .evidence-block visible",
       "ok": true,
-      "detail": "{\"w\":1070,\"h\":97,\"top\":275,\"bottom\":372,\"in\":true}"
+      "detail": "{\"w\":1058,\"h\":146,\"top\":238,\"bottom\":384,\"in\":true}"
     },
     {
       "name": "layout record memory fallback 1440: [data-act=\"save-local-snapshot\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":29,\"top\":72,\"bottom\":101,\"in\":true}"
+      "detail": "{\"w\":110,\"h\":27,\"top\":72,\"bottom\":99,\"in\":true}"
     },
     {
       "name": "memory fallback: refresh loses the memory-only draft (count 0, no latest record) and clearly warns again",
@@ -2668,17 +2668,17 @@
     {
       "name": "layout connect memory lost 1440: [data-connect-local] visible",
       "ok": true,
-      "detail": "{\"w\":578,\"h\":191,\"top\":629,\"bottom\":819,\"in\":true}"
+      "detail": "{\"w\":578,\"h\":216,\"top\":629,\"bottom\":845,\"in\":true}"
     },
     {
       "name": "layout connect memory lost 1440: [data-storage-warning=\"memory\"] visible",
       "ok": true,
-      "detail": "{\"w\":548,\"h\":41,\"top\":733,\"bottom\":774,\"in\":true}"
+      "detail": "{\"w\":539,\"h\":47,\"top\":745,\"bottom\":793,\"in\":true}"
     },
     {
       "name": "layout connect memory lost 1440: [data-act=\"enter\"][data-focus-key=\"connect-local-enter\"] visible",
       "ok": true,
-      "detail": "{\"w\":133,\"h\":28,\"top\":780,\"bottom\":808,\"in\":true}"
+      "detail": "{\"w\":140,\"h\":30,\"top\":800,\"bottom\":830,\"in\":true}"
     },
     {
       "name": "memory fallback: removing the block restores normal IndexedDB mode with no warning and empty archive",
@@ -3031,12 +3031,12 @@
     },
     {
       "name": "falcon-R-046-capture-1-mock.csv",
-      "bytes": 8234,
+      "bytes": 8226,
       "prefix": "falcon-R-046-capture-1-mock"
     },
     {
       "name": "falcon-R-046-mock-run.json",
-      "bytes": 46837,
+      "bytes": 46854,
       "prefix": "falcon-R-046-mock-run"
     },
     {
@@ -3061,12 +3061,12 @@
     },
     {
       "name": "falcon-R-046-mock-run.json",
-      "bytes": 46837,
+      "bytes": 46854,
       "prefix": "falcon-R-046-mock-run"
     },
     {
       "name": "falcon-R-046-capture-1-mock.csv",
-      "bytes": 8234,
+      "bytes": 8226,
       "prefix": "falcon-R-046-capture-1-mock"
     },
     {
@@ -3087,19 +3087,19 @@
     "Chrome headless + CDP evidence is not a human usability or accessibility acceptance.",
     "No Rust backend, serial transport, WebView2 shell or physical device was exercised."
   ],
-  "server": "reused existing server",
+  "server": "started by verify.mjs",
   "downloadMode": "Page.setDownloadBehavior",
   "evidenceClipboard": {
     "sealedRev2": {
       "chars": 954,
-      "excerpt": "Falcon Studio Gen 2 本地证据摘要（Mock，仅此浏览器；非法律签署/非真机证据）\n运行 R-046 · 修订 2 · 本地已封存 · 封存 2026-12-18T12:17:59.736Z\n封存摘要 b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\nManif"
+      "excerpt": "Falcon Studio Gen 2 本地证据摘要（Mock，仅此浏览器；非法律签署/非真机证据）\n运行 R-046 · 修订 2 · 本地已封存 · 封存 2026-12-18T16:46:38.843Z\n封存摘要 261dd86b536af4fd736cb32df57f46c274c1a0f62351fd2df32398e20f27526b\nManif"
     },
     "rev3": {
       "chars": 857,
-      "excerpt": "Falcon Studio Gen 2 本地证据摘要（Mock，仅此浏览器；非法律签署/非真机证据）\n运行 R-046 · 修订 3 · 草稿\n封存摘要 —\nManifest SHA-256 111fdfe6045cceadaf2bceac0ff2f0b1f55daf2416fdef7f03f3620b8adadc5e\n边界：source=mock，real"
+      "excerpt": "Falcon Studio Gen 2 本地证据摘要（Mock，仅此浏览器；非法律签署/非真机证据）\n运行 R-046 · 修订 3 · 草稿\n封存摘要 —\nManifest SHA-256 7c5f23610e21e3a0c13e80c0de8f7343c37497971e2b7d001071533864635680\n边界：source=mock，real"
     }
   },
-  "finishedAt": "2026-12-18T12:18:36.026Z",
+  "finishedAt": "2026-12-18T16:47:14.327Z",
   "fatal": null,
   "summary": {
     "assertions": 545,

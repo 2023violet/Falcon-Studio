@@ -68,7 +68,7 @@ export function storageBannerMarkup(app) {
   return out.join('');
 }
 
-function actionButton({ act, iconName, label, focus, runId, extraAttrs = '', disabled = false, title = '', cls = 'btn btn-secondary btn-sm' }) {
+function actionButton({ act, iconName, label, focus, runId, extraAttrs = '', disabled = false, title = '', cls = 'btn btn-ghost btn-sm' }) {
   return `<button type="button" class="${cls}" data-act="${esc(act)}" data-run="${esc(runId)}" data-focus-key="${esc(focus)}" ${disabled ? `disabled title="${esc(title)}"` : title ? `title="${esc(title)}"` : ''} ${extraAttrs}>${icon(iconName)}<span>${esc(label)}</span></button>`;
 }
 
@@ -129,7 +129,7 @@ export function evidenceBlockMarkup(app, runId, { variant = 'record' } = {}) {
 
   if (rec?.example || run?.example) {
     return `<section class="evidence-block evidence-block--muted" ${blockAttrs} data-evidence-example="true" aria-label="${esc(aria)}">
-      <div class="evidence-head"><div class="evidence-head-main"><span class="eyebrow">${esc(t('rec.evidenceEyebrow'))}</span><h2 class="evidence-title">${esc(t('rec.evidenceTitle'))}</h2></div><span class="tag">${esc(t('rec.example'))}</span></div>
+      <div class="evidence-head"><div class="evidence-head-main"><h2 class="evidence-title">${esc(t('rec.evidenceTitle'))}</h2></div><span class="tag">${esc(t('rec.example'))}</span></div>
       <p class="evidence-note">${esc(t('rec.evidenceExample'))}</p>
     </section>`;
   }
@@ -139,15 +139,15 @@ export function evidenceBlockMarkup(app, runId, { variant = 'record' } = {}) {
     const canSave = !archivedMissing && Boolean(run || app.session);
     return `<section class="evidence-block evidence-block--empty" ${blockAttrs} data-evidence-pending="true" aria-label="${esc(aria)}">
       <div class="evidence-head">
-        <div class="evidence-head-main"><span class="eyebrow">${esc(t('rec.evidenceEyebrow'))}</span><h2 class="evidence-title"><span class="mono">${esc(runId)}</span></h2></div>
+        <div class="evidence-head-main"><h2 class="evidence-title"><span class="mono">${esc(runId)}</span></h2><span class="eyebrow">${esc(t('rec.evidenceEyebrow'))}</span></div>
         <span class="tag tag--amber">${esc(t('rec.localDraft'))}</span>
       </div>
       <p class="evidence-sub">${esc(archivedMissing ? t('rec.evidenceArchivedMissing') : t('rec.evidenceEmptyDraft'))}</p>
-      <div class="evidence-empty-row">
-        <span class="evidence-note">${esc(canSave ? t('rec.evidenceEmptyLive') : t('rec.evidenceArchivedMissing'))}</span>
+      ${canSave || plan ? `<div class="evidence-empty-row">
+        ${canSave ? `<span class="evidence-note">${esc(t('rec.evidenceEmptyLive'))}</span>` : ''}
         ${canSave ? actionButton({ act: 'save-local-snapshot', iconName: 'save', label: t('rec.saveSnapshot'), focus: plan ? 'plan-local-save' : `evidence-save-${runId}`, runId, cls: 'btn btn-primary btn-sm' }) : ''}
         ${plan ? actionButton({ act: 'plan-open-record', iconName: 'history', label: t('plan.evidence.open'), focus: 'plan-evidence-open-record', runId }) : ''}
-      </div>
+      </div>` : ''}
     </section>`;
   }
 
@@ -161,7 +161,7 @@ export function evidenceBlockMarkup(app, runId, { variant = 'record' } = {}) {
   const reportBtn = actionButton({ act: 'export-report', iconName: 'fileText', label: t(plan ? 'plan.evidence.report' : 'rec.evidenceActionReport'), focus: plan ? focus('report') : `evidence-report-${runId}`, runId });
   const copyBtn = actionButton({ act: 'copy-summary', iconName: 'copy', label: t(plan ? 'plan.evidence.copy' : 'rec.evidenceActionCopy'), focus: plan ? focus('copy') : `evidence-copy-${runId}`, runId });
   const sealed = rec.status === 'sealed';
-  const sealBtn = actionButton({ act: 'seal-record', iconName: 'shield', label: t(sealed ? (plan ? 'plan.evidence.sealed' : 'rec.evidenceActionSealed') : (plan ? 'plan.evidence.seal' : 'rec.evidenceActionSeal')), focus: plan ? focus('seal') : `evidence-seal-${runId}`, runId, disabled: sealed, title: sealed ? t('rec.evidenceSealDisabled') : '', cls: sealed ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm' });
+  const sealBtn = actionButton({ act: 'seal-record', iconName: 'shield', label: t(sealed ? (plan ? 'plan.evidence.sealed' : 'rec.evidenceActionSealed') : (plan ? 'plan.evidence.seal' : 'rec.evidenceActionSeal')), focus: plan ? focus('seal') : `evidence-seal-${runId}`, runId, disabled: sealed, title: sealed ? t('rec.evidenceSealDisabled') : '', cls: sealed || plan ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm' });
   if (plan) {
     actions.push(manifestBtn, reportBtn, copyBtn, sealBtn);
     actions.push(actionButton({ act: 'plan-open-record', iconName: 'history', label: t('plan.evidence.open'), focus: 'plan-evidence-open-record', runId }));
@@ -183,8 +183,8 @@ export function evidenceBlockMarkup(app, runId, { variant = 'record' } = {}) {
     return `<section class="evidence-block evidence-block--plan" ${blockAttrs} data-evidence-manifest="${esc(manifestHash)}" data-evidence-revision="${rec.revision}" data-evidence-status="${esc(rec.status)}" aria-label="${esc(aria)}">
       <div class="evidence-head">
         <div class="evidence-head-main">
-          <span class="eyebrow">${esc(t('plan.evidence.title'))} · ${esc(t('rec.evidenceBoundaryValue'))}</span>
           <h2 class="evidence-title"><span class="mono">${esc(rec.id)}</span></h2>
+          <span class="eyebrow">${esc(t('plan.evidence.title'))} · ${esc(t('rec.storeTag'))}</span>
         </div>
         <div class="evidence-tags">
           <span class="tag ${aspect}">${esc(stateLabel)}</span>
@@ -194,38 +194,38 @@ export function evidenceBlockMarkup(app, runId, { variant = 'record' } = {}) {
       </div>
       <div class="evidence-plan-grid">
         <div class="evidence-plan-cell"><span class="eyebrow">${esc(t('plan.evidence.manifest'))}</span><span class="mono" title="${esc(manifestHash)}">${esc(shortDigest(manifestHash, 20))}</span></div>
-        <div class="evidence-plan-cell"><span class="eyebrow">${esc(t('plan.evidence.method'))}</span><span class="mono">${esc(planMethodText(method))}</span></div>
+        <div class="evidence-plan-cell"><span class="eyebrow">${esc(t('rec.evidenceSavedAt'))}</span><span class="mono">${esc(timeLabel(rec.updatedAt))}${rec.status === 'sealed' ? ` · ${esc(t('plan.evidence.sealedAt', { time: timeLabel(rec.sealedAt) }))}` : ''}</span></div>
+        <div class="evidence-plan-cell evidence-plan-cell--wide"><span class="eyebrow">${esc(t('plan.evidence.method'))}</span><span class="mono">${esc(planMethodText(method))}</span></div>
         <div class="evidence-plan-cell"><span class="eyebrow">${esc(t('plan.evidence.windows'))}</span><span class="mono">${esc(t('rec.evidenceWindowsValue', { windows: windowCount, captures: captureCount }))}</span></div>
         <div class="evidence-plan-cell"><span class="eyebrow">${esc(t('plan.evidence.artifacts'))}</span><span class="mono">${esc(t('plan.evidence.artifactsValue', { n: artifactsCount, bytes }))}</span></div>
-        <div class="evidence-plan-cell evidence-plan-cell--wide"><span class="eyebrow">${esc(t('rec.evidenceSavedAt'))}</span><span class="mono">${esc(timeLabel(rec.updatedAt))}${rec.status === 'sealed' ? ` · ${esc(t('plan.evidence.sealedAt', { time: timeLabel(rec.sealedAt) }))}` : ''}</span></div>
       </div>
+      ${history.length ? historyMarkup(rec, rec.id, 'plan') : ''}
       <div class="evidence-plan-actions">
         <div class="evidence-actions">${actions.join('')}</div>
         <span class="evidence-plan-hint">${esc(t('plan.evidence.hint'))}</span>
       </div>
-      ${history.length ? historyMarkup(rec, rec.id, 'plan') : ''}
     </section>`;
   }
 
   return `<section class="evidence-block" ${blockAttrs} data-evidence-manifest="${esc(manifestHash)}" data-evidence-revision="${rec.revision}" data-evidence-status="${esc(rec.status)}" aria-label="${esc(aria)}">
     <div class="evidence-head">
       <div class="evidence-head-main">
-        <span class="eyebrow">${esc(t('rec.evidenceEyebrow'))}</span>
         <h2 class="evidence-title"><span class="mono">${esc(rec.id)}</span></h2>
+        <span class="eyebrow">${esc(t('rec.evidenceEyebrow'))} · ${esc(t('rec.storeTag'))}</span>
       </div>
       <div class="evidence-tags">
         <span class="tag ${aspect}">${esc(stateLabel)}</span>
         <span class="tag mono">${esc(t('rec.revShort', { rev: rec.revision }))}</span>
-        <span class="tag">${icon('lock')}${esc(t('rec.storeTag'))}</span>
       </div>
     </div>
+    <p class="evidence-boundary">${icon('shield')}<span>${esc(t('rec.evidenceBoundaryValue'))}</span></p>
     <dl class="evidence-grid">
-      <div class="evidence-cell evidence-cell--wide"><dt>${esc(t('rec.evidenceManifest'))}</dt><dd class="mono" title="${esc(manifestHash)}">${esc(shortDigest(manifestHash, 28))}</dd></div>
-      <div class="evidence-cell"><dt>${esc(t('rec.evidenceBoundary'))}</dt><dd>${esc(t('rec.evidenceBoundaryValue'))}</dd></div>
+      <div class="evidence-cell"><dt>${esc(t('rec.evidenceManifest'))}</dt><dd class="mono" title="${esc(manifestHash)}">${esc(shortDigest(manifestHash, 24))}</dd></div>
       <div class="evidence-cell"><dt>${esc(t('rec.evidencePlan'))}</dt><dd>${esc(planSummary(rec))}</dd></div>
+      <div class="evidence-cell"><dt>${esc(t('rec.evidenceMethod'))}</dt><dd title="${esc(planMethodText(m.plan?.evaluation?.method))}">${esc(planMethodText(m.plan?.evaluation?.method))}</dd></div>
       <div class="evidence-cell"><dt>${esc(t('rec.evidenceConfig'))}</dt><dd class="mono" title="${esc(m.provenance.configuration.fingerprint)}">${esc(shortDigest(m.provenance.configuration.fingerprint, 16))}</dd></div>
-      <div class="evidence-cell"><dt>${esc(t('rec.evidenceMethod'))}</dt><dd>${esc(planMethodText(m.plan?.evaluation?.method))}</dd></div>
-      <div class="evidence-cell evidence-cell--wide"><dt>${esc(t('rec.evidenceWindows'))}</dt><dd>${esc(t('rec.evidenceStats', { windows: windowCount, captures: captureCount, artifacts: artifactsCount, annotations: rec.manifest.annotations.length }))}</dd></div>
+      <div class="evidence-cell"><dt>${esc(t('rec.evidenceWindows'))}</dt><dd>${esc(t('rec.evidenceWindowsValue', { windows: windowCount, captures: captureCount }))}</dd></div>
+      <div class="evidence-cell"><dt>${esc(t('rec.evidenceArtifacts'))} / ${esc(t('rec.evidenceAnnotations'))}</dt><dd>${esc(t('rec.evidenceContentValue', { artifacts: artifactsCount, annotations: rec.manifest.annotations.length }))}</dd></div>
       <div class="evidence-cell"><dt>${esc(t('rec.evidenceSavedAt'))}</dt><dd>${esc(timeLabel(rec.updatedAt))}</dd></div>
       <div class="evidence-cell"><dt>${esc(t('rec.evidenceSealedAt'))}</dt><dd>${esc(sealedLine(rec))}</dd></div>
     </dl>
@@ -289,10 +289,14 @@ export function connectArchiveMarkup(app) {
       <p class="source-desc">${esc(t('connect.local.desc'))}</p>
       ${banner}
       <div class="connect-local-meta">
-        <span class="connect-local-id mono">${esc(latestLine)}</span>
-        <span class="connect-local-sub">${esc(countLine)} · ${esc(savedLine)}</span>
-        <span class="connect-local-hash mono" title="${esc(latest.manifest.integrity.manifestSha256)}">manifest ${esc(shortDigest(latest.manifest.integrity.manifestSha256, 16))}</span>
-        <span class="connect-local-sub">${esc(meta)}</span>
+        <div class="connect-local-line">
+          <span class="connect-local-id mono">${esc(latestLine)}</span>
+          <span class="connect-local-sub">${esc(countLine)} · ${esc(savedLine)}</span>
+        </div>
+        <div class="connect-local-line connect-local-line--quiet">
+          <span class="connect-local-hash mono" title="${esc(latest.manifest.integrity.manifestSha256)}">manifest ${esc(shortDigest(latest.manifest.integrity.manifestSha256, 16))}</span>
+          <span class="connect-local-sub">${esc(meta)}</span>
+        </div>
       </div>
       <div class="source-foot source-foot--local">
         <span>${icon('lock')} ${esc(t('connect.local.note'))}</span>
