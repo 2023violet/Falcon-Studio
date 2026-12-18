@@ -1,12 +1,37 @@
 # Gen 2 验证记录 — 真实浏览器运行、缺陷与未验证项
 
-日期：2026-12-17（America/Los_Angeles；第一轮约 2026-12-16 09:34–09:36，第二轮精修 2026-12-16 18:07–18:09，自评审精修 2026-12-17 04:38–04:40，**独立评审收尾轮最终运行 2026-12-17 07:09–07:12**）｜分支：`design/studio-gen2`｜实现：[apps/studio](../../../apps/studio/README.md)
+日期：2026-12-18（America/Los_Angeles；第一轮约 2026-12-16 09:34–09:36，第二轮精修 2026-12-16 18:07–18:09，自评审精修 2026-12-17 04:38–04:40，独立评审收尾轮 2026-12-17 07:09–07:12，**本地运行集与证据 manifest 切片最终运行 2026-12-18 04:15–04:18**）｜分支：`design/studio-gen2` + `feat/gen2-evidence-loop`（未合并 `main`）｜实现：[apps/studio](../../../apps/studio/README.md)
 
 状态：**真实 Chrome headless + CDP 自动化运行记录**。它证明本 Mock 原型在给定脚本/视口下按断言工作，**不是**人工体验验收、真实设备验证、安全验证或产品发布批准。设计概念与边界见 [README](README.md)。
 
-## 0. 独立评审收尾轮（最终证据，2026-12-17 07:09–07:12 PST）
+## 0. 本地运行集与证据 manifest 切片（当前最终证据，2026-12-18 04:15–04:18 PST）
 
-在上一轮之后，以独立设计师 + 真实使用人视角重新评审并收尾；完整标准、诊断与取舍见 [review-gen2-independent.md](review-gen2-independent.md)，独立只读无障碍量化审计见 [a11y-audit-2026-12-17.md](a11y-audit-2026-12-17.md)。本节为**当前最终运行**，取代 §0.1、§0.2 的历史数字。
+按负责人 2026-12-18“自行进入下一轮执行”的指示，在独立分支 `feat/gen2-evidence-loop` 交付 `D8 → P0-1`（本地持久化运行集、只读重开、采集视图/标注、删除/清空与降级）与 `P0-2`（证据 manifest、可读报告、复制摘要、封存与修订）窄切片；范围、非目标、假设与待批准边界见 [round-2026-12-18-persistence-evidence.md](round-2026-12-18-persistence-evidence.md)。本切片是**原型执行**，不代表 `D8` 已契约化批准，也不包含 `P0-3/P0-4/P0-5`、A/B、真实后端或硬件。
+
+```powershell
+cd apps/studio
+npm test                 # 68 tests · 68 pass · 0 fail
+npm run verify           # 545/545 assertions · 0 failed · 55 screenshots · 10 downloads
+```
+
+- `npm test`：**68/68** 通过（原 50 项 + 新增 `tests/evidence.test.mjs`、`tests/run-store.test.mjs`、`tests/run-archive.test.mjs` 共 18 项）；覆盖 canonical JSON/SHA-256 已知向量、manifest 确定性与篡改拒绝、Mock 边界与未包含项、可读报告/复制摘要、自动草稿/修订/封存与历史、20 条保留与最近优先、同 id 修订覆盖、损坏 raw 跳过/保留/清空、写失败降级、IndexedDB 不可用降级。
+- `node tools/verify.mjs`：`generatedAt 2026-12-18T12:15:20.513Z` → `finishedAt 2026-12-18T12:18:36.026Z`（04:15–04:18 PST，约 3 分 15 秒）；**545/545** 断言通过、0 失败；**55 张截图**（37 张重拍 + 18 张新增 30–44）；**10 个真实下载**；`fatal: null`；`consoleErrors: []`；`httpErrors: []`；Chrome `158.0.8127.108` headless、Node `v24.24.0`、Windows；视口 1440×900 / 1280×800 / 1920×1080；剪贴板授予并真实读取设备摘要 276 字符（`Falcon Studio — 设备信息摘要（Mock）` 开头）。报告：[verify-report.json](../../../apps/studio/evidence/verify-report.json)，stdout（605 行）：[verify-run.log](../../../apps/studio/evidence/verify-run.log)。
+- i18n：zh/en 各 **1,089 键**对齐（`tests/parameters-i18n.test.mjs` 通过；新增本地集/证据/确认/降级等文案）。
+- 10 个真实下载：P-014 计划 JSON（首次 5,005 B / 复导出 5,011 B，R-043 `cancelled`）、R-046 运行 JSON（46,837 B ×2）、R-046 采集 CSV（8,234 B ×2；长度随实际录制时长浮动）、证据 manifest r1/r2/r3（9,918 / 10,549 / 10,966 B）、可读报告 r3（5,453 B）。复导出与 manifest 哈希逐字节核对一致；计划记录导出文件名按 `planId`（`falcon-P-014-mock-plan.json`）。
+- 新增浏览器行为断言：
+  1. 自动草稿 R-046（rev 1）→ 采集 T1/T2 与标注保存（rev 2）→ 封存 → 再编辑（rev 3 草稿，history 保留 rev 1/rev 2）→ 导出 manifest/报告/复制摘要 → 刷新；刷新后连接页本地卡显示 R-046、`最近 R-046 · rev 3 · 本地草稿`、5 条本地记录/1 采集/2 产物/1 标注与 manifest 摘要。
+  2. “打开最近记录”以新会话 R-047 只读重开（输出 disabled、不续跑、焦点与历史提示正确），恢复标注/光标与 `已存 rev 3`；记录页证据块与采集回放可读；长记录 R-043 可滚动到证据块。
+  3. 计划记录 R-043（P-014 cancelled）导出下载文本/字节与存档产物一致并校验 manifest。
+  4. 单条删除 R-043：内联确认、取消保留、确认后 toast/计数/选中回退，示例 R-040/R-041 不受影响。
+  5. 清空 4 条本地记录：确认条声明示例与实时会话不受影响、取消保留、确认后仅当前实时 R-047 + 示例保留、按钮禁用、模式浏览器。
+  6. 注入损坏 raw（`broken-test`）：刷新后 raw 仍在 IndexedDB、连接页/记录页显示损坏提示（标题 `本地记录校验失败`、不自动删除）、不显示 R-999、清空确认含 `1 条本地记录无法通过校验`；确认后 toast `已移除 1 条损坏的本地记录`、raw 从 IndexedDB 清除。
+  7. 屏蔽 `indexedDB` 后刷新：连接页/记录页内存降级提示；手动保存成功（`store.summary().count>=1`、`persistent=false`、rev 1）并保留内存提示；再次刷新记录丢失；移除屏蔽后恢复正常无提示。
+- 18 张新增截图（`30`–`44`，另含 35b/36b/38b）与旧图全部重拍；详见 §3.1 与 [本轮记录 §7](round-2026-12-18-persistence-evidence.md#7-实际验证结果2026-12-18)。
+- 仍属未验证/边界：真实 IndexedDB 配额耗尽/写失败、多标签竞争、其他浏览器与隐私模式；21 条容量驱逐的浏览器 UI 路径（单测已覆盖）；边界间刷新丢失未落盘连续样本；内存降级下 footer“本地 N”不把当前实时 run 计入的既有口径；真实人工可用性、读屏、150%/200% DPI、真实硬件/后端/串口；`D8` 契约化仍待负责人批准。详见 §5。
+
+## 0.3 独立评审收尾轮（历史记录，2026-12-17 07:09–07:12 PST）
+
+在上一轮之后，以独立设计师 + 真实使用人视角重新评审并收尾；完整标准、诊断与取舍见 [review-gen2-independent.md](review-gen2-independent.md)，独立只读无障碍量化审计见 [a11y-audit-2026-12-17.md](a11y-audit-2026-12-17.md)。本节为 **2026-12-17 历史运行**，取代 §0.1、§0.2 的历史数字；当前最终证据见 §0（2026-12-18）。
 
 ```powershell
 cd apps/studio
@@ -62,13 +87,15 @@ node tools/verify.mjs    # 298/298 assertions · 0 failed · 35 screenshots · 3
 ```
 
 - `verify-report.json`：`generatedAt 2026-12-17T02:07:13Z` → `finishedAt 02:09:12Z`；`consoleErrors: []`；`httpErrors: []`；无 fatal；下载 3 个（plan 3,326 B；capture CSV 7,729 B；run JSON 44,192 B）；剪贴板真实读取 270 字符，以 `Falcon Studio — 设备信息摘要（Mock）` 开头；视口 1280×800 / 1440×900 / 1920×1080。
-- i18n：zh/en 各 **876 键**完全对齐（`tests/parameters-i18n.test.mjs` 下限 800）；全站无 raw key（`scanText` 在连接/工作台/整定/校准/记录/覆盖层/设置等场景中英各扫一遍）；本文件下方的 1054 键、463 字符、`device dossier` 等描述均为第一轮记录，已由 §0.1（49/49、335/335、37 图、892 键、276 字符）与 §0（50/50、356/356、900 键）取代；本节仅保留第二轮历史记录。
+- i18n：zh/en 各 **876 键**完全对齐（`tests/parameters-i18n.test.mjs` 下限 800）；全站无 raw key（`scanText` 在连接/工作台/整定/校准/记录/覆盖层/设置等场景中英各扫一遍）；本文件下方的 1054 键、463 字符、`device dossier` 等描述均为第一轮记录，已由 §0.1（49/49、335/335、37 图、892 键、276 字符）、§0.3（50/50、356/356、900 键）与 §0（68/68、545/545、1,089 键）取代；本节仅保留第二轮历史记录。
 - 真实截图已全部重拍：35 张覆盖连接（浅/深/中/英）、工作台空闲/运行/1280/1920/故障/缺口/过流/清故障、整定手动/暂存/已写入/已保存、计划 setup/running/result/1280/STOP 取消、参数列表、校准 setup/running/done/CAL-8 被拒、记录示例/实时/停止、采集回放/实时、Falcon 观察/回答、设备信息、命令面板、设置。
 - 本轮新增/修订的浏览器断言覆盖：连接页主卡为虚拟台架、UART 不可用、回放禁用且说明原因；STOP/使能/启动/清除/重连/保存/放弃等 toast 新文案；参数列表紧凑输入 + 完整 title；整定 `position-kp` 显示 47.120→47.124；设备信息三层条件、状态不重复；CAL-8 拒绝时不再出现保存行；计划运行态步骤折叠；英文工作台的 Live waveform / Falcon analysis；等等。
 - 复扫旧词：`守卫 / 复核带 / 复核规则 / 参数台账 / 设备档案 / 故事线 / 协议回执 / 证据窗口 / 指令租约 / 包络 / 主站 / 标定 / 实验台 / Arm 输出 / Start 运行` 等不再出现在用户可见文案中（保留在历史文档或协议名 `ARM`/`START` 中）。已知残留见 §6 与 README §10.1：参数 `brief` 为固件英文原文（界面标注）、协议记录“说明”列为英文协议短语（已去 Mock/example）、Falcon 为例行规则回答。
 - 精修后已知限制不变：仍为 Mock；无真实设备/后端/串口/模型；未做读屏/DPI/对比度实测/性能/跨浏览器；视觉方向与 IA 待批。
 
 ## 1. 环境与命令
+
+> 说明：§1–§5 中未另行标注的内容为 **2026-12-17 独立评审收尾轮**的环境/覆盖/视觉记录（50 单测、356 断言、37 图、3 下载）；**2026-12-18 当前运行**见 §0 与 §3.1 新增行（68 单测、545 断言、55 图、10 下载）。
 
 ```powershell
 cd apps/studio
@@ -144,7 +171,7 @@ REPORT   apps/studio/evidence/verify-report.json
 
 > 自动化验证由本设计任务的 Agent 编写与运行；它不能证明“好用”，只能证明这些行为在脚本和 Chrome 下成立。
 
-## 3. 视觉评审记录（37 张截图）
+## 3. 视觉评审记录（37 张 + 2026-12-18 新增 18 张）
 
 全部截图由验证生成于 [apps/studio/evidence/](../../../apps/studio/evidence/)；本 Agent 在 1440×900 原生尺寸与 1280/1920 缩放下逐张检查。**这是设计自查，不是负责人或真实用户验收。**
 
@@ -161,8 +188,11 @@ REPORT   apps/studio/evidence/verify-report.json
 | Calibrate | [14-cal9-setup](../../../apps/studio/evidence/14-cal9-setup-1440.png) · [15-cal9-running](../../../apps/studio/evidence/15-cal9-running-1440.png) · [16-cal9-done](../../../apps/studio/evidence/16-cal9-done-1440.png) · [16b-cal9-rerun-cancelled](../../../apps/studio/evidence/16b-cal9-rerun-cancelled-1440.png) · [17-cal8-refused](../../../apps/studio/evidence/17-cal8-refused-1440.png) | 阶段轨/前置/确认、实时百分比与阶段轨道、结果/保存/序号、重跑中重连取消恢复旧已保存表、被拒不产生可保存结果与头部 `—` |
 | Record | [18-record-example](../../../apps/studio/evidence/18-record-example-1440.png) · [19-capture-example](../../../apps/studio/evidence/19-capture-example-1440.png) · [27a-recording](../../../apps/studio/evidence/27a-record-recording-1440.png) · [27-live](../../../apps/studio/evidence/27-record-live-1440.png) · [28-capture-live](../../../apps/studio/evidence/28-capture-live-1440.png) | 文档式记录、示例只读、采集只读回放、实时录制、采集保存/导出、轴说明 |
 | Agent / Device | [20-falcon](../../../apps/studio/evidence/20-falcon-1440.png) · [20b-answer](../../../apps/studio/evidence/20b-falcon-answer-1440.png) · [22-device](../../../apps/studio/evidence/22-device-1440.png) | Falcon 观察/建议/脚本问答/只读声明；设备信息身份/门禁/首屏操作/重连 |
+| Record 本地集/证据（2026-12-18） | [30-capture-annot](../../../apps/studio/evidence/30-capture-annot-1440.png) · [31-record-history](../../../apps/studio/evidence/31-record-history-1440.png) · [32-record-sealed](../../../apps/studio/evidence/32-record-sealed-1440.png) · [33-record-revision](../../../apps/studio/evidence/33-record-revision-1440.png) · [36-capture-reopen](../../../apps/studio/evidence/36-capture-reopen-1440.png) · [36b-record-plan](../../../apps/studio/evidence/36b-record-plan-1440.png) | 采集回放 T1/T2+标注；历史修订与封存/新草稿；重开恢复标注与 `已存 rev 3`；计划记录 R-043（P-014 cancelled）证据块与导出 |
+| Record 重开/清理（2026-12-18） | [34-connect-local](../../../apps/studio/evidence/34-connect-local-1440.png) · [35-record-reopen](../../../apps/studio/evidence/35-record-reopen-1440.png) · [35b-record-reopen-1280](../../../apps/studio/evidence/35b-record-reopen-1280.png) · [37-record-delete-confirm](../../../apps/studio/evidence/37-record-delete-confirm-1440.png) · [38-record-deleted](../../../apps/studio/evidence/38-record-deleted-1440.png) · [38b-record-clear-confirm](../../../apps/studio/evidence/38b-record-clear-confirm-1440.png) · [39-record-cleared](../../../apps/studio/evidence/39-record-cleared-1440.png) | 连接页本地记录卡与计数/摘要；只读重开（1440/1280）；单条删除取消/确认与 toast；全部清空确认条与清空后仅余实时+示例 |
+| 连接/存储降级（2026-12-18） | [40-connect-corrupt](../../../apps/studio/evidence/40-connect-corrupt-1440.png) · [41-record-corrupt-cleared](../../../apps/studio/evidence/41-record-corrupt-cleared-1440.png) · [42-connect-memory](../../../apps/studio/evidence/42-connect-memory-1440.png) · [43-record-memory-fallback](../../../apps/studio/evidence/43-record-memory-fallback-1440.png) · [44-connect-memory-lost](../../../apps/studio/evidence/44-connect-memory-lost-1440.png) | 损坏 raw 跳过/不自动删除与清除后；内存降级提示、保存成功提示与刷新后丢失 |
 
-截图命名：`18-` 前缀同时用于 `18-plan-stopped-1440.png` 与 `18-record-example-1440.png`（按工作流命名，无冲突），`18b-` 为应用后 STOP。`05-fault` 在验证顺序中于设备后拍摄，文件名按主题编号。37 张 = 原 35 张全部重拍 + `16b`、`18b`。
+截图命名：`18-` 前缀同时用于 `18-plan-stopped-1440.png` 与 `18-record-example-1440.png`（按工作流命名，无冲突），`18b-` 为应用后 STOP。`05-fault` 在验证顺序中于设备后拍摄，文件名按主题编号。2026-12-17 轮 37 张 = 原 35 张全部重拍 + `16b`、`18b`；2026-12-18 轮 55 张 = 37 张全部重拍 + 新增 `30`–`44`（含 `35b`、`36b`、`38b`）共 18 张。本轮新增图在 1440×900 下逐张目检（1280 的 `35b` 另查），主要确认连接页本地卡、证据块紧凑布局、确认条与 toast 无残留、降级/损坏提示可读。
 
 ### 3.2 逐图结论
 
@@ -234,7 +264,19 @@ REPORT   apps/studio/evidence/verify-report.json
 | 34 | **记录事件头重复 actor；计划/运行导出无互链** | `story-kind` 与 `story-author` 都可显示同一作者（“FALCON Falcon”“操作员 操作员”）；导出只有各自的 schema。修复：作者与类型同义时只显示类型；计划导出增 `runId`（当前 run），运行导出增 `run.linkedPlan`（仅计划属于当前 run） | 浏览器断言无重复、`linkedPlan` 字段存在、`runId=R-042`；单测 `R-042` join、status/applied/cancelled；`18-record-example` 目检 |
 | 35 | **故障锁存时按 STOP 弹红字错误，像“STOP 失败”** | `_doStop` 对 `faultLatched` 走 error 分支；输出本来已关闭。修复：`faultLatched` 用 warn toast“故障已锁定，输出已关闭；请先清除故障。” | 浏览器断言故障时点 STOP：输出仍 fault、`toast--warn` 含“故障已锁定”、无 `toast--error`；清除故障回归通过 |
 
-未在本次修复但需注意：`apps/studio/README.md` 中的 Mock 边界说明（例如 Mock 允许 ARM/START、CAL-8 默认成功）是对真实 Board1 的有意差异；它们是演示需要，不是缺陷修复可以消除的约束。第 20–27 项为第二轮之后的自评审修复，第 28–35 项为独立评审收尾轮修复；当前最终运行 356/356 已覆盖这些回归。第 27 项由最初查看 `18`/`18b` 截图与其后同一弹层的语义反差发现，说明仅断言 `planRun` 字段与提示文本不足；本轮已把弹层正文纳入 DOM 断言。
+未在本次修复但需注意：`apps/studio/README.md` 中的 Mock 边界说明（例如 Mock 允许 ARM/START、CAL-8 默认成功）是对真实 Board1 的有意差异；它们是演示需要，不是缺陷修复可以消除的约束。第 20–27 项为第二轮之后的自评审修复，第 28–35 项为独立评审收尾轮修复（2026-12-17 运行 356/356 覆盖）；第 36–42 项为 2026-12-18 切片修复/加固（当前 545/545 覆盖）。第 27 项由最初查看 `18`/`18b` 截图与其后同一弹层的语义反差发现，说明仅断言 `planRun` 字段与提示文本不足；2026-12-17 轮已把弹层正文纳入 DOM 断言。
+
+### 4.1 2026-12-18 切片新增修复/加固
+
+| # | 问题/加固 | 根因与修复 | 回归证据 |
+| ---: | --- | --- | --- |
+| 36 | **重开本地记录后采集回放丢失已保存标注** | 采集草稿只读会话内存，未读本地记录中已保存标注；`_buildCaptureDraft` 改为优先取 `record.annotations[captureId]` | 重开 R-046 后采集抽屉恢复 T1/T2 与标注；浏览器断言与 `36-capture-reopen` |
+| 37 | **重渲染会移除旧 toast** | `render()` 替换 toast 容器导致刚触发的提示立刻消失/验证读到残留；保留旧 toast 节点 | 删除/清空/损坏清除/保存路径断言 toast 文案与消失时序；`37`/`38`/`38b`/`41`/`43` 无残留 toast |
+| 38 | **仅剩损坏 raw 时无法清空；清空 0 条时误报“已清空 0 条”** | 清空按钮启用条件仅看正常记录数；`_doClearRecords` 在 `n===0 && corrupt>0` 时走 `rec.clearedCorrupt`；记录页按钮启用条件加入 `corruptCount>0` | 损坏场景清空确认与 toast `已移除 1 条损坏的本地记录`；raw 清空后从 IndexedDB 移除 |
+| 39 | **损坏提示标题与正文重复计数** | `rec.storeCorruptTitle` 曾含 `{n} 条记录校验失败，已跳过`，与正文重复；改为 `本地记录校验失败` / `Local record validation failed`，计数留在正文 | 连接页/记录页损坏提示断言与 `40`/`41`；i18n 中英对齐 1,089 键 |
+| 40 | **长记录证据区/采集列不可达或布局松散** | 长记录（R-043）在固定视口下证据区需要滚动与紧凑布局：`.rec-detail-col` 可纵向滚动、证据块 8 cells/5 列紧凑化并去掉无历史时的重复子行、`.story-item` 收紧；验证脚本改为对 R-043 实际滚动到证据块（不用只适配短记录的 `storyScrollCheck`） | 长记录滚动可达性断言、`36b-record-plan`；`31`–`33` 证据块与历史修订目检 |
+| 41 | **计划记录导出命名/旧文件干扰** | 计划导出按 `planId`（`falcon-P-014-mock-plan.json`）而非 runId；验证先清理 TMP 同名旧文件再下载，并断言字节/SHA 与存档产物一致 | 10 个下载中的计划 JSON（5,005/5,011 B）与 manifest 校验；`36b` |
+| 42 | **损坏/内存降级缺少显式、可断言的界面语义** | 新增 `[data-storage-warning="corrupt"|"memory"]` 状态条（`role=status`），损坏 raw 不自动删除、内存模式保存后 `persistent=false` 并说明刷新丢失；Probe 通过注入损坏 raw / 屏蔽 `indexedDB` 走完整路径 | 浏览器断言损坏/降级/恢复与 raw 保留/清除；`40`–`44` |
 
 ## 5. 未验证项与不可声称
 
@@ -253,17 +295,20 @@ REPORT   apps/studio/evidence/verify-report.json
 11. **次要路径未逐一覆盖**：设备信息的「断开」无二次确认且未逐一断言、剪贴板权限拒绝分支、Scope `+/-` 缩放与 `T1/T2` 逐指针路径、`P` 暂停期间的窗口交互、触摸/长按、极端窗口尺寸与异常输入压力未逐一断言（部分路径仅代码审查/截图覆盖）；不因此视为已验证。
 12. **IME/真实键盘输入**：组合保护通过合成 `KeyboardEvent(isComposing)` 与 `compositionstart/end` 验证，未在真实中文/日文输入法、真实硬件键盘与不同输入法候选窗下走查；未逐一验证组合期间所有快捷键（`Esc`/`Enter`/方向键等）与屏幕键盘。
 13. **审计原始数据与人工评审**：a11y 审计的 JSON 与 4 张原始截图在会话临时目录，未入库；入库的是其报告（[a11y-audit](a11y-audit-2026-12-17.md)）与本文件/评审文档引用的数值。独立评审由同一 Agent 切换视角完成，**不是外部人类评审**；是否“足够好”仍需负责人真实走查（[review-gen2-independent.md](review-gen2-independent.md) §5–§7）。
+14. **本地持久化/IndexedDB（2026-12-18）**：只在 Windows + Chrome 158 headless 的当前 profile 实测；未验证 Edge/Firefox/Safari/WebView2、隐私/无痕模式、多标签页并发、浏览器存储配额耗尽、磁盘/DOM 异常、清除站点数据与跨 profile。写失败路径由单测注入失败后端覆盖；`indexedDB` 不可用路径由浏览器注入 getter 屏蔽与单测覆盖，不等同真实浏览器故障。20 条容量与“淘汰最旧”由单测覆盖，浏览器脚本未写满 21 条逐项观察 UI 驱逐提示。浏览器记录只在当前 profile，不是后端/云持久化或崩溃恢复。
+15. **证据/封存声明边界（2026-12-18）**：manifest 与本地哈希只作本地完整性/版本辅助；不证明身份、未被篡改、法律签署、真机测量或安全验收。可读报告和复制摘要已显式标注 Mock/非真机/非法律签署，但未由法务或外部审计审核。验证中的计划记录为 P-014 取消后的 R-043（cancelled），不是硬件结果；R-046 证据与 10 个下载均为 Mock。`D8` 的 schema、20 条上限、自动成稿边界与封存规则仍待负责人批准为契约。
+16. **已知计数口径**：内存降级时手动保存当前实时会话后，`store.summary().count` 增加而记录列表 footer 的“本地 N”不计当前实时 run（既有 `getRuns` 去重口径）；本轮未改，建议与负责人确认是否统一。边界（生命周期/保存）之间刷新会丢失未落盘样本/动作；不宣称逐点持久化或实时状态恢复。
 
 ## 6. 复现与变更控制
 
 - 重新验证：`cd apps/studio; npm test; node tools/verify.mjs`；若 4400 被占用可 `node tools/serve.mjs <port>` 后 `node tools/verify.mjs http://127.0.0.1:<port>/`；Chrome 路径用 `CHROME_PATH`。
-- 验证脚本会重写 `evidence/` 顶层截图与 report；截图名固定，勿手改；`evidence/tmp/` 为评审临时裁剪，已忽略。
+- 验证脚本会重写 `evidence/` 顶层截图与 report；截图名固定，勿手改；`evidence/tmp/` 为评审临时裁剪，已忽略。2026-12-18 起新增 18 张固定截图（`30`–`44`）与 10 个下载（存 `evidence/tmp/`，不入库）；`evidence/verify-report.json` 与 `evidence/verify-run.log` 为最近一次运行产物。
 - 任何视觉/行为修改后，应同步更新：本文件、[design-system.md](design-system.md)、[README](README.md) 与 [apps/studio/README.md](../../../apps/studio/README.md)，并重跑单测 + 浏览器验证；若改变 Mock/真实边界，先经负责人决策，不得只改文案掩盖差异。
-- 相关证据：`apps/studio/evidence/verify-report.json`、`apps/studio/evidence/verify-run.log`、37 张 PNG（含 `16b`、`18b`）；独立评审 [review-gen2-independent.md](review-gen2-independent.md) 与 a11y 审计 [a11y-audit-2026-12-17.md](a11y-audit-2026-12-17.md)。
+- 相关证据：`apps/studio/evidence/verify-report.json`、`apps/studio/evidence/verify-run.log`（605 行）、55 张 PNG（含 `16b`、`18b` 与 2026-12-18 新增 `30`–`44`）；独立评审 [review-gen2-independent.md](review-gen2-independent.md)、a11y 审计 [a11y-audit-2026-12-17.md](a11y-audit-2026-12-17.md) 与 [2026-12-18 执行记录](round-2026-12-18-persistence-evidence.md)。
 
 ## 7. 评审结论（当前）
 
-- **可重复的机器证据**：Mock 原型在 Windows + Chrome headless 下通过 **50 项单测与 356 项端到端断言**；渲染、交互状态、计划证据图、观察退役、Tune 运行中草稿合同、计划/校准取消恢复与重新计划、浮层焦点循环/palette 键盘、列出的对比度、下载与互链字段、剪贴板、i18n、裁切感知布局与运行时错误均按脚本通过；证据见 §0。
+- **可重复的机器证据**：Mock 原型在 Windows + Chrome headless 下通过 **68 项单测与 545 项端到端断言**（2026-12-18：55 张截图、10 个下载、0 console error、0 HTTP ≥400、`fatal: null`）；在 2026-12-17 覆盖（渲染、交互状态、计划证据图、观察退役、Tune 运行中草稿合同、计划/校准取消恢复与重新计划、浮层焦点循环/palette 键盘、列出的对比度、下载与互链字段、剪贴板、i18n、裁切感知布局与运行时错误）之上，新增本地运行集自动成稿、IndexedDB 刷新/只读重开、采集标注修订与封存、证据 manifest/报告/摘要、删除/清除、损坏/内存降级与重复导出字节一致性；证据见 §0 与 [本轮记录](round-2026-12-18-persistence-evidence.md)。
 - **独立评审结论**：详见 [review-gen2-independent.md](review-gen2-independent.md)。在 Mock 范围内已能支撑“读数 → 观察 → 计划 → 结果 → 导出/记录”的结论链，关键安全入口与焦点路径已补强；但系统性字号、Canvas 非视觉等价物、结构化记录、CAL-8/9 与真实设备契约仍未解决，**不能称为体验验收通过**。
 - **不可替代的评审**：是否“好”、是否批准暖纸/深色台架/衬线方向、是否接受新 IA 与覆盖层模型、是否接受小字号密度，以及对真实固件/设备的适配——需负责人按 [README §10](README.md#10-待负责人决策与下一步) 做人工评审与后续决策。
 - 当前状态保持：**设计预览，待批准；不合并为产品承诺；不改写既有权威文档；不将 Mock 结果作为硬件结论。**

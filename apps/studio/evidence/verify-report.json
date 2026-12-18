@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T15:09:30.342Z",
+  "generatedAt": "2026-12-18T12:15:20.513Z",
   "url": "http://127.0.0.1:4400/",
   "node": "v24.24.0",
   "chromeVersion": "Chrome/158.0.8127.108",
@@ -58,17 +58,17 @@
     {
       "name": "layout connect 1440: [data-focus-key=\"connect-enter\"] visible",
       "ok": true,
-      "detail": "{\"w\":113,\"h\":36,\"top\":362,\"bottom\":398,\"in\":true}"
+      "detail": "{\"w\":113,\"h\":36,\"top\":287,\"bottom\":323,\"in\":true}"
     },
     {
       "name": "layout connect 1440: .connect-title visible",
       "ok": true,
-      "detail": "{\"w\":668,\"h\":168,\"top\":246,\"bottom\":414,\"in\":true}"
+      "detail": "{\"w\":668,\"h\":168,\"top\":248,\"bottom\":416,\"in\":true}"
     },
     {
       "name": "layout connect 1440: .connect-facts visible",
       "ok": true,
-      "detail": "{\"w\":668,\"h\":42,\"top\":649,\"bottom\":691,\"in\":true}"
+      "detail": "{\"w\":668,\"h\":42,\"top\":650,\"bottom\":692,\"in\":true}"
     },
     {
       "name": "theme: cycle light → dark",
@@ -183,17 +183,17 @@
     {
       "name": "observation: 3 rad/s on manual 60 Hz exceeds the allowed limit",
       "ok": true,
-      "detail": "{\"severity\":\"bad\",\"sigma\":0.2403916928239837,\"band\":0.15000000000000002,\"speed\":3,\"samples\":201,\"from\":5.65,\"to\":7.65,\"pct\":8.013056427466124}"
+      "detail": "{\"severity\":\"bad\",\"sigma\":0.243344260904261,\"band\":0.15000000000000002,\"speed\":3,\"samples\":201,\"from\":5.45,\"to\":7.45,\"pct\":8.111475363475366}"
     },
     {
       "name": "bench running: live Mock waveform + readout + Falcon plan suggestion",
       "ok": true,
-      "detail": "{\"samples\":765,\"canvas\":\"975x461\",\"annotationBad\":true,\"planBtn\":true}"
+      "detail": "{\"samples\":745,\"canvas\":\"975x461\",\"annotationBad\":true,\"planBtn\":true}"
     },
     {
       "name": "bench running: readout shows feedback speed, target and deviation",
       "ok": true,
-      "detail": "运行中 速度反馈 2.506 rad/s 目标 3.000 rad/s · 偏差 −0.494 rad/s 位置反馈 6.29 rad 电流反馈 0.026 A 母线电压 12.03 V"
+      "detail": "运行中 速度反馈 3.009 rad/s 目标 3.000 rad/s · 偏差 +0.009 rad/s 位置反馈 6.43 rad 电流反馈 0.039 A 母线电压 12.04 V"
     },
     {
       "name": "i18n bench-running-zh: no raw keys or placeholders",
@@ -538,7 +538,7 @@
     {
       "name": "layout plan running 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":250,\"top\":88,\"right\":1190,\"bottom\":565}"
+      "detail": "{\"left\":249,\"top\":85,\"right\":1191,\"bottom\":563}"
     },
     {
       "name": "layout plan running 1440: STOP visible",
@@ -548,12 +548,12 @@
     {
       "name": "layout plan running 1440: [data-act=\"plan-cancel\"] visible",
       "ok": true,
-      "detail": "{\"w\":90,\"h\":35,\"top\":516,\"bottom\":550,\"in\":true}"
+      "detail": "{\"w\":90,\"h\":35,\"top\":513,\"bottom\":548,\"in\":true}"
     },
     {
       "name": "layout plan running 1440: .plan-progress visible",
       "ok": true,
-      "detail": "{\"w\":867,\"h\":8,\"top\":215,\"bottom\":223,\"in\":true}"
+      "detail": "{\"w\":869,\"h\":8,\"top\":212,\"bottom\":220,\"in\":true}"
     },
     {
       "name": "plan result: 4/4 pass at 80 Hz (Mock simulation), baseline 2/4",
@@ -598,7 +598,22 @@
     {
       "name": "plan evidence: figure sits in the left column, inside the modal and viewport, clear of RAM changes",
       "ok": true,
-      "detail": "{\"evRect\":{\"left\":269,\"right\":758.5,\"top\":369.53125,\"bottom\":568.34375},\"meta\":{\"appliedLeft\":770.5,\"modal\":{\"left\":246,\"right\":1194,\"top\":76,\"bottom\":653.09375}}}"
+      "detail": "{\"evRect\":{\"left\":269.01788330078125,\"right\":758.4984741210938,\"top\":369.583251953125,\"bottom\":568.3878784179688},\"meta\":{\"appliedLeft\":770.4979858398438,\"modal\":{\"left\":246.018798828125,\"right\":1193.981201171875,\"top\":76.06362915039062,\"bottom\":786.9416809082031}}}"
+    },
+    {
+      "name": "plan evidence: plan result shows the P-014 local evidence block bound to the stored manifest",
+      "ok": true,
+      "detail": "{\"runId\":\"R-042\",\"rev\":\"1\",\"manifest\":\"961fa188fd64\"}"
+    },
+    {
+      "name": "plan evidence: names method, Mock/non-hardware boundary and integrity limits",
+      "ok": true,
+      "detail": "本地证据 · MOCK · 非真机 · 不写设备 · 不上传 R-042 本地草稿 REV 1 MANIFEST 961fa188fd64e8913c7f… 判定方法 mock.p014.guard-evaluation v1 · 6s / 2s 稳态 窗口 / 采集 1 窗口 · 0 采集 产物 2 个 · 0 B 保存时间 12 月 18 日 04:16:12 导出 manifest 可读报告 复制摘要 封存修订 在记录页核对 只锁定本地修订；不改变设备状态，不是法律签署或真机证据。"
+    },
+    {
+      "name": "plan evidence: offers manifest, readable report, copy, seal and open-in-record actions",
+      "ok": true,
+      "detail": "export-manifest, export-report, copy-summary, seal-record, plan-open-record"
     },
     {
       "name": "i18n plan-result-zh: no raw keys or placeholders",
@@ -613,7 +628,7 @@
     {
       "name": "layout plan result 1440: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":653}"
+      "detail": "{\"left\":246,\"top\":76,\"right\":1194,\"bottom\":787}"
     },
     {
       "name": "layout plan result 1440: STOP visible",
@@ -623,22 +638,22 @@
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-done\"] visible",
       "ok": true,
-      "detail": "{\"w\":67,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
+      "detail": "{\"w\":67,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-review-tuning\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-export\"] visible",
       "ok": true,
-      "detail": "{\"w\":124,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
+      "detail": "{\"w\":124,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-focus-key=\"plan-open-record\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
     },
     {
       "name": "layout plan result 1440: [data-plan-evidence] visible",
@@ -651,9 +666,19 @@
       "detail": "{\"w\":88,\"h\":21,\"top\":380,\"bottom\":400,\"in\":true}"
     },
     {
+      "name": "layout plan result 1440: [data-evidence-block][data-evidence-variant=\"plan\"] visible",
+      "ok": true,
+      "detail": "{\"w\":401,\"h\":200,\"top\":526,\"bottom\":726,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1440: [data-evidence-block][data-evidence-variant=\"plan\"] [data-act=\"plan-open-record\"] visible",
+      "ok": true,
+      "detail": "{\"w\":90,\"h\":25,\"top\":676,\"bottom\":701,\"in\":true}"
+    },
+    {
       "name": "plan export: JSON download has schema, runId, authorization, 4 changes and 4/4 evaluation",
       "ok": true,
-      "detail": "falcon-P-014-mock-plan.json (3860 B) · runId=R-042"
+      "detail": "falcon-P-014-mock-plan.json (5005 B) · runId=R-042"
     },
     {
       "name": "plan export: scope and non-save caveats are explicit",
@@ -668,7 +693,7 @@
     {
       "name": "layout plan result 1280: overlay panel within viewport",
       "ok": true,
-      "detail": "{\"left\":166,\"top\":76,\"right\":1114,\"bottom\":653}"
+      "detail": "{\"left\":166,\"top\":76,\"right\":1114,\"bottom\":784}"
     },
     {
       "name": "layout plan result 1280: STOP visible",
@@ -678,17 +703,17 @@
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-done\"] visible",
       "ok": true,
-      "detail": "{\"w\":67,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
+      "detail": "{\"w\":67,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
     },
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-export\"] visible",
       "ok": true,
-      "detail": "{\"w\":124,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
+      "detail": "{\"w\":124,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
     },
     {
       "name": "layout plan result 1280: [data-focus-key=\"plan-review-tuning\"] visible",
       "ok": true,
-      "detail": "{\"w\":115,\"h\":35,\"top\":603,\"bottom\":638,\"in\":true}"
+      "detail": "{\"w\":115,\"h\":35,\"top\":737,\"bottom\":772,\"in\":true}"
     },
     {
       "name": "layout plan result 1280: [data-plan-evidence] visible",
@@ -699,6 +724,16 @@
       "name": "layout plan result 1280: .plan-evidence-count visible",
       "ok": true,
       "detail": "{\"w\":88,\"h\":21,\"top\":380,\"bottom\":400,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1280: [data-evidence-block][data-evidence-variant=\"plan\"] visible",
+      "ok": true,
+      "detail": "{\"w\":401,\"h\":200,\"top\":526,\"bottom\":726,\"in\":true}"
+    },
+    {
+      "name": "layout plan result 1280: [data-evidence-block][data-evidence-variant=\"plan\"] [data-act=\"plan-open-record\"] visible",
+      "ok": true,
+      "detail": "{\"w\":90,\"h\":25,\"top\":676,\"bottom\":701,\"in\":true}"
     },
     {
       "name": "tune: applied 80 Hz auto state is unsaved in RAM with Save enabled",
@@ -873,12 +908,12 @@
     {
       "name": "calibration CAL-9: running progress, elapsed time and phase are visible",
       "ok": true,
-      "detail": "{\"state\":\"running\",\"elapsed\":1.45,\"fill\":\"30.2083%\",\"phase\":\"正向扫掠 · 3/6\"}"
+      "detail": "{\"state\":\"running\",\"elapsed\":1.5,\"fill\":\"31.25%\",\"phase\":\"正向扫掠 · 3/6\"}"
     },
     {
       "name": "calibration CAL-9: header percentage stays in sync with the run (not stuck at 0%)",
       "ok": true,
-      "detail": "30%"
+      "detail": "31%"
     },
     {
       "name": "i18n cal9-running-zh: no raw keys or placeholders",
@@ -1448,7 +1483,7 @@
     {
       "name": "device copy: gives a clear copied/failed feedback toast",
       "ok": true,
-      "detail": "已重新连接 · 连接代次 9 · 输出未使能 | 设备摘要已复制"
+      "detail": "正在重新连接… | 已重新连接 · 连接代次 9 · 输出未使能 | 设备摘要已复制"
     },
     {
       "name": "device copy: clipboard contains the Mock dossier header",
@@ -1513,7 +1548,7 @@
     {
       "name": "record: R-041 example shows its read-only story and one stored capture",
       "ok": true,
-      "detail": "{\"runs\":3,\"stories\":4,\"captures\":1,\"title\":\"低速段速度环测试\"}"
+      "detail": "{\"runs\":6,\"stories\":4,\"captures\":1,\"title\":\"低速段速度环测试\"}"
     },
     {
       "name": "record: example export is explicitly disabled (CSV and JSON)",
@@ -1523,7 +1558,7 @@
     {
       "name": "record: change log keeps gain resolution (not rounded/scientific)",
       "ok": true,
-      "detail": "参数变更 4 04:16:27 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s"
+      "detail": "参数变更 4 01:22:22 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s"
     },
     {
       "name": "record: kind and author never repeat the same actor (no \"FALCON Falcon\" / \"操作员 操作员\")",
@@ -1558,22 +1593,22 @@
     {
       "name": "layout record example 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":596,\"top\":243,\"bottom\":839,\"in\":true}"
+      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
     },
     {
       "name": "layout record example 1440: .rec-story visible",
       "ok": true,
-      "detail": "{\"w\":686,\"h\":369,\"top\":276,\"bottom\":644,\"in\":true}"
+      "detail": "{\"w\":686,\"h\":353,\"top\":330,\"bottom\":683,\"in\":true}"
     },
     {
       "name": "layout record example 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":90,\"top\":276,\"bottom\":365,\"in\":true}"
+      "detail": "{\"w\":373,\"h\":133,\"top\":330,\"bottom\":463,\"in\":true}"
     },
     {
       "name": "layout record example 1440: .rec-changes visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":219,\"top\":375,\"bottom\":594,\"in\":true}"
+      "detail": "{\"w\":373,\"h\":219,\"top\":473,\"bottom\":692,\"in\":true}"
     },
     {
       "name": "record: search narrows runs to the slow-speed example",
@@ -1593,7 +1628,7 @@
     {
       "name": "capture drawer: read-only example, CSV disabled, scope renders the stored trace",
       "ok": true,
-      "detail": "{\"canvas\":{\"w\":677,\"h\":464},\"readonly\":\"只读回放 · 不发送指令\"}"
+      "detail": "{\"canvas\":{\"w\":677,\"h\":270},\"readonly\":\"只读回放 · 不发送指令\"}"
     },
     {
       "name": "i18n capture-example-zh: no raw keys or placeholders",
@@ -1623,7 +1658,7 @@
     {
       "name": "layout capture example 1440: .capture-scope-card visible",
       "ok": true,
-      "detail": "{\"w\":709,\"h\":568,\"top\":245,\"bottom\":814,\"in\":true}"
+      "detail": "{\"w\":709,\"h\":374,\"top\":245,\"bottom\":620,\"in\":true}"
     },
     {
       "name": "layout capture example 1440: [data-focus-key=\"capture-export\"] visible",
@@ -1633,12 +1668,12 @@
     {
       "name": "record live: recording state and live timer are visible in the Record view",
       "ok": true,
-      "detail": "{\"live\":{\"startedClockMs\":5000,\"fromT\":5,\"startedAt\":1797520307775},\"time\":\"采集 0:00\",\"stopBtn\":true,\"selected\":\"R-042\"}"
+      "detail": "{\"live\":{\"startedClockMs\":4950,\"fromT\":4.95,\"startedAt\":1797596262506},\"time\":\"采集 0:00\",\"stopBtn\":true,\"selected\":\"R-046\",\"liveRunId\":\"R-046\"}"
     },
     {
       "name": "record live: stop-recording creates a Mock capture backed by samples",
       "ok": true,
-      "detail": "{\"captures\":1,\"id\":\"cap-R-042-1\",\"samples\":86,\"rate\":100,\"duration\":0.8,\"gap\":0,\"exportDisabled\":false,\"exportRunDisabled\":false}"
+      "detail": "{\"captures\":1,\"id\":\"cap-R-046-1\",\"samples\":91,\"rate\":100,\"duration\":0.9,\"gap\":0,\"exportDisabled\":false,\"exportRunDisabled\":false}"
     },
     {
       "name": "i18n record-live-zh: no raw keys or placeholders",
@@ -1658,27 +1693,27 @@
     {
       "name": "layout record live 1440: .run-list visible",
       "ok": true,
-      "detail": "{\"w\":315,\"h\":596,\"top\":243,\"bottom\":839,\"in\":true}"
+      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
     },
     {
       "name": "layout record live 1440: .rec-story visible",
       "ok": true,
-      "detail": "{\"w\":686,\"h\":503,\"top\":276,\"bottom\":778,\"in\":true}"
+      "detail": "{\"w\":686,\"h\":479,\"top\":379,\"bottom\":858,\"in\":true}"
     },
     {
       "name": "layout record live 1440: .rec-captures visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":90,\"top\":276,\"bottom\":365,\"in\":true}"
+      "detail": "{\"w\":373,\"h\":116,\"top\":379,\"bottom\":496,\"in\":true}"
     },
     {
       "name": "layout record live 1440: .rec-changes visible",
       "ok": true,
-      "detail": "{\"w\":373,\"h\":73,\"top\":375,\"bottom\":449,\"in\":true}"
+      "detail": "{\"w\":373,\"h\":73,\"top\":506,\"bottom\":579,\"in\":true}"
     },
     {
       "name": "capture live: export enabled and trace rendered",
       "ok": true,
-      "detail": "{\"exportDisabled\":false,\"canvas\":{\"w\":677,\"h\":464},\"meta\":\"运行 R-042 来源 Mock · 虚拟台架 窗口 5.00–5.85 s · 86 样本 · 100 Hz 数据缺失 无\"}"
+      "detail": "{\"exportDisabled\":false,\"canvas\":{\"w\":677,\"h\":270},\"meta\":\"运行 R-046 来源 Mock · 虚拟台架 窗口 4.95–5.85 s · 91 样本 · 100 Hz 数据缺失 无\"}"
     },
     {
       "name": "i18n capture-live-zh: no raw keys or placeholders",
@@ -1708,12 +1743,12 @@
     {
       "name": "layout capture live 1440: .capture-scope-card visible",
       "ok": true,
-      "detail": "{\"w\":709,\"h\":568,\"top\":245,\"bottom\":814,\"in\":true}"
+      "detail": "{\"w\":709,\"h\":374,\"top\":245,\"bottom\":620,\"in\":true}"
     },
     {
       "name": "capture export: CSV download has provenance preamble, gap count and mock source column",
       "ok": true,
-      "detail": "falcon-R-042-capture-1-mock.csv · 99 lines · 7715 B"
+      "detail": "falcon-R-046-capture-1-mock.csv · 107 lines · 8234 B"
     },
     {
       "name": "capture export: CSV gaps are missing rows, not fabricated samples",
@@ -1723,7 +1758,7 @@
     {
       "name": "run export: JSON download carries schema, mock source, story, traffic, changes, capture samples and the linkedPlan join field",
       "ok": true,
-      "detail": "falcon-R-042-mock-run.json · story=6 traffic=8 captures=1"
+      "detail": "falcon-R-046-mock-run.json · story=6 traffic=8 captures=1"
     },
     {
       "name": "run export: notes state Mock status and example read-only rule",
@@ -1733,7 +1768,7 @@
     {
       "name": "gap scenario: a real ~180 ms telemetry hole exists in the live samples without a fault",
       "ok": true,
-      "detail": "{\"maxGap\":0.18,\"samples\":435,\"obs\":\"bad\",\"fault\":null}"
+      "detail": "{\"maxGap\":0.18,\"samples\":440,\"obs\":\"bad\",\"fault\":null}"
     },
     {
       "name": "gap scenario: observation still available from remaining steady samples",
@@ -1744,6 +1779,916 @@
       "name": "i18n bench-gap-zh: no raw keys or placeholders",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "archive: local runs are persisted with counts and examples kept separate",
+      "ok": true,
+      "detail": "{\"summary\":{\"count\":5,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":true,\"degraded\":false,\"unavailable\":false,\"reason\":null,\"detail\":null},\"localIds\":[\"R-046\",\"R-045\",\"R-044\",\"R-043\",\"R-042\"],\"examples\":[\"R-041\",\"R-040\"]}"
+    },
+    {
+      "name": "archive reopen: captured live run opens as archived rev 1 draft with no annotations yet",
+      "ok": true,
+      "detail": "{\"revision\":1,\"status\":\"draft\",\"history\":0,\"annotations\":0,\"manifest\":\"c0eaf25342c31494c6c4079c7b795dbeee3bf14ca7a35249eb3f2cbb368f21c0\",\"archived\":true,\"captureId\":\"cap-R-046-1\",\"captureFrom\":4.95,\"captureTo\":5.85,\"selected\":\"R-046\"}"
+    },
+    {
+      "name": "capture annotation: archived capture opens with no saved view and explains the next revision",
+      "ok": true,
+      "detail": "{\"state\":\"尚未写入本地草稿；保存后生成 REV 2。\",\"saved\":\"empty\",\"t1\":\"未设置\",\"t2\":\"未设置\",\"note\":\"\",\"cursorMode\":false}"
+    },
+    {
+      "name": "capture annotation: T1/T2 clicks measure samples relative to capture start and mark the view dirty",
+      "ok": true,
+      "detail": "{\"cursors\":{\"a\":0.3,\"b\":0.66},\"note\":\"T1–T2 电流尖峰需复核，先记录为 Mock 观察。\",\"t1\":\"0.30 s\",\"t2\":\"0.66 s\",\"delta\":\"0.36 s\",\"state\":\"有未保存修改；保存会生成新修订并保留前版。\",\"saved\":\"empty\"}"
+    },
+    {
+      "name": "capture annotation: saving creates rev 2 draft, keeps rev 1 in history and writes the view into manifest.annotations",
+      "ok": true,
+      "detail": "{\"rev\":2,\"history\":1,\"ann\":{\"note\":\"T1–T2 电流尖峰需复核，先记录为 Mock 观察。\",\"cursors\":{\"a\":0.3,\"b\":0.66},\"cursorMode\":true,\"updatedAt\":\"2026-12-18T12:17:55.982Z\"},\"manifestAnnotations\":[{\"captureId\":\"cap-R-046-1\",\"note\":\"T1–T2 电流尖峰需复核，先记录为 Mock 观察。\",\"cursors\":{\"a\":0.3,\"b\":0.66},\"cursorMode\":true,\"updatedAt\":\"2026-12-18T12:17:55.982Z\"}]}"
+    },
+    {
+      "name": "capture annotation: saved state, cursors and note are shown and no extra revision is autosaved afterwards",
+      "ok": true,
+      "detail": "{\"state\":\"已存 REV 2；再次保存会生成新修订并保留前版。\",\"saved\":\"saved\",\"savedCursors\":\"T1 0.30 s · T2 0.66 s · Δ 0.36 s\",\"savedNote\":\"标注：T1–T2 电流尖峰需复核，先记录为 Mock 观察。\"}"
+    },
+    {
+      "name": "i18n capture-annot-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout capture annot 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout capture annot 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":694,\"top\":58,\"right\":1440,\"bottom\":900}"
+    },
+    {
+      "name": "layout capture annot 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout capture annot 1440: [data-focus-key=\"capture-close\"] visible",
+      "ok": true,
+      "detail": "{\"w\":32,\"h\":32,\"top\":74,\"bottom\":106,\"in\":true}"
+    },
+    {
+      "name": "layout capture annot 1440: .capture-scope-card visible",
+      "ok": true,
+      "detail": "{\"w\":709,\"h\":373,\"top\":245,\"bottom\":619,\"in\":true}"
+    },
+    {
+      "name": "layout capture annot 1440: [data-capture-saved-state=\"saved\"] visible",
+      "ok": true,
+      "detail": "{\"w\":687,\"h\":20,\"top\":785,\"bottom\":805,\"in\":true}"
+    },
+    {
+      "name": "layout capture annot 1440: [data-focus-key=\"capture-save\"] visible",
+      "ok": true,
+      "detail": "{\"w\":121,\"h\":32,\"top\":859,\"bottom\":891,\"in\":true}"
+    },
+    {
+      "name": "record evidence: rev 2 draft block matches the stored manifest and exposes one prior revision",
+      "ok": true,
+      "detail": "{\"dataset\":{\"rev\":\"2\",\"status\":\"draft\",\"manifest\":\"3aed296e4474366908f7d76eb598fdbd87ee128239e9c27cd36c046a6f9d9ceb\",\"run\":\"R-046\"},\"cells\":8,\"history\":1,\"historyRev\":\"1\"}"
+    },
+    {
+      "name": "record evidence: capture card shows the saved T1/T2 and note",
+      "ok": true,
+      "detail": "{\"stored\":\"true\",\"cursors\":\"T1 0.30 s · T2 0.66 s · Δ 0.36 s\",\"note\":\"标注：T1–T2 电流尖峰需复核，先记录为 Mock 观察。\"}"
+    },
+    {
+      "name": "record evidence: boundary and integrity scope are explicit, not a device or legal claim",
+      "ok": true,
+      "detail": "本地证据 MANIFEST R-046 本地草稿 REV 2 本机 MANIFEST 摘要 3aed296e4474366908f7d76eb598… 来源边界 Mock · 非真机 · 不写设备 · 不上传 关联计划 无关联计划 配置指纹 2c501a37811c7c4f… 判定方法 无 窗口 / 采集 0 窗口 · 1 采集 · 2 产物 · 1 标注 保存时间 12 月 18 日 04:17:55 封存时间 未封存 前版历史 re"
+    },
+    {
+      "name": "i18n record-rev2-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record rev2 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record rev2 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record rev2 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+    },
+    {
+      "name": "layout record rev2 1440: .rec-story .rec-section-head visible",
+      "ok": true,
+      "detail": "{\"w\":658,\"h\":41,\"top\":455,\"bottom\":496,\"in\":true}"
+    },
+    {
+      "name": "layout record rev2 1440: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":373,\"h\":163,\"top\":443,\"bottom\":606,\"in\":true}"
+    },
+    {
+      "name": "layout record rev2 1440: .evidence-block visible",
+      "ok": true,
+      "detail": "{\"w\":1070,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+    },
+    {
+      "name": "layout record rev2 1440: [data-evidence-history] visible",
+      "ok": true,
+      "detail": "{\"w\":1047,\"h\":28,\"top\":372,\"bottom\":400,\"in\":true}"
+    },
+    {
+      "name": "layout record rev2 1440: [data-act=\"seal-record\"] visible",
+      "ok": true,
+      "detail": "{\"w\":76,\"h\":26,\"top\":404,\"bottom\":430,\"in\":true}"
+    },
+    {
+      "name": "layout record rev2: archived record content is scroll-reachable above the status bar",
+      "ok": true,
+      "detail": "{\"scrollH\":1252,\"clientH\":814,\"scrollable\":true,\"storyBottom\":484,\"statusTop\":872,\"reachable\":true}"
+    },
+    {
+      "name": "seal: rev 2 becomes sealed in place with sealedHash equal to the manifest digest; manifest.record keeps the seal non-self-referential and history retained",
+      "ok": true,
+      "detail": "{\"rev\":2,\"status\":\"sealed\",\"sealedHash\":\"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\",\"manifestHash\":\"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\",\"manifestRecordSeal\":null,\"history\":1}"
+    },
+    {
+      "name": "seal: DOM shows sealed state, locked seal button and sealed digest; revision count does not change",
+      "ok": true,
+      "detail": "{\"tags\":[\"已封存\",\"REV 2\",\"本机\"],\"sealDisabled\":true,\"sealTitle\":\"当前修订已封存\"}"
+    },
+    {
+      "name": "manifest: sealed manifest carries schema, Mock/non-hardware boundary, config fingerprint and annotation counts",
+      "ok": true,
+      "detail": "{\"schema\":\"falcon-studio.gen2.evidence-manifest/1\",\"boundary\":{\"sourceKind\":\"mock\",\"label\":\"Mock only — not device, safety or legal evidence\",\"realHardware\":false,\"serialTransport\":false,\"deviceWrites\":false,\"cloudUpload\":false,\"storage\":\"IndexedDB in this browser profile only\",\"excluded\":[\"real device telemetry or measurements\",\"serial/UART/board traffic or firmware readback\",\"hardware safety, fault-trip or calibration validation\",\"legal signature, signer identity or tamper-proof archival\",\"cloud sync, multi-browser or multi-user access control\"],\"notes\":[\"All waveforms, parameters, calibration states and P-014 evaluations are deterministic Mock data generated by the preview.\",\"A local seal only marks a revision inside this browser; it does not prove who created it or that it was not altered.\"]},\"artifacts\":2}"
+    },
+    {
+      "name": "i18n record-sealed-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record sealed 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record sealed 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record sealed 1440: .rec-story .rec-section-head visible",
+      "ok": true,
+      "detail": "{\"w\":658,\"h\":41,\"top\":455,\"bottom\":496,\"in\":true}"
+    },
+    {
+      "name": "layout record sealed 1440: .evidence-block visible",
+      "ok": true,
+      "detail": "{\"w\":1070,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+    },
+    {
+      "name": "layout record sealed 1440: [data-evidence-history] visible",
+      "ok": true,
+      "detail": "{\"w\":1047,\"h\":28,\"top\":372,\"bottom\":400,\"in\":true}"
+    },
+    {
+      "name": "layout record sealed: archived record content is scroll-reachable above the status bar",
+      "ok": true,
+      "detail": "{\"scrollH\":1252,\"clientH\":814,\"scrollable\":true,\"storyBottom\":484,\"statusTop\":872,\"reachable\":true}"
+    },
+    {
+      "name": "copy summary: sealed revision copies a full evidence summary, not the short device dossier",
+      "ok": true,
+      "detail": "954 chars · Falcon Studio Gen 2 本地证据摘要（Mock，仅此浏览器；非法律签署/非真机证据） / 运行 R-046 · 修订 2 · 本地已封存 · 封存 2026"
+    },
+    {
+      "name": "capture annotation: reopening a sealed record restores saved T1/T2, note and shows rev 2 as sealed",
+      "ok": true,
+      "detail": "{\"saved\":\"saved\",\"savedNote\":\"标注：T1–T2 电流尖峰需复核，先记录为 Mock 观察。\",\"t1\":\"0.30 s\",\"t2\":\"0.66 s\",\"state\":\"已存 REV 2；再次保存会生成新修订并保留前版。\",\"cursorMode\":true,\"note\":\"T1–T2 电流尖峰需复核，先记录为 Mock 观察。\"}"
+    },
+    {
+      "name": "edit after seal: creates rev 3 draft, keeps rev 1 draft and rev 2 sealed in history with its seal hash",
+      "ok": true,
+      "detail": "{\"rev\":3,\"status\":\"draft\",\"history\":[{\"rev\":1,\"status\":\"draft\"},{\"rev\":2,\"status\":\"sealed\",\"seal\":\"b4ed7756\"}]}"
+    },
+    {
+      "name": "edit after seal: manifest history mirrors two prior revisions and artifact bytes stay unchanged",
+      "ok": true,
+      "detail": "{\"hist\":[{\"revision\":1,\"status\":\"draft\",\"manifestSha256\":\"c0eaf25342c31494c6c4079c7b795dbeee3bf14ca7a35249eb3f2cbb368f21c0\",\"sealedHash\":null},{\"revision\":2,\"status\":\"sealed\",\"manifestSha256\":\"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\",\"sealedHash\":\"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\"}],\"artifacts\":[{\"id\":\"run-export\",\"filename\":\"falcon-R-046-mock-run.json\"},{\"id\":\"capture-cap-R-046-1\",\"filename\":\"falcon-R-046-capture-1-mock.csv\"}]}"
+    },
+    {
+      "name": "edit after seal: capture drawer shows saved rev 3 and the revised note; no extra revision after settling",
+      "ok": true,
+      "detail": "{\"state\":\"已存 REV 3；再次保存会生成新修订并保留前版。\",\"saved\":\"saved\",\"savedNote\":\"标注：封存后复核：T2 附近电流尖峰需复测，暂不改变设备。\"}"
+    },
+    {
+      "name": "i18n capture-revised-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "record evidence after revision: shows rev 3 draft, two history entries (rev 1, rev 2 sealed) and re-enabled seal",
+      "ok": true,
+      "detail": "{\"dataset\":{\"rev\":\"3\",\"status\":\"draft\",\"manifest\":\"111fdfe6045cceadaf2bceac0ff2f0b1f55daf2416fdef7f03f3620b8adadc5e\",\"run\":\"R-046\"},\"history\":[{\"rev\":\"1\",\"text\":\"rev 1 · 本地草稿 · c0eaf25342c3…\"},{\"rev\":\"2\",\"text\":\"rev 2 · 已封存 · b4ed775605eb…\"}],\"actions\":[\"export-manifest\",\"export-report\",\"copy-summary\",\"seal-record\"]}"
+    },
+    {
+      "name": "i18n record-rev3-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record rev3 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record rev3 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record rev3 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+    },
+    {
+      "name": "layout record rev3 1440: .rec-story .rec-section-head visible",
+      "ok": true,
+      "detail": "{\"w\":658,\"h\":41,\"top\":455,\"bottom\":496,\"in\":true}"
+    },
+    {
+      "name": "layout record rev3 1440: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":373,\"h\":163,\"top\":443,\"bottom\":606,\"in\":true}"
+    },
+    {
+      "name": "layout record rev3 1440: .evidence-block visible",
+      "ok": true,
+      "detail": "{\"w\":1070,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+    },
+    {
+      "name": "layout record rev3 1440: [data-evidence-history] visible",
+      "ok": true,
+      "detail": "{\"w\":1047,\"h\":28,\"top\":372,\"bottom\":400,\"in\":true}"
+    },
+    {
+      "name": "layout record rev3 1440: [data-act=\"seal-record\"] visible",
+      "ok": true,
+      "detail": "{\"w\":76,\"h\":26,\"top\":404,\"bottom\":430,\"in\":true}"
+    },
+    {
+      "name": "layout record rev3: archived record content is scroll-reachable above the status bar",
+      "ok": true,
+      "detail": "{\"scrollH\":1252,\"clientH\":814,\"scrollable\":true,\"storyBottom\":484,\"statusTop\":872,\"reachable\":true}"
+    },
+    {
+      "name": "manifest export: rev 3 manifest JSON matches the stored record, canonical digest and history",
+      "ok": true,
+      "detail": "falcon-R-046-mock-evidence-manifest-r3.json · 11 KB · sha=111fdfe6045c…"
+    },
+    {
+      "name": "manifest export: local digest and both artifact hashes verify against stored bytes; stored run artifact is the run JSON and capture artifact is CSV",
+      "ok": true,
+      "detail": "{\"errors\":[],\"artifacts\":[{\"id\":\"run-export\",\"ok\":true,\"bytes\":46837},{\"id\":\"capture-cap-R-046-1\",\"ok\":true,\"bytes\":8234}]}"
+    },
+    {
+      "name": "manifest export: records Mock/non-hardware boundary, capture window, annotation view and no plan join",
+      "ok": true,
+      "detail": "{\"boundary\":{\"sourceKind\":\"mock\",\"label\":\"Mock only — not device, safety or legal evidence\",\"realHardware\":false,\"serialTransport\":false,\"deviceWrites\":false,\"cloudUpload\":false,\"storage\":\"IndexedDB in this browser profile only\",\"excluded\":[\"real device telemetry or measurements\",\"serial/UART/board traffic or firmware readback\",\"hardware safety, fault-trip or calibration validation\",\"legal signature, signer identity or tamper-proof archival\",\"cloud sync, multi-browser or multi-user access control\"],\"notes\":[\"All waveforms, parameters, calibration states and P-014 evaluations are deterministic Mock data generated by the preview.\",\"A local seal only marks a revision inside this browser; it does not prove who created it or that it was not altered.\"]},\"captures\":1,\"plan\":null}"
+    },
+    {
+      "name": "report export: readable Markdown exactly renders the current manifest and states limits",
+      "ok": true,
+      "detail": "falcon-R-046-mock-evidence-report-r3.md · 5453 B · 103 lines"
+    },
+    {
+      "name": "history export: prior rev 2 manifest is the sealed version with its own digest and original note",
+      "ok": true,
+      "detail": "falcon-R-046-mock-evidence-manifest-r2.json · 10549 B · sha=b4ed775605eb…"
+    },
+    {
+      "name": "history export: prior rev 1 manifest is the original draft with no annotations and its own digest",
+      "ok": true,
+      "detail": "falcon-R-046-mock-evidence-manifest-r1.json · 9918 B · sha=c0eaf25342c3…"
+    },
+    {
+      "name": "copy summary: draft rev 3 summary reflects the revision, revised note, history count and boundary",
+      "ok": true,
+      "detail": "857 chars"
+    },
+    {
+      "name": "artifact reuse: archived run export downloads the stored run-export bytes unchanged",
+      "ok": true,
+      "detail": "falcon-R-046-mock-run.json · 46837 B · sha=cc5fdaac9f8e…"
+    },
+    {
+      "name": "artifact reuse: archived capture CSV export downloads the stored capture-csv bytes unchanged",
+      "ok": true,
+      "detail": "falcon-R-046-capture-1-mock.csv · 8234 B · sha=07674239db63…"
+    },
+    {
+      "name": "refresh: connect restores the latest persisted record as rev 3 draft with count, identity and manifest digest",
+      "ok": true,
+      "detail": "{\"run\":\"R-046\",\"rev\":\"3\",\"status\":\"draft\",\"summary\":{\"count\":5,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":true,\"degraded\":false,\"unavailable\":false,\"reason\":null,\"detail\":null},\"hash\":\"111fdfe6045c\"}"
+    },
+    {
+      "name": "refresh: local card shows latest revision line, count, kept examples note, artifact counts and open action",
+      "ok": true,
+      "detail": "本地 本地草稿 仅此浏览器 本地运行集 继续最近一次 Mock 会话的本地草稿或存档：查看采集标注、计划证据、manifest/报告，或封存与清理。刷新浏览器不会恢复正在运行的会话。 最近 R-046 · rev 3 · 本地草稿 5 条本地记录 · 最多 20 条 · 保存于 12 月 18 日 04:18:02 manifest 111fdfe6045ccead… 0 窗口 · 1 采集 · 2 产物 · 1 标注 记录只存在此浏览器，不写设备、不上传；示例不参与删除或封存。 打开最近记录"
+    },
+    {
+      "name": "refresh: local card exposes open-latest and separates entering a new session",
+      "ok": true,
+      "detail": "open-latest-record only"
+    },
+    {
+      "name": "i18n connect-local-reload-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout connect local reload 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout connect local reload 1440: [data-connect-local] visible",
+      "ok": true,
+      "detail": "{\"w\":578,\"h\":246,\"top\":629,\"bottom\":875,\"in\":true}"
+    },
+    {
+      "name": "layout connect local reload 1440: .connect-local-id visible",
+      "ok": true,
+      "detail": "{\"w\":530,\"h\":15,\"top\":757,\"bottom\":772,\"in\":true}"
+    },
+    {
+      "name": "layout connect local reload 1440: .connect-local-hash visible",
+      "ok": true,
+      "detail": "{\"w\":530,\"h\":15,\"top\":791,\"bottom\":805,\"in\":true}"
+    },
+    {
+      "name": "layout connect local reload 1440: [data-act=\"open-latest-record\"] visible",
+      "ok": true,
+      "detail": "{\"w\":101,\"h\":28,\"top\":836,\"bottom\":864,\"in\":true}"
+    },
+    {
+      "name": "refresh: opening the latest record starts a fresh, disabled live session and selects the archived rev 3 draft",
+      "ok": true,
+      "detail": "{\"current\":\"R-047\",\"recording\":false,\"output\":\"disabled\",\"rev\":3,\"status\":\"draft\"}"
+    },
+    {
+      "name": "refresh: reopened record UI shows rev 3 draft, restored annotation, two prior revisions and no degraded banner",
+      "ok": true,
+      "detail": "{\"data\":[\"3\",\"draft\"],\"acts\":[\"export-prev-manifest\",\"export-prev-manifest\",\"export-manifest\",\"export-report\",\"copy-summary\",\"seal-record\"],\"history\":[\"1\",\"2\"],\"row\":\"标注：封存后复核：T2 附近电流尖峰需复测，暂不改变设备。\",\"warnings\":[]}"
+    },
+    {
+      "name": "i18n record-reopen-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record reopen 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record reopen 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record reopen 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+    },
+    {
+      "name": "layout record reopen 1440: .rec-story .rec-section-head visible",
+      "ok": true,
+      "detail": "{\"w\":658,\"h\":41,\"top\":455,\"bottom\":496,\"in\":true}"
+    },
+    {
+      "name": "layout record reopen 1440: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":373,\"h\":163,\"top\":443,\"bottom\":606,\"in\":true}"
+    },
+    {
+      "name": "layout record reopen 1440: .evidence-block visible",
+      "ok": true,
+      "detail": "{\"w\":1070,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+    },
+    {
+      "name": "layout record reopen 1440: [data-evidence-history] visible",
+      "ok": true,
+      "detail": "{\"w\":1047,\"h\":28,\"top\":372,\"bottom\":400,\"in\":true}"
+    },
+    {
+      "name": "layout record reopen 1440: [data-act=\"seal-record\"] visible",
+      "ok": true,
+      "detail": "{\"w\":76,\"h\":26,\"top\":404,\"bottom\":430,\"in\":true}"
+    },
+    {
+      "name": "layout record reopen: archived record content is scroll-reachable above the status bar",
+      "ok": true,
+      "detail": "{\"scrollH\":1252,\"clientH\":814,\"scrollable\":true,\"storyBottom\":484,\"statusTop\":872,\"reachable\":true}"
+    },
+    {
+      "name": "layout record reopen 1280: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1280/1280 vw=1280"
+    },
+    {
+      "name": "layout record reopen 1280: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1187,\"top\":12,\"right\":1262,\"bottom\":46}"
+    },
+    {
+      "name": "layout record reopen 1280: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":280,\"h\":460,\"top\":265,\"bottom\":725,\"in\":true}"
+    },
+    {
+      "name": "layout record reopen 1280: .evidence-block visible",
+      "ok": true,
+      "detail": "{\"w\":945,\"h\":130,\"top\":306,\"bottom\":436,\"in\":true}"
+    },
+    {
+      "name": "layout record reopen 1280: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":329,\"h\":177,\"top\":443,\"bottom\":619,\"in\":true}"
+    },
+    {
+      "name": "refresh: reopened capture restores T1/T2, cursor mode, revised note and rev 3 saved state from the persisted annotation",
+      "ok": true,
+      "detail": "{\"state\":\"已存 REV 3；再次保存会生成新修订并保留前版。\",\"saved\":\"saved\",\"t1\":\"0.30 s\",\"t2\":\"0.66 s\",\"note\":\"封存后复核：T2 附近电流尖峰需复测，暂不改变设备。\"}"
+    },
+    {
+      "name": "i18n capture-reopen-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout capture reopen 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout capture reopen 1440: overlay panel within viewport",
+      "ok": true,
+      "detail": "{\"left\":694,\"top\":58,\"right\":1440,\"bottom\":900}"
+    },
+    {
+      "name": "layout capture reopen 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout capture reopen 1440: .capture-sheet visible",
+      "ok": true,
+      "detail": "{\"w\":746,\"h\":842,\"top\":58,\"bottom\":900,\"in\":true}"
+    },
+    {
+      "name": "layout capture reopen 1440: [data-capture-saved-state=\"saved\"] visible",
+      "ok": true,
+      "detail": "{\"w\":687,\"h\":20,\"top\":785,\"bottom\":805,\"in\":true}"
+    },
+    {
+      "name": "layout capture reopen 1440: [data-capture-note] visible",
+      "ok": true,
+      "detail": "{\"w\":646,\"h\":44,\"top\":736,\"bottom\":780,\"in\":true}"
+    },
+    {
+      "name": "layout capture reopen 1440: [data-focus-key=\"capture-save\"] visible",
+      "ok": true,
+      "detail": "{\"w\":121,\"h\":32,\"top\":859,\"bottom\":891,\"in\":true}"
+    },
+    {
+      "name": "plan archive: persisted plan record keeps the P-014 evaluation, linked manifest and self-consistent plan artifact bytes",
+      "ok": true,
+      "detail": "{\"id\":\"R-043\",\"plan\":\"P-014\",\"status\":\"cancelled\",\"artifactStatus\":\"cancelled\",\"before\":2,\"after\":4,\"total\":4,\"artifactBytes\":5010}"
+    },
+    {
+      "name": "plan archive: record evidence links P-014 and the guard method and enables exporting the stored plan artifact",
+      "ok": true,
+      "detail": "{\"run\":\"R-043\",\"data\":[\"1\",\"draft\"],\"acts\":[\"export-manifest\",\"export-report\",\"copy-summary\",\"seal-record\",\"export-record-plan\"],\"text\":\"本地证据 MANIFEST R-043 本地草稿 REV 1 本机 MANIFEST 摘要 eb826aed33b9c881973032ca0576… 来源边界 Mock · 非真机 · 不写设备 · 不上传 关联计划 P-014 · 已停止 配置指纹 69b710cf01ef98cd… 判定方法 mock.p014.guard-evaluation v1 · 6s / 2s 稳态 窗口 / 采集 1 窗口 · 0 采集 · 2 产物 · 0 标注 保存时间 12 月 18 \"}"
+    },
+    {
+      "name": "plan archive: re-exporting the archived plan downloads the stored plan artifact bytes unchanged",
+      "ok": true,
+      "detail": "falcon-P-014-mock-plan.json · 5011 B · sha=1041820fd10f…"
+    },
+    {
+      "name": "i18n record-plan-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record plan 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record plan 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record plan 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+    },
+    {
+      "name": "layout record plan 1440: .evidence-block visible",
+      "ok": true,
+      "detail": "{\"w\":1070,\"h\":97,\"top\":306,\"bottom\":403,\"in\":true}"
+    },
+    {
+      "name": "layout record plan 1440: [data-act=\"export-record-plan\"] visible",
+      "ok": true,
+      "detail": "{\"w\":76,\"h\":26,\"top\":371,\"bottom\":397,\"in\":true}"
+    },
+    {
+      "name": "layout record plan 1440: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":373,\"h\":73,\"top\":410,\"bottom\":484,\"in\":true}"
+    },
+    {
+      "name": "layout record plan 1440: .rec-story .rec-section-head visible",
+      "ok": true,
+      "detail": "{\"w\":658,\"h\":41,\"top\":422,\"bottom\":463,\"in\":true}"
+    },
+    {
+      "name": "layout record plan: scrolling the long archived record brings the full plan change log above the status bar",
+      "ok": true,
+      "detail": "{\"scrollH\":1865,\"clientH\":814,\"scrollable\":true,\"changesTop\":431,\"changesBottom\":864,\"statusTop\":872,\"reachable\":true}"
+    },
+    {
+      "name": "delete: confirmation is an alertdialog naming the record and focuses the destructive confirm; record is not removed yet",
+      "ok": true,
+      "detail": "{\"text\":\"确认删除 R-043 的本地记录？仅删除本地存档，示例与实时会话不受影响。 确认删除 取消\",\"role\":\"alertdialog\",\"activeAct\":\"rec-delete-confirm\",\"activeFocus\":\"rec-delete-confirm\",\"stillStored\":true}"
+    },
+    {
+      "name": "i18n record-delete-confirm-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record delete confirm 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record delete confirm 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record delete confirm 1440: .confirm-strip[data-confirm=\"delete\"] visible",
+      "ok": true,
+      "detail": "{\"w\":1070,\"h\":41,\"top\":202,\"bottom\":243,\"in\":true}"
+    },
+    {
+      "name": "layout record delete confirm 1440: [data-act=\"rec-delete-confirm\"] visible",
+      "ok": true,
+      "detail": "{\"w\":62,\"h\":27,\"top\":209,\"bottom\":236,\"in\":true}"
+    },
+    {
+      "name": "layout record delete confirm 1440: [data-act=\"rec-delete-cancel\"] visible",
+      "ok": true,
+      "detail": "{\"w\":41,\"h\":27,\"top\":209,\"bottom\":236,\"in\":true}"
+    },
+    {
+      "name": "delete: cancel keeps the record, selection and count and returns focus to the delete button",
+      "ok": true,
+      "detail": "{\"stored\":true,\"selected\":\"R-043\",\"activeAct\":\"rec-delete-run\",\"count\":5}"
+    },
+    {
+      "name": "delete: confirming removes only that local record, keeps examples, and falls back to a valid run",
+      "ok": true,
+      "detail": "{\"count\":4,\"corrupt\":0,\"stored\":false,\"locals\":[\"R-046\",\"R-045\",\"R-044\",\"R-042\"],\"selected\":\"R-047\",\"selectedExists\":true,\"planItem\":false,\"runIds\":[\"R-047\",\"R-046\",\"R-045\",\"R-044\",\"R-042\",\"R-041\",\"R-040\"],\"examples\":[\"R-040\",\"R-041\"],\"toasts\":[\"已删除本地记录 R-043\"],\"evidenceRun\":\"R-047\"}"
+    },
+    {
+      "name": "i18n record-deleted-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record deleted 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record deleted 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record deleted 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":315,\"h\":560,\"top\":265,\"bottom\":825,\"in\":true}"
+    },
+    {
+      "name": "layout record deleted 1440: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":373,\"h\":73,\"top\":362,\"bottom\":436,\"in\":true}"
+    },
+    {
+      "name": "layout record deleted 1440: .rec-story .rec-section-head visible",
+      "ok": true,
+      "detail": "{\"w\":658,\"h\":41,\"top\":374,\"bottom\":415,\"in\":true}"
+    },
+    {
+      "name": "clear: the retained rev 3 record can be selected before clearing",
+      "ok": true,
+      "detail": "{\"rev\":3,\"status\":\"draft\",\"selected\":\"R-046\"}"
+    },
+    {
+      "name": "clear: confirmation names the count, warns examples/live session are unaffected and focuses confirm",
+      "ok": true,
+      "detail": "{\"text\":\"确认清空全部 4 条本地记录？示例与实时会话不受影响，且无法撤销。 确认清空 取消\",\"role\":\"alertdialog\",\"activeAct\":\"rec-clear-confirm\",\"count\":4}"
+    },
+    {
+      "name": "i18n record-clear-confirm-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record clear confirm 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record clear confirm 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record clear confirm 1440: .confirm-strip[data-confirm=\"clear\"] visible",
+      "ok": true,
+      "detail": "{\"w\":305,\"h\":73,\"top\":271,\"bottom\":344,\"in\":true}"
+    },
+    {
+      "name": "layout record clear confirm 1440: [data-act=\"rec-clear-confirm\"] visible",
+      "ok": true,
+      "detail": "{\"w\":56,\"h\":25,\"top\":280,\"bottom\":305,\"in\":true}"
+    },
+    {
+      "name": "layout record clear confirm 1440: [data-act=\"rec-clear-cancel\"] visible",
+      "ok": true,
+      "detail": "{\"w\":36,\"h\":25,\"top\":312,\"bottom\":337,\"in\":true}"
+    },
+    {
+      "name": "clear: cancel leaves all four records and selection intact and restores focus",
+      "ok": true,
+      "detail": "{\"count\":4,\"stored\":true,\"selected\":\"R-046\",\"activeAct\":\"rec-clear-records\"}"
+    },
+    {
+      "name": "clear: confirms remove all four local records and archived runs, keep the live session and read-only examples, and disable clear",
+      "ok": true,
+      "detail": "{\"summary\":{\"count\":0,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":true,\"degraded\":false,\"unavailable\":false,\"reason\":null,\"detail\":null},\"selected\":\"R-047\",\"current\":\"R-047\",\"runIds\":[\"R-047\",\"R-041\",\"R-040\"],\"mode\":\"存储：本浏览器 IndexedDB\",\"clearDisabled\":true}"
+    },
+    {
+      "name": "i18n record-cleared-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record cleared 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record cleared 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record cleared 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":315,\"h\":574,\"top\":265,\"bottom\":839,\"in\":true}"
+    },
+    {
+      "name": "layout record cleared 1440: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":373,\"h\":73,\"top\":362,\"bottom\":436,\"in\":true}"
+    },
+    {
+      "name": "layout record cleared 1440: .rec-story .rec-section-head visible",
+      "ok": true,
+      "detail": "{\"w\":658,\"h\":41,\"top\":374,\"bottom\":415,\"in\":true}"
+    },
+    {
+      "name": "layout record cleared 1440: .rec-list-foot visible",
+      "ok": true,
+      "detail": "{\"w\":305,\"h\":23,\"top\":839,\"bottom\":862,\"in\":true}"
+    },
+    {
+      "name": "corrupt: an unvalidated raw record is skipped (count 0), surfaced as corrupt and kept in IndexedDB rather than auto-deleted",
+      "ok": true,
+      "detail": "{\"raw\":[\"R-999\"],\"summary\":{\"count\":0,\"maxRecords\":20,\"corruptCount\":1,\"persistent\":true,\"degraded\":true,\"unavailable\":false,\"reason\":\"corrupt\",\"detail\":\"1 record(s) failed validation and were skipped\"},\"warnings\":[{\"kind\":\"corrupt\",\"text\":\"本地记录校验失败 1 条本地记录无法通过校验，已跳过且未自动删除；清空本地记录会一并移除。\"}]}"
+    },
+    {
+      "name": "corrupt: connect card offers entering a fresh workspace without showing the raw record as a local run",
+      "ok": true,
+      "detail": "本地 仅此浏览器 尚无本地记录 进入工作台后，故障、计划完成、采集与手工保存会生成可恢复的本地草稿；刷新只恢复记录，不恢复运动。 本地记录校验失败 1 条本地记录无法通过校验，已跳过且未自动删除；清空本地记录会一并移除。 记录只存在此浏览器，不写设备、不上传；示例不参与删除或封存。 进入新的工作台会话"
+    },
+    {
+      "name": "i18n connect-corrupt-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout connect corrupt 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout connect corrupt 1440: [data-connect-local] visible",
+      "ok": true,
+      "detail": "{\"w\":578,\"h\":191,\"top\":629,\"bottom\":819,\"in\":true}"
+    },
+    {
+      "name": "layout connect corrupt 1440: [data-storage-warning=\"corrupt\"] visible",
+      "ok": true,
+      "detail": "{\"w\":548,\"h\":41,\"top\":733,\"bottom\":774,\"in\":true}"
+    },
+    {
+      "name": "layout connect corrupt 1440: [data-act=\"enter\"][data-focus-key=\"connect-local-enter\"] visible",
+      "ok": true,
+      "detail": "{\"w\":133,\"h\":28,\"top\":780,\"bottom\":808,\"in\":true}"
+    },
+    {
+      "name": "corrupt: record view shows the corrupt banner and index mode, lists no R-999 run, and enables clear for the corrupt raw data",
+      "ok": true,
+      "detail": "{\"summary\":{\"count\":0,\"maxRecords\":20,\"corruptCount\":1,\"persistent\":true,\"degraded\":true,\"unavailable\":false,\"reason\":\"corrupt\",\"detail\":\"1 record(s) failed validation and were skipped\"},\"warnings\":[{\"kind\":\"corrupt\",\"text\":\"本地记录校验失败 1 条本地记录无法通过校验，已跳过且未自动删除；清空本地记录会一并移除。\"}],\"runIds\":[\"R-042\",\"R-041\",\"R-040\"],\"selected\":\"R-042\",\"clearDisabled\":false,\"modeText\":\"存储：本浏览器 IndexedDB\"}"
+    },
+    {
+      "name": "corrupt: clear confirmation states that clearing also removes the 1 corrupt record",
+      "ok": true,
+      "detail": "{\"text\":\"确认清空全部 0 条本地记录？示例与实时会话不受影响，且无法撤销。 1 条本地记录无法通过校验，已跳过且未自动删除；清空本地记录会一并移除。 确认清空 取消\",\"activeAct\":\"rec-clear-confirm\"}"
+    },
+    {
+      "name": "corrupt: clearing removes the corrupt raw record from IndexedDB, hides the banner and does not touch the live session or examples",
+      "ok": true,
+      "detail": "{\"raw\":[],\"summary\":{\"count\":0,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":true,\"degraded\":false,\"unavailable\":false,\"reason\":null,\"detail\":null},\"runIds\":[\"R-042\",\"R-041\",\"R-040\"]}"
+    },
+    {
+      "name": "i18n record-corrupt-cleared-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record corrupt cleared 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record corrupt cleared 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record corrupt cleared 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":315,\"h\":574,\"top\":265,\"bottom\":839,\"in\":true}"
+    },
+    {
+      "name": "layout record corrupt cleared 1440: .rec-captures visible",
+      "ok": true,
+      "detail": "{\"w\":373,\"h\":73,\"top\":362,\"bottom\":436,\"in\":true}"
+    },
+    {
+      "name": "layout record corrupt cleared 1440: .rec-story .rec-section-head visible",
+      "ok": true,
+      "detail": "{\"w\":658,\"h\":41,\"top\":374,\"bottom\":415,\"in\":true}"
+    },
+    {
+      "name": "layout record corrupt cleared 1440: .rec-list-foot visible",
+      "ok": true,
+      "detail": "{\"w\":305,\"h\":23,\"top\":839,\"bottom\":862,\"in\":true}"
+    },
+    {
+      "name": "memory fallback: unavailable IndexedDB degrades to memory mode with warning and empty local card",
+      "ok": true,
+      "detail": "{\"summary\":{\"count\":0,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":false,\"degraded\":true,\"unavailable\":true,\"reason\":\"unavailable\",\"detail\":\"IndexedDB is not available; records stay in this page memory only.\"},\"warnings\":[{\"kind\":\"memory\",\"text\":\"本地存储已降级 本地存储不可用；当前记录仅保存在内存中，刷新后会丢失。\"}]}"
+    },
+    {
+      "name": "i18n connect-memory-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout connect memory 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout connect memory 1440: [data-connect-local] visible",
+      "ok": true,
+      "detail": "{\"w\":578,\"h\":191,\"top\":629,\"bottom\":819,\"in\":true}"
+    },
+    {
+      "name": "layout connect memory 1440: [data-storage-warning=\"memory\"] visible",
+      "ok": true,
+      "detail": "{\"w\":548,\"h\":41,\"top\":733,\"bottom\":774,\"in\":true}"
+    },
+    {
+      "name": "layout connect memory 1440: [data-act=\"enter\"][data-focus-key=\"connect-local-enter\"] visible",
+      "ok": true,
+      "detail": "{\"w\":133,\"h\":28,\"top\":780,\"bottom\":808,\"in\":true}"
+    },
+    {
+      "name": "memory fallback: record view explains memory-only storage and offers manual save",
+      "ok": true,
+      "detail": "{\"summary\":{\"count\":0,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":false,\"degraded\":true,\"unavailable\":true,\"reason\":\"unavailable\",\"detail\":\"IndexedDB is not available; records stay in this page memory only.\"},\"warnings\":[{\"kind\":\"memory\",\"text\":\"本地存储已降级 本地存储不可用；当前记录仅保存在内存中，刷新后会丢失。\"}],\"modeText\":\"存储：内存（刷新会丢）\",\"saveBtn\":true,\"current\":\"R-042\"}"
+    },
+    {
+      "name": "memory fallback: manual save persists the draft into page memory while the degraded banner and mode stay visible",
+      "ok": true,
+      "detail": "{\"summary\":{\"count\":1,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":false,\"degraded\":true,\"unavailable\":true,\"reason\":\"unavailable\",\"detail\":\"IndexedDB is not available; records stay in this page memory only.\"},\"rev\":1,\"warnings\":[{\"kind\":\"memory\",\"text\":\"本地存储已降级 本地存储不可用；当前记录仅保存在内存中，刷新后会丢失。\"}],\"mode\":\"存储：内存（刷新会丢）\"}"
+    },
+    {
+      "name": "i18n record-memory-fallback-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout record memory fallback 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout record memory fallback 1440: STOP visible",
+      "ok": true,
+      "detail": "{\"left\":1347,\"top\":12,\"right\":1422,\"bottom\":46}"
+    },
+    {
+      "name": "layout record memory fallback 1440: .run-list visible",
+      "ok": true,
+      "detail": "{\"w\":315,\"h\":513,\"top\":326,\"bottom\":839,\"in\":true}"
+    },
+    {
+      "name": "layout record memory fallback 1440: [data-storage-warning=\"memory\"] visible",
+      "ok": true,
+      "detail": "{\"w\":305,\"h\":55,\"top\":143,\"bottom\":198,\"in\":true}"
+    },
+    {
+      "name": "layout record memory fallback 1440: .evidence-block visible",
+      "ok": true,
+      "detail": "{\"w\":1070,\"h\":97,\"top\":275,\"bottom\":372,\"in\":true}"
+    },
+    {
+      "name": "layout record memory fallback 1440: [data-act=\"save-local-snapshot\"] visible",
+      "ok": true,
+      "detail": "{\"w\":115,\"h\":29,\"top\":72,\"bottom\":101,\"in\":true}"
+    },
+    {
+      "name": "memory fallback: refresh loses the memory-only draft (count 0, no latest record) and clearly warns again",
+      "ok": true,
+      "detail": "{\"summary\":{\"count\":0,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":false,\"degraded\":true,\"unavailable\":true,\"reason\":\"unavailable\",\"detail\":\"IndexedDB is not available; records stay in this page memory only.\"},\"warnings\":[{\"kind\":\"memory\",\"text\":\"本地存储已降级 本地存储不可用；当前记录仅保存在内存中，刷新后会丢失。\"}]}"
+    },
+    {
+      "name": "i18n connect-memory-lost-zh: no raw keys or placeholders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout connect memory lost 1440: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollW=1440/1440 vw=1440"
+    },
+    {
+      "name": "layout connect memory lost 1440: [data-connect-local] visible",
+      "ok": true,
+      "detail": "{\"w\":578,\"h\":191,\"top\":629,\"bottom\":819,\"in\":true}"
+    },
+    {
+      "name": "layout connect memory lost 1440: [data-storage-warning=\"memory\"] visible",
+      "ok": true,
+      "detail": "{\"w\":548,\"h\":41,\"top\":733,\"bottom\":774,\"in\":true}"
+    },
+    {
+      "name": "layout connect memory lost 1440: [data-act=\"enter\"][data-focus-key=\"connect-local-enter\"] visible",
+      "ok": true,
+      "detail": "{\"w\":133,\"h\":28,\"top\":780,\"bottom\":808,\"in\":true}"
+    },
+    {
+      "name": "memory fallback: removing the block restores normal IndexedDB mode with no warning and empty archive",
+      "ok": true,
+      "detail": "{\"summary\":{\"count\":0,\"maxRecords\":20,\"corruptCount\":0,\"persistent\":true,\"degraded\":false,\"unavailable\":false,\"reason\":null,\"detail\":null},\"warnings\":[]}"
+    },
+    {
+      "name": "storage recovery: workspace is back on the bench in light zh with no overlay for the final checks",
+      "ok": true,
+      "detail": "bench restored"
     },
     {
       "name": "i18n palette-en: no raw keys or placeholders",
@@ -1986,28 +2931,153 @@
       "name": "29-bench-gap-1440.png",
       "width": 1440,
       "height": 900
+    },
+    {
+      "name": "30-capture-annot-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "31-record-history-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "32-record-sealed-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "33-record-revision-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "34-connect-local-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "35-record-reopen-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "35b-record-reopen-1280.png",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "36-capture-reopen-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "36b-record-plan-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "37-record-delete-confirm-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "38-record-deleted-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "38b-record-clear-confirm-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "39-record-cleared-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "40-connect-corrupt-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "41-record-corrupt-cleared-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "42-connect-memory-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "43-record-memory-fallback-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "44-connect-memory-lost-1440.png",
+      "width": 1440,
+      "height": 900
     }
   ],
   "downloads": [
     {
       "name": "falcon-P-014-mock-plan.json",
-      "bytes": 3860,
+      "bytes": 5005,
       "prefix": "falcon-P-014-mock-plan"
     },
     {
-      "name": "falcon-R-042-capture-1-mock.csv",
-      "bytes": 7715,
-      "prefix": "falcon-R-042-capture-1-mock"
+      "name": "falcon-R-046-capture-1-mock.csv",
+      "bytes": 8234,
+      "prefix": "falcon-R-046-capture-1-mock"
     },
     {
-      "name": "falcon-R-042-mock-run.json",
-      "bytes": 44219,
-      "prefix": "falcon-R-042-mock-run"
+      "name": "falcon-R-046-mock-run.json",
+      "bytes": 46837,
+      "prefix": "falcon-R-046-mock-run"
+    },
+    {
+      "name": "falcon-R-046-mock-evidence-manifest-r3.json",
+      "bytes": 10966,
+      "prefix": "falcon-R-046-mock-evidence-manifest-r3"
+    },
+    {
+      "name": "falcon-R-046-mock-evidence-report-r3.md",
+      "bytes": 5453,
+      "prefix": "falcon-R-046-mock-evidence-report-r3"
+    },
+    {
+      "name": "falcon-R-046-mock-evidence-manifest-r2.json",
+      "bytes": 10549,
+      "prefix": "falcon-R-046-mock-evidence-manifest-r2"
+    },
+    {
+      "name": "falcon-R-046-mock-evidence-manifest-r1.json",
+      "bytes": 9918,
+      "prefix": "falcon-R-046-mock-evidence-manifest-r1"
+    },
+    {
+      "name": "falcon-R-046-mock-run.json",
+      "bytes": 46837,
+      "prefix": "falcon-R-046-mock-run"
+    },
+    {
+      "name": "falcon-R-046-capture-1-mock.csv",
+      "bytes": 8234,
+      "prefix": "falcon-R-046-capture-1-mock"
+    },
+    {
+      "name": "falcon-P-014-mock-plan.json",
+      "bytes": 5011,
+      "prefix": "falcon-P-014-mock-plan"
     }
   ],
   "clipboard": {
     "granted": true,
-    "toast": "已重新连接 · 连接代次 9 · 输出未使能 | 设备摘要已复制",
+    "toast": "正在重新连接… | 已重新连接 · 连接代次 9 · 输出未使能 | 设备摘要已复制",
     "text": "Falcon Studio — 设备信息摘要（Mock）\r\n设备：FalconFOC 02 · 固件 2.0.0 · 协议 1\r\n会话：9 · 连接代次 9\r\n来源：Mock · 虚拟台架\r\n输出：输出未使能\r\n模式：速度\r\n存储：已载入 · 序号 15 · 校准已恢复\r\n整定：版本 14 · 已保存 · 手动增益（带宽 0）\r\n参数：122 项 · schema 1 · 指纹 0xCD9961E4 · 快照 @ f528d659bde9fb85ad61984bfe2b657580de70a7\r\n仅 Mock：未访问任何真实串口、桥臂或物理输出。"
   },
   "consoleErrors": [],
@@ -2019,13 +3089,23 @@
   ],
   "server": "reused existing server",
   "downloadMode": "Page.setDownloadBehavior",
-  "finishedAt": "2026-12-17T15:12:00.827Z",
+  "evidenceClipboard": {
+    "sealedRev2": {
+      "chars": 954,
+      "excerpt": "Falcon Studio Gen 2 本地证据摘要（Mock，仅此浏览器；非法律签署/非真机证据）\n运行 R-046 · 修订 2 · 本地已封存 · 封存 2026-12-18T12:17:59.736Z\n封存摘要 b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e\nManif"
+    },
+    "rev3": {
+      "chars": 857,
+      "excerpt": "Falcon Studio Gen 2 本地证据摘要（Mock，仅此浏览器；非法律签署/非真机证据）\n运行 R-046 · 修订 3 · 草稿\n封存摘要 —\nManifest SHA-256 111fdfe6045cceadaf2bceac0ff2f0b1f55daf2416fdef7f03f3620b8adadc5e\n边界：source=mock，real"
+    }
+  },
+  "finishedAt": "2026-12-18T12:18:36.026Z",
   "fatal": null,
   "summary": {
-    "assertions": 356,
-    "passed": 356,
+    "assertions": 545,
+    "passed": 545,
     "failed": 0,
-    "screenshots": 37,
-    "downloads": 3
+    "screenshots": 55,
+    "downloads": 10
   }
 }

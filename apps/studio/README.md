@@ -1,7 +1,7 @@
 # Falcon Studio — Gen 2 前端设计预览
 
-> 状态（2026-12-17）：**设计提案 + 可运行原型，待负责人评审**。分支 `design/studio-gen2`。
-> 仅 Mock 数据；不连接真实设备、不打开串口、不产生物理输出；不是产品 Alpha，不构成体验或安全验收。
+> 状态（2026-12-18）：**设计提案 + 可运行原型，待负责人评审**。分支 `design/studio-gen2`；2026-12-18 本地运行集/证据 manifest 窄切片在独立分支 `feat/gen2-evidence-loop` 执行（未合并 `main`），仍待负责人确认是否契约化。
+> 仅 Mock 数据；不连接真实设备、不打开串口、不产生物理输出；不是产品 Alpha，不构成体验或安全验收。浏览器本地 IndexedDB 记录只在当前浏览器 profile 内，不是后端持久化。
 > 设计概念、信息架构与评审边界见 [Gen 2 设计提案](../../docs/design/gen2/README.md)；命令、截图与未验证项见 [验证记录](../../docs/design/gen2/verification.md)。
 
 Falcon Studio Gen 2 是一次前端重设计：把一次调试变成**可复现的工程记录**。工作台把动作放在**阳极氧化深色控制台**（使能 / 启动 / 目标 / 限值 / 故障），把观察放在**暖纸信号场**（实时三轨 Scope、读数带、Annotation），把证据留在 Record 与可下载的 CSV / JSON 中。视觉与组件细节见 [设计系统提案](../../docs/design/gen2/design-system.md)。
@@ -22,13 +22,13 @@ npm run serve          # 或 node tools/serve.mjs [port]；默认 http://127.0.0
 ### 测试与验证
 
 ```powershell
-npm test               # node --test；50 项单元测试（Mock 仿真、参数/i18n、会话状态机、导出）
+npm test               # node --test；68 项单元测试（Mock 仿真、参数/i18n、会话状态机、导出、证据/归档/运行集）
 npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与 evidence/verify-report.json
 ```
 
-`tools/verify.mjs` 可用 `node tools/verify.mjs [baseUrl]` 指定已启动的服务；环境变量 `CHROME_PATH` 可替换 Chrome 路径，`CDP_PORT` 可替换调试端口（默认 9347）。若 4400 上没有服务，脚本会自行启动一个并在结束时关闭；若已有服务则复用。验证包含截图、3 个真实下载、剪贴板读取、断言与运行时错误检查。
+`tools/verify.mjs` 可用 `node tools/verify.mjs [baseUrl]` 指定已启动的服务；环境变量 `CHROME_PATH` 可替换 Chrome 路径，`CDP_PORT` 可替换调试端口（默认 9347）。若 4400 上没有服务，脚本会自行启动一个并在结束时关闭；若已有服务则复用。验证包含截图、10 个真实下载、剪贴板读取、IndexedDB 刷新/重开/损坏/不可用路径、断言与运行时错误检查。
 
-**最近一次真实运行**（2026-12-17；独立评审收尾轮，浏览器验证 07:09–07:12 PST，单测同日）：`npm test` **50/50** 通过；`node tools/verify.mjs` **356/356** 断言通过、37 张截图、3 个下载（计划 JSON 3,860 B / 采集 CSV 7,715 B、99 行 / 运行 JSON 44,219 B；采集长度随实际录制时间略有浮动）、剪贴板 276 字符、0 控制台错误、0 HTTP ≥400。详见 [verification.md](../../docs/design/gen2/verification.md)、[verify-report.json](evidence/verify-report.json) 与 [独立评审](../../docs/design/gen2/review-gen2-independent.md)。
+**最近一次真实运行**（2026-12-18；本地运行集 + 证据 manifest 窄切片，浏览器验证 04:15–04:18 PST，单测同日）：`npm test` **68/68** 通过；`node tools/verify.mjs` **545/545** 断言通过、**55 张截图**（原 37 张重拍 + 18 张新增）、**10 个下载**（P-014 计划 JSON、R-046 运行 JSON ×2、采集 CSV ×2、证据 manifest r1/r2/r3、可读报告 r3）、剪贴板真实读取、0 控制台错误、0 HTTP ≥400。详见 [verification.md](../../docs/design/gen2/verification.md)、[本轮执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)、[verify-report.json](evidence/verify-report.json) 与 [独立评审](../../docs/design/gen2/review-gen2-independent.md)。
 
 ## 目录
 
@@ -40,16 +40,17 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 | `src/session/sim.js`、`seed-runs.js` | 确定性 Mock 被控对象/采样、80 Hz 推导、阶段波形、两条示例记录 |
 | `src/data/parameters.js` | 由 `tools/sync-parameters.mjs` 生成的 122 项参数模块（Hollow-Gimbal @ f528d65，**勿手改**） |
 | `src/data/mock-readback.js` | Mock 读回初值（Store seq 15、手动 60 Hz 增益、锁定镜像状态等；**不是**设备默认值） |
-| `src/core/` | 格式化、i18n（zh/en 各 900 键对齐）、事件文本、图标、主题、导出（含 `runId`/`linkedPlan` 互链） |
+| `src/core/` | 格式化、i18n（zh/en 各 1,089 键对齐）、事件文本、图标、主题、导出（含 `runId`/`linkedPlan` 互链）；`evidence.js`（canonical JSON/SHA-256、manifest、报告/摘要）、`run-archive.js`（自动草稿/标注修订/封存）、`run-store.js`（IndexedDB/内存后端、20 条保留、损坏与降级） |
+| `src/ui/evidence.js` | 记录页证据块与连接页/记录页本地存储、损坏、内存降级提示条 |
 | `src/views/` | `connect`、`bench`、`tune`、`calibrate`、`record` |
 | `src/overlays/` | 设备信息、参数列表、P-014 计划、采集回放、Falcon 助手、命令面板、设置 |
 | `src/ui/scope.js` | 自绘 Canvas Scope：实时/回放/校准三用；缺口断线并标注；光标、缩放、平移 |
 | `styles/` | `tokens.css` → `base.css` → `shell.css` / `scope.css` / `views.css` / `overlays.css` |
 | `tools/` | `serve.mjs`、`verify.mjs`、`sync-parameters.mjs` |
-| `tests/` | `node --test` 单元测试（`sim`、`parameters-i18n`、`session`、`export`） |
-| `evidence/` | 真实验证生成的 37 张截图（最新一轮全部重拍）、`verify-report.json`、运行日志；不要手改 PNG/report |
+| `tests/` | `node --test` 单元测试（`sim`、`parameters-i18n`、`session`、`export`、`evidence`、`run-archive`、`run-store`；共 68 项） |
+| `evidence/` | 真实验证生成的 55 张截图（2026-12-18 全部重拍，新增 30–44）、`verify-report.json`、运行日志；不要手改 PNG/report |
 
-`evidence/tmp/`、`.tmp-chrome-profile/` 被忽略；`evidence/` 顶层 PNG 与 report 是提交的证据。改动 UI 后请重新运行验证，勿只替换单张图。第二轮精修清理了 220 个未使用键、各页重复的眉标/副标/Mock 脚注与无用保存行；后续自评审轮补齐了计划动态基线/取消语义、计划只读停止视图与重新计划、CAL-9 结果保存与重跑取消、记录页宽列布局、整定单位缩放、IME/键盘和视口裁切感知断言；独立评审收尾轮补齐计划结果证据图、观察退役、Tune 运行中草稿合同、P-014 常驻入口、浮层焦点循环、关键对比度与导出互链；证据与修复记录见 [verification.md](../../docs/design/gen2/verification.md)。
+`evidence/tmp/`、`.tmp-chrome-profile/` 被忽略；`evidence/` 顶层 PNG 与 report 是提交的证据。改动 UI 后请重新运行验证，勿只替换单张图。第二轮精修清理了 220 个未使用键、各页重复的眉标/副标/Mock 脚注与无用保存行；后续自评审轮补齐了计划动态基线/取消语义、计划只读停止视图与重新计划、CAL-9 结果保存与重跑取消、记录页宽列布局、整定单位缩放、IME/键盘和视口裁切感知断言；独立评审收尾轮补齐计划结果证据图、观察退役、Tune 运行中草稿合同、P-014 常驻入口、浮层焦点循环、关键对比度与导出互链；2026-12-18 切片补齐本地运行集、只读重开、采集标注修订/封存、证据 manifest/报告/摘要、删除/清空与损坏/内存降级。证据与修复记录见 [verification.md](../../docs/design/gen2/verification.md) 与 [本轮记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)。
 
 ## 场景与操作指南
 
@@ -106,11 +107,19 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 
 ### 5. 记录、采集与导出（Record）
 
-- 三条运行：R-042（当前实时会话）、R-041（示例、只读）、R-040（示例、只读）。左侧选择运行；中间宽列为事实/事件时间线，下方紧接协议记录（5 列 `t / 消息 / Seq / 结果 / 说明`，在约 658 px 宽列内完整显示，无内部横向滚动、表格右缘不越界）；右侧为采集与参数变更。1440×900 下示例与实时会话的协议表、关键区域通过裁切感知布局断言。
+- 运行列表：当前实时会话（每次进入/刷新新会话分配新的 `R-0NN`）+ 浏览器本地记录（最近 20 次）+ 两条只读示例（`R-040`/`R-041`）。左侧选择运行；中间宽列为事实/事件时间线，下方紧接协议记录（5 列 `t / 消息 / Seq / 结果 / 说明`，在约 658 px 宽列内完整显示，无内部横向滚动、表格右缘不越界）；右侧为采集与参数变更。1440×900 下示例与实时会话的协议表、关键区域通过裁切感知布局断言。2026-12-18 验证中的当前实时会话为 `R-046`、本地计划记录为 `R-043`（P-014 cancelled），ID 随录制轮次变化。
 - 示例运行导出禁用并解释「示例记录为只读」。
 - 实时会话中可在 Bench 或 Record 的工具栏点击「采集」开始/停止；片段保存为采集，可在 Record 右侧「查看」打开只读回放（含时间轴与缺口），并导出 CSV；实时采集回放 Scope 会填满抽屉。
 - 下载均为真实浏览器下载：`falcon-R-042-capture-<n>-mock.csv`、`falcon-R-042-mock-run.json`、`falcon-P-014-mock-plan.json`。CSV 头部显式 `source=mock`、采样率、单位、窗口、样本与缺口数，行内 `source=mock`；JSON 包含 schema、来源、故事、协议记录、变更、采集样本与 notes。**导出互链**：计划 JSON 顶层带 `runId`（如 `R-042`），运行 JSON 的 `run.linkedPlan` 带 `planId/status/applied/cancelled/baselineBandwidthHz/candidateBandwidthHz/runId`；仅当计划属于当前运行时非空。事件头作者去重（`FALCON`/`操作员` 不重复；系统/采集仍显示 `Mock`）。
 - 采集回放图的横轴以采集起点为 0；上方事实条给绝对窗口与缺口数。
+
+### 5.1 本地运行集与证据（2026-12-18 窄切片）
+
+- 自动成稿：停止、故障、计划结束/取消、重连、采集保存、写入/保存与校准完成等生命周期边界把当前会话写入浏览器 IndexedDB（`falcon-studio.gen2.local-run/1`）；运行中不逐 tick 写盘。刷新后连接页显示最近本地记录、条数/产物/标注计数与 manifest 摘要，可“打开最近记录”只读重开，也可照常进入新的工作台会话；不会自动恢复运行中的实时状态。
+- 本地记录只读重开：故事、事件/协议、采集回放、变更与证据块可读；记录页右侧采集回放可保存 T1/T2 光标与标注，显式生成新修订并保留前版；封存（local seal）记录 `sealedAt`/`sealedHash`，不证明身份或未被篡改，不是法律签署。
+- 证据：记录页证据块显示修订/封存状态、manifest SHA-256、Mock 边界（`source=mock`、`realHardware=false`、无设备写入/上传）、配置/校准来源、时间窗/样本/缺口、方法与版本、历史修订与产物哈希；可导出 manifest、可读 Markdown 报告、复制摘要，并封存修订。计划/运行/采集产物在快照时固定字节，重复导出复用同一产物并与 manifest SHA-256 对上；计划记录导出文件名按 `planId`（如 `falcon-P-014-mock-plan.json`）。
+- 清理：单条删除与全部本地记录清空均有内联二次确认；示例 `R-040/R-041` 与当前实时会话不受影响。损坏 raw 记录会被跳过并计数、保留在后端直到显式清空；IndexedDB 不可用或读写失败时降级为页面内存并明确提示“刷新后会丢失”，不阻塞台架流程。
+- 边界：数据只在当前浏览器 profile；不提供云同步/后端/跨设备/崩溃恢复/逐点持久化；本地哈希只作完整性/版本辅助，不替代真机证据或安全验收。详见 [本轮执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)。
 
 ### 6. 其他覆盖层
 
@@ -135,7 +144,7 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 1. **所有数据都是 Mock**：设备、遥测、参数读回、回执、故障、校准结果、计划结果、示例记录、Falcon 回答、协议记录均为确定性生成。无真实串口/WebTransport/WebView2/Rust 后端/模型调用。
 2. **设计预览不是设备证据**：80 Hz 的 4/4 是 Mock 被控对象仿真；真实 Board1 当前是**锁定镜像**（ARM/START 会被 `OUTPUT_LOCKED` 拒绝、不能驱动）、无故障、存储序号 15，保存的是 60 Hz 手动增益（kp 0.016114 / ki 1.5187 / pos 47.12，velocity-bandwidth 0），60/80 Hz 低速仍未达到目标（60 Hz 2/4，80 Hz 4/4 只是仿真），且 80 Hz 距 100 Hz 失稳仅 1.25 倍。Mock **有意允许使能/启动并默认让 CAL-8 成功**，以便演示运动、STOP、故障与校准结果 UI；设置页「真实设备与预览边界」与设备信息均标注此边界。这些不代表 Board1 可运动或 CAL-8 可用。详见 [固件/领域审计](../../docs/design/gen2/audit-hollow-gimbal.md) 与 [验证边界](../../docs/design/gen2/verification.md)。
 3. **真实 CAL-8 被拒（一致度 0.49，峰值 44.5 mA；旧表保留，未写入新表），CAL-9 从未上板**。Mock 默认的 CAL-8 成功只是虚拟流程演练；被拒场景才是对真实语义的对齐。
-4. **未实现**：FAST_RECORD（0x58/0x59）、基线/惯量重跑、CAN/MIT 页面、诊断/升级页、参数写回真实设备、任何形式的后端持久化、Agent 运行时/审批后端、append-only 持久账本、采集文件写盘（导出为浏览器下载快照）。
+4. **未实现**：FAST_RECORD（0x58/0x59）、基线/惯量重跑、CAN/MIT 页面、诊断/升级页、参数写回真实设备、任何形式的后端/云持久化、Agent 运行时/审批后端、append-only 持久账本、采集文件写盘（导出为浏览器下载快照）。2026-12-18 仅有浏览器本地 IndexedDB 运行记录（见 §5.1），不是后端持久化或崩溃恢复。
 5. **未验证**：真实键鼠人因走查、读屏（NVDA/讲述人/VoiceOver）流程、Canvas T1/T2 键盘等价与随状态更新的数据表、真实中文/日文输入法与屏幕键盘、**全站逐对对比度审计**、真实 150%/200% DPI、<1280 窄窗、触摸、长中英文极端压力、性能/内存基准、Chrome 之外的浏览器、WebView2 壳内运行。本轮做了独立只读 a11y 机器审计（见 [a11y-audit](../../docs/design/gen2/a11y-audit-2026-12-17.md)）并实测了列出的关键对比度（深色 STOP/deck STOP 5.68、warn toast 10.89、plan tag 5.70）与焦点路径，但这不是读屏/真实 DPI/人工验收；IME 组合保护仅用合成事件验证；裁切感知布局断言只是几何检查，不替代可读性；所有截图来自 Chrome headless，不是人工验收。
 6. **授权是 UI 语义演示**：P-014 勾选、校准确认、写入门禁用于展示产品原则，不构成安全控制或合规审批。真实运动授权需要固件/后端/硬件安全链路。
 
@@ -143,7 +152,7 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 
 - 信息密度高，字号偏小：独立 a11y 审计（1440×900）改前测得 4 主屏 57.1% 可见文本 < 11px、31.2% < 10px（record 76.9%、ledger 66.5%、device 85.3%、plan 79.1% 的节点 <11px）；本轮只把最差的 8.8–9.5px 功能元信息抬到 10–10.5px，未重测比例、未做全站 11–13px 重排；仍不等同于通过无障碍验收。见 [design-system.md](../../docs/design/gen2/design-system.md) 的可读性风险、[README §10.1](../../docs/design/gen2/README.md#101-仍可改进项第二轮交付时已知至本轮仍保留) 与 [独立评审](../../docs/design/gen2/review-gen2-independent.md)。
 - 暖纸 + 深色台架 + 衬线显示字体的方案偏离 DESIGN.md 的候选色值/neutral 方向，属于**待批准的设计提案**，不是已批准 token。
-- 运行时状态在刷新后回到初始 Mock 会话（仅主题/语言持久化）；没有真实账号、文件系统或恢复。
+- 运行时状态不会自动恢复：刷新后进入新的 Mock 会话（主题/语言与已归档本地记录保留；实时运行、未落盘动作与边界间样本丢失）。本地记录默认最多 20 条，超过时淘汰最旧记录；清除浏览器存储/换 profile 会丢失；内存降级模式（无 IndexedDB/读写失败）刷新后丢失。没有真实账号、文件系统、云同步或崩溃恢复。
 - 不提供 <1280 px 的移动/窄窗布局；1440、1280、1920 为已取证尺寸。
 - 覆盖率不代表体验验收；体验质量仍待负责人按 `docs/product/experience.md` 用真实任务评审。
 
@@ -162,6 +171,7 @@ node tools/sync-parameters.mjs [--source <Hollow-Gimbal path>]
 - [Gen 2 设计提案](../../docs/design/gen2/README.md)：概念、IA、交互模型、Agent-native 原则、与 Hollow-Gimbal 对照、范围与未验证边界。
 - [设计系统提案](../../docs/design/gen2/design-system.md)：tokens、双表面、组件、动效、可达性与偏离项。
 - [验证记录](../../docs/design/gen2/verification.md)：命令、实际结果、截图索引、修复记录与未验证项。
+- [2026-12-18 本地运行集与证据 manifest 执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)：本轮范围、实际实现、验证数字、未做项与待批准契约。
 - [独立评审](../../docs/design/gen2/review-gen2-independent.md)：以独立设计师/使用人视角定义“优秀”、诊断、本轮改动、未做项与待决策。
 - [无障碍量化审计](../../docs/design/gen2/a11y-audit-2026-12-17.md)：独立只读机器审计（焦点/对比度/字号/触控目标；非读屏或人工验收）。
 - [调研输入](../../docs/design/gen2/frontier-notes.md)、[Gen1 评审](../../docs/design/gen2/gen1-critique.md)、[领域审计](../../docs/design/gen2/audit-hollow-gimbal.md)。

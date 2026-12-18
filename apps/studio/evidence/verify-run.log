@@ -1,3 +1,5 @@
+npm notice run @falcon-studio/studio@0.1.0-design-preview verify
+npm notice run node tools/verify.mjs
 BOOT  Chrome/158.0.8127.108 · consoleErrors=0
 PASS  connect: Virtual bench is the primary source — 进入工作台
 PASS  connect: UART board is honestly marked unavailable in the preview — 本预览未包含 / 示例
@@ -5,9 +7,9 @@ PASS  connect: replay is visibly an example and disabled in this preview — {"d
 PASS  connect: no horizontal overflow at 1440 — overflow=0
 PASS  i18n connect-zh: no raw keys or placeholders
 PASS  layout connect 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
-PASS  layout connect 1440: [data-focus-key="connect-enter"] visible — {"w":113,"h":36,"top":362,"bottom":398,"in":true}
-PASS  layout connect 1440: .connect-title visible — {"w":668,"h":168,"top":246,"bottom":414,"in":true}
-PASS  layout connect 1440: .connect-facts visible — {"w":668,"h":42,"top":649,"bottom":691,"in":true}
+PASS  layout connect 1440: [data-focus-key="connect-enter"] visible — {"w":113,"h":36,"top":287,"bottom":323,"in":true}
+PASS  layout connect 1440: .connect-title visible — {"w":668,"h":168,"top":248,"bottom":416,"in":true}
+PASS  layout connect 1440: .connect-facts visible — {"w":668,"h":42,"top":650,"bottom":692,"in":true}
 SHOT  01-connect-light-1440.png (1440x900)
 PASS  theme: cycle light → dark
 SHOT  02-connect-dark-1440.png (1440x900)
@@ -34,9 +36,9 @@ PASS  STOP with disabled output: no state change, honest feedback
 PASS  ARM: request is pending before a receipt arrives
 PASS  ARM: Start becomes available only after the armed receipt
 PASS  ARM: resolves to armed without motion
-PASS  observation: 3 rad/s on manual 60 Hz exceeds the allowed limit — {"severity":"bad","sigma":0.2403916928239837,"band":0.15000000000000002,"speed":3,"samples":201,"from":5.65,"to":7.65,"pct":8.013056427466124}
-PASS  bench running: live Mock waveform + readout + Falcon plan suggestion — {"samples":765,"canvas":"975x461","annotationBad":true,"planBtn":true}
-PASS  bench running: readout shows feedback speed, target and deviation — 运行中 速度反馈 2.506 rad/s 目标 3.000 rad/s · 偏差 −0.494 rad/s 位置反馈 6.29 rad 电流反馈 0.026 A 母线电压 12.03 V
+PASS  observation: 3 rad/s on manual 60 Hz exceeds the allowed limit — {"severity":"bad","sigma":0.243344260904261,"band":0.15000000000000002,"speed":3,"samples":201,"from":5.45,"to":7.45,"pct":8.111475363475366}
+PASS  bench running: live Mock waveform + readout + Falcon plan suggestion — {"samples":745,"canvas":"975x461","annotationBad":true,"planBtn":true}
+PASS  bench running: readout shows feedback speed, target and deviation — 运行中 速度反馈 3.009 rad/s 目标 3.000 rad/s · 偏差 +0.009 rad/s 位置反馈 6.43 rad 电流反馈 0.039 A 母线电压 12.04 V
 PASS  i18n bench-running-zh: no raw keys or placeholders
 PASS  layout bench running 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout bench running 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
@@ -111,10 +113,10 @@ SHOT  08-plan-setup-1440.png (1440x900)
 PASS  plan running: progress and disarm are visible — {"step":1,"pct":14,"output":"running","progressBar":"14%","title":"步骤 2 / 5 · 当前配置基线扫掠（≈60 Hz）","activeStep":"当前配置基线扫掠（≈60 Hz）","runningText":"\n      \n        步骤 2 / 5 · 当前配置基线扫掠（≈60 Hz）Mock 模拟执行中；真实设备需由上位机编排并授权。\n        14%\n      \n      \n      当前指令0.5 rad/s · 速度\n      \n      \n      停止输出并记录当前参数\n      安全停止\n    \n      02\n      当前配置基线扫掠（≈60 Hz）在 0.5 / 1 / 3 / 6 rad/s 各取一段稳态窗口，计算 σ。\n      运动\n    \n      03\n      写入 80 Hz 候选\n      写入参数\n    \n      04\n      80 Hz 候选扫掠\n      运动\n    \n      05\n      停止输出并等待确认\n      确认\n    \n      STOP 始终可用，不受本授权限制；停止请求在下一控制轮次生效，不等同于急停或断电。\n    "}
 PASS  plan running: step heading resolves its parameters (no {hz}/{cand} placeholders or raw floats) — {"title":"步骤 2 / 5 · 当前配置基线扫掠（≈60 Hz）","step":1}
 PASS  layout plan running 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
-PASS  layout plan running 1440: overlay panel within viewport — {"left":250,"top":88,"right":1190,"bottom":565}
+PASS  layout plan running 1440: overlay panel within viewport — {"left":249,"top":85,"right":1191,"bottom":563}
 PASS  layout plan running 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
-PASS  layout plan running 1440: [data-act="plan-cancel"] visible — {"w":90,"h":35,"top":516,"bottom":550,"in":true}
-PASS  layout plan running 1440: .plan-progress visible — {"w":867,"h":8,"top":215,"bottom":223,"in":true}
+PASS  layout plan running 1440: [data-act="plan-cancel"] visible — {"w":90,"h":35,"top":513,"bottom":548,"in":true}
+PASS  layout plan running 1440: .plan-progress visible — {"w":869,"h":8,"top":212,"bottom":220,"in":true}
 SHOT  09-plan-running-1440.png (1440x900)
 PASS  plan result: 4/4 pass at 80 Hz (Mock simulation), baseline 2/4 — [{"speed":0.5,"after":0.029,"pass":true},{"speed":1,"after":0.053,"pass":true},{"speed":3,"after":0.145,"pass":true},{"speed":6,"after":0.253,"pass":true}]
 PASS  plan result: 80 Hz + derived gains written to RAM, not saved, target restored, output disabled — {"bw":80,"target":3,"output":"disabled","unsaved":true,"saveSeq":15}
@@ -124,28 +126,35 @@ PASS  plan result: applied list is labelled as already written, not pending — 
 PASS  plan result: baseline is shown as ≈60 Hz in body and header, with no raw float — Mock 仿真：当前配置（≈60 Hz）4 个速度点中 2 个通过；80 Hz 时 4 个通过。 | 速度点 允许上限 σ 当前 σ（≈60 Hz） 80 Hz σ 结果
 PASS  plan evidence: 8 bars, 4 limit lines and values match the result table — {"bars":8,"limits":["0.10","0.10","0.15","0.30"],"values":["0.050","0.029","0.091","0.053","0.241","0.145","0.404","0.253"]}
 PASS  plan evidence: count, legend and accessible name explain the 2/4 → 4/4 change — {"counts":"2/4 4/4 通过","legend":"当前 60 Hz 候选 80 Hz 允许上限 红 = 超限","aria":"纹波对比图：4 个速度点的稳态 RMS（rad/s），数值越低越好。当前 2/4 通过，候选 4/4 通过；完整数值见下方表格。"}
-PASS  plan evidence: figure sits in the left column, inside the modal and viewport, clear of RAM changes — {"evRect":{"left":269,"right":758.5,"top":369.53125,"bottom":568.34375},"meta":{"appliedLeft":770.5,"modal":{"left":246,"right":1194,"top":76,"bottom":653.09375}}}
+PASS  plan evidence: figure sits in the left column, inside the modal and viewport, clear of RAM changes — {"evRect":{"left":269.01788330078125,"right":758.4984741210938,"top":369.583251953125,"bottom":568.3878784179688},"meta":{"appliedLeft":770.4979858398438,"modal":{"left":246.018798828125,"right":1193.981201171875,"top":76.06362915039062,"bottom":786.9416809082031}}}
+PASS  plan evidence: plan result shows the P-014 local evidence block bound to the stored manifest — {"runId":"R-042","rev":"1","manifest":"961fa188fd64"}
+PASS  plan evidence: names method, Mock/non-hardware boundary and integrity limits — 本地证据 · MOCK · 非真机 · 不写设备 · 不上传 R-042 本地草稿 REV 1 MANIFEST 961fa188fd64e8913c7f… 判定方法 mock.p014.guard-evaluation v1 · 6s / 2s 稳态 窗口 / 采集 1 窗口 · 0 采集 产物 2 个 · 0 B 保存时间 12 月 18 日 04:16:12 导出 manifest 可读报告 复制摘要 封存修订 在记录页核对 只锁定本地修订；不改变设备状态，不是法律签署或真机证据。
+PASS  plan evidence: offers manifest, readable report, copy, seal and open-in-record actions — export-manifest, export-report, copy-summary, seal-record, plan-open-record
 PASS  i18n plan-result-zh: no raw keys or placeholders
 PASS  layout plan result 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
-PASS  layout plan result 1440: overlay panel within viewport — {"left":246,"top":76,"right":1194,"bottom":653}
+PASS  layout plan result 1440: overlay panel within viewport — {"left":246,"top":76,"right":1194,"bottom":787}
 PASS  layout plan result 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
-PASS  layout plan result 1440: [data-focus-key="plan-done"] visible — {"w":67,"h":35,"top":603,"bottom":638,"in":true}
-PASS  layout plan result 1440: [data-focus-key="plan-review-tuning"] visible — {"w":115,"h":35,"top":603,"bottom":638,"in":true}
-PASS  layout plan result 1440: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":603,"bottom":638,"in":true}
-PASS  layout plan result 1440: [data-focus-key="plan-open-record"] visible — {"w":115,"h":35,"top":603,"bottom":638,"in":true}
+PASS  layout plan result 1440: [data-focus-key="plan-done"] visible — {"w":67,"h":35,"top":737,"bottom":772,"in":true}
+PASS  layout plan result 1440: [data-focus-key="plan-review-tuning"] visible — {"w":115,"h":35,"top":737,"bottom":772,"in":true}
+PASS  layout plan result 1440: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":737,"bottom":772,"in":true}
+PASS  layout plan result 1440: [data-focus-key="plan-open-record"] visible — {"w":115,"h":35,"top":737,"bottom":772,"in":true}
 PASS  layout plan result 1440: [data-plan-evidence] visible — {"w":490,"h":199,"top":370,"bottom":568,"in":true}
 PASS  layout plan result 1440: .plan-evidence-count visible — {"w":88,"h":21,"top":380,"bottom":400,"in":true}
+PASS  layout plan result 1440: [data-evidence-block][data-evidence-variant="plan"] visible — {"w":401,"h":200,"top":526,"bottom":726,"in":true}
+PASS  layout plan result 1440: [data-evidence-block][data-evidence-variant="plan"] [data-act="plan-open-record"] visible — {"w":90,"h":25,"top":676,"bottom":701,"in":true}
 SHOT  10-plan-result-1440.png (1440x900)
-PASS  plan export: JSON download has schema, runId, authorization, 4 changes and 4/4 evaluation — falcon-P-014-mock-plan.json (3860 B) · runId=R-042
+PASS  plan export: JSON download has schema, runId, authorization, 4 changes and 4/4 evaluation — falcon-P-014-mock-plan.json (5005 B) · runId=R-042
 PASS  plan export: scope and non-save caveats are explicit
 PASS  layout plan result 1280: no horizontal overflow — scrollW=1280/1280 vw=1280
-PASS  layout plan result 1280: overlay panel within viewport — {"left":166,"top":76,"right":1114,"bottom":653}
+PASS  layout plan result 1280: overlay panel within viewport — {"left":166,"top":76,"right":1114,"bottom":784}
 PASS  layout plan result 1280: STOP visible — {"left":1187,"top":12,"right":1262,"bottom":46}
-PASS  layout plan result 1280: [data-focus-key="plan-done"] visible — {"w":67,"h":35,"top":603,"bottom":638,"in":true}
-PASS  layout plan result 1280: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":603,"bottom":638,"in":true}
-PASS  layout plan result 1280: [data-focus-key="plan-review-tuning"] visible — {"w":115,"h":35,"top":603,"bottom":638,"in":true}
+PASS  layout plan result 1280: [data-focus-key="plan-done"] visible — {"w":67,"h":35,"top":737,"bottom":772,"in":true}
+PASS  layout plan result 1280: [data-focus-key="plan-export"] visible — {"w":124,"h":35,"top":737,"bottom":772,"in":true}
+PASS  layout plan result 1280: [data-focus-key="plan-review-tuning"] visible — {"w":115,"h":35,"top":737,"bottom":772,"in":true}
 PASS  layout plan result 1280: [data-plan-evidence] visible — {"w":490,"h":199,"top":370,"bottom":568,"in":true}
 PASS  layout plan result 1280: .plan-evidence-count visible — {"w":88,"h":21,"top":380,"bottom":400,"in":true}
+PASS  layout plan result 1280: [data-evidence-block][data-evidence-variant="plan"] visible — {"w":401,"h":200,"top":526,"bottom":726,"in":true}
+PASS  layout plan result 1280: [data-evidence-block][data-evidence-variant="plan"] [data-act="plan-open-record"] visible — {"w":90,"h":25,"top":676,"bottom":701,"in":true}
 SHOT  10b-plan-result-1280.png (1280x800)
 PASS  tune: applied 80 Hz auto state is unsaved in RAM with Save enabled — {"auto":"true","bw":80,"diffs":0,"saveDisabled":false}
 PASS  tune: auto/manual switch remains available while idle
@@ -185,8 +194,8 @@ PASS  layout calibrate setup 1280: no horizontal overflow — scrollW=1280/1280 
 PASS  layout calibrate setup 1280: STOP visible — {"left":1187,"top":12,"right":1262,"bottom":46}
 PASS  layout calibrate setup 1280: [data-focus-key="cal-ack"] visible — {"w":15,"h":15,"top":511,"bottom":526,"in":true}
 PASS  layout calibrate setup 1280: [data-focus-key="cal-run"] visible — {"w":177,"h":32,"top":543,"bottom":575,"in":true}
-PASS  calibration CAL-9: running progress, elapsed time and phase are visible — {"state":"running","elapsed":1.45,"fill":"30.2083%","phase":"正向扫掠 · 3/6"}
-PASS  calibration CAL-9: header percentage stays in sync with the run (not stuck at 0%) — 30%
+PASS  calibration CAL-9: running progress, elapsed time and phase are visible — {"state":"running","elapsed":1.5,"fill":"31.25%","phase":"正向扫掠 · 3/6"}
+PASS  calibration CAL-9: header percentage stays in sync with the run (not stuck at 0%) — 31%
 PASS  i18n cal9-running-zh: no raw keys or placeholders
 PASS  layout calibrate running 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout calibrate running 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
@@ -313,7 +322,7 @@ SHOT  22-device-1440.png (1440x900)
 PASS  reconnect: pending request visible with spinner state — {"pending":"reconnect","output":"running","label":"正在重连…"}
 PASS  reconnect: a new generation arrives and motion does NOT resume — {"gen":9,"output":"disabled","pending":null,"obs":null}
 PASS  reconnect: still disabled after further ticks (no hidden auto-resume)
-PASS  device copy: gives a clear copied/failed feedback toast — 已重新连接 · 连接代次 9 · 输出未使能 | 设备摘要已复制
+PASS  device copy: gives a clear copied/failed feedback toast — 正在重新连接… | 已重新连接 · 连接代次 9 · 输出未使能 | 设备摘要已复制
 PASS  device copy: clipboard contains the Mock dossier header — 276 chars
 PASS  fault: over-current scenario latches output fault and blocks ARM/mode change — {"fault":{"code":"OVER_CURRENT","bit":9},"modeDisabled":true,"clearDisabled":false}
 PASS  fault: STOP stays enabled; fault card explains the latched state — 保护已动作 · 故障位 9 OVER_CURRENT 输出已关闭。排除原因后清除故障，再重新使能并启动。
@@ -327,59 +336,259 @@ PASS  layout bench fault 1440: .stop-btn visible — {"w":75,"h":34,"top":12,"bo
 SHOT  05-bench-fault-1440.png (1440x900)
 PASS  fault: STOP while latched is reported as a warning about the latched state, not an action failure — {"output":"fault","fault":"OVER_CURRENT","toast":"故障已锁定，输出已关闭；请先清除故障。","errorToast":false}
 PASS  fault clear: requires receipt, then returns to disabled with no fault
-PASS  record: R-041 example shows its read-only story and one stored capture — {"runs":3,"stories":4,"captures":1,"title":"低速段速度环测试"}
+PASS  record: R-041 example shows its read-only story and one stored capture — {"runs":6,"stories":4,"captures":1,"title":"低速段速度环测试"}
 PASS  record: example export is explicitly disabled (CSV and JSON)
-PASS  record: change log keeps gain resolution (not rounded/scientific) — 参数变更 4 04:16:27 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s
+PASS  record: change log keeps gain resolution (not rounded/scientific) — 参数变更 4 01:22:22 +300.0 s 整定 #108 velocity-bandwidth 10 0 Hz #069 velocity-kp 0.002686 0.016114 A/(rad/s) #070 velocity-ki 0.0422 1.5187 A/rad #071 position-kp 15.708 47.120 1/s
 PASS  record: kind and author never repeat the same actor (no "FALCON Falcon" / "操作员 操作员") — [{"kind":"会话","author":"Mock"},{"kind":"运动","author":"操作员"},{"kind":"FALCON","author":null},{"kind":"配置","author":"操作员"}]
 PASS  record example: right rail and its cards fit inside the 1440 viewport — {"vw":1440,"docScrollW":1440,"detail":{"left":336,"right":1440,"width":1104,"scrollW":1104,"clientW":1104},"grid":{"left":352,"right":1422,"width":1070,"scrollW":1070,"clientW":1070},"rail":{"left":1049,"right":1422,"width":373,"scrollW":373,"clientW":373},"cards":[{"left":1049,"right":1422,"width":373,"scrollW":371,"clientW":371},{"left":1049,"right":1422,"width":373,"scrollW":371,"clientW":371}],"wrap":{"left":366,"right":1024,"width":658,"scrollW":656,"clientW":656,"tableRight":1023}}
 PASS  record example: protocol traffic table sits in the wide timeline column and fits without hidden horizontal scroll — {"left":366,"right":1024,"width":658,"scrollW":656,"clientW":656,"tableRight":1023}
 PASS  i18n record-example-zh: no raw keys or placeholders
 PASS  layout record example 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout record example 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
-PASS  layout record example 1440: .run-list visible — {"w":315,"h":596,"top":243,"bottom":839,"in":true}
-PASS  layout record example 1440: .rec-story visible — {"w":686,"h":369,"top":276,"bottom":644,"in":true}
-PASS  layout record example 1440: .rec-captures visible — {"w":373,"h":90,"top":276,"bottom":365,"in":true}
-PASS  layout record example 1440: .rec-changes visible — {"w":373,"h":219,"top":375,"bottom":594,"in":true}
+PASS  layout record example 1440: .run-list visible — {"w":315,"h":560,"top":265,"bottom":825,"in":true}
+PASS  layout record example 1440: .rec-story visible — {"w":686,"h":353,"top":330,"bottom":683,"in":true}
+PASS  layout record example 1440: .rec-captures visible — {"w":373,"h":133,"top":330,"bottom":463,"in":true}
+PASS  layout record example 1440: .rec-changes visible — {"w":373,"h":219,"top":473,"bottom":692,"in":true}
 SHOT  18-record-example-1440.png (1440x900)
 PASS  record: search narrows runs to the slow-speed example — R-041
 PASS  record: examples filter narrows the list to the two seeded examples — runs=2
 PASS  record: story filter shows only Falcon note events — {"items":1,"allFalcon":true}
-PASS  capture drawer: read-only example, CSV disabled, scope renders the stored trace — {"canvas":{"w":677,"h":464},"readonly":"只读回放 · 不发送指令"}
+PASS  capture drawer: read-only example, CSV disabled, scope renders the stored trace — {"canvas":{"w":677,"h":270},"readonly":"只读回放 · 不发送指令"}
 PASS  i18n capture-example-zh: no raw keys or placeholders
 PASS  layout capture example 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout capture example 1440: overlay panel within viewport — {"left":694,"top":58,"right":1440,"bottom":900}
 PASS  layout capture example 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
 PASS  layout capture example 1440: [data-focus-key="capture-close"] visible — {"w":32,"h":32,"top":74,"bottom":106,"in":true}
-PASS  layout capture example 1440: .capture-scope-card visible — {"w":709,"h":568,"top":245,"bottom":814,"in":true}
+PASS  layout capture example 1440: .capture-scope-card visible — {"w":709,"h":374,"top":245,"bottom":620,"in":true}
 PASS  layout capture example 1440: [data-focus-key="capture-export"] visible — {"w":87,"h":32,"top":859,"bottom":891,"in":true}
 SHOT  19-capture-example-1440.png (1440x900)
-PASS  record live: recording state and live timer are visible in the Record view — {"live":{"startedClockMs":5000,"fromT":5,"startedAt":1797520307775},"time":"采集 0:00","stopBtn":true,"selected":"R-042"}
+PASS  record live: recording state and live timer are visible in the Record view — {"live":{"startedClockMs":4950,"fromT":4.95,"startedAt":1797596262506},"time":"采集 0:00","stopBtn":true,"selected":"R-046","liveRunId":"R-046"}
 SHOT  27a-record-recording-1440.png (1440x900)
-PASS  record live: stop-recording creates a Mock capture backed by samples — {"captures":1,"id":"cap-R-042-1","samples":86,"rate":100,"duration":0.8,"gap":0,"exportDisabled":false,"exportRunDisabled":false}
+PASS  record live: stop-recording creates a Mock capture backed by samples — {"captures":1,"id":"cap-R-046-1","samples":91,"rate":100,"duration":0.9,"gap":0,"exportDisabled":false,"exportRunDisabled":false}
 PASS  i18n record-live-zh: no raw keys or placeholders
 PASS  layout record live 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout record live 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
-PASS  layout record live 1440: .run-list visible — {"w":315,"h":596,"top":243,"bottom":839,"in":true}
-PASS  layout record live 1440: .rec-story visible — {"w":686,"h":503,"top":276,"bottom":778,"in":true}
-PASS  layout record live 1440: .rec-captures visible — {"w":373,"h":90,"top":276,"bottom":365,"in":true}
-PASS  layout record live 1440: .rec-changes visible — {"w":373,"h":73,"top":375,"bottom":449,"in":true}
+PASS  layout record live 1440: .run-list visible — {"w":315,"h":560,"top":265,"bottom":825,"in":true}
+PASS  layout record live 1440: .rec-story visible — {"w":686,"h":479,"top":379,"bottom":858,"in":true}
+PASS  layout record live 1440: .rec-captures visible — {"w":373,"h":116,"top":379,"bottom":496,"in":true}
+PASS  layout record live 1440: .rec-changes visible — {"w":373,"h":73,"top":506,"bottom":579,"in":true}
 SHOT  27-record-live-1440.png (1440x900)
-PASS  capture live: export enabled and trace rendered — {"exportDisabled":false,"canvas":{"w":677,"h":464},"meta":"运行 R-042 来源 Mock · 虚拟台架 窗口 5.00–5.85 s · 86 样本 · 100 Hz 数据缺失 无"}
+PASS  capture live: export enabled and trace rendered — {"exportDisabled":false,"canvas":{"w":677,"h":270},"meta":"运行 R-046 来源 Mock · 虚拟台架 窗口 4.95–5.85 s · 91 样本 · 100 Hz 数据缺失 无"}
 PASS  i18n capture-live-zh: no raw keys or placeholders
 PASS  layout capture live 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
 PASS  layout capture live 1440: overlay panel within viewport — {"left":694,"top":58,"right":1440,"bottom":900}
 PASS  layout capture live 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
 PASS  layout capture live 1440: [data-focus-key="capture-close"] visible — {"w":32,"h":32,"top":74,"bottom":106,"in":true}
-PASS  layout capture live 1440: .capture-scope-card visible — {"w":709,"h":568,"top":245,"bottom":814,"in":true}
+PASS  layout capture live 1440: .capture-scope-card visible — {"w":709,"h":374,"top":245,"bottom":620,"in":true}
 SHOT  28-capture-live-1440.png (1440x900)
-PASS  capture export: CSV download has provenance preamble, gap count and mock source column — falcon-R-042-capture-1-mock.csv · 99 lines · 7715 B
+PASS  capture export: CSV download has provenance preamble, gap count and mock source column — falcon-R-046-capture-1-mock.csv · 107 lines · 8234 B
 PASS  capture export: CSV gaps are missing rows, not fabricated samples — # gaps=0
-PASS  run export: JSON download carries schema, mock source, story, traffic, changes, capture samples and the linkedPlan join field — falcon-R-042-mock-run.json · story=6 traffic=8 captures=1
+PASS  run export: JSON download carries schema, mock source, story, traffic, changes, capture samples and the linkedPlan join field — falcon-R-046-mock-run.json · story=6 traffic=8 captures=1
 PASS  run export: notes state Mock status and example read-only rule — All sample values, protocol summaries and receipts are Mock. Example runs are read-only in
-PASS  gap scenario: a real ~180 ms telemetry hole exists in the live samples without a fault — {"maxGap":0.18,"samples":435,"obs":"bad","fault":null}
+PASS  gap scenario: a real ~180 ms telemetry hole exists in the live samples without a fault — {"maxGap":0.18,"samples":440,"obs":"bad","fault":null}
 PASS  gap scenario: observation still available from remaining steady samples — bad
 PASS  i18n bench-gap-zh: no raw keys or placeholders
 SHOT  29-bench-gap-1440.png (1440x900)
+PASS  archive: local runs are persisted with counts and examples kept separate — {"summary":{"count":5,"maxRecords":20,"corruptCount":0,"persistent":true,"degraded":false,"unavailable":false,"reason":null,"detail":null},"localIds":["R-046","R-045","R-044","R-043","R-042"],"examples":["R-041","R-040"]}
+PASS  archive reopen: captured live run opens as archived rev 1 draft with no annotations yet — {"revision":1,"status":"draft","history":0,"annotations":0,"manifest":"c0eaf25342c31494c6c4079c7b795dbeee3bf14ca7a35249eb3f2cbb368f21c0","archived":true,"captureId":"cap-R-046-1","captureFrom":4.95,"captureTo":5.85,"selected":"R-046"}
+PASS  capture annotation: archived capture opens with no saved view and explains the next revision — {"state":"尚未写入本地草稿；保存后生成 REV 2。","saved":"empty","t1":"未设置","t2":"未设置","note":"","cursorMode":false}
+PASS  capture annotation: T1/T2 clicks measure samples relative to capture start and mark the view dirty — {"cursors":{"a":0.3,"b":0.66},"note":"T1–T2 电流尖峰需复核，先记录为 Mock 观察。","t1":"0.30 s","t2":"0.66 s","delta":"0.36 s","state":"有未保存修改；保存会生成新修订并保留前版。","saved":"empty"}
+PASS  capture annotation: saving creates rev 2 draft, keeps rev 1 in history and writes the view into manifest.annotations — {"rev":2,"history":1,"ann":{"note":"T1–T2 电流尖峰需复核，先记录为 Mock 观察。","cursors":{"a":0.3,"b":0.66},"cursorMode":true,"updatedAt":"2026-12-18T12:17:55.982Z"},"manifestAnnotations":[{"captureId":"cap-R-046-1","note":"T1–T2 电流尖峰需复核，先记录为 Mock 观察。","cursors":{"a":0.3,"b":0.66},"cursorMode":true,"updatedAt":"2026-12-18T12:17:55.982Z"}]}
+PASS  capture annotation: saved state, cursors and note are shown and no extra revision is autosaved afterwards — {"state":"已存 REV 2；再次保存会生成新修订并保留前版。","saved":"saved","savedCursors":"T1 0.30 s · T2 0.66 s · Δ 0.36 s","savedNote":"标注：T1–T2 电流尖峰需复核，先记录为 Mock 观察。"}
+PASS  i18n capture-annot-zh: no raw keys or placeholders
+PASS  layout capture annot 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout capture annot 1440: overlay panel within viewport — {"left":694,"top":58,"right":1440,"bottom":900}
+PASS  layout capture annot 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout capture annot 1440: [data-focus-key="capture-close"] visible — {"w":32,"h":32,"top":74,"bottom":106,"in":true}
+PASS  layout capture annot 1440: .capture-scope-card visible — {"w":709,"h":373,"top":245,"bottom":619,"in":true}
+PASS  layout capture annot 1440: [data-capture-saved-state="saved"] visible — {"w":687,"h":20,"top":785,"bottom":805,"in":true}
+PASS  layout capture annot 1440: [data-focus-key="capture-save"] visible — {"w":121,"h":32,"top":859,"bottom":891,"in":true}
+SHOT  30-capture-annot-1440.png (1440x900)
+PASS  record evidence: rev 2 draft block matches the stored manifest and exposes one prior revision — {"dataset":{"rev":"2","status":"draft","manifest":"3aed296e4474366908f7d76eb598fdbd87ee128239e9c27cd36c046a6f9d9ceb","run":"R-046"},"cells":8,"history":1,"historyRev":"1"}
+PASS  record evidence: capture card shows the saved T1/T2 and note — {"stored":"true","cursors":"T1 0.30 s · T2 0.66 s · Δ 0.36 s","note":"标注：T1–T2 电流尖峰需复核，先记录为 Mock 观察。"}
+PASS  record evidence: boundary and integrity scope are explicit, not a device or legal claim — 本地证据 MANIFEST R-046 本地草稿 REV 2 本机 MANIFEST 摘要 3aed296e4474366908f7d76eb598… 来源边界 Mock · 非真机 · 不写设备 · 不上传 关联计划 无关联计划 配置指纹 2c501a37811c7c4f… 判定方法 无 窗口 / 采集 0 窗口 · 1 采集 · 2 产物 · 1 标注 保存时间 12 月 18 日 04:17:55 封存时间 未封存 前版历史 re
+PASS  i18n record-rev2-zh: no raw keys or placeholders
+PASS  layout record rev2 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record rev2 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record rev2 1440: .run-list visible — {"w":315,"h":560,"top":265,"bottom":825,"in":true}
+PASS  layout record rev2 1440: .rec-story .rec-section-head visible — {"w":658,"h":41,"top":455,"bottom":496,"in":true}
+PASS  layout record rev2 1440: .rec-captures visible — {"w":373,"h":163,"top":443,"bottom":606,"in":true}
+PASS  layout record rev2 1440: .evidence-block visible — {"w":1070,"h":130,"top":306,"bottom":436,"in":true}
+PASS  layout record rev2 1440: [data-evidence-history] visible — {"w":1047,"h":28,"top":372,"bottom":400,"in":true}
+PASS  layout record rev2 1440: [data-act="seal-record"] visible — {"w":76,"h":26,"top":404,"bottom":430,"in":true}
+SHOT  31-record-history-1440.png (1440x900)
+PASS  layout record rev2: archived record content is scroll-reachable above the status bar — {"scrollH":1252,"clientH":814,"scrollable":true,"storyBottom":484,"statusTop":872,"reachable":true}
+PASS  seal: rev 2 becomes sealed in place with sealedHash equal to the manifest digest; manifest.record keeps the seal non-self-referential and history retained — {"rev":2,"status":"sealed","sealedHash":"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e","manifestHash":"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e","manifestRecordSeal":null,"history":1}
+PASS  seal: DOM shows sealed state, locked seal button and sealed digest; revision count does not change — {"tags":["已封存","REV 2","本机"],"sealDisabled":true,"sealTitle":"当前修订已封存"}
+PASS  manifest: sealed manifest carries schema, Mock/non-hardware boundary, config fingerprint and annotation counts — {"schema":"falcon-studio.gen2.evidence-manifest/1","boundary":{"sourceKind":"mock","label":"Mock only — not device, safety or legal evidence","realHardware":false,"serialTransport":false,"deviceWrites":false,"cloudUpload":false,"storage":"IndexedDB in this browser profile only","excluded":["real device telemetry or measurements","serial/UART/board traffic or firmware readback","hardware safety, fault-trip or calibration validation","legal signature, signer identity or tamper-proof archival","cloud sync, multi-browser or multi-user access control"],"notes":["All waveforms, parameters, calibration states and P-014 evaluations are deterministic Mock data generated by the preview.","A local seal only marks a revision inside this browser; it does not prove who created it or that it was not altered."]},"artifacts":2}
+PASS  i18n record-sealed-zh: no raw keys or placeholders
+PASS  layout record sealed 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record sealed 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record sealed 1440: .rec-story .rec-section-head visible — {"w":658,"h":41,"top":455,"bottom":496,"in":true}
+PASS  layout record sealed 1440: .evidence-block visible — {"w":1070,"h":130,"top":306,"bottom":436,"in":true}
+PASS  layout record sealed 1440: [data-evidence-history] visible — {"w":1047,"h":28,"top":372,"bottom":400,"in":true}
+SHOT  32-record-sealed-1440.png (1440x900)
+PASS  layout record sealed: archived record content is scroll-reachable above the status bar — {"scrollH":1252,"clientH":814,"scrollable":true,"storyBottom":484,"statusTop":872,"reachable":true}
+PASS  copy summary: sealed revision copies a full evidence summary, not the short device dossier — 954 chars · Falcon Studio Gen 2 本地证据摘要（Mock，仅此浏览器；非法律签署/非真机证据） / 运行 R-046 · 修订 2 · 本地已封存 · 封存 2026
+PASS  capture annotation: reopening a sealed record restores saved T1/T2, note and shows rev 2 as sealed — {"saved":"saved","savedNote":"标注：T1–T2 电流尖峰需复核，先记录为 Mock 观察。","t1":"0.30 s","t2":"0.66 s","state":"已存 REV 2；再次保存会生成新修订并保留前版。","cursorMode":true,"note":"T1–T2 电流尖峰需复核，先记录为 Mock 观察。"}
+PASS  edit after seal: creates rev 3 draft, keeps rev 1 draft and rev 2 sealed in history with its seal hash — {"rev":3,"status":"draft","history":[{"rev":1,"status":"draft"},{"rev":2,"status":"sealed","seal":"b4ed7756"}]}
+PASS  edit after seal: manifest history mirrors two prior revisions and artifact bytes stay unchanged — {"hist":[{"revision":1,"status":"draft","manifestSha256":"c0eaf25342c31494c6c4079c7b795dbeee3bf14ca7a35249eb3f2cbb368f21c0","sealedHash":null},{"revision":2,"status":"sealed","manifestSha256":"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e","sealedHash":"b4ed775605ebcda15e885835581cc1efe8ea2ccbb84c3c758b0d7e372beceb8e"}],"artifacts":[{"id":"run-export","filename":"falcon-R-046-mock-run.json"},{"id":"capture-cap-R-046-1","filename":"falcon-R-046-capture-1-mock.csv"}]}
+PASS  edit after seal: capture drawer shows saved rev 3 and the revised note; no extra revision after settling — {"state":"已存 REV 3；再次保存会生成新修订并保留前版。","saved":"saved","savedNote":"标注：封存后复核：T2 附近电流尖峰需复测，暂不改变设备。"}
+PASS  i18n capture-revised-zh: no raw keys or placeholders
+PASS  record evidence after revision: shows rev 3 draft, two history entries (rev 1, rev 2 sealed) and re-enabled seal — {"dataset":{"rev":"3","status":"draft","manifest":"111fdfe6045cceadaf2bceac0ff2f0b1f55daf2416fdef7f03f3620b8adadc5e","run":"R-046"},"history":[{"rev":"1","text":"rev 1 · 本地草稿 · c0eaf25342c3…"},{"rev":"2","text":"rev 2 · 已封存 · b4ed775605eb…"}],"actions":["export-manifest","export-report","copy-summary","seal-record"]}
+PASS  i18n record-rev3-zh: no raw keys or placeholders
+PASS  layout record rev3 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record rev3 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record rev3 1440: .run-list visible — {"w":315,"h":560,"top":265,"bottom":825,"in":true}
+PASS  layout record rev3 1440: .rec-story .rec-section-head visible — {"w":658,"h":41,"top":455,"bottom":496,"in":true}
+PASS  layout record rev3 1440: .rec-captures visible — {"w":373,"h":163,"top":443,"bottom":606,"in":true}
+PASS  layout record rev3 1440: .evidence-block visible — {"w":1070,"h":130,"top":306,"bottom":436,"in":true}
+PASS  layout record rev3 1440: [data-evidence-history] visible — {"w":1047,"h":28,"top":372,"bottom":400,"in":true}
+PASS  layout record rev3 1440: [data-act="seal-record"] visible — {"w":76,"h":26,"top":404,"bottom":430,"in":true}
+SHOT  33-record-revision-1440.png (1440x900)
+PASS  layout record rev3: archived record content is scroll-reachable above the status bar — {"scrollH":1252,"clientH":814,"scrollable":true,"storyBottom":484,"statusTop":872,"reachable":true}
+PASS  manifest export: rev 3 manifest JSON matches the stored record, canonical digest and history — falcon-R-046-mock-evidence-manifest-r3.json · 11 KB · sha=111fdfe6045c…
+PASS  manifest export: local digest and both artifact hashes verify against stored bytes; stored run artifact is the run JSON and capture artifact is CSV — {"errors":[],"artifacts":[{"id":"run-export","ok":true,"bytes":46837},{"id":"capture-cap-R-046-1","ok":true,"bytes":8234}]}
+PASS  manifest export: records Mock/non-hardware boundary, capture window, annotation view and no plan join — {"boundary":{"sourceKind":"mock","label":"Mock only — not device, safety or legal evidence","realHardware":false,"serialTransport":false,"deviceWrites":false,"cloudUpload":false,"storage":"IndexedDB in this browser profile only","excluded":["real device telemetry or measurements","serial/UART/board traffic or firmware readback","hardware safety, fault-trip or calibration validation","legal signature, signer identity or tamper-proof archival","cloud sync, multi-browser or multi-user access control"],"notes":["All waveforms, parameters, calibration states and P-014 evaluations are deterministic Mock data generated by the preview.","A local seal only marks a revision inside this browser; it does not prove who created it or that it was not altered."]},"captures":1,"plan":null}
+PASS  report export: readable Markdown exactly renders the current manifest and states limits — falcon-R-046-mock-evidence-report-r3.md · 5453 B · 103 lines
+PASS  history export: prior rev 2 manifest is the sealed version with its own digest and original note — falcon-R-046-mock-evidence-manifest-r2.json · 10549 B · sha=b4ed775605eb…
+PASS  history export: prior rev 1 manifest is the original draft with no annotations and its own digest — falcon-R-046-mock-evidence-manifest-r1.json · 9918 B · sha=c0eaf25342c3…
+PASS  copy summary: draft rev 3 summary reflects the revision, revised note, history count and boundary — 857 chars
+PASS  artifact reuse: archived run export downloads the stored run-export bytes unchanged — falcon-R-046-mock-run.json · 46837 B · sha=cc5fdaac9f8e…
+PASS  artifact reuse: archived capture CSV export downloads the stored capture-csv bytes unchanged — falcon-R-046-capture-1-mock.csv · 8234 B · sha=07674239db63…
+PASS  refresh: connect restores the latest persisted record as rev 3 draft with count, identity and manifest digest — {"run":"R-046","rev":"3","status":"draft","summary":{"count":5,"maxRecords":20,"corruptCount":0,"persistent":true,"degraded":false,"unavailable":false,"reason":null,"detail":null},"hash":"111fdfe6045c"}
+PASS  refresh: local card shows latest revision line, count, kept examples note, artifact counts and open action — 本地 本地草稿 仅此浏览器 本地运行集 继续最近一次 Mock 会话的本地草稿或存档：查看采集标注、计划证据、manifest/报告，或封存与清理。刷新浏览器不会恢复正在运行的会话。 最近 R-046 · rev 3 · 本地草稿 5 条本地记录 · 最多 20 条 · 保存于 12 月 18 日 04:18:02 manifest 111fdfe6045ccead… 0 窗口 · 1 采集 · 2 产物 · 1 标注 记录只存在此浏览器，不写设备、不上传；示例不参与删除或封存。 打开最近记录
+PASS  refresh: local card exposes open-latest and separates entering a new session — open-latest-record only
+PASS  i18n connect-local-reload-zh: no raw keys or placeholders
+PASS  layout connect local reload 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout connect local reload 1440: [data-connect-local] visible — {"w":578,"h":246,"top":629,"bottom":875,"in":true}
+PASS  layout connect local reload 1440: .connect-local-id visible — {"w":530,"h":15,"top":757,"bottom":772,"in":true}
+PASS  layout connect local reload 1440: .connect-local-hash visible — {"w":530,"h":15,"top":791,"bottom":805,"in":true}
+PASS  layout connect local reload 1440: [data-act="open-latest-record"] visible — {"w":101,"h":28,"top":836,"bottom":864,"in":true}
+SHOT  34-connect-local-1440.png (1440x900)
+PASS  refresh: opening the latest record starts a fresh, disabled live session and selects the archived rev 3 draft — {"current":"R-047","recording":false,"output":"disabled","rev":3,"status":"draft"}
+PASS  refresh: reopened record UI shows rev 3 draft, restored annotation, two prior revisions and no degraded banner — {"data":["3","draft"],"acts":["export-prev-manifest","export-prev-manifest","export-manifest","export-report","copy-summary","seal-record"],"history":["1","2"],"row":"标注：封存后复核：T2 附近电流尖峰需复测，暂不改变设备。","warnings":[]}
+PASS  i18n record-reopen-zh: no raw keys or placeholders
+PASS  layout record reopen 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record reopen 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record reopen 1440: .run-list visible — {"w":315,"h":560,"top":265,"bottom":825,"in":true}
+PASS  layout record reopen 1440: .rec-story .rec-section-head visible — {"w":658,"h":41,"top":455,"bottom":496,"in":true}
+PASS  layout record reopen 1440: .rec-captures visible — {"w":373,"h":163,"top":443,"bottom":606,"in":true}
+PASS  layout record reopen 1440: .evidence-block visible — {"w":1070,"h":130,"top":306,"bottom":436,"in":true}
+PASS  layout record reopen 1440: [data-evidence-history] visible — {"w":1047,"h":28,"top":372,"bottom":400,"in":true}
+PASS  layout record reopen 1440: [data-act="seal-record"] visible — {"w":76,"h":26,"top":404,"bottom":430,"in":true}
+SHOT  35-record-reopen-1440.png (1440x900)
+PASS  layout record reopen: archived record content is scroll-reachable above the status bar — {"scrollH":1252,"clientH":814,"scrollable":true,"storyBottom":484,"statusTop":872,"reachable":true}
+PASS  layout record reopen 1280: no horizontal overflow — scrollW=1280/1280 vw=1280
+PASS  layout record reopen 1280: STOP visible — {"left":1187,"top":12,"right":1262,"bottom":46}
+PASS  layout record reopen 1280: .run-list visible — {"w":280,"h":460,"top":265,"bottom":725,"in":true}
+PASS  layout record reopen 1280: .evidence-block visible — {"w":945,"h":130,"top":306,"bottom":436,"in":true}
+PASS  layout record reopen 1280: .rec-captures visible — {"w":329,"h":177,"top":443,"bottom":619,"in":true}
+SHOT  35b-record-reopen-1280.png (1280x800)
+PASS  refresh: reopened capture restores T1/T2, cursor mode, revised note and rev 3 saved state from the persisted annotation — {"state":"已存 REV 3；再次保存会生成新修订并保留前版。","saved":"saved","t1":"0.30 s","t2":"0.66 s","note":"封存后复核：T2 附近电流尖峰需复测，暂不改变设备。"}
+PASS  i18n capture-reopen-zh: no raw keys or placeholders
+PASS  layout capture reopen 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout capture reopen 1440: overlay panel within viewport — {"left":694,"top":58,"right":1440,"bottom":900}
+PASS  layout capture reopen 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout capture reopen 1440: .capture-sheet visible — {"w":746,"h":842,"top":58,"bottom":900,"in":true}
+PASS  layout capture reopen 1440: [data-capture-saved-state="saved"] visible — {"w":687,"h":20,"top":785,"bottom":805,"in":true}
+PASS  layout capture reopen 1440: [data-capture-note] visible — {"w":646,"h":44,"top":736,"bottom":780,"in":true}
+PASS  layout capture reopen 1440: [data-focus-key="capture-save"] visible — {"w":121,"h":32,"top":859,"bottom":891,"in":true}
+SHOT  36-capture-reopen-1440.png (1440x900)
+PASS  plan archive: persisted plan record keeps the P-014 evaluation, linked manifest and self-consistent plan artifact bytes — {"id":"R-043","plan":"P-014","status":"cancelled","artifactStatus":"cancelled","before":2,"after":4,"total":4,"artifactBytes":5010}
+PASS  plan archive: record evidence links P-014 and the guard method and enables exporting the stored plan artifact — {"run":"R-043","data":["1","draft"],"acts":["export-manifest","export-report","copy-summary","seal-record","export-record-plan"],"text":"本地证据 MANIFEST R-043 本地草稿 REV 1 本机 MANIFEST 摘要 eb826aed33b9c881973032ca0576… 来源边界 Mock · 非真机 · 不写设备 · 不上传 关联计划 P-014 · 已停止 配置指纹 69b710cf01ef98cd… 判定方法 mock.p014.guard-evaluation v1 · 6s / 2s 稳态 窗口 / 采集 1 窗口 · 0 采集 · 2 产物 · 0 标注 保存时间 12 月 18 "}
+PASS  plan archive: re-exporting the archived plan downloads the stored plan artifact bytes unchanged — falcon-P-014-mock-plan.json · 5011 B · sha=1041820fd10f…
+PASS  i18n record-plan-zh: no raw keys or placeholders
+PASS  layout record plan 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record plan 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record plan 1440: .run-list visible — {"w":315,"h":560,"top":265,"bottom":825,"in":true}
+PASS  layout record plan 1440: .evidence-block visible — {"w":1070,"h":97,"top":306,"bottom":403,"in":true}
+PASS  layout record plan 1440: [data-act="export-record-plan"] visible — {"w":76,"h":26,"top":371,"bottom":397,"in":true}
+PASS  layout record plan 1440: .rec-captures visible — {"w":373,"h":73,"top":410,"bottom":484,"in":true}
+PASS  layout record plan 1440: .rec-story .rec-section-head visible — {"w":658,"h":41,"top":422,"bottom":463,"in":true}
+SHOT  36b-record-plan-1440.png (1440x900)
+PASS  layout record plan: scrolling the long archived record brings the full plan change log above the status bar — {"scrollH":1865,"clientH":814,"scrollable":true,"changesTop":431,"changesBottom":864,"statusTop":872,"reachable":true}
+PASS  delete: confirmation is an alertdialog naming the record and focuses the destructive confirm; record is not removed yet — {"text":"确认删除 R-043 的本地记录？仅删除本地存档，示例与实时会话不受影响。 确认删除 取消","role":"alertdialog","activeAct":"rec-delete-confirm","activeFocus":"rec-delete-confirm","stillStored":true}
+PASS  i18n record-delete-confirm-zh: no raw keys or placeholders
+PASS  layout record delete confirm 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record delete confirm 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record delete confirm 1440: .confirm-strip[data-confirm="delete"] visible — {"w":1070,"h":41,"top":202,"bottom":243,"in":true}
+PASS  layout record delete confirm 1440: [data-act="rec-delete-confirm"] visible — {"w":62,"h":27,"top":209,"bottom":236,"in":true}
+PASS  layout record delete confirm 1440: [data-act="rec-delete-cancel"] visible — {"w":41,"h":27,"top":209,"bottom":236,"in":true}
+SHOT  37-record-delete-confirm-1440.png (1440x900)
+PASS  delete: cancel keeps the record, selection and count and returns focus to the delete button — {"stored":true,"selected":"R-043","activeAct":"rec-delete-run","count":5}
+PASS  delete: confirming removes only that local record, keeps examples, and falls back to a valid run — {"count":4,"corrupt":0,"stored":false,"locals":["R-046","R-045","R-044","R-042"],"selected":"R-047","selectedExists":true,"planItem":false,"runIds":["R-047","R-046","R-045","R-044","R-042","R-041","R-040"],"examples":["R-040","R-041"],"toasts":["已删除本地记录 R-043"],"evidenceRun":"R-047"}
+PASS  i18n record-deleted-zh: no raw keys or placeholders
+PASS  layout record deleted 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record deleted 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record deleted 1440: .run-list visible — {"w":315,"h":560,"top":265,"bottom":825,"in":true}
+PASS  layout record deleted 1440: .rec-captures visible — {"w":373,"h":73,"top":362,"bottom":436,"in":true}
+PASS  layout record deleted 1440: .rec-story .rec-section-head visible — {"w":658,"h":41,"top":374,"bottom":415,"in":true}
+SHOT  38-record-deleted-1440.png (1440x900)
+PASS  clear: the retained rev 3 record can be selected before clearing — {"rev":3,"status":"draft","selected":"R-046"}
+PASS  clear: confirmation names the count, warns examples/live session are unaffected and focuses confirm — {"text":"确认清空全部 4 条本地记录？示例与实时会话不受影响，且无法撤销。 确认清空 取消","role":"alertdialog","activeAct":"rec-clear-confirm","count":4}
+PASS  i18n record-clear-confirm-zh: no raw keys or placeholders
+PASS  layout record clear confirm 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record clear confirm 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record clear confirm 1440: .confirm-strip[data-confirm="clear"] visible — {"w":305,"h":73,"top":271,"bottom":344,"in":true}
+PASS  layout record clear confirm 1440: [data-act="rec-clear-confirm"] visible — {"w":56,"h":25,"top":280,"bottom":305,"in":true}
+PASS  layout record clear confirm 1440: [data-act="rec-clear-cancel"] visible — {"w":36,"h":25,"top":312,"bottom":337,"in":true}
+SHOT  38b-record-clear-confirm-1440.png (1440x900)
+PASS  clear: cancel leaves all four records and selection intact and restores focus — {"count":4,"stored":true,"selected":"R-046","activeAct":"rec-clear-records"}
+PASS  clear: confirms remove all four local records and archived runs, keep the live session and read-only examples, and disable clear — {"summary":{"count":0,"maxRecords":20,"corruptCount":0,"persistent":true,"degraded":false,"unavailable":false,"reason":null,"detail":null},"selected":"R-047","current":"R-047","runIds":["R-047","R-041","R-040"],"mode":"存储：本浏览器 IndexedDB","clearDisabled":true}
+PASS  i18n record-cleared-zh: no raw keys or placeholders
+PASS  layout record cleared 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record cleared 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record cleared 1440: .run-list visible — {"w":315,"h":574,"top":265,"bottom":839,"in":true}
+PASS  layout record cleared 1440: .rec-captures visible — {"w":373,"h":73,"top":362,"bottom":436,"in":true}
+PASS  layout record cleared 1440: .rec-story .rec-section-head visible — {"w":658,"h":41,"top":374,"bottom":415,"in":true}
+PASS  layout record cleared 1440: .rec-list-foot visible — {"w":305,"h":23,"top":839,"bottom":862,"in":true}
+SHOT  39-record-cleared-1440.png (1440x900)
+PASS  corrupt: an unvalidated raw record is skipped (count 0), surfaced as corrupt and kept in IndexedDB rather than auto-deleted — {"raw":["R-999"],"summary":{"count":0,"maxRecords":20,"corruptCount":1,"persistent":true,"degraded":true,"unavailable":false,"reason":"corrupt","detail":"1 record(s) failed validation and were skipped"},"warnings":[{"kind":"corrupt","text":"本地记录校验失败 1 条本地记录无法通过校验，已跳过且未自动删除；清空本地记录会一并移除。"}]}
+PASS  corrupt: connect card offers entering a fresh workspace without showing the raw record as a local run — 本地 仅此浏览器 尚无本地记录 进入工作台后，故障、计划完成、采集与手工保存会生成可恢复的本地草稿；刷新只恢复记录，不恢复运动。 本地记录校验失败 1 条本地记录无法通过校验，已跳过且未自动删除；清空本地记录会一并移除。 记录只存在此浏览器，不写设备、不上传；示例不参与删除或封存。 进入新的工作台会话
+PASS  i18n connect-corrupt-zh: no raw keys or placeholders
+PASS  layout connect corrupt 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout connect corrupt 1440: [data-connect-local] visible — {"w":578,"h":191,"top":629,"bottom":819,"in":true}
+PASS  layout connect corrupt 1440: [data-storage-warning="corrupt"] visible — {"w":548,"h":41,"top":733,"bottom":774,"in":true}
+PASS  layout connect corrupt 1440: [data-act="enter"][data-focus-key="connect-local-enter"] visible — {"w":133,"h":28,"top":780,"bottom":808,"in":true}
+SHOT  40-connect-corrupt-1440.png (1440x900)
+PASS  corrupt: record view shows the corrupt banner and index mode, lists no R-999 run, and enables clear for the corrupt raw data — {"summary":{"count":0,"maxRecords":20,"corruptCount":1,"persistent":true,"degraded":true,"unavailable":false,"reason":"corrupt","detail":"1 record(s) failed validation and were skipped"},"warnings":[{"kind":"corrupt","text":"本地记录校验失败 1 条本地记录无法通过校验，已跳过且未自动删除；清空本地记录会一并移除。"}],"runIds":["R-042","R-041","R-040"],"selected":"R-042","clearDisabled":false,"modeText":"存储：本浏览器 IndexedDB"}
+PASS  corrupt: clear confirmation states that clearing also removes the 1 corrupt record — {"text":"确认清空全部 0 条本地记录？示例与实时会话不受影响，且无法撤销。 1 条本地记录无法通过校验，已跳过且未自动删除；清空本地记录会一并移除。 确认清空 取消","activeAct":"rec-clear-confirm"}
+PASS  corrupt: clearing removes the corrupt raw record from IndexedDB, hides the banner and does not touch the live session or examples — {"raw":[],"summary":{"count":0,"maxRecords":20,"corruptCount":0,"persistent":true,"degraded":false,"unavailable":false,"reason":null,"detail":null},"runIds":["R-042","R-041","R-040"]}
+PASS  i18n record-corrupt-cleared-zh: no raw keys or placeholders
+PASS  layout record corrupt cleared 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record corrupt cleared 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record corrupt cleared 1440: .run-list visible — {"w":315,"h":574,"top":265,"bottom":839,"in":true}
+PASS  layout record corrupt cleared 1440: .rec-captures visible — {"w":373,"h":73,"top":362,"bottom":436,"in":true}
+PASS  layout record corrupt cleared 1440: .rec-story .rec-section-head visible — {"w":658,"h":41,"top":374,"bottom":415,"in":true}
+PASS  layout record corrupt cleared 1440: .rec-list-foot visible — {"w":305,"h":23,"top":839,"bottom":862,"in":true}
+SHOT  41-record-corrupt-cleared-1440.png (1440x900)
+PASS  memory fallback: unavailable IndexedDB degrades to memory mode with warning and empty local card — {"summary":{"count":0,"maxRecords":20,"corruptCount":0,"persistent":false,"degraded":true,"unavailable":true,"reason":"unavailable","detail":"IndexedDB is not available; records stay in this page memory only."},"warnings":[{"kind":"memory","text":"本地存储已降级 本地存储不可用；当前记录仅保存在内存中，刷新后会丢失。"}]}
+PASS  i18n connect-memory-zh: no raw keys or placeholders
+PASS  layout connect memory 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout connect memory 1440: [data-connect-local] visible — {"w":578,"h":191,"top":629,"bottom":819,"in":true}
+PASS  layout connect memory 1440: [data-storage-warning="memory"] visible — {"w":548,"h":41,"top":733,"bottom":774,"in":true}
+PASS  layout connect memory 1440: [data-act="enter"][data-focus-key="connect-local-enter"] visible — {"w":133,"h":28,"top":780,"bottom":808,"in":true}
+SHOT  42-connect-memory-1440.png (1440x900)
+PASS  memory fallback: record view explains memory-only storage and offers manual save — {"summary":{"count":0,"maxRecords":20,"corruptCount":0,"persistent":false,"degraded":true,"unavailable":true,"reason":"unavailable","detail":"IndexedDB is not available; records stay in this page memory only."},"warnings":[{"kind":"memory","text":"本地存储已降级 本地存储不可用；当前记录仅保存在内存中，刷新后会丢失。"}],"modeText":"存储：内存（刷新会丢）","saveBtn":true,"current":"R-042"}
+PASS  memory fallback: manual save persists the draft into page memory while the degraded banner and mode stay visible — {"summary":{"count":1,"maxRecords":20,"corruptCount":0,"persistent":false,"degraded":true,"unavailable":true,"reason":"unavailable","detail":"IndexedDB is not available; records stay in this page memory only."},"rev":1,"warnings":[{"kind":"memory","text":"本地存储已降级 本地存储不可用；当前记录仅保存在内存中，刷新后会丢失。"}],"mode":"存储：内存（刷新会丢）"}
+PASS  i18n record-memory-fallback-zh: no raw keys or placeholders
+PASS  layout record memory fallback 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout record memory fallback 1440: STOP visible — {"left":1347,"top":12,"right":1422,"bottom":46}
+PASS  layout record memory fallback 1440: .run-list visible — {"w":315,"h":513,"top":326,"bottom":839,"in":true}
+PASS  layout record memory fallback 1440: [data-storage-warning="memory"] visible — {"w":305,"h":55,"top":143,"bottom":198,"in":true}
+PASS  layout record memory fallback 1440: .evidence-block visible — {"w":1070,"h":97,"top":275,"bottom":372,"in":true}
+PASS  layout record memory fallback 1440: [data-act="save-local-snapshot"] visible — {"w":115,"h":29,"top":72,"bottom":101,"in":true}
+SHOT  43-record-memory-fallback-1440.png (1440x900)
+PASS  memory fallback: refresh loses the memory-only draft (count 0, no latest record) and clearly warns again — {"summary":{"count":0,"maxRecords":20,"corruptCount":0,"persistent":false,"degraded":true,"unavailable":true,"reason":"unavailable","detail":"IndexedDB is not available; records stay in this page memory only."},"warnings":[{"kind":"memory","text":"本地存储已降级 本地存储不可用；当前记录仅保存在内存中，刷新后会丢失。"}]}
+PASS  i18n connect-memory-lost-zh: no raw keys or placeholders
+PASS  layout connect memory lost 1440: no horizontal overflow — scrollW=1440/1440 vw=1440
+PASS  layout connect memory lost 1440: [data-connect-local] visible — {"w":578,"h":191,"top":629,"bottom":819,"in":true}
+PASS  layout connect memory lost 1440: [data-storage-warning="memory"] visible — {"w":548,"h":41,"top":733,"bottom":774,"in":true}
+PASS  layout connect memory lost 1440: [data-act="enter"][data-focus-key="connect-local-enter"] visible — {"w":133,"h":28,"top":780,"bottom":808,"in":true}
+SHOT  44-connect-memory-lost-1440.png (1440x900)
+PASS  memory fallback: removing the block restores normal IndexedDB mode with no warning and empty archive — {"summary":{"count":0,"maxRecords":20,"corruptCount":0,"persistent":true,"degraded":false,"unavailable":false,"reason":null,"detail":null},"warnings":[]}
+PASS  storage recovery: workspace is back on the bench in light zh with no overlay for the final checks — bench restored
 PASS  i18n palette-en: no raw keys or placeholders
 PASS  palette: Esc closes the overlay and restores the workspace
 PASS  i18n final-zh: no raw keys or placeholders
@@ -392,5 +601,5 @@ PASS  evidence: 04b-bench-running-1280.png is 1280×800 — 1280×800
 PASS  evidence: 04c-bench-running-1920.png is 1920×1080 — 1920×1080
 PASS  evidence: 10b-plan-result-1280.png is 1280×800 — 1280×800
 
-SUMMARY  356/356 assertions passed · 0 failed · 37 screenshots · 3 downloads
+SUMMARY  545/545 assertions passed · 0 failed · 55 screenshots · 10 downloads
 REPORT   D:\study\Software\Falcon-Studio\apps\studio\evidence\verify-report.json

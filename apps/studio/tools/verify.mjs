@@ -12,6 +12,7 @@ import { spawn } from 'node:child_process';
 import { readdir, readFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildCopySummary, buildReadableReport, computeManifestDigest, sha256Hex, verifyEvidenceManifest } from '../src/core/evidence.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const STUDIO = normalize(join(HERE, '..'));
@@ -824,8 +825,26 @@ async function main() {
     assert('plan evidence: 8 bars, 4 limit lines and values match the result table', ev && ev.bars === 8 && ev.beforeBars === 4 && ev.afterBars === 4 && ev.failBars === 2 && ev.limits.join(',') === '0.10,0.10,0.15,0.30' && ev.speeds.join(',') === '0.5,1.0,3.0,6.0' && ev.values.join(',') === '0.050,0.029,0.091,0.053,0.241,0.145,0.404,0.253', JSON.stringify(ev ? { bars: ev.bars, limits: ev.limits, values: ev.values } : null));
     assert('plan evidence: count, legend and accessible name explain the 2/4 → 4/4 change', ev && /2\/4/.test(ev.counts) && /4\/4/.test(ev.counts) && /通过|pass/i.test(ev.counts) && /当前 60 Hz/.test(ev.legend) && /候选 80 Hz/.test(ev.legend) && /允许上限/.test(ev.legend) && /红\s*=\s*超限/.test(ev.legend) && /纹波对比图/.test(ev.aria) && /4 个速度点/.test(ev.aria) && /4\/4/.test(ev.aria), JSON.stringify({ counts: ev?.counts, legend: ev?.legend, aria: ev?.aria }));
     assert('plan evidence: figure sits in the left column, inside the modal and viewport, clear of RAM changes', ev && ev.chartVisible && ev.rect.right <= planResult.meta.appliedLeft - 6 && ev.rect.bottom <= planResult.meta.modal.bottom && ev.rect.left >= planResult.meta.modal.left, JSON.stringify({ evRect: ev?.rect, meta: planResult.meta }));
+    await waitFor(() => window.__falconStudio.store?.get(window.__falconStudio.session.currentRun.id)?.manifest, 'plan result record persisted');
+    const planEvidence = await js(() => {
+      const el = document.querySelector('[data-evidence-block][data-evidence-variant="plan"]');
+      const rec = window.__falconStudio.store?.get(window.__falconStudio.session.currentRun.id);
+      return {
+        runId: el?.dataset.evidenceRun ?? '',
+        manifest: el?.dataset.evidenceManifest ?? '',
+        revision: el?.dataset.evidenceRevision ?? '',
+        storedManifest: rec?.manifest?.integrity?.manifestSha256 ?? '',
+        storedPlan: rec?.plan?.planId ?? '',
+        storedArtifact: rec?.artifacts?.some((a) => a.id === 'plan-export') ?? false,
+        text: el?.innerText.replace(/\s+/g, ' ') ?? '',
+        acts: [...(el?.querySelectorAll('[data-act]') ?? [])].map((b) => b.dataset.act),
+      };
+    });
+    assert('plan evidence: plan result shows the P-014 local evidence block bound to the stored manifest', /^R-\d+$/.test(planEvidence.runId) && planEvidence.storedPlan === 'P-014' && planEvidence.storedArtifact === true && planEvidence.storedManifest && planEvidence.manifest === planEvidence.storedManifest && planEvidence.revision === '1', JSON.stringify({ runId: planEvidence.runId, rev: planEvidence.revision, manifest: planEvidence.manifest.slice(0, 12) }));
+    assert('plan evidence: names method, Mock/non-hardware boundary and integrity limits', /mock\.p014\.guard-evaluation/.test(planEvidence.text) && /Mock/i.test(planEvidence.text) && /非真机/.test(planEvidence.text) && /不是法律签署/.test(planEvidence.text) && /不改变设备状态/.test(planEvidence.text), planEvidence.text.slice(0, 260));
+    assert('plan evidence: offers manifest, readable report, copy, seal and open-in-record actions', ['export-manifest', 'export-report', 'copy-summary', 'seal-record', 'plan-open-record'].every((a) => planEvidence.acts.includes(a)), planEvidence.acts.join(', '));
     await scanText('plan-result-zh');
-    await checkLayout('plan result 1440', ['[data-focus-key="plan-done"]', '[data-focus-key="plan-review-tuning"]', '[data-focus-key="plan-export"]', '[data-focus-key="plan-open-record"]', '[data-plan-evidence]', '.plan-evidence-count']);
+    await checkLayout('plan result 1440', ['[data-focus-key="plan-done"]', '[data-focus-key="plan-review-tuning"]', '[data-focus-key="plan-export"]', '[data-focus-key="plan-open-record"]', '[data-plan-evidence]', '.plan-evidence-count', '[data-evidence-block][data-evidence-variant="plan"]', '[data-evidence-block][data-evidence-variant="plan"] [data-act="plan-open-record"]']);
     await shot('10-plan-result-1440');
 
     // export plan JSON (real download)
@@ -836,7 +855,7 @@ async function main() {
     assert('plan export: scope and non-save caveats are explicit', /not authorized for real hardware|Virtual bench/i.test(planJson.source?.note ?? '') && /Simulation only/i.test((planJson.notes ?? []).join(' ')) && /not.*part of this authorization|STOP/i.test((planJson.notes ?? []).join(' ')));
     await waitToastsGone();
     await setViewport(1280, 800);
-    await checkLayout('plan result 1280', ['[data-focus-key="plan-done"]', '[data-focus-key="plan-export"]', '[data-focus-key="plan-review-tuning"]', '[data-plan-evidence]', '.plan-evidence-count']);
+    await checkLayout('plan result 1280', ['[data-focus-key="plan-done"]', '[data-focus-key="plan-export"]', '[data-focus-key="plan-review-tuning"]', '[data-plan-evidence]', '.plan-evidence-count', '[data-evidence-block][data-evidence-variant="plan"]', '[data-evidence-block][data-evidence-variant="plan"] [data-act="plan-open-record"]']);
     await shot('10b-plan-result-1280');
     await setViewport(1440, 900);
     await click('[data-focus-key="plan-done"]');
@@ -1421,7 +1440,7 @@ async function main() {
       authors: [...document.querySelectorAll('.story-head')].map((h) => ({ kind: h.querySelector('.story-kind')?.innerText.trim() ?? '', author: h.querySelector('.story-author')?.innerText.trim() ?? null })),
     }));
     const captureExampleDisabled = await js(() => [...document.querySelectorAll('.capture-row [data-act="export-capture"]')].every((b) => b.disabled));
-    assert('record: R-041 example shows its read-only story and one stored capture', recExample.runs === 3 && recExample.stories >= 4 && recExample.captures === 1, JSON.stringify({ runs: recExample.runs, stories: recExample.stories, captures: recExample.captures, title: recExample.title }));
+    assert('record: R-041 example shows its read-only story and one stored capture', recExample.runs >= 5 && recExample.stories >= 4 && recExample.captures === 1, JSON.stringify({ runs: recExample.runs, stories: recExample.stories, captures: recExample.captures, title: recExample.title }));
     assert('record: example export is explicitly disabled (CSV and JSON)', recExample.exportRunDisabled === true && captureExampleDisabled === true, recExample.readonly);
     assert('record: change log keeps gain resolution (not rounded/scientific)', /0\.002686/.test(recExample.changesText) && /0\.016114/.test(recExample.changesText) && /15\.708/.test(recExample.changesText) && /47\.120/.test(recExample.changesText), recExample.changesText.slice(0, 260));
     assert('record: kind and author never repeat the same actor (no "FALCON Falcon" / "操作员 操作员")', recExample.authors.every((x) => !x.author || x.author.toLowerCase() !== x.kind.toLowerCase()) && recExample.authors.some((x) => x.author) && !/FALCON\s+Falcon|操作员\s+操作员/.test(JSON.stringify(recExample.authors)), JSON.stringify(recExample.authors.slice(0, 5)));
@@ -1493,6 +1512,7 @@ async function main() {
     await waitFor(() => [...document.querySelectorAll('.palette-item')].some((x) => /重置|reset/i.test(x.innerText)), 'palette reset match');
     await pressKey('Enter', { code: 'Enter', vk: 13 });
     await waitFor(() => window.__falconStudio.state.view === 'bench' && window.__falconStudio.session.saveSeq === 15 && window.__falconStudio.session.effectiveOutput === 'disabled' && window.__falconStudio.session.currentRun.captures.length === 0, 'reset scenario loaded');
+    const liveRunId = await js(() => window.__falconStudio.session.currentRun.id);
     await waitToastsGone(4200);
     await click('[data-act="arm"]');
     await waitFor(() => window.__falconStudio.session.effectiveOutput === 'armed', 'live arm');
@@ -1511,7 +1531,7 @@ async function main() {
       stopBtn: !!document.querySelector('[data-act="stop-recording"]'),
       selected: window.__falconStudio.state.selectedRunId,
     }));
-    assert('record live: recording state and live timer are visible in the Record view', Boolean(recordingUi.live) && recordingUi.stopBtn === true && /采集|REC/.test(recordingUi.time) && recordingUi.selected === 'R-042', JSON.stringify(recordingUi));
+    assert('record live: recording state and live timer are visible in the Record view', Boolean(recordingUi.live) && recordingUi.stopBtn === true && /采集|REC/.test(recordingUi.time) && recordingUi.selected === liveRunId, JSON.stringify({ ...recordingUi, liveRunId }));
     await shot('27a-record-recording-1440');
     await click('[data-act="stop-recording"]');
     await waitFor(() => !window.__falconStudio.session.recording && window.__falconStudio.session.currentRun.captures.length === 1, 'capture saved after stop recording');
@@ -1536,7 +1556,7 @@ async function main() {
     await checkLayout('capture live 1440', ['[data-focus-key="capture-close"]', '.capture-scope-card']);
     await shot('28-capture-live-1440');
     await click('.capture-sheet [data-act="export-capture"]');
-    const csvDl = await waitDownload('falcon-R-042-capture-1-mock');
+    const csvDl = await waitDownload(`falcon-${liveRunId}-capture-1-mock`);
     const csvLines = csvDl.text.split(/\r?\n/);
     assert('capture export: CSV download has provenance preamble, gap count and mock source column', /# source=mock/.test(csvDl.text) && /# sample_rate_hz=100/.test(csvDl.text) && /^source,t_s,/m.test(csvDl.text) && csvLines.filter((l) => /^mock,/.test(l)).length > 20, `${csvDl.name} · ${csvLines.length} lines · ${csvDl.bytes} B`);
     assert('capture export: CSV gaps are missing rows, not fabricated samples', /# gaps=\d+/.test(csvDl.text) && /# samples=\d+/.test(csvDl.text), (csvDl.text.match(/# gaps=\d+/) ?? [''])[0]);
@@ -1544,9 +1564,9 @@ async function main() {
     await waitNoOverlay();
     await waitToastsGone(600);
     await click('[data-act="export-run"]');
-    const runDl = await waitDownload('falcon-R-042-mock-run');
+    const runDl = await waitDownload(`falcon-${liveRunId}-mock-run`);
     const runJson = JSON.parse(runDl.text);
-    assert('run export: JSON download carries schema, mock source, story, traffic, changes, capture samples and the linkedPlan join field', runJson.schema === 'falcon-studio.gen2.mock-run/1' && runJson.source?.kind === 'mock' && runJson.run?.id === 'R-042' && 'linkedPlan' in (runJson.run ?? {}) && Array.isArray(runJson.story) && runJson.story.length > 0 && Array.isArray(runJson.traffic) && runJson.traffic.length > 0 && runJson.captures?.length === 1 && runJson.captures[0]?.samples?.length > 20, `${runDl.name} · story=${runJson.story?.length} traffic=${runJson.traffic?.length} captures=${runJson.captures?.length}`);
+    assert('run export: JSON download carries schema, mock source, story, traffic, changes, capture samples and the linkedPlan join field', runJson.schema === 'falcon-studio.gen2.mock-run/1' && runJson.source?.kind === 'mock' && runJson.run?.id === liveRunId && 'linkedPlan' in (runJson.run ?? {}) && Array.isArray(runJson.story) && runJson.story.length > 0 && Array.isArray(runJson.traffic) && runJson.traffic.length > 0 && runJson.captures?.length === 1 && runJson.captures[0]?.samples?.length > 20, `${runDl.name} · story=${runJson.story?.length} traffic=${runJson.traffic?.length} captures=${runJson.captures?.length}`);
     assert('run export: notes state Mock status and example read-only rule', /Mock/.test((runJson.notes ?? []).join(' ')) && runJson.source?.note?.includes('No device'), (runJson.notes ?? []).join(' ').slice(0, 90));
     await waitToastsGone();
 
@@ -1570,6 +1590,741 @@ async function main() {
     await waitToastsGone(4200);
     await scanText('bench-gap-zh');
     await shot('29-bench-gap-1440');
+
+    // =====================================================================
+    // Local evidence loop: archive → capture annotation → revision → seal →
+    // revise after seal → manifest/report/copy exports and history.
+    // =====================================================================
+    const selectRun = async (id) => {
+      await click(`.run-item[data-run="${id}"]`);
+      await waitFor((rid) => window.__falconStudio.state.selectedRunId === rid, `run selected ${id}`, { args: [id] });
+      await sleep(180);
+    };
+    const tapCapturePlot = async (fraction) => js((f) => {
+      const canvas = document.querySelector('.capture-sheet canvas.scope-canvas');
+      const r = canvas.getBoundingClientRect();
+      const x = r.left + r.width * f;
+      const y = r.top + r.height * 0.5;
+      const mk = (type) => new PointerEvent(type, {
+        bubbles: true, cancelable: true, composed: true,
+        pointerId: 7, pointerType: 'mouse', button: 0,
+        buttons: type === 'pointerdown' ? 1 : 0,
+        clientX: x, clientY: y,
+      });
+      canvas.dispatchEvent(mk('pointerdown'));
+      canvas.dispatchEvent(mk('pointerup'));
+      return { x: Math.round(x), y: Math.round(y) };
+    }, fraction);
+
+    await waitFor((id) => window.__falconStudio.store?.get(id)?.run?.captures?.length === 1, `archived live run ${liveRunId} with capture`, { args: [liveRunId] });
+    const archiveBase = await js(() => {
+      const store = window.__falconStudio.store;
+      return {
+        summary: store.summary(),
+        localIds: store.list().map((r) => r.id),
+        examples: window.__falconStudio.session.getRuns().filter((r) => r.example).map((r) => r.id),
+      };
+    });
+    assert('archive: local runs are persisted with counts and examples kept separate', archiveBase.summary.count >= 3 && archiveBase.summary.persistent === true && archiveBase.localIds.includes(liveRunId) && archiveBase.examples.length === 2 && !archiveBase.localIds.includes('R-040') && !archiveBase.localIds.includes('R-041'), JSON.stringify(archiveBase));
+    await waitToastsGone(800);
+    await click('.mast-nav-btn[data-view="record"]');
+    await waitView('record');
+    await sleep(260);
+    await selectRun(liveRunId);
+    const capBefore = await js((id) => {
+      const r = window.__falconStudio.store.get(id);
+      const run = window.__falconStudio.session.getRun(id);
+      return {
+        revision: r.revision, status: r.status, history: r.history.length,
+        annotations: Object.keys(r.annotations).length,
+        manifest: r.manifest.integrity.manifestSha256,
+        archived: run?.archived === true, captureId: run?.captures?.[0]?.id ?? '',
+        captureFrom: r.run.captures?.[0]?.from ?? 0, captureTo: r.run.captures?.[0]?.to ?? 0,
+        selected: window.__falconStudio.state.selectedRunId,
+      };
+    }, liveRunId);
+    assert('archive reopen: captured live run opens as archived rev 1 draft with no annotations yet', capBefore.revision === 1 && capBefore.status === 'draft' && capBefore.history === 0 && capBefore.annotations === 0 && capBefore.archived === true && capBefore.selected === liveRunId && capBefore.captureId.startsWith('cap-'), JSON.stringify(capBefore));
+
+    await click('.rec-captures [data-act="open-capture"]');
+    await waitFor(() => document.querySelector('.capture-sheet'), 'archived capture drawer open');
+    await sleep(340);
+    const capDrawerInitial = await js(() => ({
+      state: document.querySelector('.capture-sheet [data-capture-state]')?.innerText ?? '',
+      saved: document.querySelector('.capture-sheet [data-capture-saved-state]')?.dataset.captureSavedState ?? '',
+      t1: document.querySelector('.capture-sheet [data-capture-t1]')?.innerText ?? '',
+      t2: document.querySelector('.capture-sheet [data-capture-t2]')?.innerText ?? '',
+      note: document.querySelector('.capture-sheet [data-capture-note]')?.value ?? '',
+      cursorMode: Boolean(window.__falconStudio.ui.captureView?.cursorMode),
+    }));
+    assert('capture annotation: archived capture opens with no saved view and explains the next revision', /rev 2/i.test(capDrawerInitial.state) && capDrawerInitial.saved === 'empty' && capDrawerInitial.t1 === '未设置' && capDrawerInitial.t2 === '未设置' && capDrawerInitial.note === '' && capDrawerInitial.cursorMode === false, JSON.stringify(capDrawerInitial));
+    await click('.capture-sheet [data-scope-act="cursor"]');
+    await waitFor(() => document.querySelector('.capture-sheet [data-scope-act="cursor"]')?.getAttribute('aria-pressed') === 'true' && window.__falconStudio.ui.captureView?.cursorMode === true, 'capture cursor mode');
+    await tapCapturePlot(0.32);
+    await waitFor(() => window.__falconStudio.ui.captureView?.cursors?.a != null, 'capture T1 measured');
+    await tapCapturePlot(0.68);
+    await waitFor(() => window.__falconStudio.ui.captureView?.cursors?.b != null, 'capture T2 measured');
+    const note1 = 'T1–T2 电流尖峰需复核，先记录为 Mock 观察。';
+    await typeInto('.capture-sheet [data-capture-note]', note1);
+    await waitFor((n) => window.__falconStudio.ui.captureView?.note === n, 'capture note draft', { args: [note1] });
+    const capDraft = await js(() => {
+      const cv = window.__falconStudio.ui.captureView;
+      return {
+        cursors: cv.cursors, note: cv.note,
+        t1: document.querySelector('.capture-sheet [data-capture-t1]')?.innerText ?? '',
+        t2: document.querySelector('.capture-sheet [data-capture-t2]')?.innerText ?? '',
+        delta: document.querySelector('.capture-sheet [data-capture-delta]')?.innerText ?? '',
+        state: document.querySelector('.capture-sheet [data-capture-state]')?.innerText ?? '',
+        saved: document.querySelector('.capture-sheet [data-capture-saved-state]')?.dataset.captureSavedState ?? '',
+      };
+    });
+    assert('capture annotation: T1/T2 clicks measure samples relative to capture start and mark the view dirty', Number.isFinite(capDraft.cursors.a) && Number.isFinite(capDraft.cursors.b) && capDraft.cursors.b > capDraft.cursors.a && / s$/.test(capDraft.t1) && / s$/.test(capDraft.t2) && / s$/.test(capDraft.delta) && capDraft.t1 !== capDraft.t2 && /有未保存修改/.test(capDraft.state) && capDraft.saved === 'empty', JSON.stringify(capDraft));
+    await click('.capture-sheet [data-act="save-capture-view"]');
+    await waitToast('已保存采集视图与标注');
+    await waitFor((id) => window.__falconStudio.store.get(id)?.revision === 2, 'capture annotation rev 2 persisted', { args: [liveRunId] });
+    await sleep(450);
+    const capRev2 = await js((id) => {
+      const r = window.__falconStudio.store.get(id);
+      const ann = r.annotations?.[r.run.captures[0].id] ?? null;
+      const cv = window.__falconStudio.ui.captureView;
+      return {
+        revision: r.revision, status: r.status, history: r.history.length,
+        statuses: r.history.map((h) => h.status),
+        ann, annotations: r.manifest.annotations,
+        manifestHash: r.manifest.integrity.manifestSha256,
+        manifestRev: r.manifest.record.revision,
+        t1: document.querySelector('.capture-sheet [data-capture-t1]')?.innerText ?? '',
+        t2: document.querySelector('.capture-sheet [data-capture-t2]')?.innerText ?? '',
+        state: document.querySelector('.capture-sheet [data-capture-state]')?.innerText ?? '',
+        saved: document.querySelector('.capture-sheet [data-capture-saved-state]')?.dataset.captureSavedState ?? '',
+        savedCursors: document.querySelector('.capture-sheet [data-capture-saved-cursors]')?.innerText ?? '',
+        savedNote: document.querySelector('.capture-sheet [data-capture-saved-note]')?.innerText ?? '',
+        uiCursors: cv.cursors, uiNote: cv.note,
+      };
+    }, liveRunId);
+    assert('capture annotation: saving creates rev 2 draft, keeps rev 1 in history and writes the view into manifest.annotations', capRev2.revision === 2 && capRev2.status === 'draft' && capRev2.history === 1 && capRev2.statuses[0] === 'draft' && capRev2.annotations.length === 1 && capRev2.annotations[0].note === note1 && capRev2.annotations[0].cursors.a === capRev2.ann.cursors.a && capRev2.annotations[0].cursors.b === capRev2.ann.cursors.b && capRev2.manifestRev === 2 && capRev2.ann.note === note1 && capRev2.manifestHash.length === 64, JSON.stringify({ rev: capRev2.revision, history: capRev2.history, ann: capRev2.ann, manifestAnnotations: capRev2.annotations }));
+    assert('capture annotation: saved state, cursors and note are shown and no extra revision is autosaved afterwards', capRev2.saved === 'saved' && /已存 rev 2/i.test(capRev2.state) && new RegExp(capRev2.t1.replace(/\s+/g, '\\s+')).test(capRev2.savedCursors) && capRev2.savedNote.includes(note1) && capRev2.t1 === capDraft.t1 && capRev2.t2 === capDraft.t2 && capRev2.uiNote === note1, JSON.stringify({ state: capRev2.state, saved: capRev2.saved, savedCursors: capRev2.savedCursors, savedNote: capRev2.savedNote }));
+    await scanText('capture-annot-zh');
+    await checkLayout('capture annot 1440', ['[data-focus-key="capture-close"]', '.capture-scope-card', '[data-capture-saved-state="saved"]', '[data-focus-key="capture-save"]']);
+    await shot('30-capture-annot-1440');
+    await click('.capture-sheet [data-focus-key="capture-close"]');
+    await waitNoOverlay();
+    await sleep(220);
+    const recRev2 = await js((id) => {
+      const el = document.querySelector('[data-evidence-block][data-evidence-variant="record"]');
+      const row = document.querySelector('.capture-annot-summary[data-capture-annot]');
+      return {
+        dataset: { rev: el?.dataset.evidenceRevision, status: el?.dataset.evidenceStatus, manifest: el?.dataset.evidenceManifest, run: el?.dataset.evidenceRun },
+        text: el?.innerText.replace(/\s+/g, ' ') ?? '',
+        cells: el?.querySelectorAll('.evidence-cell').length ?? 0,
+        history: el?.querySelectorAll('[data-evidence-history] [data-act="export-prev-manifest"]').length ?? 0,
+        historyRev: el?.querySelector('[data-evidence-history] [data-act="export-prev-manifest"]')?.dataset.rev ?? '',
+        historyText: el?.querySelector('[data-evidence-history]')?.innerText.replace(/\s+/g, ' ') ?? '',
+        rowStored: row?.dataset.captureStored ?? '',
+        rowCursors: row?.querySelector('[data-capture-annot-cursors]')?.innerText ?? '',
+        rowNote: row?.querySelector('[data-capture-annot-note]')?.innerText ?? '',
+        sealDisabled: document.querySelector('[data-act="seal-record"]')?.disabled,
+        acts: [...(el?.querySelectorAll('[data-act]') ?? [])].map((b) => b.dataset.act),
+      };
+    }, liveRunId);
+    assert('record evidence: rev 2 draft block matches the stored manifest and exposes one prior revision', recRev2.dataset.run === liveRunId && recRev2.dataset.rev === '2' && recRev2.dataset.status === 'draft' && recRev2.dataset.manifest === capRev2.manifestHash && recRev2.cells === 8 && recRev2.history === 1 && recRev2.historyRev === '1' && /rev 1/.test(recRev2.historyText) && recRev2.sealDisabled === false, JSON.stringify({ dataset: recRev2.dataset, cells: recRev2.cells, history: recRev2.history, historyRev: recRev2.historyRev }));
+    assert('record evidence: capture card shows the saved T1/T2 and note', recRev2.rowStored === 'true' && recRev2.rowCursors.includes('T1') && recRev2.rowCursors.includes('T2') && recRev2.rowNote.includes(note1), JSON.stringify({ stored: recRev2.rowStored, cursors: recRev2.rowCursors, note: recRev2.rowNote }));
+    assert('record evidence: boundary and integrity scope are explicit, not a device or legal claim', /Mock/.test(recRev2.text) && /非真机/.test(recRev2.text) && /本机/.test(recRev2.text) && /本地草稿/.test(recRev2.text) && !/undefined|NaN|\[object Object\]/.test(recRev2.text), recRev2.text.slice(0, 220));
+    await scanText('record-rev2-zh');
+    await checkLayout('record rev2 1440', ['.run-list', '.rec-story .rec-section-head', '.rec-captures', '.evidence-block', '[data-evidence-history]', '[data-act="seal-record"]']);
+    await shot('31-record-history-1440');
+    const storyScrollCheck = async (label) => {
+      const r = await js(async () => {
+        const col = document.querySelector('.rec-detail-col');
+        const story = document.querySelector('.rec-story');
+        const stat = document.querySelector('.statusbar');
+        if (!col || !story || !stat) return { ok: false, reason: 'missing' };
+        const dims = { scrollH: col.scrollHeight, clientH: col.clientHeight, scrollable: col.scrollHeight > col.clientHeight };
+        col.scrollTop = col.scrollHeight;
+        await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+        const sb = story.getBoundingClientRect();
+        const st = stat.getBoundingClientRect();
+        const reachable = sb.bottom <= st.top + 1 && sb.top >= 0;
+        col.scrollTop = 0;
+        return { ...dims, storyBottom: Math.round(sb.bottom), statusTop: Math.round(st.top), reachable };
+      });
+      assert(`layout ${label}: archived record content is scroll-reachable above the status bar`, r.ok !== false && r.reachable === true && r.scrollable === true, JSON.stringify(r));
+    };
+    await storyScrollCheck('record rev2');
+
+    await waitToastsGone(4200);
+    await click('[data-act="seal-record"]');
+    await waitToast('已封存');
+    await waitFor((id) => window.__falconStudio.store.get(id)?.status === 'sealed', 'record sealed in store', { args: [liveRunId] });
+    await sleep(280);
+    const sealed = await js((id) => {
+      const r = window.__falconStudio.store.get(id);
+      const el = document.querySelector('[data-evidence-block][data-evidence-variant="record"]');
+      return {
+        revision: r.revision, status: r.status, history: r.history.length,
+        sealedAt: r.sealedAt, sealedHash: r.sealedHash,
+        manifestHash: r.manifest.integrity.manifestSha256,
+        manifestRecordStatus: r.manifest.record.status,
+        manifestRecordSeal: r.manifest.record.sealedHash,
+        manifest: r.manifest,
+        artifacts: r.artifacts.map((a) => ({ id: a.id, filename: a.filename, bytes: a.bytes, sha256: a.sha256 })),
+        dataStatus: el?.dataset.evidenceStatus, dataRev: el?.dataset.evidenceRevision, dataManifest: el?.dataset.evidenceManifest,
+        text: el?.innerText.replace(/\s+/g, ' ') ?? '',
+        tags: [...(el?.querySelectorAll('.evidence-tags .tag') ?? [])].map((x) => x.innerText.trim()),
+        sealDisabled: document.querySelector('[data-act="seal-record"]')?.disabled,
+        sealTitle: document.querySelector('[data-act="seal-record"]')?.title ?? '',
+        history: el?.querySelectorAll('[data-evidence-history] [data-act="export-prev-manifest"]').length ?? 0,
+      };
+    }, liveRunId);
+    assert('seal: rev 2 becomes sealed in place with sealedHash equal to the manifest digest; manifest.record keeps the seal non-self-referential and history retained', sealed.revision === 2 && sealed.status === 'sealed' && sealed.history === 1 && sealed.sealedAt && sealed.sealedHash === sealed.manifestHash && sealed.manifestRecordSeal === null && sealed.manifestRecordStatus === 'sealed' && sealed.manifest.record.revision === 2 && sealed.manifest.record.sealedHash === null && sealed.manifest.record.sealedAt === sealed.sealedAt && sealed.manifest.record.history.length === 1 && sealed.manifest.record.history[0].status === 'draft', JSON.stringify({ rev: sealed.revision, status: sealed.status, sealedHash: sealed.sealedHash, manifestHash: sealed.manifestHash, manifestRecordSeal: sealed.manifestRecordSeal, history: sealed.manifest.record.history.length }));
+    assert('seal: DOM shows sealed state, locked seal button and sealed digest; revision count does not change', sealed.dataStatus === 'sealed' && sealed.dataRev === '2' && sealed.dataManifest === sealed.manifestHash && sealed.tags.includes('已封存') && sealed.sealDisabled === true && /已封存|当前修订已封存/.test(sealed.sealTitle) && sealed.history === 1 && sealed.text.includes('封存时间'), JSON.stringify({ tags: sealed.tags, sealDisabled: sealed.sealDisabled, sealTitle: sealed.sealTitle }));
+    assert('manifest: sealed manifest carries schema, Mock/non-hardware boundary, config fingerprint and annotation counts', sealed.manifest.schema === 'falcon-studio.gen2.evidence-manifest/1' && sealed.manifest.boundary.sourceKind === 'mock' && sealed.manifest.boundary.realHardware === false && sealed.manifest.boundary.deviceWrites === false && sealed.manifest.boundary.cloudUpload === false && /Falcon Studio/.test(sealed.manifest.app?.name ?? '') && sealed.manifest.provenance?.configuration?.fingerprint?.length > 10 && sealed.manifest.annotations.length === 1 && sealed.manifest.artifacts.length === 2 && sealed.manifest.windows.captures.length === 1 && sealed.manifest.integrity.legalSignature === false && sealed.manifest.integrity.realHardwareEvidence === false, JSON.stringify({ schema: sealed.manifest.schema, boundary: sealed.manifest.boundary, artifacts: sealed.manifest.artifacts.length }));
+    await scanText('record-sealed-zh');
+    await checkLayout('record sealed 1440', ['.rec-story .rec-section-head', '.evidence-block', '[data-evidence-history]']);
+    await shot('32-record-sealed-1440');
+    await storyScrollCheck('record sealed');
+
+    // copy summary for the sealed revision
+    await click('[data-act="copy-summary"]');
+    await waitToast('已复制摘要');
+    // Windows clipboard round-trips LF as CRLF; compare text content after newline normalisation.
+    const clipSealed = (await js(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+    const sealedSummary = buildCopySummary(sealed.manifest, { lang: 'zh' });
+    assert('copy summary: sealed revision copies a full evidence summary, not the short device dossier', clipSealed === sealedSummary && clipSealed.length > 400 && clipSealed.length !== 276 && clipSealed.includes('本地证据摘要') && clipSealed.includes(`修订 2 · 本地已封存`) && clipSealed.includes(`封存摘要 ${sealed.sealedHash}`) && clipSealed.includes(`Manifest SHA-256 ${sealed.manifestHash}`) && clipSealed.includes(note1) && clipSealed.includes('非真机') && clipSealed.includes('前版修订 1 个'), `${clipSealed.length} chars · ${clipSealed.slice(0, 84).replace(/\n/g, ' / ')}`);
+    report.evidenceClipboard = { sealedRev2: { chars: clipSealed.length, excerpt: clipSealed.slice(0, 180) } };
+    await waitToastsGone(800);
+
+    // edit again after seal → new draft revision 3, sealed rev 2 preserved in history
+    await click('.rec-captures [data-act="open-capture"]');
+    await waitFor(() => document.querySelector('.capture-sheet'), 'capture drawer reopen after seal');
+    await sleep(340);
+    const capReopen = await js(() => ({
+      saved: document.querySelector('.capture-sheet [data-capture-saved-state]')?.dataset.captureSavedState ?? '',
+      savedNote: document.querySelector('.capture-sheet [data-capture-saved-note]')?.innerText ?? '',
+      t1: document.querySelector('.capture-sheet [data-capture-t1]')?.innerText ?? '',
+      t2: document.querySelector('.capture-sheet [data-capture-t2]')?.innerText ?? '',
+      state: document.querySelector('.capture-sheet [data-capture-state]')?.innerText ?? '',
+      cursorMode: Boolean(window.__falconStudio.ui.captureView?.cursorMode),
+      note: document.querySelector('.capture-sheet [data-capture-note]')?.value ?? '',
+    }));
+    assert('capture annotation: reopening a sealed record restores saved T1/T2, note and shows rev 2 as sealed', capReopen.saved === 'saved' && capReopen.savedNote.includes(note1) && capReopen.t1 === capRev2.t1 && capReopen.t2 === capRev2.t2 && /已存 rev 2/i.test(capReopen.state) && capReopen.cursorMode === true && capReopen.note === note1, JSON.stringify(capReopen));
+    const note2 = '封存后复核：T2 附近电流尖峰需复测，暂不改变设备。';
+    await typeInto('.capture-sheet [data-capture-note]', note2);
+    await waitFor((n) => window.__falconStudio.ui.captureView?.note === n, 'capture note edited after seal', { args: [note2] });
+    await click('.capture-sheet [data-act="save-capture-view"]');
+    await waitToast('新修订');
+    await waitFor((id) => window.__falconStudio.store.get(id)?.revision === 3, 'post-seal revision 3 persisted', { args: [liveRunId] });
+    await sleep(480);
+    const rev3 = await js((id) => {
+      const r = window.__falconStudio.store.get(id);
+      return {
+        revision: r.revision, status: r.status, sealedAt: r.sealedAt, sealedHash: r.sealedHash,
+        history: r.history.map((h) => ({ revision: h.revision, status: h.status, sealedHash: h.sealedHash, manifestHash: h.manifest?.integrity?.manifestSha256 ?? null, note: h.annotations?.[r.run.captures[0].id]?.note ?? null })),
+        annotations: r.annotations, manifestAnnotations: r.manifest.annotations,
+        manifestHash: r.manifest.integrity.manifestSha256,
+        manifestHistory: r.manifest.record.history.map((h) => ({ revision: h.revision, status: h.status, manifestSha256: h.manifestSha256, sealedHash: h.sealedHash })),
+        artifacts: r.artifacts.map((a) => ({ id: a.id, filename: a.filename, bytes: a.bytes, sha256: a.sha256 })),
+        t1: document.querySelector('.capture-sheet [data-capture-t1]')?.innerText ?? '',
+        t2: document.querySelector('.capture-sheet [data-capture-t2]')?.innerText ?? '',
+        state: document.querySelector('.capture-sheet [data-capture-state]')?.innerText ?? '',
+        saved: document.querySelector('.capture-sheet [data-capture-saved-state]')?.dataset.captureSavedState ?? '',
+        savedNote: document.querySelector('.capture-sheet [data-capture-saved-note]')?.innerText ?? '',
+      };
+    }, liveRunId);
+    const ann2 = rev3.annotations?.[capBefore.captureId] ?? null;
+    assert('edit after seal: creates rev 3 draft, keeps rev 1 draft and rev 2 sealed in history with its seal hash', rev3.revision === 3 && rev3.status === 'draft' && rev3.sealedHash === null && rev3.sealedAt === null && rev3.history.length === 2 && rev3.history[0].revision === 1 && rev3.history[0].status === 'draft' && rev3.history[1].revision === 2 && rev3.history[1].status === 'sealed' && rev3.history[1].sealedHash === sealed.sealedHash && rev3.history[1].manifestHash === sealed.manifestHash && rev3.history[1].note === note1 && ann2?.note === note2, JSON.stringify({ rev: rev3.revision, status: rev3.status, history: rev3.history.map((h) => ({ rev: h.revision, status: h.status, seal: h.sealedHash?.slice(0, 8) })) }));
+    assert('edit after seal: manifest history mirrors two prior revisions and artifact bytes stay unchanged', rev3.manifestHistory.length === 2 && rev3.manifestHistory[0].revision === 1 && rev3.manifestHistory[0].status === 'draft' && rev3.manifestHistory[1].revision === 2 && rev3.manifestHistory[1].status === 'sealed' && rev3.manifestHistory[1].sealedHash === sealed.sealedHash && rev3.manifestHistory[1].manifestSha256 === sealed.manifestHash && rev3.manifestAnnotations.length === 1 && rev3.manifestAnnotations[0].note === note2 && JSON.stringify(rev3.artifacts) === JSON.stringify(sealed.artifacts), JSON.stringify({ hist: rev3.manifestHistory, artifacts: rev3.artifacts }));
+    assert('edit after seal: capture drawer shows saved rev 3 and the revised note; no extra revision after settling', rev3.saved === 'saved' && /已存 rev 3/i.test(rev3.state) && rev3.savedNote.includes(note2) && rev3.t1 === capReopen.t1 && rev3.t2 === capReopen.t2, JSON.stringify({ state: rev3.state, saved: rev3.saved, savedNote: rev3.savedNote }));
+    await scanText('capture-revised-zh');
+    await click('.capture-sheet [data-focus-key="capture-close"]');
+    await waitNoOverlay();
+    await sleep(240);
+    const recRev3 = await js((id) => {
+      const el = document.querySelector('[data-evidence-block][data-evidence-variant="record"]');
+      return {
+        dataset: { rev: el?.dataset.evidenceRevision, status: el?.dataset.evidenceStatus, manifest: el?.dataset.evidenceManifest, run: el?.dataset.evidenceRun },
+        historyBtns: [...(el?.querySelectorAll('[data-evidence-history] [data-act="export-prev-manifest"]') ?? [])].map((b) => ({ rev: b.dataset.rev, text: b.innerText.replace(/\s+/g, ' ') })),
+        historyText: el?.querySelector('[data-evidence-history]')?.innerText.replace(/\s+/g, ' ') ?? '',
+        sealDisabled: document.querySelector('[data-act="seal-record"]')?.disabled,
+        actions: [...(el?.querySelectorAll('.evidence-actions [data-act]') ?? [])].map((b) => b.dataset.act),
+        rowNote: document.querySelector('.capture-annot-summary[data-capture-annot] [data-capture-annot-note]')?.innerText ?? '',
+      };
+    }, liveRunId);
+    assert('record evidence after revision: shows rev 3 draft, two history entries (rev 1, rev 2 sealed) and re-enabled seal', recRev3.dataset.rev === '3' && recRev3.dataset.status === 'draft' && recRev3.dataset.manifest === rev3.manifestHash && recRev3.historyBtns.length === 2 && recRev3.historyBtns[0].rev === '1' && recRev3.historyBtns[1].rev === '2' && /已封存/.test(recRev3.historyBtns[1].text) && recRev3.sealDisabled === false && recRev3.actions.includes('export-manifest') && recRev3.actions.includes('export-report') && recRev3.actions.includes('copy-summary') && recRev3.actions.includes('seal-record') && recRev3.rowNote.includes(note2), JSON.stringify({ dataset: recRev3.dataset, history: recRev3.historyBtns, actions: recRev3.actions }));
+    await scanText('record-rev3-zh');
+    await checkLayout('record rev3 1440', ['.run-list', '.rec-story .rec-section-head', '.rec-captures', '.evidence-block', '[data-evidence-history]', '[data-act="seal-record"]']);
+    await shot('33-record-revision-1440');
+    await storyScrollCheck('record rev3');
+    await waitToastsGone(800);
+
+    // exports for rev 3 + prior manifests from retained history
+    const recForVerify = await js((id) => {
+      const r = window.__falconStudio.store.get(id);
+      return { manifest: r.manifest, artifacts: r.artifacts, history: r.history.map((h) => ({ revision: h.revision, manifest: h.manifest, artifacts: h.artifacts })) };
+    }, liveRunId);
+    await click('[data-act="export-manifest"]');
+    const manifestDl = await waitDownload(`falcon-${liveRunId}-mock-evidence-manifest-r3`);
+    const manifest = JSON.parse(manifestDl.text);
+    assert('manifest export: rev 3 manifest JSON matches the stored record, canonical digest and history', manifest.schema === 'falcon-studio.gen2.evidence-manifest/1' && manifest.record.revision === 3 && manifest.record.status === 'draft' && manifest.record.history.length === 2 && manifest.record.history[1].status === 'sealed' && manifest.record.history[1].sealedHash === sealed.sealedHash && manifest.integrity.manifestSha256 === rev3.manifestHash && computeManifestDigest(manifest) === manifest.integrity.manifestSha256 && JSON.stringify(manifest) === JSON.stringify(recForVerify.manifest), `${manifestDl.name} · ${Math.round(manifestDl.bytes / 1024)} KB · sha=${manifest.integrity.manifestSha256.slice(0, 12)}…`);
+    const manifestVerify = verifyEvidenceManifest(manifest, recForVerify.artifacts);
+    const runArt = recForVerify.artifacts.find((a) => a.id === 'run-export');
+    const capArt = recForVerify.artifacts.find((a) => a.id === `capture-${capBefore.captureId}`);
+    const runArtJson = JSON.parse(runArt?.text ?? '{}');
+    assert('manifest export: local digest and both artifact hashes verify against stored bytes; stored run artifact is the run JSON and capture artifact is CSV', manifestVerify.ok === true && manifestVerify.artifactResults?.length === 2 && manifestVerify.artifactResults.every((a) => a.ok) && runArtJson.schema === 'falcon-studio.gen2.mock-run/1' && runArtJson.run?.id === liveRunId && runArtJson.captures?.length === 1 && /# source=mock/.test(capArt?.text ?? '') && /^source,t_s,/m.test(capArt?.text ?? '') && manifest.artifacts.find((a) => a.role === 'run-export')?.sha256 === sha256Hex(runArt?.text ?? '') && manifest.artifacts.find((a) => a.role === 'capture-csv')?.sha256 === sha256Hex(capArt?.text ?? ''), JSON.stringify({ errors: manifestVerify.errors, artifacts: manifestVerify.artifactResults?.map((a) => ({ id: a.id, ok: a.ok, bytes: a.bytes })) }));
+    assert('manifest export: records Mock/non-hardware boundary, capture window, annotation view and no plan join', manifest.boundary.sourceKind === 'mock' && manifest.boundary.realHardware === false && manifest.boundary.deviceWrites === false && manifest.boundary.cloudUpload === false && manifest.windows.captures.length === 1 && manifest.windows.captures[0].samples === runJson.captures[0].samples.length && manifest.annotations.length === 1 && manifest.annotations[0].note === note2 && manifest.plan === null, JSON.stringify({ boundary: manifest.boundary, captures: manifest.windows.captures.length, plan: manifest.plan }));
+    await click('[data-act="export-report"]');
+    const reportDl = await waitDownload(`falcon-${liveRunId}-mock-evidence-report-r3`);
+    const expectedReport = buildReadableReport(manifest, { lang: 'zh' });
+    assert('report export: readable Markdown exactly renders the current manifest and states limits', reportDl.text === expectedReport && reportDl.text.includes(`# 证据可读报告 — ${liveRunId}`) && reportDl.text.includes(manifest.integrity.manifestSha256) && reportDl.text.includes('source.kind = `mock`') && reportDl.text.includes('realHardware = `false`') && reportDl.text.includes(note2) && reportDl.text.includes('rev 2 · 本地已封存') && reportDl.text.includes('不是法律签署') && reportDl.text.includes('不替代 manifest'), `${reportDl.name} · ${reportDl.bytes} B · ${reportDl.text.split(/\r?\n/).length} lines`);
+    await click('[data-act="export-prev-manifest"][data-rev="2"]');
+    const prev2Dl = await waitDownload(`falcon-${liveRunId}-mock-evidence-manifest-r2`);
+    const prev2 = JSON.parse(prev2Dl.text);
+    const prev2Verify = verifyEvidenceManifest(prev2, recForVerify.artifacts);
+    assert('history export: prior rev 2 manifest is the sealed version with its own digest and original note', prev2.record.revision === 2 && prev2.record.status === 'sealed' && prev2.record.sealedHash === null && prev2.record.sealedAt === sealed.sealedAt && prev2.integrity.manifestSha256 === sealed.manifestHash && computeManifestDigest(prev2) === prev2.integrity.manifestSha256 && prev2.annotations.length === 1 && prev2.annotations[0].note === note1 && prev2Verify.ok === true && prev2.record.history.length === 1 && prev2.record.history[0].status === 'draft', `${prev2Dl.name} · ${prev2Dl.bytes} B · sha=${prev2.integrity.manifestSha256.slice(0, 12)}…`);
+    await click('[data-act="export-prev-manifest"][data-rev="1"]');
+    const prev1Dl = await waitDownload(`falcon-${liveRunId}-mock-evidence-manifest-r1`);
+    const prev1 = JSON.parse(prev1Dl.text);
+    const prev1Verify = verifyEvidenceManifest(prev1, recForVerify.artifacts);
+    assert('history export: prior rev 1 manifest is the original draft with no annotations and its own digest', prev1.record.revision === 1 && prev1.record.status === 'draft' && prev1.annotations.length === 0 && prev1.record.history.length === 0 && prev1.integrity.manifestSha256 === capBefore.manifest && computeManifestDigest(prev1) === prev1.integrity.manifestSha256 && prev1Verify.ok === true && prev1.integrity.manifestSha256 !== sealed.manifestHash && prev1.integrity.manifestSha256 !== rev3.manifestHash, `${prev1Dl.name} · ${prev1Dl.bytes} B · sha=${prev1.integrity.manifestSha256.slice(0, 12)}…`);
+
+    // copy summary for draft rev 3 (includes history + revised note)
+    await click('[data-act="copy-summary"]');
+    await waitToast('已复制摘要');
+    const clipRev3 = (await js(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+    const rev3Summary = buildCopySummary(manifest, { lang: 'zh' });
+    assert('copy summary: draft rev 3 summary reflects the revision, revised note, history count and boundary', clipRev3 === rev3Summary && clipRev3.length > 400 && clipRev3 !== clipSealed && clipRev3.includes('修订 3 · 草稿') && clipRev3.includes('封存摘要 —') && clipRev3.includes(`Manifest SHA-256 ${manifest.integrity.manifestSha256}`) && clipRev3.includes(note2) && clipRev3.includes('前版修订 2 个') && clipRev3.includes('非真机') && !clipRev3.includes(note1), `${clipRev3.length} chars`);
+    report.evidenceClipboard.rev3 = { chars: clipRev3.length, excerpt: clipRev3.slice(0, 180) };
+    await waitToastsGone(800);
+
+    // Stored artifacts are the exact download bytes: re-exporting the archived run/capture reuses them.
+    await rm(join(TMP, `falcon-${liveRunId}-mock-run.json`), { force: true });
+    await click('[data-act="export-run"]');
+    const runRedl = await waitDownload(`falcon-${liveRunId}-mock-run`);
+    assert('artifact reuse: archived run export downloads the stored run-export bytes unchanged', runRedl.text === runArt.text, `${runRedl.name} · ${runRedl.bytes} B · sha=${sha256Hex(runArt.text).slice(0, 12)}…`);
+    await rm(join(TMP, `falcon-${liveRunId}-capture-1-mock.csv`), { force: true });
+    await click('.rec-captures [data-act="open-capture"]');
+    await waitFor(() => document.querySelector('.capture-sheet'), 'capture drawer open for artifact re-export');
+    await sleep(320);
+    await click('.capture-sheet [data-act="export-capture"]');
+    const csvRedl = await waitDownload(`falcon-${liveRunId}-capture-1-mock`);
+    await click('.capture-sheet [data-focus-key="capture-close"]');
+    await waitNoOverlay();
+    await waitToastsGone(800);
+    assert('artifact reuse: archived capture CSV export downloads the stored capture-csv bytes unchanged', csvRedl.text === capArt.text, `${csvRedl.name} · ${csvRedl.bytes} B · sha=${sha256Hex(capArt.text).slice(0, 12)}…`);
+
+    // =====================================================================
+    // Refresh persistence, reopened records, delete, clear, corrupt raw and
+    // IndexedDB-unavailable fallback. All actions here affect only the
+    // browser-local archive; example runs stay read-only and untouched.
+    // =====================================================================
+    const reloadPage = async (label, timeout = 15000) => {
+      await cdp.send('Page.reload', { ignoreCache: true });
+      await sleep(180);
+      await waitFor(() => window.__falconStudio?._archiveLoaded && document.querySelector('.connect-screen') && document.fonts?.status === 'loaded', label, { timeout });
+      await sleep(380);
+    };
+    const readConnectCard = async () => js(() => {
+      const card = document.querySelector('[data-connect-local]');
+      const warnings = [...document.querySelectorAll('[data-storage-warning]')].map((el) => ({ kind: el.dataset.storageWarning, text: el.innerText.replace(/\s+/g, ' ') }));
+      return {
+        exists: Boolean(card),
+        empty: card?.dataset.connectEmpty ?? null,
+        run: card?.dataset.connectRun ?? null,
+        revision: card?.dataset.connectRevision ?? null,
+        status: card?.dataset.connectStatus ?? null,
+        text: card?.innerText.replace(/\s+/g, ' ') ?? '',
+        hashTitle: card?.querySelector('.connect-local-hash')?.getAttribute('title') ?? '',
+        warnings,
+        summary: window.__falconStudio.store?.summary() ?? null,
+        latestId: window.__falconStudio.store?.list()[0]?.id ?? null,
+        screen: window.__falconStudio.state.screen,
+      };
+    });
+    const rawRunKeys = async () => js(async () => new Promise((resolve, reject) => {
+      const req = indexedDB.open('falcon-studio-gen2-local', 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains('runs')) req.result.createObjectStore('runs', { keyPath: 'id' });
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('runs', 'readonly');
+        const get = tx.objectStore('runs').getAllKeys();
+        get.onsuccess = () => { const keys = get.result; db.close(); resolve(keys); };
+        get.onerror = () => reject(get.error);
+      };
+      req.onerror = () => reject(req.error);
+    }));
+    const putRaw = async (raw) => js((value) => new Promise((resolve, reject) => {
+      const req = indexedDB.open('falcon-studio-gen2-local', 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains('runs')) req.result.createObjectStore('runs', { keyPath: 'id' });
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('runs', 'readwrite');
+        tx.objectStore('runs').put(value);
+        tx.oncomplete = () => { db.close(); resolve(true); };
+        tx.onerror = () => reject(tx.error);
+      };
+      req.onerror = () => reject(req.error);
+    }), raw);
+    const goRecord = async () => {
+      await click('.mast-nav-btn[data-view="record"]');
+      await waitView('record');
+      await sleep(280);
+    };
+
+    await waitToastsGone(800);
+    await reloadPage('reload to verify persisted archive');
+    const connectLocal = await readConnectCard();
+    assert('refresh: connect restores the latest persisted record as rev 3 draft with count, identity and manifest digest', connectLocal.screen === 'connect' && connectLocal.exists === true && connectLocal.empty === null && connectLocal.run === liveRunId && connectLocal.revision === '3' && connectLocal.status === 'draft' && connectLocal.summary?.count === 5 && connectLocal.summary?.corruptCount === 0 && connectLocal.summary?.persistent === true && connectLocal.summary?.unavailable === false && connectLocal.warnings.length === 0 && connectLocal.latestId === liveRunId && connectLocal.hashTitle === manifest.integrity.manifestSha256, JSON.stringify({ run: connectLocal.run, rev: connectLocal.revision, status: connectLocal.status, summary: connectLocal.summary, hash: connectLocal.hashTitle.slice(0, 12) }));
+    assert('refresh: local card shows latest revision line, count, kept examples note, artifact counts and open action', connectLocal.text.includes(`最近 ${liveRunId} · rev 3`) && /本地草稿/.test(connectLocal.text) && /5 条本地记录/.test(connectLocal.text) && /最多 20 条/.test(connectLocal.text) && /1 采集/.test(connectLocal.text) && /2 产物/.test(connectLocal.text) && /1 标注/.test(connectLocal.text) && /示例不参与删除或封存/.test(connectLocal.text), connectLocal.text.slice(0, 300));
+    assert('refresh: local card exposes open-latest and separates entering a new session', await js(() => {
+      const open = document.querySelector('[data-act="open-latest-record"]');
+      const enter = document.querySelector('[data-act="enter"][data-focus-key="connect-local-enter"]');
+      return Boolean(open && !open.disabled && !enter);
+    }), 'open-latest-record only');
+    await scanText('connect-local-reload-zh');
+    await checkLayout('connect local reload 1440', ['[data-connect-local]', '.connect-local-id', '.connect-local-hash', '[data-act="open-latest-record"]']);
+    await shot('34-connect-local-1440');
+
+    await click('[data-act="open-latest-record"]');
+    await waitFor((id) => window.__falconStudio.state.screen === 'workspace' && window.__falconStudio.state.view === 'record' && window.__falconStudio.state.selectedRunId === id, 'open latest record', { args: [liveRunId] });
+    await sleep(400);
+    const recReopen = await js((id) => {
+      const app = window.__falconStudio;
+      const st = app.store;
+      const rec = st.get(id);
+      const el = document.querySelector('[data-evidence-block][data-evidence-variant="record"]');
+      const row = document.querySelector('.capture-annot-summary[data-capture-annot]');
+      const session = app.session;
+      return {
+        screen: app.state.screen, view: app.state.view, selected: app.state.selectedRunId,
+        currentId: session.currentRun.id, recording: Boolean(session.recording), output: session.effectiveOutput,
+        runArchived: session.getRun(id)?.archived === true,
+        revision: rec?.revision, status: rec?.status, history: rec?.history?.length,
+        manifestHash: rec?.manifest?.integrity?.manifestSha256,
+        dataRev: el?.dataset.evidenceRevision, dataStatus: el?.dataset.evidenceStatus, dataManifest: el?.dataset.evidenceManifest,
+        acts: [...(el?.querySelectorAll('[data-act]') ?? [])].map((b) => b.dataset.act),
+        historyBtns: [...(el?.querySelectorAll('[data-evidence-history] [data-act="export-prev-manifest"]') ?? [])].map((b) => b.dataset.rev),
+        rowStored: row?.dataset.captureStored ?? '', rowNote: row?.querySelector('[data-capture-annot-note]')?.innerText ?? '',
+        warnings: [...document.querySelectorAll('[data-storage-warning]')].map((x) => x.dataset.storageWarning),
+        runIds: [...document.querySelectorAll('.run-list .run-item')].map((x) => x.dataset.run),
+        exampleIds: session.getRuns().filter((r) => r.example).map((r) => r.id),
+      };
+    }, liveRunId);
+    assert('refresh: opening the latest record starts a fresh, disabled live session and selects the archived rev 3 draft', recReopen.screen === 'workspace' && recReopen.view === 'record' && recReopen.selected === liveRunId && recReopen.currentId !== liveRunId && recReopen.recording === false && recReopen.output === 'disabled' && recReopen.runArchived === true && recReopen.revision === 3 && recReopen.status === 'draft' && recReopen.history === 2 && recReopen.manifestHash === manifest.integrity.manifestSha256, JSON.stringify({ current: recReopen.currentId, recording: recReopen.recording, output: recReopen.output, rev: recReopen.revision, status: recReopen.status }));
+    assert('refresh: reopened record UI shows rev 3 draft, restored annotation, two prior revisions and no degraded banner', recReopen.dataRev === '3' && recReopen.dataStatus === 'draft' && recReopen.dataManifest === recReopen.manifestHash && recReopen.acts.includes('export-manifest') && recReopen.acts.includes('export-report') && recReopen.acts.includes('copy-summary') && recReopen.acts.includes('seal-record') && recReopen.historyBtns.join(',') === '1,2' && recReopen.rowStored === 'true' && recReopen.rowNote.includes(note2) && recReopen.warnings.length === 0 && recReopen.exampleIds.length === 2 && recReopen.runIds.includes(liveRunId) && recReopen.runIds.includes('R-040') && recReopen.runIds.includes('R-041'), JSON.stringify({ data: [recReopen.dataRev, recReopen.dataStatus], acts: recReopen.acts, history: recReopen.historyBtns, row: recReopen.rowNote.slice(0, 40), warnings: recReopen.warnings }));
+    await scanText('record-reopen-zh');
+    await checkLayout('record reopen 1440', ['.run-list', '.rec-story .rec-section-head', '.rec-captures', '.evidence-block', '[data-evidence-history]', '[data-act="seal-record"]']);
+    await shot('35-record-reopen-1440');
+    await storyScrollCheck('record reopen');
+    await setViewport(1280, 800);
+    await sleep(320);
+    await checkLayout('record reopen 1280', ['.run-list', '.evidence-block', '.rec-captures']);
+    await shot('35b-record-reopen-1280');
+    await setViewport(1440, 900);
+    await sleep(300);
+
+    await click('.rec-captures [data-act="open-capture"]');
+    await waitFor(() => document.querySelector('.capture-sheet'), 'reopened capture drawer');
+    await sleep(340);
+    const capReopenReload = await js(() => ({
+      state: document.querySelector('.capture-sheet [data-capture-state]')?.innerText ?? '',
+      saved: document.querySelector('.capture-sheet [data-capture-saved-state]')?.dataset.captureSavedState ?? '',
+      savedNote: document.querySelector('.capture-sheet [data-capture-saved-note]')?.innerText ?? '',
+      savedCursors: document.querySelector('.capture-sheet [data-capture-saved-cursors]')?.innerText ?? '',
+      note: document.querySelector('.capture-sheet [data-capture-note]')?.value ?? '',
+      t1: document.querySelector('.capture-sheet [data-capture-t1]')?.innerText ?? '',
+      t2: document.querySelector('.capture-sheet [data-capture-t2]')?.innerText ?? '',
+      cursorMode: Boolean(window.__falconStudio.ui.captureView?.cursorMode),
+      usable: !document.querySelector('.capture-sheet [data-capture-note]')?.disabled,
+    }));
+    assert('refresh: reopened capture restores T1/T2, cursor mode, revised note and rev 3 saved state from the persisted annotation', capReopenReload.saved === 'saved' && /已存 rev 3/i.test(capReopenReload.state) && capReopenReload.note === note2 && capReopenReload.savedNote.includes(note2) && capReopenReload.t1 === capRev2.t1 && capReopenReload.t2 === capRev2.t2 && capReopenReload.savedCursors.includes(capRev2.t1) && capReopenReload.savedCursors.includes(capRev2.t2) && capReopenReload.cursorMode === true && capReopenReload.usable === true, JSON.stringify({ state: capReopenReload.state, saved: capReopenReload.saved, t1: capReopenReload.t1, t2: capReopenReload.t2, note: capReopenReload.note.slice(0, 30) }));
+    await scanText('capture-reopen-zh');
+    await checkLayout('capture reopen 1440', ['.capture-sheet', '[data-capture-saved-state="saved"]', '[data-capture-note]', '[data-focus-key="capture-save"]']);
+    await shot('36-capture-reopen-1440');
+    await click('.capture-sheet [data-focus-key="capture-close"]');
+    await waitNoOverlay();
+    await sleep(220);
+
+    // Plan-linked archive: P-014 plan + artifact remains usable after refresh.
+    const planRec = await js(() => {
+      const s = window.__falconStudio.store;
+      const r = s.list().find((x) => x.artifacts?.some((a) => a.id === 'plan-export'));
+      if (!r) return null;
+      const p = r.manifest.plan;
+      const art = r.artifacts.find((a) => a.id === 'plan-export');
+      return {
+        id: r.id, revision: r.revision, status: r.status,
+        planId: p?.planId ?? null, planStatus: p?.status ?? null,
+        before: p?.evaluation?.beforePass ?? null, after: p?.evaluation?.afterPass ?? null, total: p?.evaluation?.total ?? null,
+        methodId: p?.evaluation?.method?.methodId ?? null, applied: p?.applied ?? null,
+        artifactText: art?.text ?? '', artifactFilename: art?.filename ?? '',
+        manifestHash: r.manifest.integrity.manifestSha256,
+        manifestArtifact: r.manifest.artifacts.find((a) => a.role === 'plan-export'),
+      };
+    });
+    const planArtJson = JSON.parse(planRec?.artifactText || '{}');
+    assert('plan archive: persisted plan record keeps the P-014 evaluation, linked manifest and self-consistent plan artifact bytes', Boolean(planRec) && planRec.id !== liveRunId && planRec.planId === 'P-014' && ['done', 'cancelled'].includes(planRec.planStatus) && planRec.before === 2 && planRec.after === 4 && planRec.total === 4 && planRec.methodId === 'mock.p014.guard-evaluation' && planArtJson.schema === 'falcon-studio.gen2.mock-plan/1' && planArtJson.planId === 'P-014' && planArtJson.runId === planRec.id && planArtJson.status === planRec.planStatus && planArtJson.evaluation?.beforePass === 2 && planArtJson.evaluation?.afterPass === 4 && planArtJson.evaluation?.total === 4 && planArtJson.evaluation?.method?.methodId === 'mock.p014.guard-evaluation' && planRec.manifestArtifact?.sha256 === sha256Hex(planRec.artifactText) && planRec.manifestArtifact?.bytes === Buffer.byteLength(planRec.artifactText), JSON.stringify({ id: planRec?.id, plan: planRec?.planId, status: planRec?.planStatus, artifactStatus: planArtJson.status, before: planRec?.before, after: planRec?.after, total: planRec?.total, artifactBytes: planRec?.artifactText?.length }));
+    await selectRun(planRec.id);
+    const planRecordUi = await js(() => {
+      const el = document.querySelector('[data-evidence-block][data-evidence-variant="record"]');
+      const btn = el?.querySelector('[data-act="export-record-plan"]');
+      return {
+        text: el?.innerText.replace(/\s+/g, ' ') ?? '',
+        dataRev: el?.dataset.evidenceRevision, dataStatus: el?.dataset.evidenceStatus, dataRun: el?.dataset.evidenceRun, dataManifest: el?.dataset.evidenceManifest,
+        acts: [...(el?.querySelectorAll('[data-act]') ?? [])].map((b) => b.dataset.act),
+        exportPlanDisabled: btn?.disabled, exportPlanFocus: btn?.dataset.focusKey ?? '',
+        history: [...(el?.querySelectorAll('[data-evidence-history] [data-act="export-prev-manifest"]') ?? [])].map((b) => b.dataset.rev),
+        captures: document.querySelectorAll('.rec-captures [data-act="open-capture"]').length,
+      };
+    });
+    assert('plan archive: record evidence links P-014 and the guard method and enables exporting the stored plan artifact', planRecordUi.dataRun === planRec.id && planRecordUi.dataRev === String(planRec.revision) && planRecordUi.dataManifest === planRec.manifestHash && /P-014/.test(planRecordUi.text) && /mock\.p014\.guard-evaluation/.test(planRecordUi.text) && planRecordUi.acts.includes('export-record-plan') && planRecordUi.exportPlanDisabled === false && planRecordUi.exportPlanFocus === `evidence-plan-${planRec.id}`, JSON.stringify({ run: planRecordUi.dataRun, data: [planRecordUi.dataRev, planRecordUi.dataStatus], acts: planRecordUi.acts, text: planRecordUi.text.slice(0, 240) }));
+    await rm(join(TMP, 'falcon-P-014-mock-plan.json'), { force: true });
+    await click('[data-act="export-record-plan"]');
+    const planRedl = await waitDownload('falcon-P-014-mock-plan');
+    assert('plan archive: re-exporting the archived plan downloads the stored plan artifact bytes unchanged', planRedl.text === planRec.artifactText && planRedl.bytes === Buffer.byteLength(planRec.artifactText), `${planRedl.name} · ${planRedl.bytes} B · sha=${sha256Hex(planRec.artifactText).slice(0, 12)}…`);
+    await waitToastsGone(700);
+    await scanText('record-plan-zh');
+    await checkLayout('record plan 1440', ['.run-list', '.evidence-block', '[data-act="export-record-plan"]', '.rec-captures', '.rec-story .rec-section-head']);
+    await shot('36b-record-plan-1440');
+    const planScroll = await js(async () => {
+      const col = document.querySelector('.rec-detail-col');
+      const changes = document.querySelector('.rec-changes');
+      const stat = document.querySelector('.statusbar');
+      if (!col || !changes || !stat) return { ok: false };
+      const dims = { scrollH: col.scrollHeight, clientH: col.clientHeight, scrollable: col.scrollHeight > col.clientHeight };
+      const st = stat.getBoundingClientRect();
+      col.scrollTop += changes.getBoundingClientRect().bottom - (st.top - 8);
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const ch = changes.getBoundingClientRect();
+      const reachable = ch.bottom <= st.top + 1 && ch.top >= 0;
+      col.scrollTop = 0;
+      return { ...dims, changesTop: Math.round(ch.top), changesBottom: Math.round(ch.bottom), statusTop: Math.round(st.top), reachable };
+    });
+    assert('layout record plan: scrolling the long archived record brings the full plan change log above the status bar', planScroll.ok !== false && planScroll.scrollable === true && planScroll.reachable === true, JSON.stringify(planScroll));
+
+    // Delete with confirmation: cancel first, then confirm.
+    await click('[data-act="rec-delete-run"]');
+    await waitFor(() => document.querySelector('.confirm-strip[data-confirm="delete"]'), 'delete confirmation strip');
+    await sleep(220);
+    const delConfirm = await js((id) => ({
+      text: document.querySelector('.confirm-strip[data-confirm="delete"]')?.innerText.replace(/\s+/g, ' ') ?? '',
+      role: document.querySelector('.confirm-strip[data-confirm="delete"]')?.getAttribute('role') ?? '',
+      activeAct: document.activeElement?.dataset?.act ?? '',
+      activeFocus: document.activeElement?.dataset?.focusKey ?? '',
+      stillStored: Boolean(window.__falconStudio.store.get(id)),
+    }), planRec.id);
+    assert('delete: confirmation is an alertdialog naming the record and focuses the destructive confirm; record is not removed yet', delConfirm.role === 'alertdialog' && delConfirm.text.includes(planRec.id) && /仅删除本地存档/.test(delConfirm.text) && delConfirm.activeAct === 'rec-delete-confirm' && delConfirm.activeFocus === 'rec-delete-confirm' && delConfirm.stillStored === true, JSON.stringify(delConfirm));
+    await waitToastsGone(4200);
+    await scanText('record-delete-confirm-zh');
+    await checkLayout('record delete confirm 1440', ['.confirm-strip[data-confirm="delete"]', '[data-act="rec-delete-confirm"]', '[data-act="rec-delete-cancel"]']);
+    await shot('37-record-delete-confirm-1440');
+    await click('[data-act="rec-delete-cancel"]');
+    await waitFor(() => !document.querySelector('.confirm-strip[data-confirm="delete"]'), 'delete cancelled');
+    await sleep(260);
+    const afterDeleteCancel = await js((id) => ({
+      stored: Boolean(window.__falconStudio.store.get(id)), selected: window.__falconStudio.state.selectedRunId,
+      activeAct: document.activeElement?.dataset?.act ?? '',
+      count: window.__falconStudio.store.list().length,
+    }), planRec.id);
+    assert('delete: cancel keeps the record, selection and count and returns focus to the delete button', afterDeleteCancel.stored === true && afterDeleteCancel.selected === planRec.id && afterDeleteCancel.count === 5 && afterDeleteCancel.activeAct === 'rec-delete-run', JSON.stringify(afterDeleteCancel));
+    await click('[data-act="rec-delete-run"]');
+    await waitFor(() => document.querySelector('.confirm-strip[data-confirm="delete"]'), 'delete confirmation again');
+    await sleep(160);
+    await click('[data-act="rec-delete-confirm"]');
+    await waitToast(`已删除本地记录 ${planRec.id}`);
+    await waitFor((id) => window.__falconStudio.store.get(id) === null && window.__falconStudio.store.summary().count === 4, 'record deleted from store', { args: [planRec.id] });
+    await sleep(380);
+    const afterDelete = await js((id) => {
+      const app = window.__falconStudio;
+      return {
+        count: app.store.summary().count, corrupt: app.store.summary().corruptCount, stored: Boolean(app.store.get(id)),
+        locals: app.store.list().map((r) => r.id),
+        selected: app.state.selectedRunId, selectedExists: Boolean(app.session.getRun(app.state.selectedRunId)),
+        planItem: Boolean(document.querySelector(`.run-item[data-run="${id}"]`)),
+        runIds: [...document.querySelectorAll('.run-list .run-item')].map((x) => x.dataset.run),
+        examples: app.session.getRuns().filter((r) => r.example).map((r) => r.id),
+        toasts: [...document.querySelectorAll('.toast')].map((x) => x.innerText),
+        evidenceRun: document.querySelector('[data-evidence-block][data-evidence-variant="record"]')?.dataset.evidenceRun ?? '',
+      };
+    }, planRec.id);
+    assert('delete: confirming removes only that local record, keeps examples, and falls back to a valid run', afterDelete.stored === false && afterDelete.count === 4 && afterDelete.corrupt === 0 && !afterDelete.locals.includes(planRec.id) && afterDelete.planItem === false && !afterDelete.runIds.includes(planRec.id) && afterDelete.selected !== planRec.id && afterDelete.selectedExists === true && afterDelete.examples.sort().join(',') === 'R-040,R-041' && afterDelete.toasts.some((x) => x.includes(`已删除本地记录 ${planRec.id}`)), JSON.stringify(afterDelete));
+    await scanText('record-deleted-zh');
+    await checkLayout('record deleted 1440', ['.run-list', '.rec-captures', '.rec-story .rec-section-head']);
+    await shot('38-record-deleted-1440');
+    await waitToastsGone(800);
+
+    // Clear all local records, with cancel first, then confirm.
+    await selectRun(liveRunId);
+    const beforeClear = await js((id) => ({ rev: window.__falconStudio.store.get(id)?.revision, status: window.__falconStudio.store.get(id)?.status, selected: window.__falconStudio.state.selectedRunId }), liveRunId);
+    assert('clear: the retained rev 3 record can be selected before clearing', beforeClear.selected === liveRunId && beforeClear.rev === 3 && beforeClear.status === 'draft', JSON.stringify(beforeClear));
+    await click('[data-act="rec-clear-records"]');
+    await waitFor(() => document.querySelector('.confirm-strip[data-confirm="clear"]'), 'clear confirmation strip');
+    await sleep(220);
+    const clearConfirm = await js(() => ({
+      text: document.querySelector('.confirm-strip[data-confirm="clear"]')?.innerText.replace(/\s+/g, ' ') ?? '',
+      role: document.querySelector('.confirm-strip[data-confirm="clear"]')?.getAttribute('role') ?? '',
+      activeAct: document.activeElement?.dataset?.act ?? '',
+      count: window.__falconStudio.store.list().length,
+    }));
+    assert('clear: confirmation names the count, warns examples/live session are unaffected and focuses confirm', clearConfirm.role === 'alertdialog' && /确认清空全部 4 条本地记录/.test(clearConfirm.text) && /示例与实时会话不受影响/.test(clearConfirm.text) && clearConfirm.activeAct === 'rec-clear-confirm' && clearConfirm.count === 4, JSON.stringify(clearConfirm));
+    await waitToastsGone(4200);
+    await scanText('record-clear-confirm-zh');
+    await checkLayout('record clear confirm 1440', ['.confirm-strip[data-confirm="clear"]', '[data-act="rec-clear-confirm"]', '[data-act="rec-clear-cancel"]']);
+    await shot('38b-record-clear-confirm-1440');
+    await click('[data-act="rec-clear-cancel"]');
+    await waitFor(() => !document.querySelector('.confirm-strip[data-confirm="clear"]'), 'clear cancelled');
+    await sleep(240);
+    const afterClearCancel = await js((id) => ({
+      count: window.__falconStudio.store.list().length, stored: Boolean(window.__falconStudio.store.get(id)),
+      selected: window.__falconStudio.state.selectedRunId,
+      activeAct: document.activeElement?.dataset?.act ?? '',
+    }), liveRunId);
+    assert('clear: cancel leaves all four records and selection intact and restores focus', afterClearCancel.count === 4 && afterClearCancel.stored === true && afterClearCancel.selected === liveRunId && afterClearCancel.activeAct === 'rec-clear-records', JSON.stringify(afterClearCancel));
+    await click('[data-act="rec-clear-records"]');
+    await waitFor(() => document.querySelector('.confirm-strip[data-confirm="clear"]'), 'clear confirmation again');
+    await sleep(160);
+    await click('[data-act="rec-clear-confirm"]');
+    await waitToast('已清空 4 条本地记录');
+    await waitFor(() => window.__falconStudio.store.summary().count === 0 && !document.querySelector('[data-storage-warning]'), 'all local records cleared');
+    await sleep(420);
+    const cleared = await js(() => {
+      const app = window.__falconStudio;
+      const s = app.store;
+      return {
+        summary: s.summary(), locals: s.list().map((r) => r.id),
+        selected: app.state.selectedRunId, current: app.session.currentRun.id,
+        selectedRec: Boolean(s.get(app.state.selectedRunId)),
+        runIds: [...document.querySelectorAll('.run-list .run-item')].map((x) => x.dataset.run),
+        sessionRuns: app.session.getRuns().map((r) => ({ id: r.id, example: Boolean(r.example), live: Boolean(r.live), archived: Boolean(r.archived) })),
+        clearDisabled: document.querySelector('[data-act="rec-clear-records"]')?.disabled,
+        warnings: [...document.querySelectorAll('[data-storage-warning]')].map((x) => x.dataset.storageWarning),
+        modeText: document.querySelector('.rec-store-mode')?.innerText.replace(/\s+/g, ' ') ?? '',
+        toasts: [...document.querySelectorAll('.toast')].map((x) => x.innerText),
+      };
+    });
+    assert('clear: confirms remove all four local records and archived runs, keep the live session and read-only examples, and disable clear', cleared.summary.count === 0 && cleared.summary.corruptCount === 0 && cleared.summary.persistent === true && cleared.locals.length === 0 && cleared.selected === cleared.current && cleared.selectedRec === false && cleared.runIds.includes(cleared.current) && cleared.runIds.includes('R-040') && cleared.runIds.includes('R-041') && !cleared.runIds.some((id) => ['R-046', 'R-045', 'R-044', 'R-043', 'R-042'].includes(id)) && cleared.sessionRuns.filter((r) => r.example).length === 2 && cleared.clearDisabled === true && cleared.warnings.length === 0 && /浏览器/.test(cleared.modeText) && cleared.toasts.some((x) => /已清空 4 条本地记录/.test(x)), JSON.stringify({ summary: cleared.summary, selected: cleared.selected, current: cleared.current, runIds: cleared.runIds, mode: cleared.modeText, clearDisabled: cleared.clearDisabled }));
+    await scanText('record-cleared-zh');
+    await checkLayout('record cleared 1440', ['.run-list', '.rec-captures', '.rec-story .rec-section-head', '.rec-list-foot']);
+    await shot('39-record-cleared-1440');
+    await waitToastsGone(800);
+
+    // Corrupt raw record: skipped, banner shown, raw retained until an explicit clear.
+    await putRaw({ schema: 'broken-test', id: 'R-999', marker: 'corrupt-without-validation' });
+    await reloadPage('reload with corrupt raw record');
+    const rawCorrupt = await rawRunKeys();
+    const connectCorrupt = await readConnectCard();
+    assert('corrupt: an unvalidated raw record is skipped (count 0), surfaced as corrupt and kept in IndexedDB rather than auto-deleted', rawCorrupt.includes('R-999') && connectCorrupt.screen === 'connect' && connectCorrupt.empty === 'true' && connectCorrupt.run === null && connectCorrupt.summary.count === 0 && connectCorrupt.summary.corruptCount === 1 && connectCorrupt.summary.persistent === true && connectCorrupt.latestId === null && connectCorrupt.warnings.length === 1 && connectCorrupt.warnings[0].kind === 'corrupt' && /本地记录校验失败/.test(connectCorrupt.warnings[0].text) && /1 条本地记录无法通过校验/.test(connectCorrupt.warnings[0].text) && /未自动删除/.test(connectCorrupt.warnings[0].text), JSON.stringify({ raw: rawCorrupt, summary: connectCorrupt.summary, warnings: connectCorrupt.warnings }));
+    assert('corrupt: connect card offers entering a fresh workspace without showing the raw record as a local run', connectCorrupt.text.includes('尚无本地记录') && !connectCorrupt.text.includes('R-999') && await js(() => Boolean(document.querySelector('[data-act="enter"][data-focus-key="connect-local-enter"]'))), connectCorrupt.text.slice(0, 180));
+    await scanText('connect-corrupt-zh');
+    await checkLayout('connect corrupt 1440', ['[data-connect-local]', '[data-storage-warning="corrupt"]', '[data-act="enter"][data-focus-key="connect-local-enter"]']);
+    await shot('40-connect-corrupt-1440');
+    await click('[data-act="enter"][data-focus-key="connect-local-enter"]');
+    await waitFor(() => window.__falconStudio.state.screen === 'workspace', 'enter workspace with corrupt raw record');
+    await sleep(300);
+    await goRecord();
+    const recCorrupt = await js(() => ({
+      summary: window.__falconStudio.store.summary(),
+      warnings: [...document.querySelectorAll('[data-storage-warning]')].map((x) => ({ kind: x.dataset.storageWarning, text: x.innerText.replace(/\s+/g, ' ') })),
+      runIds: [...document.querySelectorAll('.run-list .run-item')].map((x) => x.dataset.run),
+      selected: window.__falconStudio.state.selectedRunId,
+      clearDisabled: document.querySelector('[data-act="rec-clear-records"]')?.disabled,
+      modeText: document.querySelector('.rec-store-mode')?.innerText.replace(/\s+/g, ' ') ?? '',
+    }));
+    assert('corrupt: record view shows the corrupt banner and index mode, lists no R-999 run, and enables clear for the corrupt raw data', recCorrupt.summary.count === 0 && recCorrupt.summary.corruptCount === 1 && recCorrupt.warnings.length === 1 && recCorrupt.warnings[0].kind === 'corrupt' && /无法通过校验/.test(recCorrupt.warnings[0].text) && !recCorrupt.runIds.includes('R-999') && recCorrupt.runIds.includes('R-040') && recCorrupt.runIds.includes('R-041') && recCorrupt.clearDisabled === false && /浏览器/.test(recCorrupt.modeText), JSON.stringify(recCorrupt));
+    await click('[data-act="rec-clear-records"]');
+    await waitFor(() => document.querySelector('.confirm-strip[data-confirm="clear"]'), 'clear confirmation with corrupt count');
+    await sleep(220);
+    const corruptConfirm = await js(() => ({
+      text: document.querySelector('.confirm-strip[data-confirm="clear"]')?.innerText.replace(/\s+/g, ' ') ?? '',
+      activeAct: document.activeElement?.dataset?.act ?? '',
+    }));
+    assert('corrupt: clear confirmation states that clearing also removes the 1 corrupt record', /确认清空全部 0 条本地记录/.test(corruptConfirm.text) && /1 条本地记录无法通过校验/.test(corruptConfirm.text) && /清空本地记录会一并移除/.test(corruptConfirm.text) && corruptConfirm.activeAct === 'rec-clear-confirm', JSON.stringify(corruptConfirm));
+    await waitToastsGone(600);
+    await click('[data-act="rec-clear-confirm"]');
+    await waitToast('已移除 1 条损坏的本地记录');
+    await waitFor(() => window.__falconStudio.store.summary().corruptCount === 0 && !document.querySelector('[data-storage-warning]'), 'corrupt raw removed');
+    await sleep(360);
+    const rawAfterCorrupt = await rawRunKeys();
+    const corruptCleared = await js(() => {
+      const app = window.__falconStudio;
+      return {
+        summary: app.store.summary(), warnings: [...document.querySelectorAll('[data-storage-warning]')].length,
+        clearDisabled: document.querySelector('[data-act="rec-clear-records"]')?.disabled,
+        modeText: document.querySelector('.rec-store-mode')?.innerText.replace(/\s+/g, ' ') ?? '',
+        runIds: [...document.querySelectorAll('.run-list .run-item')].map((x) => x.dataset.run),
+        selected: app.state.selectedRunId,
+      };
+    });
+    assert('corrupt: clearing removes the corrupt raw record from IndexedDB, hides the banner and does not touch the live session or examples', !rawAfterCorrupt.includes('R-999') && corruptCleared.summary.count === 0 && corruptCleared.summary.corruptCount === 0 && corruptCleared.summary.persistent === true && corruptCleared.warnings === 0 && corruptCleared.clearDisabled === true && /浏览器/.test(corruptCleared.modeText) && corruptCleared.runIds.includes('R-040') && corruptCleared.runIds.includes('R-041') && corruptCleared.runIds.includes(corruptCleared.selected), JSON.stringify({ raw: rawAfterCorrupt, summary: corruptCleared.summary, runIds: corruptCleared.runIds }));
+    await scanText('record-corrupt-cleared-zh');
+    await checkLayout('record corrupt cleared 1440', ['.run-list', '.rec-captures', '.rec-story .rec-section-head', '.rec-list-foot']);
+    await shot('41-record-corrupt-cleared-1440');
+    await waitToastsGone(800);
+
+    // IndexedDB unavailable: graceful in-memory fallback, explicit banner, lost on refresh.
+    const memScript = await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: "Object.defineProperty(window,'indexedDB',{configurable:true,get(){return undefined}});" });
+    await reloadPage('reload with IndexedDB unavailable');
+    const connectMemory = await readConnectCard();
+    assert('memory fallback: unavailable IndexedDB degrades to memory mode with warning and empty local card', connectMemory.screen === 'connect' && connectMemory.empty === 'true' && connectMemory.run === null && connectMemory.summary.persistent === false && connectMemory.summary.unavailable === true && connectMemory.summary.reason === 'unavailable' && connectMemory.summary.count === 0 && connectMemory.warnings.length === 1 && connectMemory.warnings[0].kind === 'memory' && /本地存储不可用/.test(connectMemory.warnings[0].text) && /刷新后会丢失/.test(connectMemory.warnings[0].text), JSON.stringify({ summary: connectMemory.summary, warnings: connectMemory.warnings }));
+    await scanText('connect-memory-zh');
+    await checkLayout('connect memory 1440', ['[data-connect-local]', '[data-storage-warning="memory"]', '[data-act="enter"][data-focus-key="connect-local-enter"]']);
+    await shot('42-connect-memory-1440');
+    await click('[data-act="enter"][data-focus-key="connect-local-enter"]');
+    await waitFor(() => window.__falconStudio.state.screen === 'workspace', 'enter workspace in memory mode');
+    await sleep(300);
+    await goRecord();
+    const memRecord = await js(() => ({
+      summary: window.__falconStudio.store.summary(),
+      warnings: [...document.querySelectorAll('[data-storage-warning]')].map((x) => ({ kind: x.dataset.storageWarning, text: x.innerText.replace(/\s+/g, ' ') })),
+      modeText: document.querySelector('.rec-store-mode')?.innerText.replace(/\s+/g, ' ') ?? '',
+      saveBtn: Boolean(document.querySelector('[data-act="save-local-snapshot"]')),
+      current: window.__falconStudio.session.currentRun.id,
+    }));
+    assert('memory fallback: record view explains memory-only storage and offers manual save', memRecord.summary.persistent === false && memRecord.summary.unavailable === true && memRecord.warnings.length === 1 && memRecord.warnings[0].kind === 'memory' && /本地存储不可用/.test(memRecord.warnings[0].text) && /内存/.test(memRecord.modeText) && memRecord.saveBtn === true, JSON.stringify(memRecord));
+    await click('[data-act="save-local-snapshot"]');
+    await waitToast('已保存本地草稿');
+    await waitFor((id) => window.__falconStudio.store.get(id)?.revision === 1, 'manual snapshot written to memory store', { args: [memRecord.current] });
+    await sleep(340);
+    const memSaved = await js((id) => {
+      const app = window.__falconStudio;
+      const rec = app.store.get(id);
+      return {
+        summary: app.store.summary(), revision: rec?.revision, status: rec?.status,
+        warnings: [...document.querySelectorAll('[data-storage-warning]')].map((x) => ({ kind: x.dataset.storageWarning, text: x.innerText.replace(/\s+/g, ' ') })),
+        modeText: document.querySelector('.rec-store-mode')?.innerText.replace(/\s+/g, ' ') ?? '',
+        selected: app.state.selectedRunId, current: id,
+        evidenceRun: document.querySelector('[data-evidence-block][data-evidence-variant="record"]')?.dataset.evidenceRun ?? '',
+        evidenceRev: document.querySelector('[data-evidence-block][data-evidence-variant="record"]')?.dataset.evidenceRevision ?? '',
+        toasts: [...document.querySelectorAll('.toast')].map((x) => x.innerText),
+      };
+    }, memRecord.current);
+    assert('memory fallback: manual save persists the draft into page memory while the degraded banner and mode stay visible', memSaved.summary.count >= 1 && memSaved.summary.persistent === false && memSaved.summary.unavailable === true && memSaved.revision === 1 && memSaved.status === 'draft' && memSaved.warnings.length === 1 && memSaved.warnings[0].kind === 'memory' && /内存/.test(memSaved.modeText) && memSaved.evidenceRun === memSaved.current && memSaved.evidenceRev === '1' && memSaved.toasts.some((x) => /已保存本地草稿/.test(x)), JSON.stringify({ summary: memSaved.summary, rev: memSaved.revision, warnings: memSaved.warnings, mode: memSaved.modeText }));
+    await scanText('record-memory-fallback-zh');
+    await checkLayout('record memory fallback 1440', ['.run-list', '[data-storage-warning="memory"]', '.evidence-block', '[data-act="save-local-snapshot"]']);
+    await shot('43-record-memory-fallback-1440');
+    await waitToastsGone(800);
+    await reloadPage('reload to show memory-only records are lost');
+    const connectLost = await readConnectCard();
+    assert('memory fallback: refresh loses the memory-only draft (count 0, no latest record) and clearly warns again', connectLost.screen === 'connect' && connectLost.empty === 'true' && connectLost.run === null && connectLost.summary.count === 0 && connectLost.summary.persistent === false && connectLost.summary.unavailable === true && connectLost.warnings.length === 1 && connectLost.warnings[0].kind === 'memory', JSON.stringify({ summary: connectLost.summary, warnings: connectLost.warnings }));
+    await scanText('connect-memory-lost-zh');
+    await checkLayout('connect memory lost 1440', ['[data-connect-local]', '[data-storage-warning="memory"]', '[data-act="enter"][data-focus-key="connect-local-enter"]']);
+    await shot('44-connect-memory-lost-1440');
+    await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: memScript.identifier });
+    await reloadPage('reload with normal IndexedDB restored');
+    const restored = await readConnectCard();
+    assert('memory fallback: removing the block restores normal IndexedDB mode with no warning and empty archive', restored.screen === 'connect' && restored.empty === 'true' && restored.summary.persistent === true && restored.summary.unavailable === false && restored.summary.count === 0 && restored.warnings.length === 0, JSON.stringify({ summary: restored.summary, warnings: restored.warnings }));
+    await click('[data-act="enter"][data-focus-key="connect-local-enter"]');
+    await waitFor(() => window.__falconStudio.state.screen === 'workspace', 'enter workspace after storage restored');
+    await sleep(280);
+    await click('.mast-nav-btn[data-view="bench"]');
+    await waitView('bench');
+    await sleep(320);
+    assert('storage recovery: workspace is back on the bench in light zh with no overlay for the final checks', await js(() => {
+      const app = window.__falconStudio;
+      return app.state.view === 'bench' && app.state.overlay === null && document.documentElement.lang === 'zh-CN' && document.documentElement.dataset.theme === 'light' && Boolean(document.querySelector('[data-view="bench"]'));
+    }), 'bench restored');
 
     // English captured in overlays (palette/settings were screenshotted in zh; scan palette in EN quickly)
     await click('[data-act="open-settings"]');

@@ -19,7 +19,38 @@ import { renderLedger } from './overlays/ledger.js';
 import { renderCapture } from './overlays/capture.js';
 import { renderSettings } from './overlays/settings.js';
 import { renderPalette } from './overlays/palette.js';
-import { buildCaptureCsv, buildRunExport, buildPlanExport, downloadCsv, downloadJson, safeFileStem } from './core/export.js';
+import { buildCaptureCsv, buildRunExport, buildPlanExport, downloadCsv, downloadJson, downloadText, safeFileStem } from './core/export.js';
+import { createLocalRunStore } from './core/run-store.js';
+import { allocateRunId, applyAnnotationEdit, buildAutoRecord, recordToRunView, refreshRunViewArchive, sealRecord } from './core/run-archive.js';
+import { buildCopySummary, buildReadableReport, manifestFilename, reportFilename } from './core/evidence.js';
+
+const AUTOSAVE_REASON = {
+  change: 'state',
+  applied: 'apply',
+  saved: 'save',
+  'calibration-done': 'calibration',
+  record: 'capture',
+  'plan-done': 'plan-done',
+  'plan-cancelled': 'plan-cancel',
+  reconnect: 'reconnect',
+  fault: 'fault',
+};
+
+const AUTOSAVE_PRIORITY = {
+  state: 1,
+  apply: 2,
+  save: 3,
+  calibration: 4,
+  capture: 5,
+  stop: 6,
+  reconnect: 7,
+  'plan-cancel': 8,
+  'plan-done': 9,
+  fault: 10,
+  annotation: 11,
+  manual: 12,
+  seal: 13,
+};
 
 /** Advance a scenario session in the same 50 ms steps the live loop uses (tick caps dt at 500 ms). */
 function advance(session, ms) {
@@ -51,6 +82,8 @@ function freshUi() {
     paletteQuery: '',
     paletteIndex: 0,
     planAuth: false,
+    deleteConfirm: null,
+    captureView: null,
     ledgerQuery: '',
     ledgerGroup: 'all',
     ledgerOpen: new Set(),
@@ -130,6 +163,17 @@ export class App {
     this.state = { screen: 'connect', view: 'bench', overlay: null, selectedRunId: 'R-042' };
     this.ui = freshUi();
     this.session = null;
+    this.store = null;
+    this._archiveLoaded = false;
+    this._archiveLoading = true;
+    this._archiveReady = this._openArchive();
+    this._saveChain = Promise.resolve();
+    this._autosaveTimer = null;
+    this._autosaveReason = null;
+    this._autosavePriority = 0;
+    this._autosaveSession = null;
+    this._preparingSession = false;
+    this._entering = false;
     this.scopes = [];
     this._needsRender = false;
     this._dispatching = false;
@@ -146,6 +190,146 @@ export class App {
     this.render();
   }
 
+  // ── local archive / evidence persistence ──────────────────────────────────
+  async _openArchive() {
+    try {
+      this.store = createLocalRunStore();
+      await this.store.open();
+    } catch {
+      try {
+        this.store = createLocalRunStore({ backend: null });
+        await this.store.open();
+      } catch {
+        this.store = null;
+      }
+    }
+    this._archiveLoaded = Boolean(this.store);
+    this._archiveLoading = false;
+    // A workspace session may have been installed while IndexedDB was opening.
+    if (this.session) this._refreshArchived(this.session);
+    if (this.state.screen === 'connect' || this.state.screen === 'workspace') this.render();
+  }
+
+  _refreshArchived(session = this.session) {
+    if (!session) return;
+    session.archivedRuns = this.store ? this.store.list().map(recordToRunView) : [];
+  }
+
+  _sessionOptions(extra = {}) {
+    const records = this.store ? this.store.list() : [];
+    return {
+      archivedRuns: records.map(recordToRunView),
+      runId: allocateRunId([...records.map((r) => r.id), 'R-040', 'R-041']),
+      ...extra,
+    };
+  }
+
+  _cancelAutosave() {
+    if (this._autosaveTimer) clearTimeout(this._autosaveTimer);
+    this._autosaveTimer = null;
+    this._autosaveReason = null;
+    this._autosavePriority = 0;
+    this._autosaveSession = null;
+  }
+
+  _scheduleAutosave(reason = 'state', delay = 120) {
+    if (this.state.screen !== 'workspace' || !this.session || !this._archiveLoaded || !this.store || this._preparingSession) return;
+    const run = this.session.currentRun;
+    if (!run || run.example) return;
+    const priority = AUTOSAVE_PRIORITY[reason] ?? 0;
+    if (this._autosaveTimer) {
+      if (priority < this._autosavePriority) return;
+      clearTimeout(this._autosaveTimer);
+    }
+    this._autosaveReason = reason;
+    this._autosavePriority = priority;
+    this._autosaveSession = this.session;
+    this._autosaveTimer = setTimeout(() => {
+      this._autosaveTimer = null;
+      const pendingReason = this._autosaveReason ?? 'state';
+      const pendingSession = this._autosaveSession;
+      this._autosaveReason = null;
+      this._autosaveSession = null;
+      this._autosavePriority = 0;
+      if (pendingSession && this.session === pendingSession && this.state.screen === 'workspace') {
+        this._enqueueAutosave(pendingReason, pendingSession, { manual: false });
+      }
+    }, delay);
+  }
+
+  _enqueueAutosave(reason = 'state', session = this.session, { manual = false } = {}) {
+    if (!this._archiveLoaded || !this.store || !session) return Promise.resolve(null);
+    const run = session.currentRun;
+    if (!run || run.example) return Promise.resolve(null);
+    const runId = run.id;
+    const task = this._saveChain.then(async () => {
+      if (!this.store) return null;
+      const previous = this.store.get(runId);
+      let record;
+      try {
+        record = buildAutoRecord({
+          run: session.currentRun,
+          session,
+          now: Date.now(),
+          reason: reason ?? 'state',
+          existing: previous,
+        });
+      } catch (error) {
+        this.toast(t('rec.storeWriteFailed'), 'error');
+        return null;
+      }
+      let meta;
+      try {
+        meta = await this.store.putRecord(record);
+      } catch (error) {
+        this.toast(t('rec.storeWriteFailed'), 'error');
+        return null;
+      }
+      this._afterRecordSaved(record, meta, session, { manual, previous });
+      return { record, meta };
+    });
+    this._saveChain = task.catch(() => null);
+    return task;
+  }
+
+  async _flushAutosave(reason = 'state', { force = true, manual = false } = {}) {
+    if (!this._archiveLoaded || !this.store || !this.session) return null;
+    if (this._autosaveTimer) {
+      clearTimeout(this._autosaveTimer);
+      this._autosaveTimer = null;
+      reason = this._autosaveReason ?? reason;
+      this._autosaveReason = null;
+      this._autosaveSession = null;
+      this._autosavePriority = 0;
+    } else if (!force) {
+      return null;
+    }
+    const session = this.session;
+    const result = await this._enqueueAutosave(reason, session, { manual });
+    await this._saveChain;
+    return result;
+  }
+
+  _afterRecordSaved(record, meta, session, { manual = false, previous = null } = {}) {
+    this._refreshArchived(session);
+    if (meta?.evicted?.length) {
+      this.toast(t('rec.evicted', { max: this.store?.maxRecords ?? 20, ids: meta.evicted.map((e) => e.id).join(', ') }), 'warn');
+    }
+    if (meta?.reason === 'write-failed' || (meta && (!meta.persistent || meta.degraded))) {
+      if (meta.reason === 'write-failed') this.toast(t('rec.storeWriteFailed'), 'error');
+    }
+    if (manual) {
+      if (previous?.status === 'sealed') this.toast(t('rec.savedNewRevision', { rev: record.revision }), 'ok');
+      else this.toast(t('rec.savedDraft', { id: record.id, rev: record.revision }), 'ok');
+    }
+    const typing = this.state.overlay?.type === 'capture';
+    if (!typing) {
+      const recordView = this.state.screen === 'workspace' && this.state.view === 'record' && this.state.selectedRunId === record.id;
+      if (recordView || this.state.overlay?.type === 'plan') this.render();
+    }
+    return { record, meta };
+  }
+
   // ── plumbing ──────────────────────────────────────────────────────────────
   _bindGlobal() {
     document.addEventListener('click', (e) => this._onClick(e));
@@ -157,6 +341,7 @@ export class App {
       this._composing = false;
       const el = e.target.closest?.('[data-input]');
       if (el && ['palette-query', 'ledger-query', 'rec-query'].includes(el.dataset.input)) this._handleSearchInput(el.dataset.input, el.value);
+      if (el?.dataset.input === 'capture-note') this._applyCaptureNote(el);
     });
   }
 
@@ -175,6 +360,11 @@ export class App {
   }
 
   _onSessionEvent(evt) {
+    if (this._preparingSession) return;
+    if (evt.type !== 'observation' && evt.type !== 'plan-cleared') {
+      const reason = AUTOSAVE_REASON[evt.type];
+      if (reason) this._scheduleAutosave(reason, evt.type === 'change' ? 160 : 120);
+    }
     if (this._dispatching) return;
     if (evt.type === 'observation') return;
     if (evt.type === 'calibration-done') {
@@ -249,6 +439,7 @@ export class App {
 
   render() {
     this._needsRender = false;
+    const keepToasts = [...(document.getElementById('toasts')?.children ?? [])];
     const active = document.activeElement;
     const activeKey = active?.dataset?.focusKey ?? null;
     const target = this._focusNext ?? (activeKey ? `[data-focus-key="${cssEscape(activeKey)}"]` : null);
@@ -268,6 +459,10 @@ export class App {
       root.innerHTML = `${renderConnect(this)}<div id="toasts" class="toast-stack" role="status" aria-live="polite" aria-atomic="false"></div>`;
     } else {
       this._renderShell();
+    }
+    const toastHost = document.getElementById('toasts');
+    if (toastHost && keepToasts.length) {
+      for (const el of keepToasts) toastHost.appendChild(el);
     }
     this._mountScopes();
     this._afterTick();
@@ -315,6 +510,16 @@ export class App {
         const run = this.session.getRun(host.dataset.runId);
         const capture = run?.captures?.find((c) => c.id === host.dataset.captureId);
         if (!capture) continue;
+        const view = this.ui.captureView && this.ui.captureView.runId === run.id && this.ui.captureView.captureId === capture.id
+          ? this.ui.captureView
+          : this._buildCaptureDraft(run, capture);
+        const initialView = {
+          cursorMode: Boolean(view.cursorMode),
+          cursors: {
+            a: view.cursors?.a == null ? null : capture.from + view.cursors.a,
+            b: view.cursors?.b == null ? null : capture.from + view.cursors.b,
+          },
+        };
         const sc = new ScopeController(host, {
           app: this,
           session: this.session,
@@ -322,6 +527,20 @@ export class App {
           samples: capture.samples,
           timeOrigin: capture.from,
           toolbarMode: 'capture',
+          initialView,
+          onViewChange: (state) => {
+            const cur = this.ui.captureView;
+            if (!cur || cur.runId !== run.id || cur.captureId !== capture.id) return;
+            const duration = capture.to - capture.from;
+            const toRelative = (value) => {
+              if (!Number.isFinite(value)) return null;
+              return Math.round(Math.max(0, Math.min(duration, value - capture.from)) * 1000) / 1000;
+            };
+            cur.cursors = { a: toRelative(state.cursors?.a), b: toRelative(state.cursors?.b) };
+            cur.cursorMode = Boolean(state.cursorMode);
+            this._syncCaptureDraftDom(cur);
+            this._markCaptureDirty();
+          },
         });
         this.scopes.push(sc);
       } else if (kind === 'calibration') {
@@ -475,7 +694,22 @@ export class App {
     if (!o || o.type !== 'capture') return { run: null, capture: null };
     const run = this.session?.getRun(o.runId) ?? null;
     const capture = run?.captures?.find((c) => c.id === o.captureId) ?? null;
+    if (run && capture && (!this.ui.captureView || this.ui.captureView.runId !== run.id || this.ui.captureView.captureId !== capture.id)) {
+      this.ui.captureView = this._buildCaptureDraft(run, capture);
+    }
     return { run, capture };
+  }
+
+  _buildCaptureDraft(run, capture) {
+    const record = this.store?.get(run?.id) ?? null;
+    const ann = record?.annotations?.[capture?.id] ?? null;
+    return {
+      runId: run?.id ?? null,
+      captureId: capture?.id ?? null,
+      cursors: { a: ann?.cursors?.a ?? null, b: ann?.cursors?.b ?? null },
+      cursorMode: Boolean(ann?.cursorMode),
+      note: ann?.note ?? '',
+    };
   }
 
   // ── overlays / navigation ─────────────────────────────────────────────────
@@ -515,6 +749,7 @@ export class App {
       return;
     }
     this.state.overlay = null;
+    if (o.type === 'capture') this.ui.captureView = null;
     this._focusNext = this._overlayReturnFocus ?? 'view';
     this._overlayReturnFocus = null;
     this.render();
@@ -533,17 +768,26 @@ export class App {
     this.render();
   }
 
-  enterWorkspace() {
-    this._installSession(new MockBench(), { view: 'bench' });
+  async enterWorkspace() {
+    if (this._entering) return;
+    this._entering = true;
+    try {
+      await this._archiveReady;
+      this._installSession(new MockBench(this._sessionOptions()), { view: 'bench' });
+    } finally {
+      this._entering = false;
+    }
   }
 
-  _installSession(session, { view = 'bench', calStageId = null } = {}) {
+  _installSession(session, { view = 'bench', calStageId = null, selectedRunId = null } = {}) {
+    this._cancelAutosave();
     this.session = session;
+    this._refreshArchived(session);
     this._subscribe(session);
     this.state.screen = 'workspace';
     this.state.view = view;
     this.state.overlay = null;
-    this.state.selectedRunId = session.currentRun.id;
+    this.state.selectedRunId = selectedRunId ?? session.currentRun.id;
     this.ui = freshUi();
     if (calStageId) this.ui.calStageId = calStageId;
     this._overlayReturnFocus = null;
@@ -557,50 +801,57 @@ export class App {
     const s = new MockBench(options);
     const prev = this._dispatching;
     this._dispatching = true;
-    try { fn?.(s); } finally { this._dispatching = prev; }
+    this._preparingSession = true;
+    try { fn?.(s); } finally { this._preparingSession = false; this._dispatching = prev; }
     return s;
   }
 
-  _loadScenario(key, label) {
+  async _loadScenario(key, label) {
+    if (!this._archiveLoaded) await this._archiveReady;
+    if (this.session) {
+      await this._flushAutosave('state', { force: false });
+      await this._saveChain;
+    }
+    const base = this._sessionOptions();
     let session;
     let view = 'bench';
     let calStageId = null;
     let toastMsg = t('toast.scenarioApplied', { name: label });
     if (key === 'reset') {
-      session = new MockBench();
+      session = new MockBench(base);
       toastMsg = t('toast.scenarioReset');
     } else if (key === 'running') {
-      session = this._prepareSession({}, (s) => {
+      session = this._prepareSession(base, (s) => {
         s.arm(); advance(s, 360);
         s.start(); advance(s, 360);
         advance(s, 3000);
       });
     } else if (key === 'fault') {
-      session = this._prepareSession({}, (s) => {
+      session = this._prepareSession(base, (s) => {
         s.arm(); advance(s, 360);
         s.start(); advance(s, 500);
         s.injectFault('overcurrent');
         advance(s, 250);
       });
     } else if (key === 'manual') {
-      session = new MockBench();
+      session = new MockBench(base);
       view = 'tune';
     } else if (key === 'cal8') {
-      session = this._prepareSession({ cal8Outcome: 'inconsistent' }, (s) => {
+      session = this._prepareSession({ ...base, cal8Outcome: 'inconsistent' }, (s) => {
         s.startCalibration('cogging', { shaftClear: true });
         advance(s, 5400);
       });
       view = 'calibrate';
       calStageId = 'cogging';
     } else if (key === 'cal9running') {
-      session = this._prepareSession({}, (s) => {
+      session = this._prepareSession(base, (s) => {
         s.startCalibration('encoder', { shaftClear: true });
         advance(s, 1700);
       });
       view = 'calibrate';
       calStageId = 'encoder';
     } else if (key === 'gap') {
-      session = this._prepareSession({}, (s) => {
+      session = this._prepareSession(base, (s) => {
         s.arm(); advance(s, 360);
         s.start(); advance(s, 360);
         advance(s, 3100);
@@ -608,15 +859,18 @@ export class App {
         advance(s, 600);
       });
     } else if (key === 'planDone') {
-      session = this._prepareSession({}, (s) => {
+      session = this._prepareSession(base, (s) => {
         s.startPlan({ authorized: true });
         advance(s, 6200);
       });
       view = 'tune';
     } else {
-      session = new MockBench();
+      session = new MockBench(base);
     }
     this._installSession(session, { view, calStageId });
+    if (key === 'fault') this._scheduleAutosave('fault', 120);
+    else if (key === 'planDone') this._scheduleAutosave('plan-done', 120);
+    else if (key === 'cal8') this._scheduleAutosave('calibration', 120);
     this.toast(toastMsg, 'info');
   }
 
@@ -649,7 +903,7 @@ export class App {
       case 'plan-cancel': this._doPlanCancel(); break;
       case 'plan-authorize': this._doPlanAuthorize(); break;
       case 'export-plan': this._doExportPlan(); break;
-  case 'plan-open-record': this._doPlanOpenRecord(); break;
+      case 'plan-open-record': this._doPlanOpenRecord(el.dataset.run); break;
   case 'plan-review-tuning': this._doPlanReviewTuning(); break;
   case 'plan-restart': this._doPlanRestart(); break;
   case 'arm': this._doArm(); break;
@@ -677,6 +931,21 @@ export class App {
       case 'rec-select-run': this._doSelectRun(el.dataset.run); break;
       case 'rec-filter': this._doRecFilter(el.dataset.filter); break;
       case 'story-filter': this._doStoryFilter(el.dataset.kind); break;
+      case 'open-latest-record': this._doOpenLatestRecord(); break;
+      case 'save-local-snapshot': this._doSaveLocalSnapshot(el.dataset.run); break;
+      case 'rec-delete-run': this._doRequestDeleteRun(el.dataset.run); break;
+      case 'rec-delete-confirm': this._doDeleteRun(el.dataset.run); break;
+      case 'rec-delete-cancel': this._doCancelDelete(); break;
+      case 'rec-clear-records': this._doRequestClearRecords(); break;
+      case 'rec-clear-confirm': this._doClearRecords(); break;
+      case 'rec-clear-cancel': this._doCancelDelete(); break;
+      case 'save-capture-view': this._doSaveCaptureView(el.dataset.run, el.dataset.capture); break;
+      case 'export-manifest': this._doExportManifest(el.dataset.run); break;
+      case 'export-report': this._doExportReport(el.dataset.run); break;
+      case 'copy-summary': this._doCopySummary(el.dataset.run); break;
+      case 'seal-record': this._doSealRecord(el.dataset.run); break;
+      case 'export-prev-manifest': this._doExportPrevManifest(el.dataset.run, Number(el.dataset.rev)); break;
+      case 'export-record-plan': this._doExportRecordPlan(el.dataset.run); break;
       case 'open-capture': this._openCapture(el.dataset.run, el.dataset.capture); break;
       case 'export-capture': this._doExportCapture(el.dataset.run, el.dataset.capture); break;
       case 'export-run': this._doExportRun(); break;
@@ -745,6 +1014,10 @@ export class App {
       this.ui.falconInput = el.value;
       return;
     }
+    if (name === 'capture-note') {
+      this._applyCaptureNote(el);
+      return;
+    }
     if (['palette-query', 'ledger-query', 'rec-query'].includes(name)) {
       if (this._composing || ev.isComposing) return;
       this._handleSearchInput(name, el.value);
@@ -762,6 +1035,38 @@ export class App {
       this.ui.recQuery = value;
     }
     this.render();
+  }
+
+  _applyCaptureNote(el) {
+    const value = String(el?.value ?? '').slice(0, 240);
+    if (this.ui.captureView) this.ui.captureView.note = value;
+    const count = el?.closest?.('.capture-note-field')?.querySelector('[data-capture-note-count]') ?? document.querySelector('[data-capture-note-count]');
+    if (count) count.textContent = t('cap.noteCount', { n: String(value.length) });
+    this._markCaptureDirty();
+  }
+
+  _markCaptureDirty() {
+    const o = this.state.overlay;
+    if (o?.type !== 'capture') return;
+    const run = this.session?.getRun(o.runId);
+    if (!run || run.example) return;
+    if (!run.live && !this._recordFor(run.id)) return;
+    const state = document.querySelector('[data-capture-state]');
+    if (state) state.textContent = t('cap.stateDirty');
+  }
+
+  _syncCaptureDraftDom(view) {
+    const a = view?.cursors?.a ?? null;
+    const b = view?.cursors?.b ?? null;
+    const none = t('cap.notSet');
+    const fmt = (v) => (v == null ? none : `${fmtNum(v, { decimals: 2 })} s`);
+    const set = (selector, text) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = text;
+    };
+    set('[data-capture-t1]', fmt(a));
+    set('[data-capture-t2]', fmt(b));
+    set('[data-capture-delta]', a != null && b != null ? `${fmtNum(Math.abs(b - a), { decimals: 2 })} s` : none);
   }
 
   _onChange(ev) {
@@ -1166,11 +1471,13 @@ export class App {
     if (!this.session?.getRun(id)) return;
     this.state.selectedRunId = id;
     this.ui.storyKind = 'all';
+    this.ui.deleteConfirm = null;
     this.render();
   }
 
   _doRecFilter(filter) {
     this.ui.recFilter = filter;
+    this.ui.deleteConfirm = null;
     this.render();
   }
 
@@ -1186,10 +1493,15 @@ export class App {
       this.toast(t('rec.noCaptureForRun'), 'warn');
       return;
     }
+    this.ui.captureView = this._buildCaptureDraft(run, capture);
     this.openOverlay({ type: 'capture', runId, captureId });
   }
 
-  _doExportCapture(runId, captureId) {
+  _recordFor(runId) {
+    return this.store?.get(runId) ?? null;
+  }
+
+  async _doExportCapture(runId, captureId) {
     const s = this.session;
     const run = s?.getRun(runId ?? this.state.selectedRunId);
     const capture = run?.captures?.find((c) => c.id === captureId);
@@ -1201,12 +1513,23 @@ export class App {
       this.toast(t('rec.exportExampleDisabled'), 'warn');
       return;
     }
+    if (run.live) await this._flushAutosave('state');
+    const artifact = this._recordFor(run.id)?.artifacts?.find((a) => a.id === `capture-${capture.id}`);
+    if (artifact) {
+      downloadText(artifact.filename, artifact.text, artifact.mime);
+      this.toast(t('toast.csvExported'), 'ok');
+      return;
+    }
+    if (run.archived) {
+      this.toast(t('rec.evidenceDownloadBlocked'), 'warn');
+      return;
+    }
     const csv = buildCaptureCsv(capture, { firmware: s.device.firmware });
     downloadCsv(`falcon-${safeFileStem(run.id)}-capture-${capture.n}-mock.csv`, csv);
     this.toast(t('toast.csvExported'), 'ok');
   }
 
-  _doExportRun() {
+  async _doExportRun() {
     const s = this.session;
     const run = s?.getRun(this.state.selectedRunId);
     if (!run) return;
@@ -1214,24 +1537,337 @@ export class App {
       this.toast(t('rec.exportExampleDisabled'), 'warn');
       return;
     }
+    if (run.live) await this._flushAutosave('state');
+    const artifact = this._recordFor(run.id)?.artifacts?.find((a) => a.id === 'run-export');
+    if (artifact) {
+      downloadText(artifact.filename, artifact.text, artifact.mime);
+      this.toast(t('toast.runExported'), 'ok');
+      return;
+    }
+    if (run.archived) {
+      this.toast(t('rec.evidenceDownloadBlocked'), 'warn');
+      return;
+    }
     const data = buildRunExport(run, s);
     downloadJson(`falcon-${safeFileStem(run.id)}-mock-run.json`, data);
     this.toast(t('toast.runExported'), 'ok');
   }
 
-  _doExportPlan() {
+  async _doExportPlan() {
     const s = this.session;
     if (!s) return;
     const run = s.planRun;
+    const status = run?.status ?? 'setup';
+    if (status === 'done' || status === 'cancelled') {
+      await this._flushAutosave('plan-done');
+      const artifact = this._recordFor(s.currentRun.id)?.artifacts?.find((a) => a.id === 'plan-export');
+      if (artifact) {
+        downloadText(artifact.filename, artifact.text, artifact.mime);
+        this.toast(t('plan.exported'), 'ok');
+        return;
+      }
+    }
     const data = buildPlanExport({
       session: s,
       evaluation: run?.status === 'done' ? run.result : null,
       changes: run?.changes ?? [],
       authorized: run?.authorized ?? this.ui.planAuth,
-      status: run?.status ?? 'setup',
+      status,
     });
     downloadJson('falcon-P-014-mock-plan.json', data);
     this.toast(t('plan.exported'), 'ok');
+  }
+
+  async _doSaveLocalSnapshot(runId) {
+    const s = this.session;
+    if (!s) return;
+    if (!this._archiveLoaded) await this._archiveReady;
+    const run = s.getRun(runId ?? this.state.selectedRunId);
+    if (!run || run.example || !run.live) {
+      if (run?.example) this.toast(t('rec.exportExampleDisabled'), 'warn');
+      return;
+    }
+    await this._flushAutosave('manual', { manual: true });
+    await this._saveChain;
+  }
+
+  async _doOpenLatestRecord() {
+    if (!this._archiveLoaded) await this._archiveReady;
+    const latest = this.store?.list()[0] ?? null;
+    if (!latest) {
+      this.toast(t('rec.noLocalRecords'), 'info');
+      return;
+    }
+    if (this._entering) return;
+    this._entering = true;
+    try {
+      if (this.session) {
+        await this._flushAutosave('state', { force: false });
+        await this._saveChain;
+      }
+      const session = new MockBench(this._sessionOptions());
+      this._installSession(session, { view: 'record', selectedRunId: latest.id });
+    } finally {
+      this._entering = false;
+    }
+  }
+
+  _doRequestDeleteRun(runId) {
+    const rec = this._recordFor(runId);
+    const run = this.session?.getRun(runId);
+    if (!rec || !run || run.live) return;
+    this.ui.deleteConfirm = { kind: 'delete', runId };
+    this._focusNext = '[data-focus-key="rec-delete-confirm"]';
+    this.render();
+  }
+
+  _doCancelDelete() {
+    const kind = this.ui.deleteConfirm?.kind;
+    this.ui.deleteConfirm = null;
+    if (kind === 'clear') this._focusNext = '[data-focus-key="rec-clear-records"]';
+    else this._focusNext = '[data-focus-key="rec-delete-run"]';
+    this.render();
+  }
+
+  async _doDeleteRun(runId) {
+    if (this.ui.deleteConfirm?.kind !== 'delete' || this.ui.deleteConfirm.runId !== runId) return;
+    if (!this.store) return;
+    if (!this._archiveLoaded) await this._archiveReady;
+    await this._saveChain;
+    const result = await this.store.deleteRecord(runId);
+    this.ui.deleteConfirm = null;
+    this._refreshArchived();
+    if (this.state.selectedRunId === runId) this.state.selectedRunId = this.session?.currentRun?.id ?? 'R-042';
+    const exists = this.session?.getRun(this.state.selectedRunId);
+    if (!exists) this.state.selectedRunId = this.session?.currentRun?.id ?? 'R-042';
+    this._focusNext = 'view';
+    this.render();
+    if (result?.reason === 'write-failed') this.toast(t('rec.storeWriteFailed'), 'error');
+    else this.toast(t(result?.removed ? 'rec.deleted' : 'rec.storeWriteFailed', { id: runId }), result?.removed ? 'ok' : 'error');
+  }
+
+  _doRequestClearRecords() {
+    const sum = this.store?.summary?.() ?? null;
+    if (!sum || (sum.count === 0 && sum.corruptCount === 0)) return;
+    this.ui.deleteConfirm = { kind: 'clear' };
+    this._focusNext = '[data-focus-key="rec-clear-confirm"]';
+    this.render();
+  }
+
+  async _doClearRecords() {
+    if (this.ui.deleteConfirm?.kind !== 'clear') return;
+    if (!this.store) return;
+    if (!this._archiveLoaded) await this._archiveReady;
+    this._cancelAutosave();
+    await this._saveChain;
+    const before = this.store.summary();
+    const n = before.count;
+    const corrupt = before.corruptCount ?? 0;
+    const result = await this.store.clearRecords();
+    this.ui.deleteConfirm = null;
+    this._refreshArchived();
+    if (this.session && !this.session.getRun(this.state.selectedRunId)) {
+      this.state.selectedRunId = this.session.currentRun.id;
+    }
+    this._focusNext = 'view';
+    this.render();
+    if (result?.reason === 'write-failed') this.toast(t('rec.storeWriteFailed'), 'error');
+    else if (result?.cleared) this.toast(n === 0 && corrupt > 0 ? t('rec.clearedCorrupt', { n: corrupt }) : t('rec.cleared', { n }), 'ok');
+    else this.toast(t('rec.storeWriteFailed'), 'error');
+  }
+
+  _doExportManifest(runId) {
+    const rec = this._recordFor(runId);
+    if (!rec) {
+      this.toast(t('rec.evidenceNeedDraft'), 'warn');
+      return;
+    }
+    const name = manifestFilename(rec.id, rec.revision);
+    downloadJson(name, rec.manifest);
+    this.toast(t('rec.evidenceManifestExported', { name }), 'ok');
+  }
+
+  _doExportPrevManifest(runId, revision) {
+    const rec = this._recordFor(runId);
+    const entry = rec?.history?.find((h) => h.revision === revision);
+    if (!entry?.manifest) {
+      this.toast(t('rec.evidenceDownloadBlocked'), 'warn');
+      return;
+    }
+    downloadJson(manifestFilename(runId, revision), entry.manifest);
+    this.toast(t('rec.evidencePrevExported', { rev: revision }), 'ok');
+  }
+
+  _doExportReport(runId) {
+    const rec = this._recordFor(runId);
+    if (!rec) {
+      this.toast(t('rec.evidenceNeedDraft'), 'warn');
+      return;
+    }
+    const name = reportFilename(rec.id, rec.revision);
+    const text = buildReadableReport(rec.manifest, { lang: getLang() });
+    downloadText(name, text, 'text/markdown;charset=utf-8');
+    this.toast(t('rec.evidenceReportExported', { name }), 'ok');
+  }
+
+  _doCopySummary(runId) {
+    const rec = this._recordFor(runId);
+    if (!rec) {
+      this.toast(t('rec.evidenceNeedDraft'), 'warn');
+      return;
+    }
+    const text = buildCopySummary(rec.manifest, { lang: getLang() });
+    const done = (ok) => this.toast(
+      ok ? t('rec.evidenceCopied', { n: text.length }) : t('rec.evidenceCopyFailed'),
+      ok ? 'ok' : 'error',
+    );
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(this._legacyCopy(text)));
+    } else {
+      done(this._legacyCopy(text));
+    }
+  }
+
+  async _doSealRecord(runId) {
+    if (!this._archiveLoaded) await this._archiveReady;
+    if (!this.store) {
+      this.toast(t('rec.storeWriteFailed'), 'error');
+      return;
+    }
+    const s = this.session;
+    if (s && this.state.screen === 'workspace') {
+      const run = s.getRun(runId);
+      if (run?.live) await this._flushAutosave('state');
+      else await this._saveChain;
+    }
+    const rec = this._recordFor(runId);
+    if (!rec) {
+      this.toast(t('rec.evidenceNeedDraft'), 'warn');
+      return;
+    }
+    if (rec.status === 'sealed') {
+      this.toast(t('rec.sealAlready'), 'info');
+      return;
+    }
+    let sealed;
+    try {
+      sealed = sealRecord(rec, Date.now());
+    } catch {
+      this.toast(t('rec.storeWriteFailed'), 'error');
+      return;
+    }
+    let meta;
+    try {
+      meta = await this.store.putRecord(sealed.record);
+    } catch {
+      this.toast(t('rec.storeWriteFailed'), 'error');
+      return;
+    }
+    this._refreshArchived();
+    if (this.state.overlay?.type === 'plan' || (this.state.view === 'record' && this.state.selectedRunId === runId)) this.render();
+    if (meta?.evicted?.length) {
+      this.toast(t('rec.evicted', { max: this.store.maxRecords ?? 20, ids: meta.evicted.map((e) => e.id).join(', ') }), 'warn');
+    }
+    if (meta?.reason === 'write-failed') {
+      this.toast(t('rec.storeWriteFailed'), 'error');
+      return;
+    }
+    this.toast(t('rec.sealedToast', { id: runId, rev: sealed.record.revision }), 'ok');
+  }
+
+  _doExportRecordPlan(runId) {
+    const artifact = this._recordFor(runId)?.artifacts?.find((a) => a.id === 'plan-export');
+    if (!artifact) {
+      this.toast(t('rec.noArchivedPlan'), 'warn');
+      return;
+    }
+    downloadText(artifact.filename, artifact.text, artifact.mime);
+    this.toast(t('rec.evidencePlanExported'), 'ok');
+  }
+
+  async _doSaveCaptureView(runId, captureId) {
+    const o = this.state.overlay;
+    if (!o || o.type !== 'capture' || o.runId !== runId || o.captureId !== captureId) return;
+    const s = this.session;
+    const run = s?.getRun(runId);
+    const capture = run?.captures?.find((c) => c.id === captureId);
+    if (!run || !capture) return;
+    if (run.example) {
+      this.toast(t('cap.exampleReadOnly'), 'warn');
+      return;
+    }
+    if (!this._archiveLoaded) await this._archiveReady;
+    if (!this.store) {
+      this.toast(t('rec.storeWriteFailed'), 'error');
+      return;
+    }
+    if (!this.ui.captureView || this.ui.captureView.runId !== runId || this.ui.captureView.captureId !== captureId) {
+      this.ui.captureView = this._buildCaptureDraft(run, capture);
+    }
+    if (run.live) {
+      if (this._autosaveTimer) {
+        await this._flushAutosave('capture');
+      } else {
+        await this._saveChain;
+        if (!this._recordFor(runId)) await this._flushAutosave('capture');
+      }
+    } else {
+      await this._flushAutosave('state', { force: false });
+      await this._saveChain;
+    }
+    let rec = this._recordFor(runId);
+    if (!rec && run.live) {
+      await this._enqueueAutosave('capture', s, { manual: false });
+      await this._saveChain;
+      rec = this._recordFor(runId);
+    }
+    if (!rec) {
+      this.toast(t(run.archived ? 'rec.evidenceArchivedMissing' : 'rec.evidenceNeedDraft'), 'warn');
+      return;
+    }
+    const prevStatus = rec.status;
+    let next;
+    try {
+      next = applyAnnotationEdit({
+        record: rec,
+        captureId,
+        view: {
+          cursors: this.ui.captureView.cursors,
+          cursorMode: this.ui.captureView.cursorMode,
+          note: this.ui.captureView.note,
+        },
+        now: Date.now(),
+      });
+    } catch {
+      this.toast(t('rec.storeWriteFailed'), 'error');
+      return;
+    }
+    let meta;
+    try {
+      meta = await this.store.putRecord(next);
+    } catch {
+      this.toast(t('rec.storeWriteFailed'), 'error');
+      return;
+    }
+    this._refreshArchived();
+    const ann = next.annotations?.[captureId] ?? null;
+    this.ui.captureView = {
+      runId,
+      captureId,
+      cursors: { a: ann?.cursors?.a ?? null, b: ann?.cursors?.b ?? null },
+      cursorMode: Boolean(ann?.cursorMode),
+      note: ann?.note ?? '',
+    };
+    if (meta?.evicted?.length) {
+      this.toast(t('rec.evicted', { max: this.store.maxRecords ?? 20, ids: meta.evicted.map((e) => e.id).join(', ') }), 'warn');
+    }
+    if (meta?.reason === 'write-failed') {
+      this.toast(t('rec.storeWriteFailed'), 'error');
+    } else {
+      this.toast(t(prevStatus === 'sealed' ? 'cap.savedNewToast' : 'cap.savedToast', { rev: next.revision }), 'ok');
+    }
+    this._focusNext = '[data-focus-key="capture-save"]';
+    this.render();
   }
 
   // ── plan ──────────────────────────────────────────────────────────────────
@@ -1276,13 +1912,20 @@ export class App {
     this.closeOverlay();
   }
 
-  _doPlanOpenRecord() {
+  async _doPlanOpenRecord(runId) {
     const s = this.session;
+    if (s && runId) {
+      await this._flushAutosave('state', { force: false });
+      await this._saveChain;
+    } else if (s && (s.planRun?.status === 'done' || s.planRun?.status === 'cancelled') && !this._recordFor(s.currentRun.id)) {
+      await this._flushAutosave('plan-done');
+    }
     this.state.overlay = null;
     this._overlayReturnFocus = null;
     this.state.view = 'record';
-    if (s) this.state.selectedRunId = s.currentRun.id;
+    if (s) this.state.selectedRunId = runId && s.getRun(runId) ? runId : s.currentRun.id;
     this.ui.storyKind = 'all';
+    this.ui.deleteConfirm = null;
     this._focusNext = 'view';
     this.render();
   }
@@ -1359,13 +2002,20 @@ export class App {
     }
   }
 
-  _doDisconnect() {
+  async _doDisconnect() {
     const s = this.session;
     if (s?.recording) this._dispatch(() => s.stopRecording());
+    if (s && this._archiveLoaded && this.store) {
+      await this._flushAutosave('state', { force: false });
+      await this._saveChain;
+    }
+    this._cancelAutosave();
     this.state.screen = 'connect';
     this.state.overlay = null;
     this.state.view = 'bench';
     this.session = null;
+    this.ui.deleteConfirm = null;
+    this.ui.captureView = null;
     this._destroyScopes();
     this._focusNext = '[data-focus-key="connect-enter"]';
     this.render();

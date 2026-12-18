@@ -2,6 +2,7 @@ import { t, getLang } from '../core/i18n.js';
 import { icon, brandMark } from '../core/icons.js';
 import { esc } from '../core/format.js';
 import { applyTheme, resolveTheme } from '../core/theme.js';
+import { connectArchiveMarkup } from '../ui/evidence.js';
 
 function themeButton(prefs) {
   const resolved = resolveTheme(prefs.theme);
@@ -110,6 +111,8 @@ export function renderConnect(app) {
               <button type="button" class="btn btn-secondary source-disabled" disabled title="${esc(t('connect.replayUnavailable'))}">${esc(t('connect.replay.action'))}</button>
             </div>
           </article>
+
+          ${connectArchiveMarkup(app)}
 
           <div class="connect-memo">
             <span class="connect-memo-dot" aria-hidden="true"></span>

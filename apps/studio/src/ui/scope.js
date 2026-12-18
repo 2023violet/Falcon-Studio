@@ -70,8 +70,12 @@ export class ScopeController {
     this.offset = 0;
     this.paused = false;
     this.pauseEndT = null;
-    this.cursorMode = false;
-    this.cursors = { a: null, b: null };
+    const initialView = opts.initialView ?? {};
+    this.cursorMode = Boolean(initialView.cursorMode);
+    this.cursors = {
+      a: Number.isFinite(initialView.cursors?.a) ? initialView.cursors.a : null,
+      b: Number.isFinite(initialView.cursors?.b) ? initialView.cursors.b : null,
+    };
     this.hover = null;
     this.drag = null;
     this.timeOrigin = this.mode === 'capture' ? (opts.timeOrigin ?? this.samples?.[0]?.t ?? 0) : 0;
@@ -83,6 +87,7 @@ export class ScopeController {
     host.classList.add('scope');
     host.innerHTML = this._markup();
     this._cacheEls();
+    this._syncCursorButton();
     this._bind();
     this._ro = new ResizeObserver(() => {
       this._resize();
@@ -318,12 +323,27 @@ export class ScopeController {
     this.cursorMode = !this.cursorMode;
     if (!this.cursorMode) this.cursors = { a: null, b: null };
     this._syncCursorButton();
+    this._notifyView();
     this.invalidate();
   }
 
   _clearCursors() {
     this.cursors = { a: null, b: null };
+    this._notifyView();
     this.invalidate();
+  }
+
+  /** Current measurable view state (capture replay persists this with annotations). */
+  getViewState() {
+    return { cursorMode: this.cursorMode, cursors: { ...this.cursors } };
+  }
+
+  _notifyView() {
+    try {
+      this.opts.onViewChange?.(this.getViewState());
+    } catch {
+      /* View persistence must never break scope drawing. */
+    }
   }
 
   _syncCursorButton() {
@@ -407,6 +427,7 @@ export class ScopeController {
         this.cursors.a = sample.t;
         this.cursors.b = null;
       }
+      this._notifyView();
       this.invalidate();
     }
   }

@@ -67,6 +67,8 @@ function makeFault() {
 export class MockBench {
   constructor(options = {}) {
     this.options = { ...options };
+    this.runId = options.runId ?? 'R-042';
+    this.archivedRuns = Array.isArray(options.archivedRuns) ? options.archivedRuns : [];
     this.listeners = new Set();
     this.device = {
       name: 'FalconFOC 02',
@@ -246,7 +248,7 @@ export class MockBench {
 
   _createLiveRun(now) {
     return {
-      id: 'R-042',
+      id: this.runId,
       kind: 'live',
       live: true,
       example: false,
@@ -301,7 +303,15 @@ export class MockBench {
   }
 
   getRuns() {
-    return [this.currentRun, ...this.seedRuns];
+    const seen = new Set([this.currentRun.id]);
+    const archived = [];
+    for (const run of this.archivedRuns ?? []) {
+      if (!run || seen.has(run.id)) continue;
+      seen.add(run.id);
+      archived.push(run);
+    }
+    const seeds = (this.seedRuns ?? []).filter((run) => !seen.has(run.id));
+    return [this.currentRun, ...archived, ...seeds];
   }
 
   getRun(id) {

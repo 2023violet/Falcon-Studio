@@ -4,6 +4,7 @@ import { esc, fmtNum, fmtChangeValue } from '../core/format.js';
 import { deriveLoopGains, loopBandwidthHz, MOCK_PLANT } from '../session/sim.js';
 import { PLAN_STEPS } from '../session/mock-bench.js';
 import { PARAMETER_BY_ID } from '../data/parameters.js';
+import { evidenceBlockMarkup } from '../ui/evidence.js';
 
 function planFmt(id, value) {
   const param = PARAMETER_BY_ID.get(id) ?? { id, decimals: 2 };
@@ -318,6 +319,7 @@ function resultView(app) {
           return `<span class="mono"><b>${esc(name)}</b> ${esc(planFmt(c.id, c.from))} → ${esc(planFmt(c.id, c.to))}${unit ? ` ${esc(unit)}` : ''}</span>`;
         }).join('')}</div>` : `<span class="hint">${esc(t(wasApplied ? 'plan.noDrafts' : alreadyAtCandidate ? 'plan.result.alreadyCandidate' : 'plan.result.notApplied', vars))}</span>`}
         ${canReviewSave ? `<span class="plan-unsaved">${icon('info')}<span>${esc(t('plan.result.hint'))}</span></span>` : ''}
+        ${evidenceBlockMarkup(app, session.currentRun.id, { variant: 'plan' })}
       </div>
     </div>
     <div class="plan-actions">

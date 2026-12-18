@@ -127,6 +127,29 @@
 .connect-foot { flex: none; display: flex; justify-content: space-between; gap: 16px; padding: 13px 0 15px; border-top: 1px solid var(--line-soft); font-size: 11px; color: var(--ink-3); letter-spacing: .01em; }
 .connect-foot-right { text-align: right; font-family: var(--font-mono); font-size: 10px; }
 
+/* ── Gen 2: local archive entry on Connect ──────────────────────────────── */
+.source-card--local {
+  padding: 11px 14px 10px; background: color-mix(in srgb, var(--surface) 86%, var(--paper));
+  border-color: var(--line); box-shadow: 0 8px 22px rgba(27, 24, 17, 0.04);
+}
+.source-card--local .source-rail { background: linear-gradient(to bottom, var(--jade), color-mix(in srgb, var(--jade) 18%, transparent)); opacity: .85; }
+.source-card--local .source-top { margin-bottom: 5px; }
+.source-card--local .source-name { font-size: 18px; margin-bottom: 3px; }
+.source-card--local .source-desc { font-size: 11px; line-height: 1.5; margin-bottom: 6px; max-width: 58ch; }
+.cover-local { min-width: 0; }
+.source-card--local .evidence-banner { margin: 4px 0 6px; }
+.connect-local-meta {
+  display: flex; flex-direction: column; gap: 2px; margin: 0 0 7px;
+  padding: 6px 8px; border: 1px solid var(--line-soft); border-radius: 6px;
+  background: var(--surface); font-size: 10px; line-height: 1.45; color: var(--ink-2);
+}
+.connect-local-id { font-size: 10.5px; color: var(--ink); overflow-wrap: anywhere; }
+.connect-local-sub { font-size: 10px; color: var(--ink-3); overflow-wrap: anywhere; }
+.connect-local-hash { font-size: 10px; color: var(--ink-2); overflow-wrap: anywhere; }
+.source-foot--local { margin-top: 6px; flex-wrap: wrap; gap: 6px 10px; font-size: 10px; color: var(--ink-3); }
+.source-foot--local .btn { height: 28px; padding: 0 10px; font-size: 10.5px; gap: 4px; flex: none; }
+.source-foot--local .btn .ic { width: 12px; height: 12px; }
+
 /* ── Masthead ────────────────────────────────────────────────────────────── */
 .masthead {
   height: var(--masthead-h); flex: none; display: flex; align-items: center; gap: 12px;
