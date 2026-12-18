@@ -23,13 +23,13 @@ export function renderSettings(app) {
       </div>
       <div class="settings-body">
         <section class="settings-section">
-          <div class="settings-label"><h3>${esc(t('settings.appearance'))}</h3><p>${esc(t('settings.appearanceNote'))}</p></div>
+          <div class="settings-label"><h3>${esc(t('settings.appearance'))}</h3></div>
           <div class="seg" role="group" aria-label="${esc(t('settings.appearance'))}">
             ${THEMES.map((x) => `<button type="button" data-act="set-theme" data-theme="${x.id}" data-focus-key="settings-theme-${x.id}" aria-pressed="${prefs.theme === x.id}">${icon(x.icon)}<span>${esc(t(x.key))}</span></button>`).join('')}
           </div>
         </section>
         <section class="settings-section">
-          <div class="settings-label"><h3>${esc(t('settings.language'))}</h3><p>${esc(t('settings.languageNote'))}</p></div>
+          <div class="settings-label"><h3>${esc(t('settings.language'))}</h3></div>
           <div class="seg" role="group" aria-label="${esc(t('settings.language'))}">
             ${LANGS.map((x) => `<button type="button" data-act="set-lang" data-lang="${x.id}" data-focus-key="settings-lang-${x.id}" aria-pressed="${prefs.lang === x.id}">${esc(t(x.key))}</button>`).join('')}
           </div>

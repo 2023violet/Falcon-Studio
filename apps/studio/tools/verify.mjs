@@ -408,10 +408,11 @@ async function main() {
     assert('connect: Virtual bench is the primary source', /虚拟台架|Virtual bench/.test(connectInfo.primary) && /进入工作台|Open workspace/.test(connectInfo.enter), connectInfo.enter.replace(/\n/g, ' / '));
     const unavailable = await js(() => ({
       boardDisabled: document.querySelector('.source-card--muted .source-disabled')?.disabled === true,
+      title: document.querySelectorAll('.source-card--muted')[0]?.querySelector('.source-disabled')?.title ?? '',
       tags: [...document.querySelectorAll('.source-card--muted .tag')].map((x) => x.textContent.trim()),
       boardText: document.querySelectorAll('.source-card--muted')[0]?.innerText ?? '',
     }));
-    assert('connect: UART board is honestly marked unavailable in the preview', unavailable.boardDisabled && /本预览未包含|Not in preview/.test(unavailable.tags[0] ?? '') && /不打开串口|serial port not opened|not part of this preview|Rust/.test(unavailable.boardText), unavailable.tags.join(' / '));
+    assert('connect: UART board is honestly marked unavailable in the preview', unavailable.boardDisabled && /本预览未包含|Not in preview/.test(unavailable.tags[0] ?? '') && /本预览范围|not part of this preview/.test(unavailable.title) && /AT32F415|COBS|115200/.test(unavailable.boardText), `${unavailable.tags.join(' / ')} · ${unavailable.title}`);
     const replay = await js(() => {
       const btn = document.querySelector('.source-card--muted:nth-of-type(3) .source-disabled');
       return { disabled: btn?.disabled === true, title: btn?.title ?? '', text: btn?.textContent.trim() ?? '', card: document.querySelectorAll('.source-card--muted')[1]?.innerText ?? '' };
@@ -1728,7 +1729,7 @@ async function main() {
     }, liveRunId);
     assert('record evidence: rev 2 draft block matches the stored manifest and exposes one prior revision', recRev2.dataset.run === liveRunId && recRev2.dataset.rev === '2' && recRev2.dataset.status === 'draft' && recRev2.dataset.manifest === capRev2.manifestHash && recRev2.cells === 8 && recRev2.history === 1 && recRev2.historyRev === '1' && /rev 1/.test(recRev2.historyText) && recRev2.sealDisabled === false, JSON.stringify({ dataset: recRev2.dataset, cells: recRev2.cells, history: recRev2.history, historyRev: recRev2.historyRev }));
     assert('record evidence: capture card shows the saved T1/T2 and note', recRev2.rowStored === 'true' && recRev2.rowCursors.includes('T1') && recRev2.rowCursors.includes('T2') && recRev2.rowNote.includes(note1), JSON.stringify({ stored: recRev2.rowStored, cursors: recRev2.rowCursors, note: recRev2.rowNote }));
-    assert('record evidence: boundary and integrity scope are explicit, not a device or legal claim', /Mock/.test(recRev2.text) && /非真机/.test(recRev2.text) && /本机/.test(recRev2.text) && /本地草稿/.test(recRev2.text) && !/undefined|NaN|\[object Object\]/.test(recRev2.text), recRev2.text.slice(0, 220));
+    assert('record evidence: boundary and integrity scope are explicit, not a device or legal claim', /Mock/i.test(recRev2.text) && /非真机/.test(recRev2.text) && /本机/.test(recRev2.text) && /本地草稿/.test(recRev2.text) && !/undefined|NaN|\[object Object\]/.test(recRev2.text), recRev2.text.slice(0, 220));
     await scanText('record-rev2-zh');
     await checkLayout('record rev2 1440', ['.run-list', '.rec-story .rec-section-head', '.rec-captures', '.evidence-block', '[data-evidence-history]', '[data-act="seal-record"]']);
     await shot('31-record-history-1440');
@@ -2206,7 +2207,7 @@ async function main() {
     });
     assert('clear: confirms remove all four local records and archived runs, keep the live session and read-only examples, and disable clear', cleared.summary.count === 0 && cleared.summary.corruptCount === 0 && cleared.summary.persistent === true && cleared.locals.length === 0 && cleared.selected === cleared.current && cleared.selectedRec === false && cleared.runIds.includes(cleared.current) && cleared.runIds.includes('R-040') && cleared.runIds.includes('R-041') && !cleared.runIds.some((id) => ['R-046', 'R-045', 'R-044', 'R-043', 'R-042'].includes(id)) && cleared.sessionRuns.filter((r) => r.example).length === 2 && cleared.clearDisabled === true && cleared.warnings.length === 0 && /浏览器/.test(cleared.modeText) && cleared.toasts.some((x) => /已清空 4 条本地记录/.test(x)), JSON.stringify({ summary: cleared.summary, selected: cleared.selected, current: cleared.current, runIds: cleared.runIds, mode: cleared.modeText, clearDisabled: cleared.clearDisabled }));
     await scanText('record-cleared-zh');
-    await checkLayout('record cleared 1440', ['.run-list', '.rec-captures', '.rec-story .rec-section-head', '.rec-list-foot']);
+    await checkLayout('record cleared 1440', ['.run-list', '.rec-captures', '.rec-story .rec-section-head', '.rec-archive-controls']);
     await shot('39-record-cleared-1440');
     await waitToastsGone(800);
 
@@ -2259,7 +2260,7 @@ async function main() {
     });
     assert('corrupt: clearing removes the corrupt raw record from IndexedDB, hides the banner and does not touch the live session or examples', !rawAfterCorrupt.includes('R-999') && corruptCleared.summary.count === 0 && corruptCleared.summary.corruptCount === 0 && corruptCleared.summary.persistent === true && corruptCleared.warnings === 0 && corruptCleared.clearDisabled === true && /浏览器/.test(corruptCleared.modeText) && corruptCleared.runIds.includes('R-040') && corruptCleared.runIds.includes('R-041') && corruptCleared.runIds.includes(corruptCleared.selected), JSON.stringify({ raw: rawAfterCorrupt, summary: corruptCleared.summary, runIds: corruptCleared.runIds }));
     await scanText('record-corrupt-cleared-zh');
-    await checkLayout('record corrupt cleared 1440', ['.run-list', '.rec-captures', '.rec-story .rec-section-head', '.rec-list-foot']);
+    await checkLayout('record corrupt cleared 1440', ['.run-list', '.rec-captures', '.rec-story .rec-section-head', '.rec-archive-controls']);
     await shot('41-record-corrupt-cleared-1440');
     await waitToastsGone(800);
 

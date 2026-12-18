@@ -116,11 +116,7 @@ export function renderFalcon(app) {
             <button type="button" class="btn btn-primary" data-act="falcon-send" data-focus-key="falcon-send">${icon('arrowRight')}<span>${esc(t('falcon.askSend'))}</span></button>
           </div>
           ${answerHtml}
-          <p class="falcon-hint">${esc(t('falcon.askHint'))}</p>
         </section>
-      </div>
-      <div class="sheet-foot falcon-foot">
-        <span class="falcon-foot-text">${icon('lock')}<span>${esc(t('falcon.footer'))}</span></span>
       </div>
     </aside>`;
 }

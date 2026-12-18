@@ -134,10 +134,8 @@ function progressCard(app, stageId) {
         <span data-cal-phase>${esc(phase.label)}${phase.total ? ` · ${phase.index}/${phase.total}` : ''}</span>
         <span><span data-cal-elapsed>${fmtNum(cal.elapsed, { decimals: 1 })}</span> / ${fmtNum(cal.durationS, { decimals: 1 })} s</span>
       </div>
-      <p class="hint">${esc(t('cal.cancelNote'))}</p>
       <div class="cal-run-actions">
         <button type="button" class="btn btn-secondary" data-act="cal-cancel" data-focus-key="cal-cancel" ${cancelling ? 'disabled' : ''}>${icon('stop')}<span>${esc(cancelling ? t('cal.cancelling') : t('cal.cancelStage'))}</span></button>
-        <span class="cal-run-note">${icon('lock')}<span>${esc(t('top.stopTitle'))}</span></span>
       </div>
     </section>`;
 }
@@ -154,7 +152,6 @@ function runCard(app, stageId, ready) {
         <span class="tag tag--jade">${esc(t('cal.status.done'))}</span>
       </div>
       <p class="hint">${esc(t('cal.storedNote'))}</p>
-      <div class="stored-note">${icon('book')}<span>${esc(t('cal.traceStoredBody'))}</span></div>
     </section>`;
   }
   const idle = cal.state === 'idle' && session.output === 'disabled' && !session.pending && session.planRun?.status !== 'running';

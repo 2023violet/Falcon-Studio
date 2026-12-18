@@ -112,12 +112,10 @@ function actionsMarkup(session, info) {
       <div class="console-flow"><span class="flow-step is-done">${icon('check')}${esc(t('bench.flow.arm'))}</span><span class="flow-step">${esc(t('bench.flow.start'))}</span></div>`;
   }
   if (session.calibration.state !== 'idle') {
-    return `<button type="button" class="btn btn-secondary btn-lg console-primary" disabled>${icon('gauge')}<span>${esc(t('out.calibrating'))}</span></button>
-      <p class="console-note">${esc(t('top.stopTitle'))}</p>`;
+    return `<button type="button" class="btn btn-secondary btn-lg console-primary" disabled>${icon('gauge')}<span>${esc(t('out.calibrating'))}</span></button>`;
   }
   if (session.planRun?.status === 'running') {
-    return `<button type="button" class="btn btn-secondary btn-lg console-primary" disabled>${icon('sliders')}<span>${esc(t('plan.executing'))}</span></button>
-      <p class="console-note">${esc(t('plan.stopNote'))}</p>`;
+    return `<button type="button" class="btn btn-secondary btn-lg console-primary" disabled>${icon('sliders')}<span>${esc(t('plan.executing'))}</span></button>`;
   }
   if (session.output === 'fault') {
     return `<button type="button" class="btn btn-primary btn-lg console-primary" data-act="clear-fault" data-focus-key="btn-clear-fault">${icon('refresh')}<span>${esc(t('bench.clearFault'))}</span></button>
@@ -153,12 +151,6 @@ export function renderBench(app) {
   const targetLocked = session.calibration.state !== 'idle' || session.planRun?.status === 'running';
   const targetLockKey = session.calibration.state !== 'idle' ? 'bench.targetLockedCal' : session.planRun?.status === 'running' ? 'bench.targetLockedPlan' : null;
   const lim = session._modesTargetLimits ? session._modesTargetLimits() : { iq: 0.6, speed: 12 };
-  const stateHint = session.pending || session.calibration.state !== 'idle' || session.planRun?.status === 'running'
-    ? null
-    : session.output === 'disabled' ? 'bench.armHint'
-      : session.output === 'armed' ? 'bench.armedHint'
-        : session.output === 'running' ? 'bench.runningHint'
-          : session.output === 'fault' ? 'bench.faultBlocked' : null;
   const env = [
     { labelKey: 'bench.iqLimit', value: `${fmtNum(lim.iq, { decimals: 2 })} A` },
     { labelKey: 'bench.speedLimit', value: `${fmtNum(lim.speed, { decimals: 1 })} rad/s` },
@@ -219,12 +211,10 @@ export function renderBench(app) {
             </section>
 
             ${faultBlock(session)}
-            ${stateHint ? `<p class="console-note">${esc(t(stateHint))}</p>` : ''}
           </div>
 
           <div class="console-foot">
             ${actionsMarkup(session, info)}
-            <p class="console-foot-note">${icon('lock')}<span>${esc(t('bench.stopTitle'))}</span></p>
           </div>
         </aside>
 

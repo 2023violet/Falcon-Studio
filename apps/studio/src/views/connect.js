@@ -58,7 +58,6 @@ export function renderConnect(app) {
         <section class="connect-sources" aria-label="${esc(t('connect.choose'))}">
           <div class="sources-head">
             <h2 class="sources-title">${esc(t('connect.choose'))}</h2>
-            <span class="sources-head-note">${esc(t('connect.chooseSub'))}</span>
           </div>
 
           <article class="source-card source-card--primary">
@@ -90,7 +89,6 @@ export function renderConnect(app) {
               <div class="source-main">
                 <h2 class="source-name">${esc(t('connect.board.name'))}</h2>
                 <p class="source-desc">${esc(t('connect.board.desc'))}</p>
-                <div class="source-foot source-foot--plain"><span>${icon('lock')} ${esc(t('connect.board.foot'))}</span></div>
               </div>
               <button type="button" class="btn btn-secondary source-disabled" disabled title="${esc(t('connect.boardUnavailable'))}">${esc(t('connect.board.action'))}</button>
             </div>
@@ -106,19 +104,12 @@ export function renderConnect(app) {
               <div class="source-main">
                 <h2 class="source-name">${esc(t('connect.replay.name'))}</h2>
                 <p class="source-desc">${esc(t('connect.replay.desc'))}</p>
-                <div class="source-foot source-foot--plain"><span>${icon('lock')} ${esc(t('connect.replay.foot'))}</span></div>
               </div>
               <button type="button" class="btn btn-secondary source-disabled" disabled title="${esc(t('connect.replayUnavailable'))}">${esc(t('connect.replay.action'))}</button>
             </div>
           </article>
 
           ${connectArchiveMarkup(app)}
-
-          <div class="connect-memo">
-            <span class="connect-memo-dot" aria-hidden="true"></span>
-            <span>${esc(t('connect.previewMemo'))}</span>
-          </div>
-          <div class="connect-enter-hint">${icon('keyboard')}<span>${esc(t('connect.enterHint'))}</span></div>
         </section>
       </main>
 

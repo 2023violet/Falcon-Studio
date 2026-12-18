@@ -130,7 +130,6 @@ export function evidenceBlockMarkup(app, runId, { variant = 'record' } = {}) {
   if (rec?.example || run?.example) {
     return `<section class="evidence-block evidence-block--muted" ${blockAttrs} data-evidence-example="true" aria-label="${esc(aria)}">
       <div class="evidence-head"><div class="evidence-head-main"><h2 class="evidence-title">${esc(t('rec.evidenceTitle'))}</h2></div><span class="tag">${esc(t('rec.example'))}</span></div>
-      <p class="evidence-note">${esc(t('rec.evidenceExample'))}</p>
     </section>`;
   }
 
@@ -144,7 +143,6 @@ export function evidenceBlockMarkup(app, runId, { variant = 'record' } = {}) {
       </div>
       <p class="evidence-sub">${esc(archivedMissing ? t('rec.evidenceArchivedMissing') : t('rec.evidenceEmptyDraft'))}</p>
       ${canSave || plan ? `<div class="evidence-empty-row">
-        ${canSave ? `<span class="evidence-note">${esc(t('rec.evidenceEmptyLive'))}</span>` : ''}
         ${canSave ? actionButton({ act: 'save-local-snapshot', iconName: 'save', label: t('rec.saveSnapshot'), focus: plan ? 'plan-local-save' : `evidence-save-${runId}`, runId, cls: 'btn btn-primary btn-sm' }) : ''}
         ${plan ? actionButton({ act: 'plan-open-record', iconName: 'history', label: t('plan.evidence.open'), focus: 'plan-evidence-open-record', runId }) : ''}
       </div>` : ''}
@@ -218,7 +216,6 @@ export function evidenceBlockMarkup(app, runId, { variant = 'record' } = {}) {
         <span class="tag mono">${esc(t('rec.revShort', { rev: rec.revision }))}</span>
       </div>
     </div>
-    <p class="evidence-boundary">${icon('shield')}<span>${esc(t('rec.evidenceBoundaryValue'))}</span></p>
     <dl class="evidence-grid">
       <div class="evidence-cell"><dt>${esc(t('rec.evidenceManifest'))}</dt><dd class="mono" title="${esc(manifestHash)}">${esc(shortDigest(manifestHash, 24))}</dd></div>
       <div class="evidence-cell"><dt>${esc(t('rec.evidencePlan'))}</dt><dd>${esc(planSummary(rec))}</dd></div>
@@ -251,7 +248,6 @@ export function connectArchiveMarkup(app) {
   const latest = list[0] ?? null;
   const sum = app.store.summary();
   const banner = storageBannerMarkup(app);
-  const foot = `<div class="source-foot source-foot--local"><span>${icon('lock')} ${esc(t('connect.local.foot'))}</span>`;
   if (!latest) {
     return `<article class="source-card source-card--local" data-connect-local data-connect-empty="true">
       <div class="source-rail" aria-hidden="true"></div>

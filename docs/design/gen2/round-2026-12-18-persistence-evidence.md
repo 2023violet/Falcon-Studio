@@ -7,7 +7,7 @@
 - 2026-12-18 负责人指示“自行进入下一轮执行”，范围沿用 [再评审 §7](competitive-review-2026-12-17.md) 建议的下一轮第一项：`D8 → P0-1 + P0-2` 的最小闭环。
 - 仍受 [AGENTS.md](../../../AGENTS.md)、[研发规范](../../engineering/workflow.md)、[设计提案](README.md) 与既有 Mock 边界约束：不改安全/校准语义，不引入后端、硬件通路、第三方依赖或网络上传，不把原型写成已批准规范。
 - 既有 `design/studio-gen2` 评审快照保留；本切片在独立分支 `feat/gen2-evidence-loop` 实施，不合并 `main`、不 push。
-- 同日负责人另行授权在不改功能/API/状态机/manifest 语义与既有断言的前提下，围绕 [DESIGN.md](../../../DESIGN.md)「留白 · 克制」做一轮聚焦视觉打磨（不提问、不引入依赖、不 push/合并、日期保持 2026-12-18）；具体取舍、改动、前后对比与复验见 §10。
+- 同日负责人另行授权在不改功能/API/状态机/manifest 语义与既有断言的前提下，围绕 [DESIGN.md](../../../DESIGN.md)「留白 · 克制」做一轮聚焦视觉打磨（不提问、不引入依赖、不 push/合并、日期保持 2026-12-18）；具体取舍、改动、前后对比与复验见 §10。随后负责人又明确反对持续解释、重复提醒与说教式提示并要求做 UI 文案减负；范围、改动与复验见 §11。
 
 ## 2. 范围（本轮做）
 
@@ -71,8 +71,8 @@ npm run verify           # 545/545 assertions · 0 failed · 55 screenshots · 1
 ```
 
 - 单测：**68/68** 通过；新增断言覆盖 canonical JSON/UTF-8 与 SHA-256 已知向量、manifest 确定性与篡改拒绝、Mock 边界与未包含项、报告/摘要的中英内容与修订/封存状态、自动草稿与修订历史、本地封存幂等与 manifest 不自引用、20 条保留与最近优先、同 id 修订覆盖、损坏 raw 跳过/保留/清空、写失败降级、无 IndexedDB 降级与重开丢失内存记录。
-- 浏览器（Chrome 159.0.8154.110 headless + CDP，Windows，Node v24.24.0）：`generatedAt 2026-12-18T16:44:05.861Z` → `finishedAt 2026-12-18T16:47:14.327Z`（08:44–08:47 PST，约 3 分 9 秒；视觉打磨后复验）；**545/545** 断言通过、0 失败；**55 张截图**（原 37 张重拍 + 18 张新增）；**10 个真实下载**；`fatal: null`、`consoleErrors: []`、`httpErrors: []`；剪贴板授予并真实读取设备摘要（276 字符，以 `Falcon Studio — 设备信息摘要（Mock）` 开头）；视口 1440×900 / 1280×800 / 1920×1080。报告见 [verify-report.json](../../../apps/studio/evidence/verify-report.json)，stdout 见 [verify-run.log](../../../apps/studio/evidence/verify-run.log)。
-- 10 个下载：计划 JSON（应用前 5,005 B / 再导出 5,011 B，P-014 `cancelled`，R-043）、采集 CSV（8,226 B，R-046）、运行 JSON（46,854 B ×2，复用同一字节）、证据 manifest r1/r2/r3（9,918 / 10,549 / 10,966 B）、可读报告 r3（5,453 B）；重复导出与 manifest 哈希逐一核对一致。采集长度随实际录制时间略有浮动（文件大小与当时样本数对应）。
+- 浏览器（Chrome 159.0.8154.110 headless + CDP，Windows，Node v24.24.0）：`generatedAt 2026-12-18T18:03:00.451Z` → `finishedAt 2026-12-18T18:06:11.108Z`（10:03–10:06 PST，约 3 分 11 秒；文案减负后最终复验）；**545/545** 断言通过、0 失败；**55 张截图**（原 37 张重拍 + 18 张新增；视觉打磨与文案减负后均全量重拍）；**10 个真实下载**；`fatal: null`、`consoleErrors: []`、`httpErrors: []`；剪贴板授予并真实读取设备摘要（276 字符，以 `Falcon Studio — 设备信息摘要（Mock）` 开头）；视口 1440×900 / 1280×800 / 1920×1080。报告见 [verify-report.json](../../../apps/studio/evidence/verify-report.json)，stdout 见 [verify-run.log](../../../apps/studio/evidence/verify-run.log)（604 行）。
+- 10 个下载：计划 JSON（应用前 5,005 B / 再导出 5,011 B，P-014 `cancelled`，R-043）、采集 CSV（7,817 B ×2，R-046）、运行 JSON（44,561 B ×2，复用同一字节）、证据 manifest r1/r2/r3（9,918 / 10,550 / 10,967 B）、可读报告 r3（5,454 B）；重复导出与 manifest 哈希逐一核对一致。运行/采集长度随实际录制时间略有浮动（字节数与当时样本数对应）。
 - 浏览器断言实跑的关键路径：
   1. 自动草稿 R-046（rev 1）→ 采集视图 T1/T2 + 标注保存（rev 2）→ 封存（sealed）→ 再编辑（rev 3 草稿，history 保留 rev 1/rev 2）→ 导出 manifest/报告/复制摘要 → 刷新。
   2. 刷新后连接页显示最近记录 R-046（rev 3、5 本地记录、1 采集、2 产物、1 标注、manifest 摘要）；点击“打开最近记录”以新会话 R-047 只读重开，输出 disabled、不续跑；恢复标注、光标与 `已存 rev 3`；打开记录证据块、采集回放和计划记录。
@@ -80,7 +80,7 @@ npm run verify           # 545/545 assertions · 0 failed · 55 screenshots · 1
   4. 单条删除 R-043（内联确认、取消保留、确认后 toast/计数/选中回退）；清空 4 条本地记录（确认条含示例与实时不受影响、取消保留、确认后仅剩当前实时 + 两条示例、按钮禁用、模式浏览器）。
   5. 注入损坏 raw（`broken-test`）：刷新后仍保留在 IndexedDB、连接页/记录页显示损坏提示、不展示该条、清空确认文案为 `已移除 1 条损坏的本地记录`，确认后 raw 才被移除。
   6. 屏蔽 `indexedDB` 后刷新：连接页/记录页显示内存降级提示；手动保存仍成功（`store.summary().count>=1`）但标 `persistent=false`；再次刷新内存记录丢失；恢复后回到 IndexedDB 且无提示。
-- 证据：18 张新增截图编号 30–44（`30-capture-annot`、`31-record-history`、`32-record-sealed`、`33-record-revision`、`34-connect-local`、`35/35b-record-reopen`、`36-capture-reopen`、`36b-record-plan`、`37/38-record-delete-*`、`38b/39-record-clear-*`、`40-connect-corrupt`、`41-record-corrupt-cleared`、`42-connect-memory`、`43-record-memory-fallback`、`44-connect-memory-lost`，均在 `apps/studio/evidence/`）；逐图核对见 [verification.md](verification.md) §3.1。视觉打磨后的 55 张截图已由最终树重拍；旧版对照截图另存 [docs/design/gen2/assets/2026-12-18-before/](assets/2026-12-18-before/)（仅对照，不替代证据）。
+- 证据：18 张新增截图编号 30–44（`30-capture-annot`、`31-record-history`、`32-record-sealed`、`33-record-revision`、`34-connect-local`、`35/35b-record-reopen`、`36-capture-reopen`、`36b-record-plan`、`37/38-record-delete-*`、`38b/39-record-clear-*`、`40-connect-corrupt`、`41-record-corrupt-cleared`、`42-connect-memory`、`43-record-memory-fallback`、`44-connect-memory-lost`，均在 `apps/studio/evidence/`）；逐图核对见 [verification.md](verification.md) §3.1。视觉打磨及文案减负后的 55 张截图均由最终树重拍；旧版对照截图另存 [docs/design/gen2/assets/2026-12-18-before/](assets/2026-12-18-before/)（仅对照，不替代证据）。
 
 ## 8. 未验证项、风险与待批准
 
@@ -88,16 +88,17 @@ npm run verify           # 545/545 assertions · 0 failed · 55 screenshots · 1
 - **容量驱逐**：20 条上限与“淘汰最旧”由单测验证；浏览器脚本未逐条写满 21 条观察 UI 驱逐提示。
 - **不宣称崩溃恢复/逐点持久化**：自动成稿只在生命周期/证据边界发生（停止、故障、计划结束/取消、重连、采集保存、写入/保存、校准完成等）；边界之间刷新仍会丢失最近的连续样本与未落盘动作；刷新后不自动恢复实时运行。
 - **仅本地浏览器**：无后端、无云同步、无多用户/跨设备账本；清除浏览器存储或换浏览器即丢失这些记录；本地哈希只作完整性/版本辅助，不证明身份、未被篡改或法律签署；不是真机/安全验收证据。
-- **既有计数口径观察**：内存降级时，手动保存当前实时会话后 `store.summary().count` 增加，但记录列表 footer 的“本地 N”按 `getRuns` 去重不把当前实时 run 计入本地存档；本轮未改该口径，建议与负责人确认是否统一。
+- **既有计数口径观察**：内存降级时，手动保存当前实时会话后 `store.summary().count` 增加，但记录列表元信息行的“本地 N”（`rec.listMetaLocal`）按 `getRuns` 去重不把当前实时 run 计入本地存档；本轮未改该口径，建议与负责人确认是否统一。
 - **验证计划记录为 cancelled 的 R-043**：为 P-014 重跑取消后留档；已完成的 P-014 结果对应 R-042（页面/证据块与导出均按实际状态显示）。该选择只影响示例截图中的 ID，不影响保留/删除/封存语义。
 - **视觉打磨的边界**：仅调整样式、信息层级、排版节奏与少量文案（空状态去重复、计划边界更明确、连接页本地卡去孤行）；不改功能/API/状态机/manifest 字段/i18n 键语义，不弱化断言。未重测字号比例、全站对比度、150%/200% DPI、其他视口或浏览器；既有“小字号密度”限制仍在。旧截图仅作前后对照，以当前 `apps/studio/evidence/` 为准。
+- **文案减负的边界**：仅删/压缩 UI 文案与局部容器（详见 §11）；不改功能/API/状态机/manifest 语义、`D8` 状态与断言门槛，不弱化 Mock/非真机、STOP 非急停、RAM 未保存、板卡未验证、封存非法律签署等边界。本轮无新前后对照图（`assets/2026-12-18-before/` 仍为视觉打磨前旧图）。
 - **待批准**：`D8` 的契约化（保留条数、自动成稿边界、清理/驱逐规则、manifest schema、封存与哈希声明、隐私说明）仍**待负责人批准**；本文件仅记录负责人授权下的原型执行，未将设计提案或本切片写入权威产品契约。
 - 其他未验证不变：真实人工可用性、读屏、150%/200% 真实 DPI、触摸/移动端、性能与长稳、真实硬件/固件/后端/串口、Agent 运行时/审批、P0-3/P0-4/P0-5、A/B 同条件对比。
 
 ## 9. 证据索引
 
 - [verify-report.json](../../../apps/studio/evidence/verify-report.json)、[verify-run.log](../../../apps/studio/evidence/verify-run.log)
-- 截图目录：[apps/studio/evidence/](../../../apps/studio/evidence/)（55 张，2026-12-18 全量重拍并新增 30–44；视觉打磨后再次全量重拍）
+- 截图目录：[apps/studio/evidence/](../../../apps/studio/evidence/)（55 张，2026-12-18 全量重拍并新增 30–44；视觉打磨与文案减负后均再次全量重拍）
 - 视觉打磨前后对照（旧 HEAD 截图，仅评审参考）：[docs/design/gen2/assets/2026-12-18-before/](assets/2026-12-18-before/)（`10-plan-result-1440`、`27-record-live-1440`、`30-capture-annot-1440`、`31-record-history-1440`、`34-connect-local-1440`、`35b-record-reopen-1280`；同名 after 图见 `apps/studio/evidence/`）
 - 下载与验证临时产物：`apps/studio/evidence/tmp/`（已忽略，不入库）；10 个下载文件内容/哈希已记录在 `verify-report.json` 与本文件
 - 代码与单测：`apps/studio/src/core/{evidence,run-archive,run-store}.js`、`apps/studio/src/ui/evidence.js`、`apps/studio/tools/verify.mjs`、`apps/studio/tests/{evidence,run-store,run-archive}.test.mjs`
@@ -147,6 +148,28 @@ npm run verify           # 545/545 assertions · 0 failed · 55 screenshots · 1
 
 ### 10.5 复验与结论
 
-- 视觉打磨后重跑：`npm test` **68/68** 通过；`npm run verify` **545/545** 断言通过、**0 failed**、**55 张截图**、**10 个下载**、`EXIT=0`；`generatedAt 2026-12-18T16:44:05.861Z` → `finishedAt 2026-12-18T16:47:14.327Z`（08:44–08:47 PST，约 3 分 9 秒）；Chrome `159.0.8154.110` headless / Node `v24.24.0`；`fatal: null`、`consoleErrors: []`、`httpErrors: []`；剪贴板 276 字符；报告与日志见 [verify-report.json](../../../apps/studio/evidence/verify-report.json)、[verify-run.log](../../../apps/studio/evidence/verify-run.log)（605 行）。
+- 视觉打磨后重跑：`npm test` **68/68** 通过；`npm run verify` **545/545** 断言通过、**0 failed**、**55 张截图**、**10 个下载**、`EXIT=0`；`generatedAt 2026-12-18T16:44:05.861Z` → `finishedAt 2026-12-18T16:47:14.327Z`（08:44–08:47 PST，约 3 分 9 秒）；Chrome `159.0.8154.110` headless / Node `v24.24.0`；`fatal: null`、`consoleErrors: []`、`httpErrors: []`；剪贴板 276 字符；报告与日志见 [verify-report.json](../../../apps/studio/evidence/verify-report.json)、[verify-run.log](../../../apps/studio/evidence/verify-run.log)（605 行）。该次为视觉打磨复验，已被 §11 文案减负后的复验取代。
 - 未改项：功能/状态机/安全与校准语义、manifest schema/哈希、下载字节规则、本地集保留/删除/降级行为、i18n 键语义、测试断言与布局可见性门槛；未新增依赖/后端/服务器。
 - 未验证/风险：仅视觉与文案打磨，不替代人工视觉/可用性评审；仍未重测全站字号比例、对比度、150%/200% DPI、触摸/窄窗与 Chrome 之外浏览器；既有小字号密度限制仍在。真实设备/后端/串口/WebView2 仍未验证。
+
+<a id="copy-diet"></a>
+
+## 11. 文案减负：去重复与说教（2026-12-18 同日追加；仅 UI 文案/局部容器，原型执行）
+
+### 11.1 授权与边界
+
+- 视觉打磨后负责人连续指出“不要这么多的废话/自以为是的提示”，要求做 UI 文案减负：删掉或压缩持续性解释、重复的 Mock/真机/法律边界说明与说教式提醒，保留操作事实、状态、错误、确认、危险动作与安全/数据边界。
+- 本轮不改功能/API/状态机/manifest 语义、不改 `D8` 待批准状态、不引入依赖、不弱化断言、不 push/合并 `main`、日期保持 2026-12-18；不操作 DSH GUI，不启动替代服务。
+
+### 11.2 实际改动
+
+- `apps/studio/src/core/i18n.js`（zh/en 各 **1,090 键**，键不删、集合对齐）：去重并压缩连接页、Bench、Tune、Calibrate、Record、Falcon、设备、设置与命令面板的持续性说明和“请…”式提醒（zh 仅余 4 处“请求”语义）；保留 STOP 非急停/断电、Mock 非真机、RAM 未保存、板卡未验证、封存非法律签署等边界。校准阶段次行/拒绝原因/完成说明与 Falcon 回答改为短句；计划结果 hint 为 `尚未保存到设备；到整定页保存。`；记录归档摘要改为状态/关联计划短句；状态栏 stream tooltip 与设置快捷键说明压短。
+- 删除重复 DOM/脚注并清理对应 CSS（`styles/shell.css`、`views.css`、`overlays.css`）：连接页 sources/board/replay 脚注、说明与 enter hint；Bench 状态提示/控制台注脚；Calibrate 取消注/缓存注；Capture mock 注与轴注；Record 头部脚注/归档脚注/记录中提示/空搜索副行；Falcon `.falcon-hint` 与 footer；Device 边界注与 footer；Settings 外观/语言注；Evidence 示例/空态注与重复边界行。
+- Tune 变更确认卡只留状态 tag、差异/锁定原因与动作：干净态为 `无待写入修改`，未保存态为 `已写入 RAM · 未保存到设备`（断言由 tag 覆盖），锁定态保留原因；去掉手动/自动带宽重复 hint 与 `.review-state`/`.review-empty` 行。
+- `apps/studio/tools/verify.mjs` 仅同步受文案/选择器影响的断言：连接页 board 改查 title/tag/board 文本；记录证据 `/Mock/` → `/Mock/i`（删重复边界行后仍覆盖 Mock/非真机/本机/草稿）；记录页布局锚点 `.rec-list-foot` → `.rec-archive-controls`。其余 545 断言、布局/焦点/状态与边界断言未弱化。
+
+### 11.3 复验与结论
+
+- `npm test` **68/68** 通过；`npm run verify` **545/545** 断言通过、**0 失败**、**55 张截图**、**10 个下载**、`EXIT=0`；`generatedAt 2026-12-18T18:03:00.451Z` → `finishedAt 2026-12-18T18:06:11.108Z`（10:03–10:06 PST，约 3 分 11 秒）；Chrome `159.0.8154.110` headless / Node `v24.24.0`；`fatal: null`、`consoleErrors: []`、`httpErrors: []`；剪贴板 276 字符；报告与日志见 [verify-report.json](../../../apps/studio/evidence/verify-report.json)、[verify-run.log](../../../apps/studio/evidence/verify-run.log)（604 行）。下载：计划 JSON 5,005/5,011 B；运行 JSON 44,561 B ×2；采集 CSV 7,817 B ×2；manifest r1/r2/r3 9,918 / 10,550 / 10,967 B；报告 5,454 B。
+- 抽查截图：`01/02b/03/06/07/11/12/14/16b/17/18b/20/20b/22/24/27a/30/31/37/38b/40/43/44`；`06/07/11/12` 的 Tune 确认卡与带宽区去掉重复提示后留白更安静，`20b` Falcon 回答无重复底注，`31` 记录列表摘要更短、`16b/17` 校准侧栏单行，无溢出、裁切或焦点回归。
+- 未改/未验：不改功能/语义/断言门槛；无新前后对照图（`assets/2026-12-18-before/` 仍为视觉打磨前旧图）；未做人工可用性/读屏/真实 DPI/全站对比度/其他浏览器；仅 Mock 设计与预览，真实硬件/后端/串口仍未验证。

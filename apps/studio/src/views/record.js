@@ -163,7 +163,7 @@ function storyMarkup(app, run, query) {
   return `
     <section class="rec-story" aria-label="${esc(t('rec.story'))}">
       <div class="rec-section-head">
-        <div><h2 class="rec-section-title">${esc(t('rec.story'))}</h2><p class="rec-section-sub">${esc(t('rec.storySub'))}</p></div>
+        <div><h2 class="rec-section-title">${esc(t('rec.story'))}</h2></div>
         <span class="rec-count mono">${esc(t('rec.eventsCount', { n: allEvents.length }))}</span>
       </div>
       ${filterChips}
@@ -182,7 +182,6 @@ function capturesMarkup(app, run) {
       <div class="capture-icon">${icon('recordDot')}</div>
       <div class="capture-main">
         <div class="capture-name"><span class="pulse-dot"></span>${esc(t('rec.recordingNow'))} <span class="mono" data-rec-live-time>${esc(t('scope.recordingBadge', { time: '00:00' }))}</span></div>
-        <div class="capture-meta">${esc(t('rec.recordingSub'))}</div>
       </div>
       <button type="button" class="btn btn-secondary btn-sm" data-act="stop-recording" data-focus-key="rec-stop-recording">${icon('stop')}<span>${esc(t('rec.stopRecording'))}</span></button>
     </div>`);
@@ -258,7 +257,7 @@ function trafficMarkup(run) {
   return `
     <section class="rec-traffic" aria-label="${esc(t('rec.traffic'))}">
       <div class="rec-section-head">
-        <div><h2 class="rec-section-title">${esc(t('rec.traffic'))}</h2><p class="rec-section-sub">${esc(t('rec.trafficSub'))}</p></div>
+        <div><h2 class="rec-section-title">${esc(t('rec.traffic'))}</h2></div>
         <span class="rec-count mono">${esc(t('rec.trafficCount', { n: rows.length }))}</span>
       </div>
       ${rows.length ? `<div class="traffic-wrap">
@@ -417,10 +416,9 @@ export function renderRecord(app) {
           </div>` : ''}
         </div>
         <div class="run-list">${runList(app, filtered, run?.id)}</div>
-        <div class="rec-list-foot">${icon('info')}<span>${esc(localCount ? t('rec.localEvidenceNote') : t('rec.factsNote'))}</span></div>
       </aside>
       <section class="rec-detail-col" aria-label="${esc(t('rec.title'))}">
-        ${run ? detailMarkup(app, run) : `<div class="rec-detail-empty"><div class="rec-empty-mark">${icon('search')}</div><h2>${esc(t('rec.searchEmpty'))}</h2><p>${esc(t('rec.sub'))}</p></div>`}
+        ${run ? detailMarkup(app, run) : `<div class="rec-detail-empty"><div class="rec-empty-mark">${icon('search')}</div><h2>${esc(t('rec.searchEmpty'))}</h2></div>`}
       </section>
     </div>`;
 }

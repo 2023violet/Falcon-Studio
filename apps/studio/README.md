@@ -28,7 +28,7 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 
 `tools/verify.mjs` 可用 `node tools/verify.mjs [baseUrl]` 指定已启动的服务；环境变量 `CHROME_PATH` 可替换 Chrome 路径，`CDP_PORT` 可替换调试端口（默认 9347）。若 4400 上没有服务，脚本会自行启动一个并在结束时关闭；若已有服务则复用。验证包含截图、10 个真实下载、剪贴板读取、IndexedDB 刷新/重开/损坏/不可用路径、断言与运行时错误检查。
 
-**最近一次真实运行**（2026-12-18；本地运行集 + 证据 manifest 窄切片，同日「留白 · 克制」视觉打磨后复验；浏览器验证 08:44–08:47 PST，Chrome 159.0.8154.110 headless，单测同日）：`npm test` **68/68** 通过；`node tools/verify.mjs` **545/545** 断言通过、**55 张截图**（原 37 张重拍 + 18 张新增；打磨后全部重拍）、**10 个下载**（P-014 计划 JSON、R-046 运行 JSON ×2、采集 CSV ×2、证据 manifest r1/r2/r3、可读报告 r3）、剪贴板真实读取、0 控制台错误、0 HTTP ≥400。详见 [verification.md](../../docs/design/gen2/verification.md)、[本轮执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)、[verify-report.json](evidence/verify-report.json) 与 [独立评审](../../docs/design/gen2/review-gen2-independent.md)。
+**最近一次真实运行**（2026-12-18；本地运行集 + 证据 manifest 窄切片，同日「留白 · 克制」视觉打磨与 UI 文案减负后最终复验；浏览器验证 10:03–10:06 PST，Chrome 159.0.8154.110 headless，单测同日）：`npm test` **68/68** 通过；`node tools/verify.mjs` **545/545** 断言通过、**55 张截图**（原 37 张重拍 + 18 张新增；视觉打磨与文案减负后均全部重拍）、**10 个下载**（P-014 计划 JSON、R-046 运行 JSON ×2、采集 CSV ×2、证据 manifest r1/r2/r3、可读报告 r3）、剪贴板真实读取、0 控制台错误、0 HTTP ≥400。详见 [verification.md](../../docs/design/gen2/verification.md)、[本轮执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)、[verify-report.json](evidence/verify-report.json) 与 [独立评审](../../docs/design/gen2/review-gen2-independent.md)。
 
 ## 目录
 
@@ -48,9 +48,9 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 | `styles/` | `tokens.css` → `base.css` → `shell.css` / `scope.css` / `views.css` / `overlays.css` |
 | `tools/` | `serve.mjs`、`verify.mjs`、`sync-parameters.mjs` |
 | `tests/` | `node --test` 单元测试（`sim`、`parameters-i18n`、`session`、`export`、`evidence`、`run-archive`、`run-store`；共 68 项） |
-| `evidence/` | 真实验证生成的 55 张截图（2026-12-18 全部重拍，新增 30–44）、`verify-report.json`、运行日志；不要手改 PNG/report |
+| `evidence/` | 真实验证生成的 55 张截图（2026-12-18 全部重拍并新增 30–44；视觉打磨与文案减负后再次全量重拍）、`verify-report.json`、运行日志；不要手改 PNG/report |
 
-`evidence/tmp/`、`.tmp-chrome-profile/` 被忽略；`evidence/` 顶层 PNG 与 report 是提交的证据。改动 UI 后请重新运行验证，勿只替换单张图。第二轮精修清理了 220 个未使用键、各页重复的眉标/副标/Mock 脚注与无用保存行；后续自评审轮补齐了计划动态基线/取消语义、计划只读停止视图与重新计划、CAL-9 结果保存与重跑取消、记录页宽列布局、整定单位缩放、IME/键盘和视口裁切感知断言；独立评审收尾轮补齐计划结果证据图、观察退役、Tune 运行中草稿合同、P-014 常驻入口、浮层焦点循环、关键对比度与导出互链；2026-12-18 切片补齐本地运行集、只读重开、采集标注修订/封存、证据 manifest/报告/摘要、删除/清空与损坏/内存降级；同日「留白 · 克制」视觉打磨把证据块改为开放发丝线带、统一每面一个主操作、收紧记录页预算并清理连接页/确认条/采集标注/空态视觉与重复文案（见 §5.2）。证据与修复记录见 [verification.md](../../docs/design/gen2/verification.md) 与 [本轮记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)。
+`evidence/tmp/`、`.tmp-chrome-profile/` 被忽略；`evidence/` 顶层 PNG 与 report 是提交的证据。改动 UI 后请重新运行验证，勿只替换单张图。第二轮精修清理了 220 个未使用键、各页重复的眉标/副标/Mock 脚注与无用保存行；后续自评审轮补齐了计划动态基线/取消语义、计划只读停止视图与重新计划、CAL-9 结果保存与重跑取消、记录页宽列布局、整定单位缩放、IME/键盘和视口裁切感知断言；独立评审收尾轮补齐计划结果证据图、观察退役、Tune 运行中草稿合同、P-014 常驻入口、浮层焦点循环、关键对比度与导出互链；2026-12-18 切片补齐本地运行集、只读重开、采集标注修订/封存、证据 manifest/报告/摘要、删除/清空与损坏/内存降级；同日「留白 · 克制」视觉打磨把证据块改为开放发丝线带、统一每面一个主操作、收紧记录页预算并清理连接页/确认条/采集标注/空态视觉与重复文案（见 §5.2）；同日 UI 文案减负继续删除重复脚注、持续解释与说教式提醒、压缩校准/Falcon/记录短句并简化 Tune 确认卡（见 §5.3）。证据与修复记录见 [verification.md](../../docs/design/gen2/verification.md) 与 [本轮记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)。
 
 ## 场景与操作指南
 
@@ -127,12 +127,18 @@ npm run verify         # 真实 Chrome headless + CDP 验证；写 evidence/ 与
 - 连接页本地卡去嵌套盒：说明两行无孤字、元信息拆两行开放行（保留完整 manifest 哈希 tooltip）、底部按钮右对齐（含英文空态换行）；清空确认条改两行右对齐；采集标注表单去内盒改发丝线；示例/空态证据块去重复文案（本次新增 `rec.evidenceContentValue`，zh/en 各 1,090 键）。
 - 不改功能/API/状态机/manifest 语义与断言；前后对照旧图在 [docs/design/gen2/assets/2026-12-18-before/](../../docs/design/gen2/assets/2026-12-18-before/)，取舍、逐文件改动、目检与边界见 [本轮记录 §10](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md#visual-polish)。仅设计自查，未重测字号比例/全站对比度/真实 DPI/其他浏览器。
 
+### 5.3 文案减负：去重复与说教（2026-12-18 同日，仅 UI 文案/局部容器）
+
+- 连接页、Bench、Tune、Calibrate、Record、Falcon、设备、设置与命令面板删/压缩持续解释、重复 Mock/真机/边界声明与“请…”式提醒；保留操作事实、状态、错误、确认、STOP 非急停/断电、RAM 未保存、板卡未验证与封存非法律签署等边界。校准阶段摘要/拒绝原因/完成说明、Falcon 回答、记录归档摘要与计划结果 hint 改短句。
+- 删重复 DOM/脚注与局部容器：连接页脚注与 enter hint、Bench 状态/控制台注脚、Calibrate 取消/缓存注、Capture mock/轴注、Record 头部/归档/记录中/空搜索注、Falcon `.falcon-hint` 与 footer、Device 边界注/footer、Settings 外观/语言说明、Evidence 示例/空态/重复边界行；Tune 确认卡只留状态 tag、差异/锁定原因与动作（去掉 `.review-state`/`.review-empty` 与带宽重复 hint）。
+- 不改功能/API/状态机/manifest 语义与断言门槛；i18n 仍 1,090 键不删键，断言仅同步文案/选择器（记录页布局锚点改 `.rec-archive-controls` 等）。无新前后对照图；细节与复验数字见 [本轮记录 §11](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md#copy-diet)。仅设计自查，未做人工可用性/读屏/真实 DPI/全站对比度/其他浏览器验收。
+
 ### 6. 其他覆盖层
 
 - **Falcon 助手**（顶栏 ✦ Falcon）：只读的脚本化观察与建议；回答标「示例回答」，语境明确为规则匹配/Mock；可提问、查看证据、打开 P-014 计划；不发起运动、不写参数，不假装是模型。证据不足/边界在抽屉内说明。
 - **设备信息**：身份/来源、输出、存储状态；操作按钮（重新连接/断开/复制摘要）在首屏；「能力声明 / 当前状态 / 启动前提」三层不再重复长门禁说明；断开结束采集（如有）并丢弃当前 Mock 会话、回到连接页（无自动续跑）；重连生成新连接代次并使输出 disabled；复制摘要使用真实剪贴板（按界面语言本地化，标题 `Falcon Studio — 设备信息摘要（Mock）`），失败有提示（若权限拒绝）。
 - **命令面板 / 设置**：设置含浅色/深色/跟随系统、简体中文/English、快捷键、关于与「真实设备与预览边界」；快捷键左列只显示按键、右列只写动作；`Ctrl/⌘ + K` 调出命令面板；主题与语言写入 `localStorage`。
-- **Falcon 标注**：基于最近 2.0 s 稳态窗的码值；bad 时提示「低速纹波高于允许上限」，可打开计划或 Falcon。STOP 与故障会**退役当前观察**（不再显示旧 RMS/旧好/坏判断，读数值保留但归零）；故障时 Falcon 点变红并提示「故障已锁定，请先处理」。故障锁存时按 STOP 只以 warn 提示“故障已锁定，输出已关闭；请先清除故障。”，输出保持 fault。
+- **Falcon 标注**：基于最近 2.0 s 稳态窗的码值；bad 时提示「低速纹波高于允许上限」，可打开计划或 Falcon。STOP 与故障会**退役当前观察**（不再显示旧 RMS/旧好/坏判断，读数值保留但归零）；故障时 Falcon 点变红并提示「故障已锁定」。故障锁存时按 STOP 只以 warn 提示“故障已锁定，输出已关闭；先清除故障。”，输出保持 fault。
 
 ## 键盘与指针
 
@@ -177,7 +183,7 @@ node tools/sync-parameters.mjs [--source <Hollow-Gimbal path>]
 - [Gen 2 设计提案](../../docs/design/gen2/README.md)：概念、IA、交互模型、Agent-native 原则、与 Hollow-Gimbal 对照、范围与未验证边界。
 - [设计系统提案](../../docs/design/gen2/design-system.md)：tokens、双表面、组件、动效、可达性与偏离项。
 - [验证记录](../../docs/design/gen2/verification.md)：命令、实际结果、截图索引、修复记录与未验证项。
-- [2026-12-18 本地运行集与证据 manifest 执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)：本轮范围、实际实现、验证数字、未做项与待批准契约；含同日「留白 · 克制」视觉打磨（§10）与前后对照旧图。
+- [2026-12-18 本地运行集与证据 manifest 执行记录](../../docs/design/gen2/round-2026-12-18-persistence-evidence.md)：本轮范围、实际实现、验证数字、未做项与待批准契约；含同日「留白 · 克制」视觉打磨（§10，含前后对照旧图）与 UI 文案减负（§11）。
 - [独立评审](../../docs/design/gen2/review-gen2-independent.md)：以独立设计师/使用人视角定义“优秀”、诊断、本轮改动、未做项与待决策。
 - [无障碍量化审计](../../docs/design/gen2/a11y-audit-2026-12-17.md)：独立只读机器审计（焦点/对比度/字号/触控目标；非读屏或人工验收）。
 - [调研输入](../../docs/design/gen2/frontier-notes.md)、[Gen1 评审](../../docs/design/gen2/gen1-critique.md)、[领域审计](../../docs/design/gen2/audit-hollow-gimbal.md)。

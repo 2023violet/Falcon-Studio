@@ -75,7 +75,6 @@
 .connect-sources { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .sources-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
 .sources-title { font-family: var(--font-label); font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--ink); }
-.sources-head-note { font-size: 11px; color: var(--ink-3); text-align: right; }
 .source-card {
   position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
   padding: 15px 16px; overflow: hidden; text-align: left; width: 100%;
@@ -109,7 +108,6 @@
 .source-foot .ic { width: 13px; height: 13px; }
 .source-card--primary .source-foot { color: var(--deck-ink-3); margin-top: 14px; }
 .source-card--primary .source-foot .ic { color: var(--deck-ink-2); }
-.source-foot--plain { margin-top: 8px; }
 .source-enter { height: 36px; padding: 0 14px; font-size: 12.5px; }
 .source-row { display: flex; align-items: flex-end; gap: 14px; }
 .source-card--muted { padding: 13px 15px; background: color-mix(in srgb, var(--surface) 68%, transparent); transition: border-color 180ms var(--ease), background 180ms var(--ease); }
@@ -120,10 +118,6 @@
 .source-card--muted .source-desc { font-size: 11.5px; line-height: 1.55; margin-bottom: 2px; }
 .source-card--muted .source-foot { font-size: 10px; }
 .source-disabled { flex: none; height: 30px; font-size: 11.5px; color: var(--ink-3); }
-.connect-memo { display: flex; gap: 7px; align-items: flex-start; padding: 2px 2px 0; margin-top: 2px; color: var(--ink-3); font-size: 11px; line-height: 1.55; }
-.connect-memo-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); margin-top: 5px; flex: none; }
-.connect-enter-hint { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 11px; color: var(--ink-3); font-family: var(--font-label); letter-spacing: .03em; margin-top: 2px; }
-.connect-enter-hint .ic { width: 13px; height: 13px; }
 .connect-foot { flex: none; display: flex; justify-content: space-between; gap: 16px; padding: 13px 0 15px; border-top: 1px solid var(--line-soft); font-size: 11px; color: var(--ink-3); letter-spacing: .01em; }
 .connect-foot-right { text-align: right; font-family: var(--font-mono); font-size: 10px; }
 

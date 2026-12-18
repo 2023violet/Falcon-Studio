@@ -83,7 +83,6 @@ export function renderDevice(app) {
           <div class="gate-extra">
             <div class="gate-row"><span class="gate-key">${esc(t('device.g.ntc'))}</span><span class="gate-val">${esc(t('device.g.ntcValue'))}</span></div>
           </div>
-          <p class="dossier-note dossier-note--cap">${icon('info')}<span>${esc(t('device.capNote'))}</span></p>
         </section>
 
         <section class="dossier-section">
@@ -112,6 +111,5 @@ export function renderDevice(app) {
         </section>
 
       </div>
-      <div class="sheet-foot"><span class="falcon-foot-text">${icon('lock')}<span>${esc(t('device.mockNote'))}</span></span></div>
     </aside>`;
 }

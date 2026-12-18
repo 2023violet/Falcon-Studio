@@ -72,7 +72,6 @@ export function renderCapture(app, { run, capture }) {
           <div><span class="eyebrow">${esc(t('cap.window'))}</span><span class="mono">${esc(t('cap.meta', { from: fmtNum(capture.from, { decimals: 2 }), to: fmtNum(capture.to, { decimals: 2 }), samples: capture.samples?.length ?? 0, rate: capture.sampleRate ?? 100 }))}</span></div>
           <div><span class="eyebrow">${esc(t('cap.gaps'))}</span><span class="mono">${capture.gapCount ? esc(t('rec.captureGaps', { n: capture.gapCount })) : esc(t('cap.noGaps'))}</span></div>
         </div>
-        <div class="capture-note">${icon('info')}<span>${esc(t(example ? 'cap.mockNote' : 'cap.mockNote'))}</span></div>
         <section class="scope-card capture-scope-card" data-scope-card aria-label="${esc(t('scope.capture'))}">
           <div class="scope-host" data-scope-host="capture" data-run-id="${esc(run?.id ?? '')}" data-capture-id="${esc(capture.id)}"></div>
         </section>
@@ -93,7 +92,6 @@ export function renderCapture(app, { run, capture }) {
           </label>
           ${savedRow}
         </section>
-        <p class="capture-foot-note">${esc(t('cap.axisNote'))}</p>
       </div>
       <div class="sheet-foot capture-foot">
         <div class="capture-foot-actions">

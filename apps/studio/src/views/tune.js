@@ -127,7 +127,7 @@ function loopControls(app, loop, locked, editLocked = locked) {
         ${readGain('tune.ki', gains.velocityKi, 'A/rad', 3)}
         ${readGain('tune.posKp', gains.positionKp, '1/s', 3)}
       </div>
-      <p class="hint">${esc(t('tune.autoBandwidthNote'))}</p>`;
+      `;
   } else {
     body = `
       <div class="bw-block bw-block--manual">
@@ -136,7 +136,6 @@ function loopControls(app, loop, locked, editLocked = locked) {
           <span class="bw-readout mono">0 Hz</span>
         </div>
         <div class="manual-equiv">${icon('info')}<span>${esc(t('tune.manualEquivalent', { hz: fmtNum(eq, { decimals: 1 }) }))}</span></div>
-        <p class="hint">${esc(t('tune.manualBandwidthNote'))}</p>
       </div>
       <div class="gain-input-grid">
         ${fieldInput(session, 69, { value: gear, min: 0, max: 1000, step: 'any', unit: 'A/(rad/s)', disabled: editLocked, labelKey: 'tune.kp', decimals: 4 })}
@@ -173,17 +172,13 @@ function commitPanel(app) {
   const applyDisabled = locked || changes.length === 0;
   const saveDisabled = locked || session.drafts.size > 0 || !unsaved;
   const active = session.effectiveOutput;
-  let stateLine = '';
-  if (locked) stateLine = `<span class="review-state review-state--lock">${icon('lock')}<span>${esc(lockedBody)}</span></span>`;
-  else if (session.drafts.size > 0) stateLine = `<span class="review-state">${esc(t('tune.reviewDirtyDrafts', { n: session.drafts.size }))}</span>`;
-  else if (unsaved) stateLine = `<span class="review-state review-state--warn">${icon('info')}<span>${esc(session.tuningUnsaved ? t('tune.unsavedRam') : t('cal.unsaved'))}</span></span>`;
-  else stateLine = `<span class="review-state">${esc(t('tune.storeSeq', { seq: session.saveSeq }))}</span>`;
   const reviewTag = changes.length
     ? `<span class="tag tag--ember">${esc(t('tune.drafts', { n: changes.length }))}</span>`
-    : unsaved
-      ? `<span class="tag tag--amber">${esc(session.tuningUnsaved ? t('tune.unsaved') : t('cal.unsaved'))}</span>`
-      : `<span class="tag">${esc(t('tune.noDrafts'))}</span>`;
-  const emptyText = locked ? lockedBody : unsaved ? t('tune.reviewUnsavedNoDrafts') : t('tune.reviewNoChanges');
+    : locked
+      ? ''
+      : unsaved
+        ? `<span class="tag tag--amber">${esc(session.tuningUnsaved ? t('tune.unsaved') : t('cal.unsaved'))}</span>`
+        : `<span class="tag">${esc(t('tune.noDrafts'))}</span>`;
   return `
     <section class="review-card" aria-label="${esc(t('tune.commit'))}">
       <div class="review-head">
@@ -194,8 +189,7 @@ function commitPanel(app) {
         <div class="review-tags">${reviewTag}</div>
       </div>
       ${locked ? `<div class="review-lock" role="status">${icon('lock')}<div><b>${esc(lockedTitle)}</b><span>${esc(lockedBody)}</span></div>${active === 'running' || session.calibration.state !== 'idle' || session.planRun?.status === 'running' ? `<button type="button" class="btn btn-stop btn-sm" data-act="stop">${icon('stop')}<span>${esc(t('tune.stopToApply'))}</span></button>` : active === 'fault' ? `<button type="button" class="btn btn-secondary btn-sm" data-act="clear-fault">${icon('refresh')}<span>${esc(t('bench.clearFault'))}</span></button>` : ''}</div>` : ''}
-      <div class="review-diff">
-        ${changes.length === 0 ? `<div class="review-empty">${icon('sliders')}<p>${esc(emptyText)}</p></div>` : `
+      ${changes.length ? `<div class="review-diff">
           <div class="diff-list">
             ${changes.map((c) => {
               const unit = c.param.unitText || '';
@@ -206,9 +200,8 @@ function commitPanel(app) {
                 <span class="diff-value mono"><span class="diff-from">${esc(fmtChangeValue(c.param, c.from))}</span>${icon('arrowRight')}<b>${esc(fmtChangeValue(c.param, c.to))}</b> <small>${esc(unit)}</small></span>
               </div>`;
             }).join('')}
-          </div>`}
-      </div>
-      ${stateLine}
+          </div>
+      </div>` : ''}
       <div class="review-actions">
         <button type="button" class="btn btn-ghost btn-sm" data-act="tune-discard" data-focus-key="tune-discard" ${changes.length === 0 ? 'disabled' : ''}>${esc(t('tune.revert'))}</button>
         <span class="review-spacer"></span>
