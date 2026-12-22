@@ -1,0 +1,212 @@
+/* Colour on this page means one thing: how far the motor is outside its allowance. Everything else
+   is porcelain and graphite, and only the rotor is round. Red is a fault, or STOP while it turns. */
+/* At its regular weight Bahnschrift is heavier than the Chinese beside it, so that one is set at 330. */
+@font-face { font-family: Falcon; font-weight: 300; font-variation-settings: "wght" 300; src: local("Bahnschrift"); unicode-range: U+0020-024F, U+2070-20CF, U+2200-22FF; }
+@font-face { font-family: Falcon; font-weight: 400; font-variation-settings: "wght" 330; src: local("Bahnschrift"); unicode-range: U+0020-024F, U+2070-20CF, U+2200-22FF; }
+@font-face { font-family: Falcon; font-weight: 600; font-variation-settings: "wght" 600; src: local("Bahnschrift"); unicode-range: U+0020-024F, U+2070-20CF, U+2200-22FF; }
+:root {
+  --ground: #e6ebeb;
+  --plate: #f7f9f9;
+  --ink: #14222b;
+  --ink-2: #435560;
+  --ink-3: #5c6c76;
+  --line: #ccd4d6;
+  --grid: #e4e9ea;
+  --rim: #b9c3c6;
+  --plot: #f7f9f9;
+  --edge: #84939b;
+  --band: #dde3e4;
+  --fast: #d97500;
+  --slow: #2f4fd0;
+  --fast-soft: #f2ddbd;
+  --slow-soft: #d3daf6;
+  --hazard: #c8102e;
+  --on-hazard: #fff;
+  color-scheme: light;
+  font: 14px/1.55 sans-serif;
+  font-family: Falcon, Bahnschrift, "DIN Alternate", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] {
+  --ground: #172026;
+  --plate: #1f2a31;
+  --ink: #e6ecee;
+  --ink-2: #b1bec4;
+  --ink-3: #93a2aa;
+  --line: #34424a;
+  --grid: #223038;
+  --rim: #4a5a63;
+  --plot: #10181d;
+  --edge: #6d7e87;
+  --band: #26333b;
+  --fast: #d98e22;
+  --slow: #6f8dff;
+  --fast-soft: #4a3a20;
+  --slow-soft: #2b3761;
+  --hazard: #ff5a5f;
+  --on-hazard: #1b0c0d;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { height: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1 { font-size: 28px; font-weight: 300; line-height: 1.4; }
+h2 { font-size: 17px; font-weight: 600; line-height: 1.4; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+canvas { display: block; }
+b { font-weight: 600; }
+
+button, input, select { font: inherit; color: inherit; }
+button {
+  background: none; border: 1px solid var(--edge); border-radius: 3px;
+  padding: 5px 12px; min-height: 32px; cursor: pointer; white-space: nowrap;
+}
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:active:not(:disabled) { background: var(--band); }
+button:disabled { color: var(--ink-3); border-color: var(--line); cursor: default; }
+button[aria-pressed="true"] { background: var(--plate); border-color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--ink); }
+button.main { background: var(--ink); border-color: var(--ink); color: var(--plate); padding-inline: 22px; }
+button.main:hover:not(:disabled) { outline: 2px solid var(--ink); outline-offset: 2px; }
+button.main:active:not(:disabled) { background: var(--ink-2); }
+button.main:disabled { background: none; color: var(--ink-3); border-color: var(--line); }
+button.quiet { border-color: transparent; color: var(--ink-2); padding-inline: 8px; }
+button.quiet:hover { color: var(--ink); border-color: var(--line); }
+button.link { border: 0; padding: 0; min-height: 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--edge); color: var(--ink-2); }
+button.link:hover { color: var(--ink); text-decoration-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+main:focus { outline: none; }
+
+input, select { background: var(--plate); border: 1px solid var(--edge); border-radius: 3px; min-height: 32px; padding: 4px 8px; }
+select { field-sizing: content; }
+input:disabled, select:disabled { color: var(--ink-3); border-color: var(--line); }
+
+.frame { height: 100%; display: grid; grid-template: "motor bar" auto "motor main" minmax(0, 1fr) / 280px minmax(0, 1fr); }
+
+/* The motor. It never leaves, and neither does its STOP. */
+.motor { grid-area: motor; background: var(--plate); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.mark { display: flex; align-items: center; gap: 9px; font-weight: 600; white-space: nowrap; padding: 16px 20px 0; }
+.about { padding: 10px 20px 0; color: var(--ink-3); }
+.about p:first-child { color: var(--ink); font-weight: 600; }
+.dial { position: relative; margin: 14px auto 8px; flex: 0 1 240px; min-height: 150px; aspect-ratio: 1; }
+.rotor { width: 100%; height: 100%; }
+/* What the motor is asked for stands in the middle of the rotor, large enough to read from the bench. */
+.hub { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; line-height: 1.25; text-align: center; pointer-events: none; }
+.hub b { font-size: 44px; font-weight: 300; line-height: 1; letter-spacing: -.01em; }
+.hub span { color: var(--ink-2); }
+.hub small { font-size: 14px; color: var(--ink-3); min-height: 1.25em; }
+.word { font-size: 17px; line-height: 1.35; padding: 0 20px; text-align: center; color: var(--ink-2); }
+.word.on { color: var(--ink); font-weight: 600; }
+.word.hot, small.hot, b.hot, h1.hot, span.hot, li.hot { color: var(--hazard); }
+.word.hot { font-weight: 600; }
+.figures { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; padding: 12px 20px 0; align-items: baseline; }
+.figures dt { color: var(--ink-3); }
+.figures dd { text-align: right; color: var(--ink-3); white-space: nowrap; }
+.figures dd b { font-size: 17px; font-weight: 400; color: var(--ink); }
+.figures .own { display: none; }
+.room { padding: 16px 20px 0; font-size: 12px; color: var(--ink-3); display: grid; gap: 10px; }
+.room li { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; white-space: nowrap; }
+.room li > :nth-child(2) { text-align: right; }
+.room b { color: var(--ink); font-weight: 400; font-size: 14px; }
+.room .margin { grid-column: 1 / -1; }
+.margin { position: relative; height: 8px; background: var(--line); }
+.margin i { display: block; height: 100%; background: var(--edge); }
+.margin u { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--ink); }
+.tray { padding: 0 20px 12px; }
+.offer { width: 100%; white-space: normal; border: 2px solid var(--ink); font-weight: 600; text-align: left; }
+.stop { min-height: 60px; border-width: 0; border-top: 1px solid var(--line); border-radius: 0; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; flex: none; }
+.stop:not(:disabled) { background: var(--ink); color: var(--plate); }
+:root[data-theme="dark"] .stop:not(:disabled, .hot) { background: var(--ground); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.stop small { font-size: 14px; font-weight: 400; opacity: .85; }
+.stop.hot, .stop.hot:hover:not(:disabled), .stop.hot:active:not(:disabled) { background: var(--hazard); color: var(--on-hazard); }
+.stop:focus-visible { outline-offset: -5px; outline-color: currentColor; }
+
+/* The six places, in the order the work goes. */
+.bar { grid-area: bar; display: flex; align-items: stretch; border-bottom: 1px solid var(--line); min-width: 0; }
+.bar nav { display: flex; min-width: 0; flex: 1; padding-left: 10px; }
+.bar nav button { border: 0; border-radius: 0; padding: 10px 14px 11px 18px; text-align: left; position: relative; display: grid; align-content: center; min-width: 0; flex: 0 1 158px; }
+.bar nav .dim b { color: var(--ink-3); }
+.bar nav b { font-size: 17px; font-weight: 400; color: var(--ink-2); }
+.bar nav small { color: var(--ink-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.bar nav button:hover b, .bar nav button[aria-current] b { color: var(--ink); }
+.bar nav button[aria-current] b { font-weight: 600; }
+.bar nav button[aria-current]::after { content: ""; position: absolute; inset: auto 14px -1px 18px; height: 3px; background: var(--ink); }
+.bar nav button:focus-visible { outline-offset: -3px; }
+.tools { display: flex; align-items: center; padding: 0 18px 0 8px; }
+
+main { grid-area: main; overflow: auto; min-width: 0; }
+/* What just happened is said beside the motor, where it covers nothing. */
+.news { margin: auto 0 0; padding: 8px 20px; opacity: 0; transition: opacity .16s; }
+.news.on { opacity: 1; }
+.news.warn { border-left: 5px solid var(--ink); padding-left: 15px; }
+
+/* It opens over the page, never over the motor: STOP stays in sight and in reach. */
+.scrim { position: fixed; inset: 0 0 0 280px; z-index: 5; background: rgb(20 34 43 / .28); }
+.scrim[hidden] { display: none; }
+.palette { margin: 12vh auto auto; width: min(560px, 92%); border-radius: 3px; background: var(--plate); box-shadow: 0 18px 60px rgb(10 20 28 / .32); }
+.palette input { width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 17px; padding: 16px 20px; background: none; }
+.palette input:focus { outline: none; }
+.palette ul { max-height: 46vh; overflow: auto; padding: 6px 0; }
+.palette li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 20px; cursor: pointer; }
+.palette li span { color: var(--ink-3); }
+.palette li[aria-selected="true"], .palette li:not(.none):hover { background: var(--band); }
+.palette li.none { cursor: default; color: var(--ink-3); }
+
+@media (pointer: coarse) { .stop small { display: none; } button, select, .amount { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (forced-colors: active) {
+  button[aria-pressed="true"], .stop.hot, button.main { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+/* Low windows give up the quiet parts of the motor column first, never its STOP. */
+@media (max-height: 760px) and (min-width: 901px) { .about p + p { display: none; } .dial { flex-basis: 190px; margin-top: 8px; } .hub b { font-size: 34px; } }
+@media (max-height: 640px) and (min-width: 901px) { .room { display: none; } }
+@media (max-width: 1180px) {
+  .tools { padding-right: 8px; }
+  .tools [data-key="palette"] { display: none; }
+}
+/* Narrow: the motor becomes a strip on top, STOP still on the first screen. */
+@media (max-width: 900px) {
+  .frame { grid-template: "motor" auto "bar" auto "main" minmax(0, 1fr) / minmax(0, 1fr); }
+  .motor { display: grid; grid-template: "rotor word stop" auto "rotor figures stop" auto "about about stop" 24px / 64px minmax(0, 1fr) 96px; border-right: 0; border-bottom: 1px solid var(--line); column-gap: 12px; }
+  .mark { display: none; }
+  .about { grid-area: about; display: flex; gap: 8px; margin: 0; padding: 0 12px; font-size: 12px; white-space: nowrap; overflow: hidden; }
+  .dial { grid-area: rotor; width: 56px; height: 56px; min-height: 0; margin: 8px 0 8px 10px; }
+  .hub, .room { display: none; }
+  .scrim { inset: 0; top: 104px; }
+  .word { grid-area: word; padding: 8px 0 0; text-align: left; }
+  .figures { grid-area: figures; display: flex; gap: 0 5px; padding: 0 0 8px; font-size: 12px; overflow: hidden; }
+  .figures dt { white-space: nowrap; }
+  .figures dd { margin-right: 7px; }
+  .figures .own { display: block; }
+  .figures > :nth-child(n+5) { display: none; }
+  .figures dd b { font-size: 14px; }
+  .figures .own b { font-size: 17px; }
+  .stop { grid-area: stop; min-height: 0; border-top: 0; flex-direction: column; gap: 0; }
+  /* It takes the place of the motor's name for a moment, so nothing below moves under a finger. */
+  .news, .news.warn { grid-area: about; align-self: end; margin: 0; padding: 2px 12px 4px; background: var(--plate); font-size: 12px; z-index: 1; }
+  .news:not(.on) { visibility: hidden; }
+  .tray { grid-column: 1 / -1; padding: 0 10px; }
+  .tray:not(:empty) { padding-block: 8px; }
+  .bar { overflow-x: auto; }
+  .bar nav, .tools { flex: none; }
+  .bar nav button { flex: none; padding: 6px 12px; }
+  .bar nav button[aria-current]::after { inset: auto 12px 0; }
+}
+@media (max-width: 480px) {
+  .figures { gap: 0 4px; }
+  .figures dd { margin-right: 4px; }
+  .figures .own b { font-size: 14px; }
+  .bar nav { padding: 0; flex: 1 0 100%; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .bar nav button { padding: 8px 0; min-height: 44px; justify-items: center; }
+  .bar nav b { font-size: 14px; }
+  .bar nav small { display: none; }
+  .bar nav button[aria-current]::after { inset: auto 6px 0; }
+  .bar { flex-wrap: wrap; }
+  .bar { position: relative; overflow: visible; }
+  /* Language and theme sit in the free corner of the line that names the motor. */
+  .tools { position: absolute; right: 100px; bottom: calc(100% + 1px); padding: 0; }
+  .tools button { font-size: 12px; min-height: 26px; padding: 0 5px; }
+  .about p + p { display: none; }
+}

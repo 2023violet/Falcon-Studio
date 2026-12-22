@@ -27,6 +27,7 @@ Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发
 | [设备与协议基线](docs/architecture/device-compatibility.md) | 已核实固件能力及限制 |
 | [研发与验证规范](docs/engineering/workflow.md) | Agent 协作、质量门禁、性能验证 |
 | [开发计划](docs/engineering/roadmap.md) | 里程碑、依赖、并行任务、退出条件 |
+| [Gen 3 工作台](apps/workbench/README.md) | 待评审的总工作台原型，接固件自带的虚拟电机：运行与验证命令 |
 | [前端工程](apps/frontend/README.md) | 首个可运行前端（Mock 切片）：运行/测试/验证命令与边界 |
 | [技术决策记录](docs/decisions/2026-11-26-foundation.md) | 初始选择的理由及未验证假设 |
 | [AGENTS.md](AGENTS.md) | Agent 必读规则 |

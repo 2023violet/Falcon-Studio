@@ -1,0 +1,213 @@
+{
+ "at": "2026-12-22T02:40:36.820Z",
+ "chrome": "Chrome/159.0.8154.110",
+ "node": "v24.24.0",
+ "scope": "Headless Chrome with simulated input. No device, no screen reader, no person.",
+ "checks": [
+  {
+   "name": "the agent port cannot do motor.run",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the agent port cannot do motor.learn-cogging",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the agent port cannot do device.save",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a plan past the limits is turned away with reasons",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a proposal is accepted for review",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a proposal neither moves the motor nor takes the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a second proposal waits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nothing moves on opening the simulation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "without the table it cannot be signed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "opens on the 10 Hz record at 3 rad/s",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "shows the deviation the bench script read",
+   "ok": true,
+   "detail": "2.40 rad/s"
+  },
+  {
+   "name": "STOP turns solid while the motor moves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arrow keys walk the records and keep focus",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the space bar stops a run, and a stopped run is not recorded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pointing at the ring reads the rotor angle there",
+   "ok": true,
+   "detail": "转子在 90°，转速 3.07 rad/s"
+  },
+  {
+   "name": "nothing resumes after a stop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a pinned turn is compared in words",
+   "ok": true,
+   "detail": "对照 0.243，这次小 37%"
+  },
+  {
+   "name": "letting go early signs nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the enlarged view says its centre is not standstill",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "exported findings carry the source file, its hash and the figure on screen",
+   "ok": true,
+   "detail": "0.15309815866203003"
+  },
+  {
+   "name": "holding Enter signs, and STOP ends the plan where it is",
+   "ok": true,
+   "detail": "7"
+  },
+  {
+   "name": "cells after a stop read as not run",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "replay moves through the record",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "en, 4 views, 2 sources, 4 window sizes: nothing cut off, too small or unnamed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "replay can be ended",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a full run is recorded",
+   "ok": true,
+   "detail": "0.22317003302892102"
+  },
+  {
+   "name": "every record has a ring under a question",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a finished plan names the best settings",
+   "ok": true,
+   "detail": "“60 Hz 补偿开”最好，每个转速都在允许范围内。"
+  },
+  {
+   "name": "after a reload the device is idle on board records",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the best settings carry to the turntable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the run survived the reload unchanged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "zh, 4 views, 2 sources, 4 window sizes: nothing cut off, too small or unnamed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a ring opens its record",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "all 127 parameters are listed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "search narrows the list and keeps the caret",
+   "ok": true,
+   "detail": "9"
+  },
+  {
+   "name": "a restart forgets what was not stored",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the command box switches to simulation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a run beyond the voltage trips and says so",
+   "ok": true,
+   "detail": "跟不上指令，已关断"
+  },
+  {
+   "name": "a fault blocks running",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "clearing the fault starts nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

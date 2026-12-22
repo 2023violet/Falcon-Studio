@@ -1,0 +1,14 @@
+{
+  "name": "@falcon-studio/workbench",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Falcon Studio workbench: the rotor ring. Zero third-party dependencies.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node --test",
+    "verify": "node tools/verify.mjs",
+    "import": "node tools/import-recordings.mjs"
+  }
+}
