@@ -1,21 +1,28 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { proposalOf } from '../host/proposal.mjs';
 import { Records } from '../host/records.mjs';
 import { LOOPS, neutral, refuseTarget, STAGES } from '../host/rules.mjs';
 import { Link, LinkError } from '../host/link.mjs';
 import { typeOf } from '../host/messages.mjs';
+import { build, COLUMNS } from '../host/motor.mjs';
 import { Session } from '../host/session.mjs';
 import { serve } from '../host/server.mjs';
+import { simulatorPath } from '../host/virtual.mjs';
 import { decode, encode, Framer } from '../host/wire.mjs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const table = read('parameters');
 const { vectors } = read('protocol');
 const limits = { 'remote-current-cap': 0.5, 'current-limit': 2.5, 'velocity-limit': 200, 'gear-ratio': 2, 'remote-position-cap': 100 };
+
+// The host runs the program built from crates/falcon; an old one would test something else.
+assert.equal(build(), null);
 
 test('every official frame encodes and decodes to the same bytes', () => {
   assert.ok(vectors.length >= 40);
@@ -223,4 +230,161 @@ test('who set the motor moving stays its owner when another page asks in vain', 
   assert.equal(session.owner, 'a');
   await session.stop();
   session.link = null;
+});
+
+// ── The whole chain: page, host, the program that drives, the virtual motor ──────────
+
+const LOCAL = new URL('../.local/', import.meta.url);
+const local = (path) => fileURLToPath(new URL(path, LOCAL));
+const SIMULATOR = simulatorPath(local(''));
+
+/** A home with a calibrated virtual motor, whose simulator has a name of its own to be found by. */
+function furnished() {
+  const home = mkdtempSync(join(tmpdir(), 'falcon-chain-'));
+  const flash = local(`verify/calibrated-2804-${table.commit}.flash`);
+  assert.ok(existsSync(flash), `no calibrated virtual motor at ${flash}: node tools/verify.mjs run makes one`);
+  mkdirSync(join(home, 'devices'));
+  copyFileSync(flash, join(home, 'devices', '2804.flash'));
+  const name = `${home.split(/[\\/]/).at(-1)}.exe`;
+  copyFileSync(SIMULATOR, join(home, name));
+  const alive = () => spawnSync('tasklist', ['/NH', '/FI', `IMAGENAME eq ${name}`], { encoding: 'utf8' }).stdout.includes('falcon-');
+  return { home, simulator: join(home, name), alive };
+}
+
+const until = async (what, good, ms = 10_000) => {
+  for (const end = performance.now() + ms; !await good();) {
+    if (performance.now() > end) throw new Error(`never came: ${what}`);
+    await new Promise((go) => setTimeout(go, 5));
+  }
+};
+
+/** A page as the browser would be one: it holds the key, listens, and starts the motor. */
+async function visitor(link, drives = true) {
+  const cookie = (await fetch(link, { redirect: 'manual' })).headers.get('set-cookie').split(';')[0];
+  const at = new URL(link).origin;
+  const page = `page-${Math.random().toString(36).slice(2).padEnd(8, '0')}`;
+  const closing = new AbortController();
+  const events = await fetch(`${at}/api/events?page=${page}`, { headers: { cookie }, signal: closing.signal });
+  (async () => { try { for await (const part of events.body) void part; } catch { /* closed */ } })();
+  const act = async (action, args = {}) => (await fetch(`${at}/api/do`, { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ action, args, page }) })).json();
+  const state = async () => (await fetch(`${at}/api/state`, { headers: { cookie } })).json();
+  if (!drives) return { act, state, close: () => closing.abort() };
+  assert.equal((await act('connect', { motor: '2804', event: 'none', after: 20 })).ok, true);
+  await until('ready to run', async () => (await state()).ready.velocity.length === 0);
+  assert.equal((await act('start', { mode: 'velocity', values: [20] })).ok, true);
+  return { act, state, close: () => closing.abort() };
+}
+
+/** A host in this process, with its motor turning. */
+async function turning() {
+  const place = furnished();
+  process.env.FALCON_SIMULATOR = place.simulator;
+  const host = await serve(0, { home: place.home });
+  const page = await visitor(host.link());
+  await until('turning', () => host.session.samples.at(-1)?.[1] > 15);
+  assert.ok(place.alive());
+  return { ...place, host, page };
+}
+
+test('a page that closes stops the motor it started, and the run is kept', async () => {
+  const { host, page } = await turning();
+  try {
+    const from = performance.now();
+    page.close();
+    await until('off', () => host.session.status.state === 'disabled' && !host.session.moving, 1500);
+    assert.ok(performance.now() - from < 1000);
+    await until('the record', () => host.records.heads.length === 1);
+    assert.deepEqual([host.records.heads[0].ending, host.records.heads[0].kind], ['page-gone', 'run']);
+    const record = JSON.parse(await host.records.read(host.records.heads[0].id));
+    assert.deepEqual(record.columns, COLUMNS);
+    assert.ok(record.rows.length > 10 && record.rows.every((row) => row.length === COLUMNS.length));
+  } finally { await host.close(); }
+});
+
+test('a page that closes before its start is answered stops it as well, whoever else looks on', async () => {
+  const { host, page } = await turning();
+  try {
+    assert.equal((await page.act('stop')).ok, true);
+    await until('the run has ended', () => !host.session.run);
+    const other = await visitor(host.link(), false);
+    const { ask } = host.session;
+    let started = null;
+    host.session.ask = (what, ...more) => {
+      const answer = ask.call(host.session, what, ...more);
+      // The page is gone while the program is still busy with it.
+      if (what === 'start') { started = answer; page.close(); }
+      return answer;
+    };
+    page.act('start', { mode: 'velocity', values: [20] }).catch(() => {});
+    await until('asked for', () => started);
+    await started;
+    await until('off', () => host.session.status.state === 'disabled' && !host.session.moving, 1500);
+    await new Promise((go) => setTimeout(go, 500));
+    assert.deepEqual([host.session.status.state, host.session.moving], ['disabled', false]);
+    assert.ok(host.session.journal.some((e) => e.text === 'stop' && e.why === 'page-gone'));
+    other.close();
+  } finally { await host.close(); }
+});
+
+test('a host that hangs for longer than a second finds its motor stopped, and it stays so', async () => {
+  const { host } = await turning();
+  try {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1600);
+    // What it reads now was reported while it hung.
+    await until('told of it', () => !host.session.run, 1000);
+    assert.equal(host.session.status.state, 'disabled');
+    await until('the record', () => host.records.heads.length === 1);
+    assert.equal(host.records.heads[0].ending, 'page-gone');
+    const { rows } = JSON.parse(await host.records.read(host.records.heads[0].id));
+    assert.ok(rows.at(-1)[0] - rows[0][0] < 1.6, 'it had stopped before the host was back');
+    await new Promise((go) => setTimeout(go, 300));
+    assert.deepEqual([host.session.status.state, host.session.moving, host.session.hold], ['disabled', false, null]);
+  } finally { await host.close(); }
+});
+
+test('a calibration is aborted when its page closes', async () => {
+  const { host, page } = await turning();
+  try {
+    assert.equal((await page.act('stop')).ok, true);
+    assert.equal((await page.act('calibrate', { stage: 'rotor' })).ok, true);
+    await until('it measures', () => ['ALIGN', 'SWEEP'].includes(host.session.calibration.state), 20_000);
+    page.close();
+    await until('aborted', () => !host.session.calibration.running, 2000);
+    assert.deepEqual([host.session.calibration.state, host.session.calibration.failure], ['FAILED', 'ABORTED']);
+  } finally { await host.close(); }
+});
+
+test('when the program that drives is killed the motor is off, the host says so, and a new connection starts nothing', async () => {
+  const { host, page, alive } = await turning();
+  try {
+    const { generation } = host.session;
+    // A process killed in the middle of a line leaves half of it behind.
+    host.session.child.stdout.push('{"record":{"id"');
+    host.session.child.kill('SIGKILL');
+    await until('off', () => !alive(), 3000);
+    await until('told of it', () => host.session.phase === 'lost', 1000);
+    assert.deepEqual([host.session.moving, (await page.act('stop')).reason], [false, 'closed']);
+    assert.equal(host.session.journal.at(-1).text, 'link-lost');
+    assert.deepEqual((await page.state()).ready.velocity, ['closed']);
+    assert.equal((await page.act('connect', { motor: '2804', event: 'none', after: 20 })).ok, true);
+    assert.ok(host.session.generation > generation);
+    await new Promise((go) => setTimeout(go, 300));
+    assert.deepEqual([host.session.status.state, host.session.moving], ['disabled', false]);
+  } finally { await host.close(); }
+});
+
+test('when the host is killed the motor is off', async () => {
+  const { home, simulator, alive } = furnished();
+  const program = `import { serve } from ${JSON.stringify(new URL('../host/server.mjs', import.meta.url).href)}; const host = await serve(0, { home: ${JSON.stringify(home)} }); console.log(host.link());`;
+  const child = spawn(process.execPath, ['--input-type=module', '-e', program], { env: { ...process.env, FALCON_SIMULATOR: simulator }, stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    let link = '';
+    child.stdout.on('data', (text) => { link += text; });
+    await until('its link', () => link.includes('\n'));
+    const page = await visitor(link.trim());
+    await until('running', async () => (await page.state()).status.state === 'running');
+    assert.ok(alive());
+    child.kill('SIGKILL');
+    await until('off', () => !alive(), 3000);
+  } finally { child.kill('SIGKILL'); }
 });

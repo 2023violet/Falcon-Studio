@@ -9,11 +9,10 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MODES } from './messages.mjs';
+import { COLUMNS, Motor } from './motor.mjs';
 import { proposalOf } from './proposal.mjs';
 import { Records } from './records.mjs';
-import { COLUMNS, Session } from './session.mjs';
-import { EVENTS, MOTORS, openVirtual, simulator } from './virtual.mjs';
+import { EVENTS, MOTORS, simulator, virtualMotor } from './virtual.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
@@ -44,7 +43,7 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null } = {}
     const text = `event: ${kind}\ndata: ${JSON.stringify(detail)}\n\n`;
     for (const page of pages.values()) page.write(text);
   };
-  const session = new Session(table, (kind, detail) => {
+  const session = new Motor(table, (kind, detail) => {
     if (kind === 'state') queueState();
     else if (kind === 'journal') tell('journal', detail);
     else if (kind === 'record') {
@@ -77,14 +76,11 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null } = {}
       if (!built) return { ok: false, reason: 'no-simulator' };
       if (!MOTORS.some((m) => m.id === motor) || !EVENTS.some((e) => e.id === event) || !(after >= 1 && after <= 600)) return { ok: false, reason: 'bad-value' };
       return session.connect({ id: `virtual-${motor}`, kind: 'virtual', motor, event, after, commit: built.commit ?? null, uncommitted: built.uncommitted ?? null },
-        (handlers) => openVirtual({ path: built.path, motor, event, after, flash: join(home, 'devices', `${motor}.flash`) }, handlers));
+        virtualMotor({ path: built.path, motor, event, after, flash: join(home, 'devices', `${motor}.flash`) }));
     },
     disconnect: () => session.disconnect(),
     restart: () => session.restart(),
-    start({ mode, values }, page) {
-      if (!MODES.includes(mode)) return { ok: false, reason: 'bad-value' };
-      return session.start({ mode, values, owner: page });
-    },
+    start: ({ mode, values }, page) => session.start({ mode, values, owner: page }),
     target: ({ values }) => session.retarget(values),
     trial: ({ loop, value, from, length }, page) => session.trial({ loop, value, from, length, owner: page }),
     calibrate: ({ stage }, page) => session.calibrate(stage, page),
@@ -171,7 +167,7 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null } = {}
       if (pages.get(page) !== response) return;
       pages.delete(page);
       // Whoever set the motor moving must still be watching it.
-      if (session.moving && (session.owner === page || !pages.size)) session.stop('page-gone');
+      if (session.moving && (session.movesFor(page) || !pages.size)) session.stop('page-gone');
     });
   }
 
@@ -204,7 +200,7 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null } = {}
 
   const close = async () => {
     clearInterval(beat);
-    await session.disconnect();
+    await session.close();
     for (const page of pages.values()) page.end();
     server.closeAllConnections();
     await new Promise((done) => server.close(done));

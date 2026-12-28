@@ -23,12 +23,31 @@ pub struct Parameter {
     pub name: &'static str,
     pub kind: Kind,
     pub unit: &'static str,
+    pub writable: bool,
+    /// The device keeps it over a restart once told to save.
+    pub saved: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Value {
     U32(u32),
     F32(f32),
+}
+
+impl Table {
+    pub fn parameter(&self, name: &str) -> Option<&'static Parameter> {
+        self.parameters.iter().find(|p| p.name == name)
+    }
+}
+
+impl Value {
+    /// As a number a person reads. `None` for what is not one.
+    pub fn number(self) -> Option<f64> {
+        match self {
+            Value::U32(v) => Some(v.into()),
+            Value::F32(v) => v.is_finite().then(|| v.into()),
+        }
+    }
 }
 
 impl Kind {

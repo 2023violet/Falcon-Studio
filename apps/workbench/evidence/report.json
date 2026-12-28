@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T05:03:12.950Z",
+ "at": "2026-12-28T14:09:56.638Z",
  "browser": "Chrome/159.0.8154.113",
  "node": "v24.24.0",
  "firmware": {
@@ -788,16 +788,16 @@
    "journey": "tune",
    "what": "试动得到上升时间和转子环",
    "passed": true,
-   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n21:01:52\t10\t0.00492\t0.0773\t8.0\t107\t<8.8\t129\t0.05\t0.227\t\n\n记录里看不出电流从哪一刻开始变，起点按指令送达的时刻算，稳定时间最多差 11.4 ms。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n06:08:28\t10\t0.00492\t0.0773\t8.0\t107\t<8.2\t117\t0.02\t0.221\t\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.1 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
   },
   {
    "journey": "tune",
    "what": "试动能从 4 rad/s 起跳到 8",
    "passed": true,
    "seen": {
-    "before": 3.8114628888995714,
-    "after": 7.765777738671024,
-    "rise": 0.024951225093439215
+    "before": 3.9367196500579533,
+    "after": 8.080732614878332,
+    "rise": 0.02076440200977182
    }
   },
   {
@@ -816,7 +816,7 @@
    "journey": "tune",
    "what": "前后对照列出改了什么",
    "passed": true,
-   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n21:02:06\t20\t0.00984\t0.309\t8.0\t24.6\t<9.4\t26.5\t−0.02\t0.196\t\n21:02:01\t10\t0.00492\t0.0773\t8.0\t101\t<9.2\t109\t−0.01\t0.221\t对照用这组参数\n21:01:57\t10\t0.00492\t0.0773\t4.0 到 8.0\t25.0\t<26\t26.9\t0.02\t0.218\t对照用这组参数\n21:01:52\t10\t0.00492\t0.0773\t8.0\t107\t<8.8\t129\t0.05\t0.227\t对照用这组参数\n\n两次之间还改了：位置环比例 15.71 → 31.42。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.3 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n06:08:46\t20\t0.00984\t0.309\t8.0\t22.3\t<11\t24.5\t−0.11\t0.195\t\n06:08:42\t10\t0.00492\t0.0773\t8.0\t90.0\t<10\t99.7\t−0.06\t0.219\t对照用这组参数\n06:08:37\t10\t0.00492\t0.0773\t4.0 到 8.0\t20.8\t<28\t22.5\t−0.01\t0.222\t对照用这组参数\n06:08:28\t10\t0.00492\t0.0773\t8.0\t107\t<8.2\t117\t0.02\t0.221\t对照用这组参数\n\n两次之间还改了：位置环比例 15.71 → 31.42。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.1 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
   },
   {
    "journey": "tune",
@@ -837,14 +837,14 @@
    "journey": "tune",
    "what": "电流环上升时间接近 150 Hz 一阶环的 2.3 ms",
    "passed": true,
-   "seen": 2.15
+   "seen": 2.14
   },
   {
    "journey": "tune",
    "what": "累计转得太远，位置试动开始前就说明怎么办",
    "passed": true,
    "seen": [
-    112.77108001708984,
+    112.98210144042969,
     "从现在的位置转过 ° 停住。\n\n离上电时的位置太远，固件不接受。重启设备会从这里重新计，也可以改大“远程位置指令上限”。"
    ]
   },
@@ -877,8 +877,8 @@
    "what": "位置环两次大小不同就不叠图，并且说明",
    "passed": true,
    "seen": [
-    "21:02:12\t31.4\t20\t30.0\t69.3\t1.1\t115\t0.3\t",
-    "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n21:02:14\t31.4\t20\t−30.0\t69.6\t1.3\t116\t−0.4\t\n21:02:12\t31.4\t20\t30.0\t69.3\t1.1\t115\t0.3\t对照\n\n两次跳的大小不同，没有叠在一起画。\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
+    "06:08:53\t31.4\t20\t30.0\t70.5\t1.3\t116\t0.4\t",
+    "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n06:08:55\t31.4\t20\t−30.0\t72.2\t1.3\t116\t−0.4\t\n06:08:53\t31.4\t20\t30.0\t70.5\t1.3\t116\t0.4\t对照\n\n两次跳的大小不同，没有叠在一起画。\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
    ]
   },
   {
@@ -909,16 +909,16 @@
    "journey": "run",
    "what": "以 5 rad/s 运行，实测平均相符",
    "passed": true,
-   "seen": 5.0077290534973145
+   "seen": 5.028528169790904
   },
   {
    "journey": "run",
    "what": "拖动目标标签，设备收到新目标并跟上",
    "passed": true,
    "seen": {
-    "dragged": 5.5,
+    "dragged": 5.9,
     "held": "handle live",
-    "speed": 5.517995484670004
+    "speed": 5.913273362318675
    }
   },
   {
@@ -943,7 +943,7 @@
    "journey": "run",
    "what": "定住画面时读数仍在记录",
    "passed": true,
-   "seen": 83
+   "seen": 78
   },
   {
    "journey": "run",
@@ -1001,8 +1001,8 @@
    "what": "位置模式开始前写明要转几圈",
    "passed": true,
    "seen": [
-    "开始，转 4.9 圈",
-    "要从现在的位置往回转 4.9 圈，途中最快可到 200 rad/s。\n\n改成最近的 1890.0°"
+    "开始，转 5.5 圈",
+    "要从现在的位置往回转 5.5 圈，途中最快可到 200 rad/s。\n\n改成最近的 2250.0°"
    ]
   },
   {
@@ -1010,8 +1010,8 @@
    "what": "“最近的”只差半圈以内，说出的角度和计划一致",
    "passed": true,
    "seen": [
-    32.98672286269283,
-    32.501121520996094
+    39.269908169872416,
+    36.39350509643555
    ]
   },
   {
@@ -1024,7 +1024,7 @@
    "journey": "run",
    "what": "位置模式转到 90°",
    "passed": true,
-   "seen": 89.81876139986515
+   "seen": 88.99478757433891
   },
   {
    "journey": "run",
@@ -1036,13 +1036,13 @@
    "journey": "run",
    "what": "阻抗模式回到 0°",
    "passed": true,
-   "seen": -1.5710455631945281
+   "seen": -1.5985113644935192
   },
   {
    "journey": "run",
    "what": "电流模式输出 0.05 A",
    "passed": true,
-   "seen": 0.049514284421657694
+   "seen": 0.04950882677446332
   },
   {
    "journey": "run",
@@ -1054,7 +1054,7 @@
    "journey": "run",
    "what": "页面关掉后电机自动停止",
    "passed": true,
-   "seen": "0 ms"
+   "seen": "13 ms"
   },
   {
    "journey": "run",
@@ -1073,55 +1073,6 @@
   },
   {
    "journey": "run",
-   "what": "没有页面错误",
-   "passed": true,
-   "seen": []
-  },
-  {
-   "journey": "encoder",
-   "what": "编码器卡住：固件自己关断",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "encoder",
-   "what": "读数停更后不再显示旧数字",
-   "passed": true,
-   "seen": [
-    "没有读数",
-    "位置\n没有读数\n电流\n没有读数"
-   ]
-  },
-  {
-   "journey": "encoder",
-   "what": "这类故障只给重启，不给清除",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "encoder",
-   "what": "记录带着故障前的原始帧",
-   "passed": true,
-   "seen": [
-    "at",
-    "t",
-    "faults",
-    "snapshot",
-    "run",
-    "target",
-    "record",
-    "frames",
-    "journal"
-   ]
-  },
-  {
-   "journey": "encoder",
-   "what": "重启后恢复，电机没有自己转",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "encoder",
    "what": "没有页面错误",
    "passed": true,
    "seen": []
@@ -1161,14 +1112,14 @@
    "what": "等转子停稳时就算在动，停止键是红的",
    "passed": true,
    "seen": {
-    "stage": "rotor",
-    "owner": "dc01c341-5a9f-4719-b108-a9fd55623634",
-    "running": true,
-    "state": "WAITING",
     "failure": "NONE",
-    "startedAt": 1798434169060,
-    "t": 0,
-    "passed": []
+    "owner": "5922b8f6-3b65-4adc-a3dc-86530e9b8877",
+    "passed": [],
+    "running": true,
+    "stage": "rotor",
+    "startedAt": 1798466961762,
+    "state": "WAITING",
+    "t": 0
    }
   },
   {
@@ -1203,19 +1154,19 @@
      ]
     },
     {
-     "since": 18.907425,
-     "id": "20261228T050252-99r1",
+     "id": "20261228T140924-qvqp",
      "kind": "run",
+     "loop": null,
      "mode": "velocity",
+     "phase": "running",
+     "since": 18.353425,
+     "size": null,
      "target": {
       "mode": "velocity",
       "values": [
        30
       ]
-     },
-     "phase": "running",
-     "size": null,
-     "loop": null
+     }
     }
    ]
   },
@@ -1234,7 +1185,7 @@
    "journey": "surprises",
    "what": "要转很多圈时，查找框只带到运行页，不直接启动",
    "passed": true,
-   "seen": "到运行页看：要转 43.8 圈\n电机会动"
+   "seen": "到运行页看：要转 46.6 圈\n电机会动"
   },
   {
    "journey": "surprises",
@@ -1244,6 +1195,55 @@
   },
   {
    "journey": "surprises",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "encoder",
+   "what": "编码器卡住：固件自己关断",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "encoder",
+   "what": "读数停更后不再显示旧数字",
+   "passed": true,
+   "seen": [
+    "没有读数",
+    "位置\n没有读数\n电流\n没有读数"
+   ]
+  },
+  {
+   "journey": "encoder",
+   "what": "这类故障只给重启，不给清除",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "encoder",
+   "what": "记录带着故障前的原始帧",
+   "passed": true,
+   "seen": [
+    "at",
+    "faults",
+    "frames",
+    "journal",
+    "record",
+    "run",
+    "snapshot",
+    "t",
+    "target"
+   ]
+  },
+  {
+   "journey": "encoder",
+   "what": "重启后恢复，电机没有自己转",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "encoder",
    "what": "没有页面错误",
    "passed": true,
    "seen": []
@@ -1265,26 +1265,26 @@
    "what": "标定途中能停，旧结果不变",
    "passed": true,
    "seen": {
-    "stage": "rotor",
-    "owner": "0f985ee2-f3b8-4df7-854f-e095f85ffac6",
-    "running": false,
-    "state": "FAILED",
+    "failedAt": "SWEEP",
     "failure": "ABORTED",
-    "startedAt": 1798434108235,
-    "t": 1.226225,
+    "owner": "8cca7ea5-a178-438c-8eb4-8e467a69dac9",
     "passed": [
      "ADC_ZERO",
      "ALIGN",
      "SWEEP"
     ],
-    "failedAt": "SWEEP"
+    "running": false,
+    "stage": "rotor",
+    "startedAt": 1798466905713,
+    "state": "FAILED",
+    "t": 0.853225
    }
   },
   {
    "journey": "calibrate",
    "what": "第一步找到 7 对极，零位接近虚拟电机的 1.1 rad",
    "passed": true,
-   "seen": 1.1039350032806396
+   "seen": 1.1044964790344238
   },
   {
    "journey": "calibrate",
@@ -1312,11 +1312,11 @@
     "ok": true,
     "outcome": [
      {
-      "name": "velocity-limit",
       "asked": 50,
-      "result": "APPLIED",
+      "name": "velocity-limit",
       "now": 50,
-      "ok": true
+      "ok": true,
+      "result": "APPLIED"
      }
     ]
    }
@@ -1326,7 +1326,7 @@
    "what": "量到的惯量接近虚拟电机的 2.78e-6",
    "passed": true,
    "seen": [
-    0.0000028790564101655036,
+    0.000002828339347615838,
     "NONE"
    ]
   },
@@ -1341,11 +1341,11 @@
    "what": "做成的和中止的标定都在记录里，都打得开",
    "passed": true,
    "seen": [
-    "标定：转动惯量\n21:02:41 做完",
-    "标定：转动惯量\n21:02:27 没有成功",
-    "标定：电阻、电感和磁链\n21:02:22 做完",
-    "标定：方向、极对数和零位\n21:01:52 做完",
-    "标定：方向、极对数和零位\n21:01:48 没有成功"
+    "标定：转动惯量\n06:09:18 做完",
+    "标定：转动惯量\n06:09:04 没有成功",
+    "标定：电阻、电感和磁链\n06:08:59 做完",
+    "标定：方向、极对数和零位\n06:08:28 做完",
+    "标定：方向、极对数和零位\n06:08:25 没有成功"
    ]
   },
   {

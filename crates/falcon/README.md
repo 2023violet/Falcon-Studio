@@ -1,12 +1,15 @@
 # falcon
 
-Rust 写的只读核心和命令行工具，读 [FalconFOC 固件](https://github.com/2023violet/Hollow-Gimbal)的电机控制器。为什么用 Rust、接下来做什么，见[决策记录](../../docs/decisions/2026-12-22-rust-core-web-ui.md)。唯一的直接依赖是串口库 serial2。
+Rust 写的核心和命令行工具，连接 [FalconFOC 固件](https://github.com/2023violet/Hollow-Gimbal)的电机控制器。为什么用 Rust、接下来做什么，见[决策记录](../../docs/decisions/2026-12-22-rust-core-web-ui.md)。直接依赖有三个：serial2（串口）、serde_json（JSON）、windows-sys（调高线程优先级）。
 
-能接虚拟电机，也能接真板。已在 Board1 上[只读验证](../../docs/evidence/2026-12-22-board1-read-only.md)。
+| 接什么 | 能做什么 | 证据 |
+| --- | --- | --- |
+| 虚拟电机 | 全部：运行、试动、标定、改参数、停止 | [2026-12-28](../../docs/evidence/2026-12-28-rust-core-motion.md) |
+| 真板 | **只读** | [Board1](../../docs/evidence/2026-12-22-board1-read-only.md) |
 
-## 只读是什么意思
+## 真板为什么只能读
 
-会让电机动、会写设备的消息，这个库里没有，也不能从外面拼出来。
+能让电机动的部分（`drive`、`session`）只收虚拟电机，把串口交给它，程序不能编译。命令行的读取命令只会发读取类消息。
 
 但连接并非毫无影响：HELLO 会开启新会话，设备随即放弃上一个程序给的运动指令。**别的程序正带着电机转时，不要连上去。**
 
@@ -36,6 +39,8 @@ cargo run --manifest-path crates/falcon/Cargo.toml -- info --port COM3
 
 `falcon ports` 列出本机的串口，不打开任何一个；哪个是板子，看设备管理器。
 
+`falcon host` 供工作台使用，不是给人敲的，见下。
+
 加 `--json` 每行输出一个 JSON，给脚本和 Agent 用。`--` 后面的参数交给虚拟电机。
 
 读数的规矩：
@@ -44,6 +49,17 @@ cargo run --manifest-path crates/falcon/Cargo.toml -- info --port COM3
 - 输出关着时，设备发现不了编码器卡住，这时位置看着正常但一直不变。
 - “输出已关”是设备软件的说法，不证明功率级真的断开。
 - 按设备报的参数表指纹选用对应的参数表，不认识就拒绝连接。
+
+## 给工作台用的进程
+
+`falcon host` 从标准输入收请求，向标准输出发回答和状态，一行一个 JSON，格式写在 [host.rs](src/host.rs) 开头。它只接虚拟电机。
+
+- 指令由单独一个高优先级线程发出，读取、记录和界面都不占用它。
+- 停止插队发出，没有应答每 40 ms 重发；设备连续三次报告输出已关才算确认。停止之前发起的一切会动的请求随即作废。
+- 会让电机动或改设备的请求只发一次，设备回“忙”时才再问。结果不明就读回来看；标定读不回来就停。
+- 使用者要不断发 `{"do":"watch"}`，超过 1 秒没有就停电机、中止标定。标准输入结束，进程停机并退出。
+- 运行前把设备的指令时限放宽到 100 ms，只改内存；保存前写回原值。
+- 全仓库唯一一处 `unsafe` 在 [priority.rs](src/priority.rs)。
 
 ## 固件数据
 
@@ -72,6 +88,8 @@ cargo test --manifest-path crates/falcon/Cargo.toml
 ```powershell
 cargo test --manifest-path crates/falcon/Cargo.toml -- --include-ignored
 ```
+
+全部约五分钟，其中六步标定约三分钟、满载运行一分钟。六步标定要用工作台检查生成的旧结果作对照。
 
 没有验证：
 

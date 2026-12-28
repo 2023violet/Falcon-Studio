@@ -43,7 +43,14 @@ export async function open(url) {
     if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') errors.push(message.params.args.map((a) => a.value ?? a.description).join(' '));
     if (message.method === 'Log.entryAdded' && message.params.entry.level === 'error') errors.push(message.params.entry.text);
   });
+  // A browser that is gone answers nothing any more.
+  const gone = () => new Error('Chrome is gone');
+  socket.addEventListener('close', () => {
+    for (const { fail } of waiting.values()) fail(gone());
+    waiting.clear();
+  });
   const send = (method, params = {}) => new Promise((done, fail) => {
+    if (socket.readyState !== WebSocket.OPEN) return fail(gone());
     waiting.set(next, { done, fail });
     socket.send(JSON.stringify({ id: next, method, params }));
     next += 1;

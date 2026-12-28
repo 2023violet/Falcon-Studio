@@ -1,4 +1,4 @@
-//! The command line of the reader. See USAGE.
+//! The command line. See USAGE.
 
 use std::io::{self, Write};
 use std::path::PathBuf;
@@ -13,13 +13,14 @@ use falcon::serial;
 use falcon::virtual_motor::VirtualMotor;
 
 const USAGE: &str = "\
-Reads a FalconFOC motor controller. It cannot move the motor or write to the device.
+Reads a FalconFOC motor controller. None of the reading commands moves the motor or writes.
 Connecting makes the device drop the motion command of any other program.
 
   falcon info        what is connected and how it is
   falcon parameters  every parameter and its value
   falcon watch       readings, one a line, until stopped
   falcon ports       this computer's serial ports; opens none
+  falcon host        for the workbench: drives a virtual motor by lines of JSON (src/host.rs)
 
   --port <name>      the device on this serial port, such as COM3
   --virtual <path>   the simulator to start (or set FALCON_SIMULATOR)
@@ -44,7 +45,7 @@ struct Options {
 
 fn options(mut words: impl Iterator<Item = String>, simulator: Option<PathBuf>) -> Result<Options, String> {
     let command = words.next().ok_or("say what to read: info, parameters, watch or ports")?;
-    if !["info", "parameters", "watch", "ports"].contains(&command.as_str()) {
+    if !["info", "parameters", "watch", "ports", "host"].contains(&command.as_str()) {
         return Err(format!("unknown command: {command}"));
     }
     let (mut port, mut chosen, mut arguments) = (None, None, Vec::new());
@@ -64,13 +65,16 @@ fn options(mut words: impl Iterator<Item = String>, simulator: Option<PathBuf>) 
             _ => return Err(format!("unknown option: {word}")),
         }
     }
+    if o.command == "host" && port.is_some() {
+        return Err("host drives virtual motors only; a device on a serial port can be read, not driven".into());
+    }
     o.source = match (port, chosen) {
         (Some(_), Some(_)) => return Err("--port and --virtual exclude each other".into()),
         (Some(_), None) if !arguments.is_empty() => return Err("arguments after -- are for the simulator, not for a device".into()),
         (Some(port), None) => Some(Source::Port(port)),
         (None, chosen) => chosen.or(simulator).map(|path| Source::Simulator(path, arguments)),
     };
-    if o.source.is_none() && o.command != "ports" {
+    if o.source.is_none() && !["ports", "host"].contains(&o.command.as_str()) {
         return Err("say what to read from: --port <name> or --virtual <path>".into());
     }
     Ok(o)
@@ -213,6 +217,10 @@ fn list_ports(json: bool) -> io::Result<()> {
 }
 
 fn run(o: &Options) -> io::Result<()> {
+    if o.command == "host" {
+        falcon::host::serve(io::stdin().lock(), io::stdout());
+        return Ok(());
+    }
     if o.command == "ports" {
         return list_ports(o.json);
     }
@@ -265,7 +273,8 @@ mod tests {
         // A named port is never replaced by the simulator that the environment happens to name.
         let o = options(["info", "--port", "COM3"].map(String::from).into_iter(), Some("sim.exe".into())).unwrap();
         assert!(matches!(o.source, Some(Source::Port(name)) if name == "COM3"));
-        assert!(parsed("ports").is_ok());
+        assert!(parsed("ports").is_ok() && parsed("host").is_ok());
+        assert!(parsed("host --port COM3").err().unwrap().contains("virtual motors only"));
         for (line, why) in [("", "say what"), ("run", "unknown command"), ("info", "--port <name> or"), ("info --port COM3 --virtual a", "exclude"), ("info --port COM3 -- --flash a", "for the simulator"), ("watch --hz", "needs a value"), ("watch --hz 0", "from 1 to 200"), ("watch --hz NaN", "from 1 to 200"), ("info --now", "unknown option")] {
             assert!(parsed(line).err().unwrap().contains(why), "{line}");
         }

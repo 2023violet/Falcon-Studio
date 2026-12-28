@@ -4,7 +4,8 @@
  * virtual motor. Independent journeys run side by side, three at a time: each virtual motor
  * keeps one processor core busy.
  *   node tools/verify.mjs [journey …]
- * Writes evidence/report.json and screenshots. Needs tools/build-virtual.mjs to have run. The
+ * Run whole, it writes evidence/report.json and screenshots; the screenshots of single journeys go to
+ * .local/verify/shots. Needs tools/build-virtual.mjs to have run. The
  * first time it calibrates a virtual motor and keeps its storage, which takes about three minutes.
  */
 import { spawn } from 'node:child_process';
@@ -12,6 +13,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { cpus, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from '../host/motor.mjs';
 import { serve } from '../host/server.mjs';
 import { simulator, simulatorPath } from '../host/virtual.mjs';
 import { readTrial } from '../src/core/trial.js';
@@ -20,9 +22,13 @@ import { open, sleep } from './browser.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const LOCAL = join(ROOT, '.local');
-const EVIDENCE = join(ROOT, 'evidence');
+const EVIDENCE = process.env.FALCON_EVIDENCE ?? join(ROOT, 'evidence');
 const built = simulator(LOCAL);
 if (!built) { console.error('No virtual motor. Run: node tools/build-virtual.mjs'); process.exit(2); }
+/** Each journey has a process of its own, as the host does in use: sharing one would starve the command stream. */
+const ALONE = '--alone';
+const trouble = process.argv[2] === ALONE ? null : build();
+if (trouble) { console.error(trouble); process.exit(2); }
 /** What one firmware stored is not handed to another. */
 const FLASH = join(LOCAL, 'verify', `calibrated-2804-${built.commit ?? 'unknown'}.flash`);
 process.env.FALCON_SIMULATOR ??= simulatorPath(LOCAL);
@@ -196,7 +202,9 @@ const journeys = {
     const above = await v.page.run('fetch("/api/records").then((r) => r.json()).then((l) => fetch("/api/records/" + l.at(-1).id)).then((r) => r.json())');
     const { points, figures } = readTrial(above);
     const early = points.filter((p) => p[0] < -0.002).map((p) => p[1]);
-    v.check('试动能从 4 rad/s 起跳到 8', above.from === 4 && near(mean(early), 4, 0.4) && near(points.at(-1)[1], 8, 0.8) && figures.rise > 0.005, { before: mean(early), after: points.at(-1)[1], rise: figures.rise });
+    // One reading alone is off by up to 1 rad/s from the encoder's noise.
+    const late = points.slice(-Math.round(points.length / 5)).map((p) => p[1]);
+    v.check('试动能从 4 rad/s 起跳到 8', above.from === 4 && near(mean(early), 4, 0.4) && near(mean(late), 8, 0.4) && figures.rise > 0.005, { before: mean(early), after: mean(late), rise: figures.rise });
     await v.enter('try-from', '0');
     await v.tried();
     await v.enter('p-velocity-bandwidth', '20');
@@ -408,20 +416,30 @@ const journeys = {
     await v.until('s.calibration?.stage === "inertia" && s.calibration.running', 25000);
     v.check('允许的行程已告诉设备', (await v.get('s.values["inertia-travel"]')) >= 124, await v.get('s.values["inertia-travel"]'));
     await v.until('!s.calibration.running', 60000);
+    await v.drawn();
     v.check('转得太慢时量不准，说明原因和办法，不自己改上限', (await v.get('s.results.inertia.ok')) === false && /转速上限提到 50 rad\/s 再做，那时最多转约 83 圈/.test(await v.text('.steps li:nth-child(3)')) && (await v.get('s.values["velocity-limit"]')) === 12, await v.text('.steps li:nth-child(3)'));
     const raised = await v.host.session.write({ 'velocity-limit': 50 });
     v.check('转速上限由人提高', raised.ok, raised);
-    await v.page.click('[data-key="cal-inertia"]');
-    await v.until('s.calibration?.stage === "inertia" && s.calibration.running', 25000);
-    await v.until('!s.calibration.running', 60000);
+    // Raised past the page, which has to have heard of it before anyone can go by what it says.
+    await v.until('s.values["velocity-limit"] === 50', 3000);
+    // Before the encoder is corrected the device refuses about one in five as too scattered. A person tries again.
+    let tries = 0;
+    do {
+      await v.until('s.ready.velocity[0] !== "zero-pending"', 15000);
+      await v.drawn();
+      await v.page.click('[data-key="cal-inertia"]');
+      await v.until('s.calibration?.stage === "inertia" && s.calibration.running', 25000);
+      await v.until('!s.calibration.running', 60000);
+      tries += 1;
+    } while (tries < 5 && (await v.get('s.calibration.failure')) === 'INERTIA');
     v.check('量到的惯量接近虚拟电机的 2.78e-6', near(await v.get('s.values["model-inertia"]') * 1e6, 2.78, 0.3), await v.get('[s.values["model-inertia"], s.calibration.failure]'));
     v.check('标定结果提示保存', await v.page.until('Boolean(document.querySelector("[data-key=save]"))', 3000).catch(() => false));
     await v.go('records');
     await v.sleep(300);
     const kept = await v.page.run('[...document.querySelectorAll(".heads button")].map((b) => b.innerText)');
-    await v.page.run('document.querySelectorAll(".heads button")[4].click()');
+    await v.page.run('[...document.querySelectorAll(".heads button")].at(-1).click()');
     await v.sleep(300);
-    v.check('做成的和中止的标定都在记录里，都打得开', kept.length === 5 && kept.slice(-2).every((text) => text.includes('方向、极对数和零位')) && (await v.text('.record, main')).includes('方向、极对数和零位'), kept);
+    v.check('做成的和中止的标定都在记录里，都打得开', kept.length === 4 + tries && kept.slice(-2).every((text) => text.includes('方向、极对数和零位')) && (await v.text('.record, main')).includes('方向、极对数和零位'), kept);
   },
 
   async agent(v) {
@@ -501,10 +519,10 @@ async function prepare() {
   console.log('Calibrating a virtual motor once, about three minutes.');
   const home = mkdtempSync(join(tmpdir(), 'falcon-prepare-'));
   const host = await serve(0, { home });
-  const { openVirtual } = await import('../host/virtual.mjs');
+  const { virtualMotor } = await import('../host/virtual.mjs');
   const flash = join(home, 'devices', '2804.flash');
   const must = async (step) => { const answer = await step; if (!answer.ok) throw new Error(JSON.stringify(answer)); };
-  await must(host.session.connect({ id: 'virtual-2804', kind: 'virtual', motor: '2804' }, (handlers) => openVirtual({ path: simulatorPath(LOCAL), motor: '2804', flash }, handlers)));
+  await must(host.session.connect({ id: 'virtual-2804', kind: 'virtual', motor: '2804' }, virtualMotor({ path: simulatorPath(LOCAL), motor: '2804', flash })));
   for (const stage of ['rotor', 'electrical', 'inertia', 'encoder', 'cogging', 'encoder-fine']) {
     while (host.session.values['commutation-valid'] && host.session.values['adc-zero-state'] !== 1) await sleep(100);
     // As on Board1: a rotor this light is measured at 40 rad/s.
@@ -524,8 +542,6 @@ async function prepare() {
   rmSync(home, { recursive: true, force: true });
 }
 
-/** Each journey has a process of its own, as the host does in use: sharing one would starve the command stream. */
-const ALONE = '--alone';
 if (process.argv[2] === ALONE) {
   const name = process.argv[3];
   await visit(name, journeys[name].options ?? {}, journeys[name]);
@@ -535,6 +551,7 @@ if (process.argv[2] === ALONE) {
   const unknown = wanted.filter((name) => !(name in journeys));
   if (unknown.length) { console.log(`No such journey: ${unknown.join(', ')}. There are ${Object.keys(journeys).join(', ')}.`); process.exit(2); }
   if (!existsSync(FLASH)) await prepare();
+  if (wanted.length) process.env.FALCON_EVIDENCE = join(LOCAL, 'verify', 'shots');
   const longest = ['calibrate', 'layout', 'tune', 'run'];
   const rank = (name) => (longest.includes(name) ? longest.indexOf(name) : longest.length);
   const queue = Object.keys(journeys).filter((name) => !wanted.length || wanted.includes(name)).sort((a, b) => rank(a) - rank(b));
@@ -543,12 +560,12 @@ if (process.argv[2] === ALONE) {
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ALONE, name], { stdio: ['ignore', 'pipe', 'inherit'] });
     let text = '';
     child.stdout.on('data', (part) => { text += part; });
-    child.once('close', () => {
+    child.once('close', (code, signal) => {
       try {
         const report = JSON.parse(text.trim().split('\n').at(-1));
         version ??= report.version;
         checks.push(...report.checks);
-      } catch { checks.push({ journey: name, what: '流程走完', passed: false, seen: text.slice(-400) || 'the process ended early' }); }
+      } catch { checks.push({ journey: name, what: '流程走完', passed: false, seen: [`the process ended early: ${signal ?? code}`, text.slice(-400)] }); }
     });
     child.once('close', done);
   });

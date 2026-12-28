@@ -36,7 +36,15 @@ export function simulator(home) {
   return { path, ...(existsSync(note) ? JSON.parse(readFileSync(note, 'utf8')) : {}) };
 }
 
-/** Opens a byte pipe to a fresh power-up. `flash` keeps what the device saved. */
+/** What `falcon host` needs to switch one on. `flash` keeps what the device saved. */
+export function virtualMotor({ path, motor, event = 'none', after = 20, flash }) {
+  const chosen = MOTORS.find((m) => m.id === motor);
+  const mishap = EVENTS.find((e) => e.id === event);
+  if (!chosen || !mishap || !(after >= 1 && after <= 600)) throw new Error('unknown virtual motor');
+  return { simulator: path, arguments: ['--trace-us', '1000000', '--flash', flash, ...chosen.args, ...mishap.args(String(Math.round(after * 1e6)), motor)] };
+}
+
+/** Opens a byte pipe to a fresh power-up. */
 export function openVirtual({ path, motor, event = 'none', after = 20, flash }, { data, closed }) {
   const chosen = MOTORS.find((m) => m.id === motor);
   const mishap = EVENTS.find((e) => e.id === event);
