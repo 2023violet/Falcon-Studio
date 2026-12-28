@@ -8,3 +8,6 @@ apps/frontend/.tmp-chrome-profile/
 
 # 工作台本机数据：虚拟电机构建、设备存储、运行记录
 apps/workbench/.local/
+
+# Rust 编译结果
+/crates/*/target/

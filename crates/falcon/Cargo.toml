@@ -1,0 +1,12 @@
+[package]
+name = "falcon"
+version = "0.1.0"
+edition = "2024"
+description = "Reads a FalconFOC motor controller. Cannot move the motor or write to the device."
+publish = false
+
+[dependencies]
+serial2 = "0.2.41"
+
+[lints.rust]
+unsafe_code = "forbid"

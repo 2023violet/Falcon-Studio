@@ -27,9 +27,11 @@ Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发
 | [设备与协议基线](docs/architecture/device-compatibility.md) | 已核实固件能力及限制 |
 | [研发与验证规范](docs/engineering/workflow.md) | Agent 协作、质量门禁、性能验证 |
 | [开发计划](docs/engineering/roadmap.md) | 里程碑、依赖、并行任务、退出条件 |
-| [Gen 3 工作台](apps/workbench/README.md) | 待评审的总工作台原型，接固件自带的虚拟电机：运行与验证命令 |
+| [Gen 3 工作台](apps/workbench/README.md) | 正式方向的总工作台原型，接固件自带的虚拟电机：运行与验证命令 |
+| [Rust 核心](crates/falcon/README.md) | 只读核心与命令行工具：能读什么、怎么验证 |
 | [前端工程](apps/frontend/README.md) | 首个可运行前端（Mock 切片）：运行/测试/验证命令与边界 |
-| [技术决策记录](docs/decisions/2026-11-26-foundation.md) | 初始选择的理由及未验证假设 |
+| [技术路线决定](docs/decisions/2026-12-22-rust-core-web-ui.md) | Rust 核心、网页界面、Tauri 外壳：理由、顺序、未决项 |
+| [初始技术决策](docs/decisions/2026-11-26-foundation.md) | 最初的候选与未验证假设 |
 | [AGENTS.md](AGENTS.md) | Agent 必读规则 |
 
 ## 研究资料（非权威）
