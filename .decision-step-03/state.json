@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "steps": {
+    "1": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    }
+  },
+  "gates": {},
+  "last_event": 1
+}

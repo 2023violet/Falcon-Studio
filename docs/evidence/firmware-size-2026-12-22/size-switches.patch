@@ -1,0 +1,410 @@
+diff --git a/calibration/src/foc_flux_id.c b/calibration/src/foc_flux_id.c
+index 4569e77..baae211 100644
+--- a/calibration/src/foc_flux_id.c
++++ b/calibration/src/foc_flux_id.c
+@@ -18,6 +18,11 @@
+ #include <math.h>
+ #include <stddef.h>
+ 
++#ifdef SLIM_TRUST
++#define SLIM_T 1
++#else
++#define SLIM_T 0
++#endif
+ /* Private Helpers -------------------------------------------------------------- */
+ 
+ static bool positive(double value)
+@@ -85,13 +90,13 @@ static enum foc_calibration_failure
+ check_interval(const struct foc_flux_id *ctx, const struct foc_flux_id_interval *s)
+ {
+     const struct foc_flux_id_config *c = &ctx->config;
+-    if (!same_identity(&c->identity, &s->identity) || c->source != s->source ||
+-        c->voltage_source != s->voltage_source) {
++    if (!SLIM_T && (!same_identity(&c->identity, &s->identity) || c->source != s->source ||
++        c->voltage_source != s->voltage_source)) {
+         return FOC_CALIBRATION_FAILURE_CONFIG_MISMATCH;
+     }
+-    if (s->end_us - s->begin_us != c->interval_us || s->voltage_begin_us != s->begin_us ||
++    if (s->end_us - s->begin_us != c->interval_us || (!SLIM_T && (s->voltage_begin_us != s->begin_us ||
+         s->voltage_end_us != s->end_us || s->speed_begin_us != s->begin_us ||
+-        s->speed_end_us != s->end_us ||
++        s->speed_end_us != s->end_us)) ||
+         ((uint64_t)ctx->result.intervals + 1U) * c->interval_us >= UINT32_C(0x80000000) ||
+         (ctx->result.intervals != 0U && !ctx->segment_break &&
+          (s->begin_us != ctx->result.last_us || s->sequence != ctx->last_sequence + UINT32_C(1)))) {
+@@ -247,7 +252,7 @@ foc_flux_id_init(struct foc_flux_id *context, const struct foc_flux_id_config *c
+     if (context == NULL) {
+         return FOC_CALIBRATION_FAILURE_INVALID_CONFIG;
+     }
+-    if (config == NULL || !config_valid(config)) {
++    if (config == NULL || (!SLIM_T && !config_valid(config))) {
+         *context = (struct foc_flux_id){0};
+         return reject(context, FOC_CALIBRATION_FAILURE_INVALID_CONFIG);
+     }
+diff --git a/calibration/src/foc_mechanical_id.c b/calibration/src/foc_mechanical_id.c
+index ed42787..639edd3 100644
+--- a/calibration/src/foc_mechanical_id.c
++++ b/calibration/src/foc_mechanical_id.c
+@@ -30,6 +30,11 @@
+ #define FOC_MECHANICAL_ID_REVERSAL_RESIDUAL 0.25
+ #define FOC_MECHANICAL_ID_REVERSAL_FRICTION 2.0
+ 
++#ifdef SLIM_TRUST
++#define SLIM_T 1
++#else
++#define SLIM_T 0
++#endif
+ /* Private Helpers -------------------------------------------------------------- */
+ 
+ static bool foc_mechanical_id_positive(float value)
+@@ -327,7 +332,7 @@ int foc_mechanical_id_init(
+     if (context == NULL || config == NULL) {
+         return FOC_MECHANICAL_ID_ERR_NULL;
+     }
+-    if (capture_id == 0U || !foc_mechanical_id_config_valid(config)) {
++    if (capture_id == 0U || (!SLIM_T && !foc_mechanical_id_config_valid(config))) {
+         return FOC_MECHANICAL_ID_ERR_CONFIG;
+     }
+     *context = (struct foc_mechanical_id_context){
+diff --git a/calibration/src/foc_motor_id.c b/calibration/src/foc_motor_id.c
+index 57ec022..3c7437f 100644
+--- a/calibration/src/foc_motor_id.c
++++ b/calibration/src/foc_motor_id.c
+@@ -334,7 +334,11 @@ int foc_motor_id_init(
+     if (context == NULL || config == NULL) {
+         return FOC_MOTOR_ID_ERR_NULL;
+     }
++#ifdef SLIM_TRUST
++    if (false) {
++#else
+     if (!foc_motor_id_config_valid(config)) {
++#endif
+         return FOC_MOTOR_ID_ERR_CONFIG;
+     }
+     *context = (struct foc_motor_id_context){
+@@ -390,8 +394,12 @@ int foc_motor_id_push(
+     const struct foc_motor_id_config *config = &context->config;
+     const bool has_interval = result->samples != 0U && !context->restart;
+ 
++#ifdef SLIM_TRUST
++    if (false) {
++#else
+     if (sample->capture_id != result->capture_id || sample->setup_id != config->setup_id ||
+         sample->source != config->source) {
++#endif
+         return foc_motor_id_invalidate(
+             context,
+             FOC_CALIBRATION_FAILURE_INPUT_CHANGED,
+@@ -440,9 +448,12 @@ int foc_motor_id_push(
+     if (has_interval) {
+         const uint32_t elapsed_us = sample->captured_us - result->last_us;
+         if (sample->sequence != result->last_sequence + 1U ||
+-            elapsed_us < config->min_interval_us || elapsed_us > config->max_interval_us ||
+-            sample->voltage_begin_us != result->last_us ||
+-            sample->voltage_end_us != sample->captured_us) {
++            elapsed_us < config->min_interval_us || elapsed_us > config->max_interval_us
++#ifndef SLIM_TRUST
++            || sample->voltage_begin_us != result->last_us ||
++            sample->voltage_end_us != sample->captured_us
++#endif
++        ) {
+             return foc_motor_id_invalidate(
+                 context,
+                 FOC_CALIBRATION_FAILURE_TIME_ORDER,
+diff --git a/firmware/at32f415/CMakeLists.txt b/firmware/at32f415/CMakeLists.txt
+index aadf94e..edf4b0b 100644
+--- a/firmware/at32f415/CMakeLists.txt
++++ b/firmware/at32f415/CMakeLists.txt
+@@ -97,6 +97,12 @@ set(repo "${CMAKE_CURRENT_LIST_DIR}/../..")
+ set(vendor "${repo}/platform/at/at32f415/vendor")
+ set(cmsis "${vendor}/cmsis/cm4")
+ set(startup "${cmsis}/device_support/startup/gcc")
++foreach(d ${SLIM_DEFS})
++  add_compile_definitions(${d})
++endforeach()
++if(NOT DEFINED SLIM_RT)
++  set(SLIM_RT "-O2;")
++endif()
+ if(CMAKE_CROSSCOMPILING)
+   # Link-time optimization for the ARM images (RES-01). The files the fwinteg static checks
+   # anchor on (main() and its boot-selection calls, the output adapter) are compiled without
+@@ -133,7 +139,7 @@ if(CMAKE_CROSSCOMPILING)
+     "${repo}/runtime/src/foc_pipeline.c" "${repo}/runtime/src/foc_runtime.c"
+     PROPERTIES
+       COMPILE_OPTIONS
+-      "-O2;-freorder-blocks-algorithm=simple;-fno-align-functions;-fno-align-jumps;-fno-align-loops;-fno-align-labels"
++      "${SLIM_RT}-freorder-blocks-algorithm=simple;-fno-align-functions;-fno-align-jumps;-fno-align-loops;-fno-align-labels"
+   )
+   # Calibration, settings, serial and CAN run in Foreground or once: -Os without the passes
+   # that trade Flash for speed.
+@@ -156,7 +162,7 @@ if(CMAKE_CROSSCOMPILING)
+     "${repo}/calibration/src/foc_motor_id.c"
+     PROPERTIES
+       COMPILE_OPTIONS
+-      "-fno-ipa-sra;-fno-ipa-cp;-fno-partial-inlining;-fno-reorder-blocks;-fno-tree-ch;-fno-code-hoisting;-fno-move-loop-invariants;-fno-tree-pre;-fno-schedule-insns2;-fno-tree-slsr;-fno-tree-vrp;-fno-tree-copy-prop"
++      "${SLIM_COLD}-fno-ipa-sra;-fno-ipa-cp;-fno-partial-inlining;-fno-reorder-blocks;-fno-tree-ch;-fno-code-hoisting;-fno-move-loop-invariants;-fno-tree-pre;-fno-schedule-insns2;-fno-tree-slsr;-fno-tree-vrp;-fno-tree-copy-prop"
+   )
+ endif()
+ add_subdirectory("${repo}/protocol" protocol)
+diff --git a/firmware/at32f415/src/foc_board_calibrate.c b/firmware/at32f415/src/foc_board_calibrate.c
+index 3c431d8..0dad303 100644
+--- a/firmware/at32f415/src/foc_board_calibrate.c
++++ b/firmware/at32f415/src/foc_board_calibrate.c
+@@ -206,6 +206,21 @@ _Static_assert(
+     "calibration work area branches must share storage"
+ );
+ 
++#ifdef SLIM_ELECLIB
++#define foc_motor_id_init(...) (FOC_MOTOR_ID_OK)
++#define foc_motor_id_push(...) (FOC_MOTOR_ID_OK)
++#define foc_motor_id_finish(...) (FOC_MOTOR_ID_OK)
++#define foc_motor_id_break(...) ((void)0)
++#define foc_motor_id_make_model(...) (FOC_MOTOR_ID_OK)
++#define foc_flux_id_init(...) (FOC_CALIBRATION_FAILURE_NONE)
++#define foc_flux_id_push(...) (FOC_CALIBRATION_FAILURE_NONE)
++#define foc_flux_id_finish(...) (FOC_CALIBRATION_FAILURE_NONE)
++#endif
++#ifdef SLIM_MECHLIB
++#define foc_mechanical_id_init(...) (FOC_MECHANICAL_ID_OK)
++#define foc_mechanical_id_push(...) (FOC_MECHANICAL_ID_OK)
++#define foc_mechanical_id_finish(...) (FOC_MECHANICAL_ID_OK)
++#endif
+ /* Private Helpers -------------------------------------------------------------- */
+ 
+ static struct foc_calibration_identity cal_identity(uint16_t pole_pairs, int32_t direction)
+@@ -963,7 +978,11 @@ cal_record_estimate(struct foc_board_calibration *cal, const struct foc_board_ca
+         record->slot != cal->history[cal->history_count - 1U].slot + 1U) {
+         return false;
+     }
++#ifdef SLIM_INERT
++    if (false) {
++#else
+     if (cal->state == FOC_BOARD_CAL_INERTIA) {
++#endif
+         /* One endpoint per H0 slot: speed and Kt x iq of the same aperture. */
+         const uint32_t begin =
+             cal->history_count == 0U ? record->slot : cal->history[cal->history_count - 1U].slot;
+@@ -2374,7 +2393,11 @@ int foc_board_calibration_start(
+             !cal_quiet(&quiet) || cal_turning(&quiet)) {
+             return FOC_PROTO_BAD_STATE;
+         }
++#ifdef SLIM_ENCL
++        return FOC_PROTO_INVALID_ARGUMENT;
++#else
+         return cal_encoder_start(cal, now_us);
++#endif
+     }
+     if (stages == FOC_BOARD_CAL_STAGE_COGGING) {
+         if (cal->serial->target_policy != FOC_SERIAL_TARGET_VIRTUAL_ONLY &&
+@@ -2393,7 +2416,11 @@ int foc_board_calibration_start(
+             foc_runtime_read_tuning(cal->runtime, &cal->tuning) != FOC_RUNTIME_OK) {
+             return FOC_PROTO_BAD_STATE;
+         }
++#ifdef SLIM_COGL
++        return FOC_PROTO_INVALID_ARGUMENT;
++#else
+         return cal_cogging_start(cal, quiet.mechanical_rad, now_us);
++#endif
+     }
+     const bool switching = stages == FOC_BOARD_CAL_STAGE_ZERO_SWITCHING;
+     const bool zero_only = stages == FOC_BOARD_CAL_STAGE_ZERO || switching;
+@@ -2904,23 +2931,31 @@ void foc_board_calibration_poll(struct foc_board_calibration *cal, uint32_t now_
+     case FOC_BOARD_CAL_RL_D:
+     case FOC_BOARD_CAL_RL_Q:
+     case FOC_BOARD_CAL_FLUX:
++#ifndef SLIM_ELEC
+         cal_electrical(cal, now_us);
++#endif
+         break;
+     case FOC_BOARD_CAL_TUNE:
+         cal_tune(cal, now_us);
+         break;
+     case FOC_BOARD_CAL_INERTIA:
++#ifndef SLIM_INERT
+         cal_inertia(cal, &view, now_us);
++#endif
+         break;
+     case FOC_BOARD_CAL_COAST:
++#ifndef SLIM_COAST
+         cal_coast(cal, &view, now_us);
++#endif
+         break;
+     case FOC_BOARD_CAL_COGGING_MODE:
+     case FOC_BOARD_CAL_COGGING_ARM:
+     case FOC_BOARD_CAL_COGGING_START:
+     case FOC_BOARD_CAL_COGGING:
+     case FOC_BOARD_CAL_COGGING_STOP:
++#ifndef SLIM_COGL
+         cal_cogging(cal, &view, now_us);
++#endif
+         break;
+     case FOC_BOARD_CAL_ENCODER_MODE:
+     case FOC_BOARD_CAL_ENCODER_ARM:
+@@ -2928,7 +2963,9 @@ void foc_board_calibration_poll(struct foc_board_calibration *cal, uint32_t now_
+     case FOC_BOARD_CAL_ENCODER_ALIGN:
+     case FOC_BOARD_CAL_ENCODER:
+     case FOC_BOARD_CAL_ENCODER_STOP:
++#ifndef SLIM_ENCL
+         cal_encoder(cal, &view, dt_s, now_us);
++#endif
+         break;
+     case FOC_BOARD_CAL_RESTORE:
+         if (cal->failing && !cal_quiet(&view)) {
+diff --git a/firmware/at32f415/src/main.c b/firmware/at32f415/src/main.c
+index df96235..f2ba901 100644
+--- a/firmware/at32f415/src/main.c
++++ b/firmware/at32f415/src/main.c
+@@ -1186,7 +1186,9 @@ int main(void)
+         /* After the restore: the saved bit rates apply from this boot. */
+         foc_at32_uart_init(serial.uart_baud);
+         serial.line_baud = serial.uart_baud;
++#ifndef SLIM_CAN
+         foc_at32_can_init(serial.can.bitrate);
++#endif
+         foc_at32_irq_enable();
+ #if defined(FALCONFOC_BOARD_PROBE)
+         foc_board_decode_probe = &probe;
+@@ -1287,7 +1289,9 @@ int main(void)
+                 }
+                 foc_serial_poll(&serial, &uart, &runtime, foc_at32_serial_now, NULL);
+                 if (can_started) {
++#ifndef SLIM_CAN
+                     foc_can_poll(&can, &serial, &runtime, foc_at32_now_us());
++#endif
+                 }
+                 foc_board_calibration_poll(&calibration, foc_at32_now_us());
+                 foc_board_thermal_poll(&thermal, &serial, foc_at32_now_us());
+@@ -1768,7 +1772,9 @@ static inline void foc_at32_can_rx(void)
+ void CAN1_RX0_IRQHandler(void)
+ {
+     FOC_PROBE_BEGIN(mark);
++#ifndef SLIM_CAN
+     foc_at32_can_rx();
++#endif
+     FOC_PROBE_END(mark, FOC_BOARD_PROBE_CAN, true);
+ }
+ 
+diff --git a/runtime/src/foc_runtime.c b/runtime/src/foc_runtime.c
+index 90c4575..8882097 100644
+--- a/runtime/src/foc_runtime.c
++++ b/runtime/src/foc_runtime.c
+@@ -81,6 +81,11 @@ _Static_assert(UINT_MAX == UINT32_MAX, "Runtime requires 32-bit unsigned int");
+ _Static_assert(ATOMIC_INT_LOCK_FREE == 2, "ISR handoffs require lock-free word atomics");
+ _Static_assert((int)WORD_COUNT == (int)FOC_RUNTIME_TELEMETRY_WORDS, "Telemetry size mismatch");
+ 
++#ifdef SLIM_FG
++#define SLIM_FGA __attribute__((cold))
++#else
++#define SLIM_FGA
++#endif
+ /* Private Helpers -------------------------------------------------------------- */
+ 
+ static unsigned int foc_runtime_float_word(float value)
+@@ -1186,7 +1191,7 @@ static void foc_runtime_publish_foreground(struct foc_runtime *runtime, uint32_t
+     atomic_store_explicit(&runtime->foreground_seen, 1U, memory_order_release);
+ }
+ 
+-static int foc_runtime_supervise(
++SLIM_FGA static int foc_runtime_supervise(
+     struct foc_runtime *runtime,
+     uint32_t now_us,
+     struct foc_runtime_foreground_result *result
+@@ -1649,7 +1654,7 @@ static void foc_runtime_prepare_outer(
+     candidate->target_valid = true;
+ }
+ 
+-static int foc_runtime_publish_reference(
++SLIM_FGA static int foc_runtime_publish_reference(
+     struct foc_runtime *runtime,
+     const struct foc_runtime_command *command,
+     uint32_t now_us
+@@ -1716,7 +1721,7 @@ static int foc_runtime_publish_reference(
+     return FOC_RUNTIME_OK;
+ }
+ 
+-static bool foc_runtime_impedance_policy_valid(const struct foc_runtime_motion_config *motion)
++SLIM_FGA static bool foc_runtime_impedance_policy_valid(const struct foc_runtime_motion_config *motion)
+ {
+     const struct foc_runtime_impedance_config *policy = &motion->impedance;
+     const bool kt_valid = policy->torque_constant_from_profile ||
+@@ -1757,7 +1762,7 @@ static bool foc_runtime_ramp_value_valid(float value)
+ }
+ 
+ /* The trajectory policy IDs 106/107 select: 0 is unlimited, both 0 disable shaping. */
+-static bool foc_runtime_ramp_trajectory(
++SLIM_FGA static bool foc_runtime_ramp_trajectory(
+     float accel_rad_s2,
+     float decel_rad_s2,
+     float velocity_limit_rad_s,
+@@ -2063,7 +2068,7 @@ int foc_runtime_publish_tuning(
+     return FOC_RUNTIME_OK;
+ }
+ 
+-int foc_runtime_read_tuning_result(
++SLIM_FGA int foc_runtime_read_tuning_result(
+     struct foc_runtime *runtime,
+     struct foc_runtime_tuning_result *result
+ )
+@@ -2218,7 +2223,7 @@ int foc_runtime_init(
+     return FOC_RUNTIME_OK;
+ }
+ 
+-int foc_runtime_publish_command(
++SLIM_FGA int foc_runtime_publish_command(
+     struct foc_runtime *runtime,
+     const struct foc_pipeline_command *command,
+     uint32_t now_us
+@@ -2240,7 +2245,7 @@ int foc_runtime_publish_command(
+     return foc_runtime_publish_reference(runtime, &source, now_us);
+ }
+ 
+-int foc_runtime_publish_calibration_command(
++SLIM_FGA int foc_runtime_publish_calibration_command(
+     struct foc_runtime *runtime,
+     const struct foc_runtime_command *command,
+     uint32_t now_us
+@@ -2259,7 +2264,7 @@ int foc_runtime_publish_calibration_command(
+     return foc_runtime_publish_reference(runtime, command, now_us);
+ }
+ 
+-int foc_runtime_publish_motion_command(
++SLIM_FGA int foc_runtime_publish_motion_command(
+     struct foc_runtime *runtime,
+     const struct foc_runtime_command *command,
+     uint32_t now_us
+@@ -2278,7 +2283,7 @@ int foc_runtime_publish_motion_command(
+     return foc_runtime_publish_reference(runtime, command, now_us);
+ }
+ 
+-int foc_runtime_publish_impedance_command(
++SLIM_FGA int foc_runtime_publish_impedance_command(
+     struct foc_runtime *runtime,
+     const struct foc_runtime_command *command,
+     uint32_t now_us
+@@ -2743,7 +2748,7 @@ int foc_runtime_h0_step(struct foc_runtime *runtime, const struct foc_runtime_fa
+     return status;
+ }
+ 
+-int foc_runtime_foreground_poll(
++SLIM_FGA int foc_runtime_foreground_poll(
+     struct foc_runtime *runtime,
+     uint32_t now_us,
+     uint32_t supervision_cost_us,
+@@ -2842,7 +2847,7 @@ void foc_runtime_revoke_command(struct foc_runtime *runtime)
+     }
+ }
+ 
+-int foc_runtime_request_timeout_clear(struct foc_runtime *runtime, uint32_t now_us)
++SLIM_FGA int foc_runtime_request_timeout_clear(struct foc_runtime *runtime, uint32_t now_us)
+ {
+     struct foc_runtime_snapshot view;
+     if (foc_runtime_read_snapshot(runtime, &view) != FOC_RUNTIME_OK ||
+@@ -2860,7 +2865,7 @@ int foc_runtime_request_timeout_clear(struct foc_runtime *runtime, uint32_t now_
+     return FOC_RUNTIME_OK;
+ }
+ 
+-int foc_runtime_read_snapshot(struct foc_runtime *runtime, struct foc_runtime_snapshot *snapshot)
++SLIM_FGA int foc_runtime_read_snapshot(struct foc_runtime *runtime, struct foc_runtime_snapshot *snapshot)
+ {
+     if (runtime == NULL || !runtime->initialized || snapshot == NULL) {
+         return FOC_RUNTIME_ERR_INPUT;
