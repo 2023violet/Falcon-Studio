@@ -5,7 +5,7 @@
  * keeps one processor core busy.
  *   node tools/verify.mjs [journey …]
  * Writes evidence/report.json and screenshots. Needs tools/build-virtual.mjs to have run. The
- * first time it calibrates a virtual motor and keeps its storage, which takes about two minutes.
+ * first time it calibrates a virtual motor and keeps its storage, which takes about three minutes.
  */
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,14 +15,16 @@ import { fileURLToPath } from 'node:url';
 import { serve } from '../host/server.mjs';
 import { simulator, simulatorPath } from '../host/virtual.mjs';
 import { readTrial } from '../src/core/trial.js';
+import { inertiaTravel } from '../src/views/calibrate.js';
 import { open, sleep } from './browser.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const LOCAL = join(ROOT, '.local');
-const FLASH = join(LOCAL, 'verify', 'calibrated-2804.flash');
 const EVIDENCE = join(ROOT, 'evidence');
 const built = simulator(LOCAL);
 if (!built) { console.error('No virtual motor. Run: node tools/build-virtual.mjs'); process.exit(2); }
+/** What one firmware stored is not handed to another. */
+const FLASH = join(LOCAL, 'verify', `calibrated-2804-${built.commit ?? 'unknown'}.flash`);
 process.env.FALCON_SIMULATOR ??= simulatorPath(LOCAL);
 mkdirSync(join(LOCAL, 'verify'), { recursive: true });
 mkdirSync(EVIDENCE, { recursive: true });
@@ -55,7 +57,7 @@ async function visit(name, { calibrated = true, size = [1440, 900], theme = 'lig
     /** Has turned for this long by the device's own clock. */
     ran: (seconds) => v.until(`s.run?.since && f.latest[0] - s.run.since > ${seconds}`, 15000),
     async still() { await v.until('!s.run && s.status.state === "disabled"'); },
-    async tried() { const before = host.records.heads.length; await page.click('[data-key="try"]'); for (const end = Date.now() + 15000; host.records.heads.length === before;) { if (Date.now() > end) throw new Error('no trial was recorded'); await sleep(20); } await v.until('!s.run'); await sleep(400); },
+    async tried() { const before = host.records.heads.length; await page.click('[data-key="try"]'); for (const end = Date.now() + 15000; host.records.heads.length === before;) { if (Date.now() > end) throw new Error('no trial was recorded'); await sleep(20); } await v.until('!s.run'); await page.until('document.querySelector(".history tbody tr:first-child")?.classList.contains("now")', 5000); await sleep(400); },
   };
   try {
     await page.size(...size);
@@ -219,7 +221,7 @@ const journeys = {
     v.check('累计转得太远，位置试动开始前就说明怎么办', (await v.get('Math.abs(f.latest[2])')) > 100 - 1.6 && /重启设备/.test(await v.text('.trysay')) && await v.page.run('!document.querySelector("[data-key=try]")'), [await v.get('f.latest[2]'), await v.text('.trysay')]);
     await v.page.click('[data-key="tab-all"]');
     await v.sleep(150);
-    v.check('全部参数都列出', (await v.page.run('document.querySelectorAll(".plist li").length')) === 127);
+    v.check('全部参数都列出', (await v.page.run('document.querySelectorAll(".plist li").length')) === v.host.session.table.parameters.length);
     await v.enter('p-velocity-limit', '-5');
     v.check('越界的数字不进草稿', (await v.get('Object.keys(f.draft).length')) === 0);
     await v.shot('parameters');
@@ -398,13 +400,28 @@ const journeys = {
     await v.until('!s.calibration.running', 45000);
     await v.until('s.values["commutation-valid"] === 1', 3000);
     v.check('第一步找到 7 对极，零位接近虚拟电机的 1.1 rad', (await v.get('s.values["pole-pairs"]')) === 7 && near(await v.get('s.values["electrical-offset"]'), 1.1, 0.05), await v.get('s.values["electrical-offset"]'));
+    await v.page.click('[data-key="cal-electrical"]');
+    await v.until('s.values["model-flux"] > 0 && !s.calibration.running', 60000);
+    v.check('惯量那一步事先写明朝一个方向转多少圈', /一直朝一个方向转，最多约 20 圈/.test(await v.text('.steps li:nth-child(3)')), await v.text('.steps li:nth-child(3)'));
+    await v.until('s.ready.velocity[0] !== "zero-pending"', 15000);
+    await v.page.click('[data-key="cal-inertia"]');
+    await v.until('s.calibration?.stage === "inertia" && s.calibration.running', 25000);
+    v.check('允许的行程已告诉设备', (await v.get('s.values["inertia-travel"]')) >= 124, await v.get('s.values["inertia-travel"]'));
+    await v.until('!s.calibration.running', 60000);
+    v.check('转得太慢时量不准，说明原因和办法，不自己改上限', (await v.get('s.results.inertia.ok')) === false && /转速上限提到 50 rad\/s 再做，那时最多转约 83 圈/.test(await v.text('.steps li:nth-child(3)')) && (await v.get('s.values["velocity-limit"]')) === 12, await v.text('.steps li:nth-child(3)'));
+    const raised = await v.host.session.write({ 'velocity-limit': 50 });
+    v.check('转速上限由人提高', raised.ok, raised);
+    await v.page.click('[data-key="cal-inertia"]');
+    await v.until('s.calibration?.stage === "inertia" && s.calibration.running', 25000);
+    await v.until('!s.calibration.running', 60000);
+    v.check('量到的惯量接近虚拟电机的 2.78e-6', near(await v.get('s.values["model-inertia"]') * 1e6, 2.78, 0.3), await v.get('[s.values["model-inertia"], s.calibration.failure]'));
     v.check('标定结果提示保存', await v.page.until('Boolean(document.querySelector("[data-key=save]"))', 3000).catch(() => false));
     await v.go('records');
     await v.sleep(300);
     const kept = await v.page.run('[...document.querySelectorAll(".heads button")].map((b) => b.innerText)');
-    await v.page.run('document.querySelectorAll(".heads button")[1].click()');
+    await v.page.run('document.querySelectorAll(".heads button")[4].click()');
     await v.sleep(300);
-    v.check('做成的和中止的标定都在记录里，都打得开', kept.length === 2 && kept.every((text) => text.includes('方向、极对数和零位')) && (await v.text('.record, main')).includes('方向、极对数和零位'), kept);
+    v.check('做成的和中止的标定都在记录里，都打得开', kept.length === 5 && kept.slice(-2).every((text) => text.includes('方向、极对数和零位')) && (await v.text('.record, main')).includes('方向、极对数和零位'), kept);
   },
 
   async agent(v) {
@@ -481,19 +498,26 @@ journeys.calibrate.options = { calibrated: false, size: [1280, 800] };
 journeys.encoder.options = { size: [1280, 800] };
 
 async function prepare() {
-  console.log('Calibrating a virtual motor once, about two minutes.');
+  console.log('Calibrating a virtual motor once, about three minutes.');
   const home = mkdtempSync(join(tmpdir(), 'falcon-prepare-'));
   const host = await serve(0, { home });
   const { openVirtual } = await import('../host/virtual.mjs');
   const flash = join(home, 'devices', '2804.flash');
   const must = async (step) => { const answer = await step; if (!answer.ok) throw new Error(JSON.stringify(answer)); };
   await must(host.session.connect({ id: 'virtual-2804', kind: 'virtual', motor: '2804' }, (handlers) => openVirtual({ path: simulatorPath(LOCAL), motor: '2804', flash }, handlers)));
-  for (const stage of ['rotor', 'electrical', 'inertia', 'encoder', 'cogging']) {
+  for (const stage of ['rotor', 'electrical', 'inertia', 'encoder', 'cogging', 'encoder-fine']) {
     while (host.session.values['commutation-valid'] && host.session.values['adc-zero-state'] !== 1) await sleep(100);
+    // As on Board1: a rotor this light is measured at 40 rad/s.
+    if (stage === 'inertia') {
+      await must(host.session.write({ 'velocity-limit': 50 }));
+      await must(host.session.write({ 'inertia-travel': inertiaTravel(host.session.values) }));
+    }
     await must(host.session.calibrate(stage));
     while (host.session.calibration.running || !host.session.results?.[stage]) await sleep(100);
     if (!host.session.results[stage].ok) throw new Error(`${stage}: ${host.session.calibration.failure}`);
   }
+  // The journeys go up to 190 rad/s.
+  await must(host.session.write({ 'velocity-limit': 200 }));
   await must(host.session.save());
   await host.close();
   copyFileSync(flash, FLASH);
@@ -507,8 +531,10 @@ if (process.argv[2] === ALONE) {
   await visit(name, journeys[name].options ?? {}, journeys[name]);
   process.stdout.write(`${JSON.stringify({ version, checks })}\n`, () => process.exit(0));
 } else {
-  if (!existsSync(FLASH)) await prepare();
   const wanted = process.argv.slice(2);
+  const unknown = wanted.filter((name) => !(name in journeys));
+  if (unknown.length) { console.log(`No such journey: ${unknown.join(', ')}. There are ${Object.keys(journeys).join(', ')}.`); process.exit(2); }
+  if (!existsSync(FLASH)) await prepare();
   const longest = ['calibrate', 'layout', 'tune', 'run'];
   const rank = (name) => (longest.includes(name) ? longest.indexOf(name) : longest.length);
   const queue = Object.keys(journeys).filter((name) => !wanted.length || wanted.includes(name)).sort((a, b) => rank(a) - rank(b));

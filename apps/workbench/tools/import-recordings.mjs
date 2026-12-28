@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
- * Builds data/recordings.json and data/parameters.json from a local Hollow-Gimbal checkout.
+ * Builds data/recordings.json from a local Hollow-Gimbal checkout.
  * The recordings are raw Board1 bench files the firmware scripts wrote under build/; that
  * folder is not in the firmware repository, so this only runs on the bench machine.
  *
  * Run: node tools/import-recordings.mjs <Hollow-Gimbal path>
  */
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -99,23 +98,4 @@ writeFileSync(out('recordings.json'), JSON.stringify({
   cogging: { scaleA: sweep.table.scale_a, codes: sweep.table.codes },
   sources,
 }));
-
-// ── Parameters: the firmware table, and the values read back from Board1 ─────
-const table = load('firmware/at32f415/parameters.json');
-const readback = load('build/slot1k/final.json');
-const header = readFileSync(join(root, 'firmware/at32f415/include/foc_parameter_table.h'), 'utf8');
-const bound = (value) => (value && typeof value === 'object' ? (value.value ?? value.ref ?? null) : (value ?? null));
-const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
-writeFileSync(out('parameters.json'), JSON.stringify({
-  schema: 'falcon.parameters/1',
-  fingerprint: `0x${header.match(/FOC_PARAMETER_TABLE_HASH\s+0x([0-9A-F]+)U/)[1]}`,
-  commit: git('rev-parse', '--short', 'HEAD'),
-  uncommitted: git('status', '--short', '--', 'firmware/at32f415/parameters.json') !== '',
-  readbackDate: '2026-12-17',
-  parameters: table.parameters.map((p) => ({
-    id: p.id, name: p.name, type: p.type, unit: p.unit === 'none' ? '' : p.unit, access: p.access,
-    min: bound(p.min), max: bound(p.max), saved: Boolean(p.persist), brief: p.brief,
-    value: readback.values[p.name] ?? null,
-  })),
-}, null, 1));
-console.log(`runs ${bandwidth.length + cogging.length + encoder.length}, parameters ${table.parameters.length}`);
+console.log(`runs ${bandwidth.length + cogging.length + encoder.length}`);

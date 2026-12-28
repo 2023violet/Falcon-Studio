@@ -47,7 +47,7 @@ cargo run --manifest-path crates/falcon/Cargo.toml -- info --port COM3
 
 ## 固件数据
 
-`src/generated.rs` 和 `tests/official_frames.tsv` 由工作台导入的固件数据（现为 `719cbb8`）和 `firmware/` 里另外的参数表生成，不手改：
+`src/generated.rs` 和 `tests/official_frames.tsv` 由工作台导入的固件数据（现为 `30a0f5f`）和 `firmware/` 里另外的参数表生成，不手改：
 
 ```powershell
 node crates/falcon/tools/generate.mjs

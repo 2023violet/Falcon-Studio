@@ -302,12 +302,12 @@ export class Session {
   }
 
   async readTables() {
-    const whole = async (name) => {
-      const first = await this.link.call(name, write.offset(0));
+    const whole = async (name, offset = write.offset) => {
+      const first = await this.link.call(name, offset(0));
       if (first.result !== 'OK' || !(first.scale > 0 || first.counts > 0)) return null;
       const values = [...first.values];
       while (values.length < first.total) {
-        const next = await this.link.call(name, write.offset(values.length));
+        const next = await this.link.call(name, offset(values.length));
         if (next.result !== 'OK' || !next.values.length) return null;
         values.push(...next.values);
       }
@@ -315,9 +315,12 @@ export class Session {
     };
     const cogging = await whole('COGGING_READ');
     const encoder = await whole('ENCODER_LUT_READ');
+    const fine = await whole('ENCODER_LUT_READ', write.fineOffset);
+    const angles = (table) => table && table.values.map((c) => (c / table.counts) * 2 * Math.PI);
     this.tables = {
       cogging: cogging && cogging.values.map((c) => c * cogging.scale),
-      encoder: encoder && encoder.values.map((c) => (c / encoder.counts) * 2 * Math.PI),
+      encoder: angles(encoder),
+      encoderFine: angles(fine),
     };
   }
 

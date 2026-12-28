@@ -65,6 +65,10 @@ test('a calibration step names the one that is missing', () => {
   assert.equal(STAGES.electrical.needs({}), 'no-commutation');
   assert.equal(STAGES.inertia.needs({ 'commutation-valid': 1 }), 'no-model');
   assert.equal(STAGES.cogging.needs({ 'commutation-valid': 1, 'adc-zero-state': 1, 'velocity-kp': 0 }), 'no-speed-gains');
+  const ready = { 'commutation-valid': 1, 'adc-zero-state': 1, 'velocity-kp': 1, 'pole-pairs': 7, 'encoder-lut-enable': 1, 'velocity-limit': 12 };
+  assert.equal(STAGES['encoder-fine'].needs(ready), null);
+  assert.equal(STAGES['encoder-fine'].needs({ ...ready, 'encoder-lut-enable': 0 }), 'encoder-table-off');
+  assert.equal(STAGES['encoder-fine'].needs({ ...ready, 'velocity-limit': 7 }), 'speed-limit-low');
 });
 
 test('a proposal needs a reason, known writable names and values in range', () => {

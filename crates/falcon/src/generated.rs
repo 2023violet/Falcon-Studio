@@ -10,7 +10,7 @@ pub const FAULT_SNAPSHOT_READ: u8 = 34;
 
 #[rustfmt::skip]
 pub const TABLES: [Table; 2] = [
-    Table { fingerprint: 0xfe2a_f7ad, commit: "719cbb8", parameters: &[
+    Table { fingerprint: 0x5757_ebae, commit: "30a0f5f", parameters: &[
         Parameter { id: 1, name: "rx-budget", kind: Kind::U32, unit: "" },
         Parameter { id: 2, name: "remote-current-cap", kind: Kind::F32, unit: "A" },
         Parameter { id: 3, name: "remote-position-cap", kind: Kind::F32, unit: "rad" },
@@ -138,6 +138,14 @@ pub const TABLES: [Table; 2] = [
         Parameter { id: 173, name: "adc-switch-a", kind: Kind::F32, unit: "count" },
         Parameter { id: 174, name: "adc-switch-b", kind: Kind::F32, unit: "count" },
         Parameter { id: 175, name: "adc-switch-c", kind: Kind::F32, unit: "count" },
+        Parameter { id: 176, name: "cogging-active", kind: Kind::U32, unit: "" },
+        Parameter { id: 177, name: "model-coulomb", kind: Kind::F32, unit: "N*m" },
+        Parameter { id: 178, name: "inertia-fit", kind: Kind::U32, unit: "" },
+        Parameter { id: 179, name: "uart-rx-errors", kind: Kind::U32, unit: "" },
+        Parameter { id: 180, name: "encoder-fine-status", kind: Kind::U32, unit: "" },
+        Parameter { id: 181, name: "encoder-fine-peak", kind: Kind::F32, unit: "rad" },
+        Parameter { id: 182, name: "encoder-fine-orders", kind: Kind::U32, unit: "" },
+        Parameter { id: 183, name: "encoder-fine-dropped", kind: Kind::U32, unit: "" },
     ] },
     Table { fingerprint: 0xe50e_e29e, commit: "e95ebe5", parameters: &[
         Parameter { id: 1, name: "rx-budget", kind: Kind::U32, unit: "" },

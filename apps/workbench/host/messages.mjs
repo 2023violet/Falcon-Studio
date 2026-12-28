@@ -133,6 +133,8 @@ export const write = {
   mode: (mode) => pack(['u8', MODES.indexOf(mode)]),
   byte: (value) => pack(['u8', value]),
   offset: (value) => pack(['u16', value]),
+  /** ENCODER_LUT_READ: this bit asks for the low-speed table instead. */
+  fineOffset: (value) => pack(['u16', 0x8000 | value]),
   ids: (list) => pack(['u8', list.length], ...list.map((id) => ['u16', id])),
   parameter: ({ id, type }, value) => pack(['u16', id], ['u8', type === 'u32' ? 1 : 2], [type, value]),
 };

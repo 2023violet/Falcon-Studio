@@ -1,73 +1,15 @@
 {
- "at": "2026-12-22T14:35:40.100Z",
- "browser": "Chrome/159.0.8154.110",
+ "at": "2026-12-28T05:03:12.950Z",
+ "browser": "Chrome/159.0.8154.113",
  "node": "v24.24.0",
  "firmware": {
-  "commit": "719cbb8",
-  "uncommitted": true
+  "commit": "30a0f5f",
+  "uncommitted": false
  },
  "note": "Virtual motor only. Nothing here is evidence about hardware.",
- "passed": 129,
+ "passed": 134,
  "failed": 0,
  "checks": [
-  {
-   "journey": "calibrate",
-   "what": "没标定过的电机不能运行",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "calibrate",
-   "what": "后面几步等前一步",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "calibrate",
-   "what": "标定途中能停，旧结果不变",
-   "passed": true,
-   "seen": {
-    "stage": "rotor",
-    "owner": "469f0122-2175-424d-ad81-b6dc0addea19",
-    "running": false,
-    "state": "FAILED",
-    "failure": "ABORTED",
-    "startedAt": 1797949954761,
-    "t": 0.990225,
-    "passed": [
-     "ALIGN",
-     "SWEEP"
-    ],
-    "failedAt": "SWEEP"
-   }
-  },
-  {
-   "journey": "calibrate",
-   "what": "第一步找到 7 对极，零位接近虚拟电机的 1.1 rad",
-   "passed": true,
-   "seen": 1.1072418689727783
-  },
-  {
-   "journey": "calibrate",
-   "what": "标定结果提示保存",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "calibrate",
-   "what": "做成的和中止的标定都在记录里，都打得开",
-   "passed": true,
-   "seen": [
-    "标定：方向、极对数和零位\n06:32:37 做完",
-    "标定：方向、极对数和零位\n06:32:34 没有成功"
-   ]
-  },
-  {
-   "journey": "calibrate",
-   "what": "没有页面错误",
-   "passed": true,
-   "seen": []
-  },
   {
    "journey": "layout",
    "what": "zh-390 connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、图没变形、语言一致、标明虚拟电机",
@@ -846,16 +788,16 @@
    "journey": "tune",
    "what": "试动得到上升时间和转子环",
    "passed": true,
-   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n06:33:40\t10\t0.00295\t0.0386\t8.0\t31.4\t<5.1\t38.0\t0.03\t0.194\t\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±0.64 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n21:01:52\t10\t0.00492\t0.0773\t8.0\t107\t<8.8\t129\t0.05\t0.227\t\n\n记录里看不出电流从哪一刻开始变，起点按指令送达的时刻算，稳定时间最多差 11.4 ms。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
   },
   {
    "journey": "tune",
    "what": "试动能从 4 rad/s 起跳到 8",
    "passed": true,
    "seen": {
-    "before": 3.9802844749155746,
-    "after": 7.821704121562726,
-    "rise": 0.03740208341991745
+    "before": 3.8114628888995714,
+    "after": 7.765777738671024,
+    "rise": 0.024951225093439215
    }
   },
   {
@@ -874,7 +816,7 @@
    "journey": "tune",
    "what": "前后对照列出改了什么",
    "passed": true,
-   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n06:33:54\t20\t0.00492\t0.154\t8.0\t13.3\t14\t55.8\t0.07\t0.151\t\n06:33:49\t10\t0.00295\t0.0386\t8.0\t34.1\t<5.6\t39.6\t0.00\t0.196\t对照用这组参数\n06:33:44\t10\t0.00295\t0.0386\t4.0 到 8.0\t37.4\t<11\t40.4\t−0.04\t0.203\t对照用这组参数\n06:33:40\t10\t0.00295\t0.0386\t8.0\t31.4\t<5.1\t38.0\t0.03\t0.194\t对照用这组参数\n\n两次之间还改了：位置环比例 15.71 → 31.42。\n\n时间从电流开始变化算起。数值按 3.25 ms 平均后判断，灰带是 ±0.64 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n21:02:06\t20\t0.00984\t0.309\t8.0\t24.6\t<9.4\t26.5\t−0.02\t0.196\t\n21:02:01\t10\t0.00492\t0.0773\t8.0\t101\t<9.2\t109\t−0.01\t0.221\t对照用这组参数\n21:01:57\t10\t0.00492\t0.0773\t4.0 到 8.0\t25.0\t<26\t26.9\t0.02\t0.218\t对照用这组参数\n21:01:52\t10\t0.00492\t0.0773\t8.0\t107\t<8.8\t129\t0.05\t0.227\t对照用这组参数\n\n两次之间还改了：位置环比例 15.71 → 31.42。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.3 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
   },
   {
    "journey": "tune",
@@ -895,14 +837,14 @@
    "journey": "tune",
    "what": "电流环上升时间接近 150 Hz 一阶环的 2.3 ms",
    "passed": true,
-   "seen": 2.21
+   "seen": 2.15
   },
   {
    "journey": "tune",
    "what": "累计转得太远，位置试动开始前就说明怎么办",
    "passed": true,
    "seen": [
-    108.11708068847656,
+    112.77108001708984,
     "从现在的位置转过 ° 停住。\n\n离上电时的位置太远，固件不接受。重启设备会从这里重新计，也可以改大“远程位置指令上限”。"
    ]
   },
@@ -935,8 +877,8 @@
    "what": "位置环两次大小不同就不叠图，并且说明",
    "passed": true,
    "seen": [
-    "06:34:01\t31.4\t20\t30.0\t42.0\t<0.4\t69.0\t0.0\t",
-    "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n06:34:03\t31.4\t20\t−30.0\t43.3\t<0.1\t75.0\t0.1\t\n06:34:01\t31.4\t20\t30.0\t42.0\t<0.4\t69.0\t0.0\t对照\n\n两次跳的大小不同，没有叠在一起画。\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
+    "21:02:12\t31.4\t20\t30.0\t69.3\t1.1\t115\t0.3\t",
+    "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n21:02:14\t31.4\t20\t−30.0\t69.6\t1.3\t116\t−0.4\t\n21:02:12\t31.4\t20\t30.0\t69.3\t1.1\t115\t0.3\t对照\n\n两次跳的大小不同，没有叠在一起画。\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
    ]
   },
   {
@@ -967,16 +909,16 @@
    "journey": "run",
    "what": "以 5 rad/s 运行，实测平均相符",
    "passed": true,
-   "seen": 4.992983440558116
+   "seen": 5.0077290534973145
   },
   {
    "journey": "run",
    "what": "拖动目标标签，设备收到新目标并跟上",
    "passed": true,
    "seen": {
-    "dragged": 7,
+    "dragged": 5.5,
     "held": "handle live",
-    "speed": 7.005192136764526
+    "speed": 5.517995484670004
    }
   },
   {
@@ -1001,7 +943,7 @@
    "journey": "run",
    "what": "定住画面时读数仍在记录",
    "passed": true,
-   "seen": 73
+   "seen": 83
   },
   {
    "journey": "run",
@@ -1059,8 +1001,8 @@
    "what": "位置模式开始前写明要转几圈",
    "passed": true,
    "seen": [
-    "开始，转 5.0 圈",
-    "要从现在的位置往回转 5.0 圈，途中最快可到 200 rad/s。\n\n改成最近的 1890.0°"
+    "开始，转 4.9 圈",
+    "要从现在的位置往回转 4.9 圈，途中最快可到 200 rad/s。\n\n改成最近的 1890.0°"
    ]
   },
   {
@@ -1069,7 +1011,7 @@
    "passed": true,
    "seen": [
     32.98672286269283,
-    32.71827697753906
+    32.501121520996094
    ]
   },
   {
@@ -1082,7 +1024,7 @@
    "journey": "run",
    "what": "位置模式转到 90°",
    "passed": true,
-   "seen": 89.98355343289376
+   "seen": 89.81876139986515
   },
   {
    "journey": "run",
@@ -1094,13 +1036,13 @@
    "journey": "run",
    "what": "阻抗模式回到 0°",
    "passed": true,
-   "seen": 0.0164794981216779
+   "seen": -1.5710455631945281
   },
   {
    "journey": "run",
    "what": "电流模式输出 0.05 A",
    "passed": true,
-   "seen": 0.04957006715592884
+   "seen": 0.049514284421657694
   },
   {
    "journey": "run",
@@ -1131,128 +1073,6 @@
   },
   {
    "journey": "run",
-   "what": "没有页面错误",
-   "passed": true,
-   "seen": []
-  },
-  {
-   "journey": "surprises",
-   "what": "启动途中任何时刻停止，之后输出都关着",
-   "passed": true,
-   "seen": 0
-  },
-  {
-   "journey": "surprises",
-   "what": "查找框里选中的是停止",
-   "passed": true,
-   "seen": "停止\n电机会动"
-  },
-  {
-   "journey": "surprises",
-   "what": "试动自己结束后按回车，仍是停止，不会启动",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "surprises",
-   "what": "停止排在查找框第一行",
-   "passed": true,
-   "seen": "停止\n电机会动\n打开连接\n打开标定\n打开运行\n打开调试\n打开诊断\n打开记录\n打开全部参数\n切换深浅\n换成英文 English\n断开连接"
-  },
-  {
-   "journey": "surprises",
-   "what": "鼠标停在停止上，试动自己结束后点下去，仍是停止",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "surprises",
-   "what": "等转子停稳时就算在动，停止键是红的",
-   "passed": true,
-   "seen": {
-    "stage": "rotor",
-    "owner": "e4b5456e-78fa-48a2-8499-e2bfc8635460",
-    "running": true,
-    "state": "WAITING",
-    "failure": "NONE",
-    "startedAt": 1797950081565,
-    "t": 0,
-    "passed": []
-   }
-  },
-  {
-   "journey": "surprises",
-   "what": "等待时停止，标定不会再开始",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "surprises",
-   "what": "别的窗口启动的，这里显示的就是它的目标",
-   "passed": true,
-   "seen": [
-    {
-     "mode": "velocity",
-     "current": [
-      0,
-      0.05
-     ],
-     "velocity": [
-      30
-     ],
-     "position": [
-      1.5707963267948966
-     ],
-     "impedance": [
-      0,
-      0,
-      0.02,
-      0.0003,
-      0
-     ]
-    },
-    {
-     "since": 17.125425,
-     "id": "20261222T143444-bgrb",
-     "kind": "run",
-     "mode": "velocity",
-     "target": {
-      "mode": "velocity",
-      "values": [
-       30
-      ]
-     },
-     "phase": "running",
-     "size": null,
-     "loop": null
-    }
-   ]
-  },
-  {
-   "journey": "surprises",
-   "what": "从它现在的目标改起",
-   "passed": true,
-   "seen": {
-    "mode": "velocity",
-    "values": [
-     29
-    ]
-   }
-  },
-  {
-   "journey": "surprises",
-   "what": "要转很多圈时，查找框只带到运行页，不直接启动",
-   "passed": true,
-   "seen": "到运行页看：要转 42.2 圈\n电机会动"
-  },
-  {
-   "journey": "surprises",
-   "what": "重启后不留着上一次没写入的改动",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "surprises",
    "what": "没有页面错误",
    "passed": true,
    "seen": []
@@ -1307,31 +1127,229 @@
    "seen": []
   },
   {
-   "journey": "driver",
-   "what": "驱动芯片故障：给出清除按钮",
+   "journey": "surprises",
+   "what": "启动途中任何时刻停止，之后输出都关着",
+   "passed": true,
+   "seen": 0
+  },
+  {
+   "journey": "surprises",
+   "what": "查找框里选中的是停止",
+   "passed": true,
+   "seen": "停止\n电机会动"
+  },
+  {
+   "journey": "surprises",
+   "what": "试动自己结束后按回车，仍是停止，不会启动",
    "passed": true,
    "seen": null
   },
   {
-   "journey": "driver",
-   "what": "原因还在时清不掉，并且说明",
+   "journey": "surprises",
+   "what": "停止排在查找框第一行",
    "passed": true,
-   "seen": "故障原因还在，清除不掉"
+   "seen": "停止\n电机会动\n打开连接\n打开标定\n打开运行\n打开调试\n打开诊断\n打开记录\n打开全部参数\n切换深浅\n换成英文 English\n断开连接"
   },
   {
-   "journey": "driver",
-   "what": "原因消失后清得掉，电机不会自己接着转",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "driver",
-   "what": "清除后记录仍然保留这次故障",
+   "journey": "surprises",
+   "what": "鼠标停在停止上，试动自己结束后点下去，仍是停止",
    "passed": true,
    "seen": null
   },
   {
-   "journey": "driver",
+   "journey": "surprises",
+   "what": "等转子停稳时就算在动，停止键是红的",
+   "passed": true,
+   "seen": {
+    "stage": "rotor",
+    "owner": "dc01c341-5a9f-4719-b108-a9fd55623634",
+    "running": true,
+    "state": "WAITING",
+    "failure": "NONE",
+    "startedAt": 1798434169060,
+    "t": 0,
+    "passed": []
+   }
+  },
+  {
+   "journey": "surprises",
+   "what": "等待时停止，标定不会再开始",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "surprises",
+   "what": "别的窗口启动的，这里显示的就是它的目标",
+   "passed": true,
+   "seen": [
+    {
+     "mode": "velocity",
+     "current": [
+      0,
+      0.05
+     ],
+     "velocity": [
+      30
+     ],
+     "position": [
+      1.5707963267948966
+     ],
+     "impedance": [
+      0,
+      0,
+      0.02,
+      0.0003,
+      0
+     ]
+    },
+    {
+     "since": 18.907425,
+     "id": "20261228T050252-99r1",
+     "kind": "run",
+     "mode": "velocity",
+     "target": {
+      "mode": "velocity",
+      "values": [
+       30
+      ]
+     },
+     "phase": "running",
+     "size": null,
+     "loop": null
+    }
+   ]
+  },
+  {
+   "journey": "surprises",
+   "what": "从它现在的目标改起",
+   "passed": true,
+   "seen": {
+    "mode": "velocity",
+    "values": [
+     29
+    ]
+   }
+  },
+  {
+   "journey": "surprises",
+   "what": "要转很多圈时，查找框只带到运行页，不直接启动",
+   "passed": true,
+   "seen": "到运行页看：要转 43.8 圈\n电机会动"
+  },
+  {
+   "journey": "surprises",
+   "what": "重启后不留着上一次没写入的改动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "surprises",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "calibrate",
+   "what": "没标定过的电机不能运行",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "后面几步等前一步",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "标定途中能停，旧结果不变",
+   "passed": true,
+   "seen": {
+    "stage": "rotor",
+    "owner": "0f985ee2-f3b8-4df7-854f-e095f85ffac6",
+    "running": false,
+    "state": "FAILED",
+    "failure": "ABORTED",
+    "startedAt": 1798434108235,
+    "t": 1.226225,
+    "passed": [
+     "ADC_ZERO",
+     "ALIGN",
+     "SWEEP"
+    ],
+    "failedAt": "SWEEP"
+   }
+  },
+  {
+   "journey": "calibrate",
+   "what": "第一步找到 7 对极，零位接近虚拟电机的 1.1 rad",
+   "passed": true,
+   "seen": 1.1039350032806396
+  },
+  {
+   "journey": "calibrate",
+   "what": "惯量那一步事先写明朝一个方向转多少圈",
+   "passed": true,
+   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n开始"
+  },
+  {
+   "journey": "calibrate",
+   "what": "允许的行程已告诉设备",
+   "passed": true,
+   "seen": 125
+  },
+  {
+   "journey": "calibrate",
+   "what": "转得太慢时量不准，说明原因和办法，不自己改上限",
+   "passed": true,
+   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n没有成功：转得太慢，转子又轻，量不准。能放心转快的话，把转速上限提到 50 rad/s 再做，那时最多转约 83 圈。之前的结果没有变。\n\n开始"
+  },
+  {
+   "journey": "calibrate",
+   "what": "转速上限由人提高",
+   "passed": true,
+   "seen": {
+    "ok": true,
+    "outcome": [
+     {
+      "name": "velocity-limit",
+      "asked": 50,
+      "result": "APPLIED",
+      "now": 50,
+      "ok": true
+     }
+    ]
+   }
+  },
+  {
+   "journey": "calibrate",
+   "what": "量到的惯量接近虚拟电机的 2.78e-6",
+   "passed": true,
+   "seen": [
+    0.0000028790564101655036,
+    "NONE"
+   ]
+  },
+  {
+   "journey": "calibrate",
+   "what": "标定结果提示保存",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "做成的和中止的标定都在记录里，都打得开",
+   "passed": true,
+   "seen": [
+    "标定：转动惯量\n21:02:41 做完",
+    "标定：转动惯量\n21:02:27 没有成功",
+    "标定：电阻、电感和磁链\n21:02:22 做完",
+    "标定：方向、极对数和零位\n21:01:52 做完",
+    "标定：方向、极对数和零位\n21:01:48 没有成功"
+   ]
+  },
+  {
+   "journey": "calibrate",
    "what": "没有页面错误",
    "passed": true,
    "seen": []
@@ -1368,6 +1386,36 @@
   },
   {
    "journey": "agent",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "driver",
+   "what": "驱动芯片故障：给出清除按钮",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "driver",
+   "what": "原因还在时清不掉，并且说明",
+   "passed": true,
+   "seen": "故障原因还在，清除不掉"
+  },
+  {
+   "journey": "driver",
+   "what": "原因消失后清得掉，电机不会自己接着转",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "driver",
+   "what": "清除后记录仍然保留这次故障",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "driver",
    "what": "没有页面错误",
    "passed": true,
    "seen": []

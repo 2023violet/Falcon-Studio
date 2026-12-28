@@ -59,4 +59,8 @@ export const STAGES = {
   inertia: { mask: 8, needs: (v) => calibrated(v) ?? (v['model-flux'] > 0 && v['model-rs'] > 0 ? null : 'no-model') },
   encoder: { mask: 32, needs: (v) => steady(v) ?? (v['pole-pairs'] >= 2 ? null : 'one-pole-pair') },
   cogging: { mask: 16, needs: steady },
+  'encoder-fine': {
+    mask: 128,
+    needs: (v) => steady(v) ?? (!(v['pole-pairs'] >= 2) ? 'one-pole-pair' : !v['encoder-lut-enable'] ? 'encoder-table-off' : v['velocity-limit'] >= 7.5 ? null : 'speed-limit-low'),
+  },
 };

@@ -34,6 +34,8 @@ export const NAMES = {
   'cpu-load': 'CPU 占用', 'fast-checks': '快速步核对次数', 'fast-check-errors': '快速步核对错误', 'fast-faults': '快速步故障次数', 'uart-baud': '串口波特率',
   'encoder-lut-dropped': '编码器表舍弃的阶次', 'cogging-dropped': '齿槽表舍弃的阶数',
   'adc-switch-a': 'A 相开关零点差', 'adc-switch-b': 'B 相开关零点差', 'adc-switch-c': 'C 相开关零点差',
+  'cogging-active': '齿槽补偿是否在起作用', 'model-coulomb': '恒定摩擦转矩', 'inertia-fit': '惯量标定结果的组成', 'uart-rx-errors': '串口接收错误',
+  'encoder-fine-status': '编码器低速修正结果', 'encoder-fine-peak': '编码器低速修正峰值', 'encoder-fine-orders': '低速修正的阶次', 'encoder-fine-dropped': '低速修正舍弃的阶次',
 };
 
 const span = (from, to) => (p) => p.id >= from && p.id <= to;
@@ -43,11 +45,11 @@ const any = (...tests) => (p) => tests.some((t) => t(p));
 export const GROUPS = [
   { id: 'loops', zh: '控制环', en: 'Control loops', has: any(span(64, 67), span(69, 71), ids(87, 104, 106, 107, 108)) },
   { id: 'limits', zh: '限制与保护', en: 'Limits and trips', has: any(ids(2, 3, 18, 68, 72, 73, 74), span(96, 98), span(112, 118)) },
-  { id: 'motor', zh: '电机模型', en: 'Motor model', has: any(span(80, 86), ids(16, 99, 109)) },
-  { id: 'tables', zh: '齿槽与编码器表', en: 'Cogging and encoder tables', has: any(span(149, 161), ids(171, 172)) },
+  { id: 'motor', zh: '电机模型', en: 'Motor model', has: any(span(80, 86), ids(16, 99, 109, 177, 178)) },
+  { id: 'tables', zh: '齿槽与编码器表', en: 'Cogging and encoder tables', has: any(span(149, 161), ids(171, 172, 176), span(180, 183)) },
   { id: 'zero', zh: '零点与换相', en: 'Zeros and commutation', has: any(ids(17, 124), span(38, 45), span(88, 95), span(173, 175)) },
   { id: 'heat', zh: '发热', en: 'Heat', has: any(ids(119, 147, 148), span(135, 146)) },
-  { id: 'link', zh: '通信', en: 'Communication', has: any(ids(1, 170), span(120, 123), ids(125, 126), span(128, 134)) },
+  { id: 'link', zh: '通信', en: 'Communication', has: any(ids(1, 170, 179), span(120, 123), ids(125, 126), span(128, 134)) },
   { id: 'health', zh: '存储与运行状况', en: 'Storage and health', has: () => true },
 ];
 

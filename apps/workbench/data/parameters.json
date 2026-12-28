@@ -1,7 +1,7 @@
 {
  "schema": "falcon.parameters/1",
- "fingerprint": "0xFE2AF7AD",
- "commit": "719cbb8",
+ "fingerprint": "0x5757EBAE",
+ "commit": "30a0f5f",
  "uncommitted": false,
  "readbackDate": "2026-12-17",
  "parameters": [
@@ -758,7 +758,7 @@
    "min": 0.5,
    "max": 1000,
    "saved": true,
-   "brief": "Rotor travel allowed to CAL-7.",
+   "brief": "Travel allowed to CAL-7, which keeps turning one way round: at least 9 s at 0.8 x velocity-limit.",
    "value": 3.1415927410125732
   },
   {
@@ -1044,9 +1044,9 @@
    "unit": "s",
    "access": "tuning",
    "min": 0,
-   "max": 3600,
+   "max": 1000,
    "saved": true,
-   "brief": "I2t winding time constant, 0 off or 1..3600; with ID 96 folds the current back to it.",
+   "brief": "I2t winding time constant, 0 off or 1..1000; with ID 96 folds the current back to it.",
    "value": 30
   },
   {
@@ -1527,6 +1527,102 @@
    "max": 64,
    "saved": true,
    "brief": "CAL-1S: phase C ADC zero with the bridge switching at 0 V minus the zero with it off; added to every later zero measurement (0 off).",
+   "value": null
+  },
+  {
+   "id": 176,
+   "name": "cogging-active",
+   "type": "u32",
+   "unit": "",
+   "access": "ro",
+   "min": null,
+   "max": null,
+   "saved": false,
+   "brief": "1 while the control loop adds the cogging table to the q current; ID 149 only asks for it.",
+   "value": null
+  },
+  {
+   "id": 177,
+   "name": "model-coulomb",
+   "type": "f32",
+   "unit": "N*m",
+   "access": "tuning",
+   "min": 0,
+   "max": 10,
+   "saved": true,
+   "brief": "Constant friction torque Tc.",
+   "value": null
+  },
+  {
+   "id": 178,
+   "name": "inertia-fit",
+   "type": "u32",
+   "unit": "",
+   "access": "ro",
+   "min": null,
+   "max": null,
+   "saved": false,
+   "brief": "CAL-7: terms of the last result: 5 (1 J + 4 Tc); 0 none. All friction counts as Tc, B is 0.",
+   "value": null
+  },
+  {
+   "id": 179,
+   "name": "uart-rx-errors",
+   "type": "u32",
+   "unit": "",
+   "access": "ro",
+   "min": null,
+   "max": null,
+   "saved": false,
+   "brief": "UART receive errors since boot, 8 bits each, stopping at 255: bits 0-7 parity, 8-15 framing, 16-23 noise, 24-31 overrun.",
+   "value": null
+  },
+  {
+   "id": 180,
+   "name": "encoder-fine-status",
+   "type": "u32",
+   "unit": "",
+   "access": "ro",
+   "min": null,
+   "max": null,
+   "saved": false,
+   "brief": "CAL-9F result: 0 none, 1 valid, 2 negligible, 3 inconsistent, 4 too few samples, 5 failed, 6 out of range.",
+   "value": null
+  },
+  {
+   "id": 181,
+   "name": "encoder-fine-peak",
+   "type": "f32",
+   "unit": "rad",
+   "access": "ro",
+   "min": null,
+   "max": null,
+   "saved": false,
+   "brief": "CAL-9F: largest correction of the encoder's high orders (mechanical).",
+   "value": null
+  },
+  {
+   "id": 182,
+   "name": "encoder-fine-orders",
+   "type": "u32",
+   "unit": "",
+   "access": "ro",
+   "min": null,
+   "max": null,
+   "saved": false,
+   "brief": "CAL-9F: orders per turn the last run corrected, up to four, 8 bits each.",
+   "value": null
+  },
+  {
+   "id": 183,
+   "name": "encoder-fine-dropped",
+   "type": "u32",
+   "unit": "",
+   "access": "ro",
+   "min": null,
+   "max": null,
+   "saved": false,
+   "brief": "CAL-9F: orders per turn left out because the directions disagreed or the error was too large, up to four, 8 bits each.",
    "value": null
   }
  ]

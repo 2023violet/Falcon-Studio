@@ -7,12 +7,16 @@ import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** 2804 figures were identified on Board1 (2026-12-17); its cogging and encoder error are the strongest terms measured there. */
-const M2804 = ['--motor-rs-ohm', '3.255', '--motor-ld-h', '0.000897', '--motor-lq-h', '0.000967', '--motor-psi-f-wb', '0.00341', '--motor-pole-pairs', '7', '--motor-offset-rad', '1.1', '--motor-damping', '0.0000211', '--adc-offset', '2061,2040,2052', '--adc-noise', '1.2', '--encoder-noise', '3', '--cogging-nm', '0.00034,7,0.3', '--encoder-error-rad', '0.014,0.4,0.0236,1.2'];
+/**
+ * 2804 figures were identified on Board1 (2026-12-17); its cogging and encoder error are the strongest terms measured there.
+ * The inertia and the encoder's error 36 times a turn are those of 2026-12-24 and 12-26, the friction is the one the
+ * firmware's own tests give this rotor: the same at every speed, as its inertia step takes it to be.
+ */
+const M2804 = ['--motor-rs-ohm', '3.255', '--motor-ld-h', '0.000897', '--motor-lq-h', '0.000967', '--motor-psi-f-wb', '0.00341', '--motor-pole-pairs', '7', '--motor-offset-rad', '1.1', '--motor-damping', '0.00001', '--friction-nm', '0.00115', '--adc-offset', '2061,2040,2052', '--adc-noise', '1.2', '--encoder-noise', '3', '--cogging-nm', '0.00034,7,0.3', '--encoder-error-rad', '0.014,0.4,0.0236,1.2', '--encoder-harmonic', '36,0.0019,1.4', '--encoder-harmonic-lag-hz', '220'];
 export const MOTORS = [
-  { id: '2804', zh: '2804 空转子', en: '2804, bare rotor', args: [...M2804, '--motor-inertia', '0.00000153'] },
+  { id: '2804', zh: '2804 空转子', en: '2804, bare rotor', args: [...M2804, '--motor-inertia', '0.00000278'] },
   { id: '2804-load', zh: '2804 带一个小云台', en: '2804 with a small gimbal', args: [...M2804, '--motor-inertia', '0.00002'] },
-  { id: 'unknown', zh: '一台没见过的电机', en: 'A motor nobody has seen', args: ['--motor-rs-ohm', '0.45', '--motor-ld-h', '0.0009', '--motor-lq-h', '0.0013', '--motor-psi-f-wb', '0.008', '--motor-pole-pairs', '11', '--motor-offset-rad', '2.3', '--motor-inertia', '0.0002', '--motor-damping', '0.0006', '--adc-offset', '2078,2030,2060', '--adc-noise', '1', '--encoder-noise', '3'] },
+  { id: 'unknown', zh: '一台没见过的电机', en: 'A motor nobody has seen', args: ['--motor-rs-ohm', '0.45', '--motor-ld-h', '0.0009', '--motor-lq-h', '0.0013', '--motor-psi-f-wb', '0.008', '--motor-pole-pairs', '11', '--motor-offset-rad', '2.3', '--motor-inertia', '0.0002', '--motor-damping', '0.0001', '--friction-nm', '0.006', '--adc-offset', '2078,2030,2060', '--adc-noise', '1', '--encoder-noise', '3'] },
 ];
 
 /** What happens to the virtual motor a while after it is switched on, for practising diagnosis. */

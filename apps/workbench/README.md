@@ -6,7 +6,7 @@
 
 ## 运行
 
-需要 Node 22 以上。编译虚拟电机还需要 cmake、ninja、clang，以及与本仓库同级的 `Hollow-Gimbal` 目录（或在命令末尾给出路径）。固件目录只读，编译结果放在 `.local/virtual`。
+需要 Node 22 以上。编译虚拟电机还需要 cmake、ninja、clang，以及与本仓库同级的 `Hollow-Gimbal` 目录（或在命令末尾给出路径）。默认取固件的 `main`，再加一个参数可指定别的提交；固件目录只读，编译结果放在 `.local/virtual`。
 
 ```powershell
 node apps/workbench/tools/build-virtual.mjs
@@ -18,7 +18,7 @@ node apps/workbench/tools/serve.mjs
 
 它会打印一条链接。链接只能用一次，打开它的浏览器得到操作权；要在另一个浏览器打开，或主机重启过，就用新打印的链接。
 
-进去后点“接上”。新的虚拟电机没有标定过，先在“标定”里做前三步（约一分钟），保存后就能运行。
+进去后点“接上”。新的虚拟电机没有标定过，先在“标定”里做前三步（约一分钟），保存后就能运行。空转子很轻，默认转速上限 12 rad/s 下第三步会被固件拒绝，要先在参数里把上限提到 50 rad/s；那一步会朝一个方向转几十圈。真的轻转子，固件方建议做完第四步再重做一次第三步，结果更准。
 
 ## 结构
 
@@ -31,7 +31,7 @@ node apps/workbench/tools/serve.mjs
 | `src/client` | 页面与主机之间唯一的门：送出意图，收回确认过的状态 |
 | `src/core` | 分析、阶跃指标、导出，不依赖界面 |
 | `src/ui`、`src/views` | 示波器、转子、转子环和六个页面 |
-| `data` | 由 `tools/import-*.mjs` 从固件生成，不手改：参数表 127 项、协议与官方帧向量、Board1 实板记录 99 次 |
+| `data` | 由 `tools/import-*.mjs` 从固件生成，不手改：参数表 135 项、协议与官方帧向量、Board1 实板记录 99 次 |
 | `.local` | 本机数据，不进仓库：编译结果、虚拟电机存储、运行记录、Agent 密钥 |
 
 零第三方依赖。
@@ -77,7 +77,7 @@ cd apps/workbench; node --test
 cd apps/workbench; node tools/verify.mjs
 ```
 
-第一条核对官方帧向量、发送前检查、提案、权限边界、记录、阶跃与匀速分析、颜色对比度。第二条用无界面 Chrome 像人一样操作，主机和虚拟电机都是真的，约一分半；后面加流程名只跑那几条，如 `driver run`；第一次会先标定一台虚拟电机，多花约两分钟。结果与截图写进 [evidence](evidence/report.json)。
+第一条核对官方帧向量、发送前检查、提案、权限边界、记录、阶跃与匀速分析、颜色对比度。第二条用无界面 Chrome 像人一样操作，主机和虚拟电机都是真的，约一分半；后面加流程名只跑那几条，如 `driver run`；第一次会先标定一台虚拟电机，多花约三分钟。结果与截图写进 [evidence](evidence/report.json)。
 
 没有验证的部分：
 
