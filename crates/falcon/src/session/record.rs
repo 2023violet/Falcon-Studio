@@ -47,6 +47,7 @@ impl Session {
         if now.output_off && (now.state == "disabled" || now.state == "fault") {
             if s.off.len() == 3 { s.off.remove(0); }
             s.off.push(asked);
+            if s.off.len() == 3 { s.unstopped = false; }
         } else {
             s.off.clear();
         }
@@ -113,7 +114,9 @@ impl Session {
     }
 
     pub(super) fn keep_run(&self, s: &State, run: Run, ending: &str, fault: Option<Value>) {
+        let pace = s.drive.as_ref().map(|d| d.pace());
         self.keep(s, json!({
+            "pace": pace.map(|p| json!({ "commands": p.commands, "longestMs": p.longest.as_secs_f64() * 1e3 })),
             "id": run.id, "kind": run.kind, "loop": run.looped.map(Mode::name), "mode": run.mode.name(), "size": run.size, "from": run.from, "at": run.at, "ending": ending,
             "parameters": run.parameters.unwrap_or_else(|| as_json(&s.values)), "targets": run.targets, "truncated": run.rows.len() >= RUN_SAMPLES_MAX,
             "rows": run.rows.iter().map(Row::json).collect::<Vec<_>>(), "fast": run.fast, "edge": run.edge, "fault": fault,

@@ -3,12 +3,10 @@
 
 mod common;
 
-use std::hint::black_box;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use common::load::{Load, PATIENCE};
 use common::{calibrated_flash, motor, readings, turn};
 use falcon::drive::Drive;
 
@@ -18,41 +16,13 @@ const LONGEST: Duration = Duration::from_millis(50);
 #[test]
 #[ignore = "needs the simulator and keeps every processor busy for a minute"]
 fn a_busy_computer_does_not_make_the_command_late() {
-    let (drive, news) = Drive::new(motor(&calibrated_flash(), &[]), Duration::from_secs(1));
+    let (drive, news) = Drive::new(motor(&calibrated_flash(), &[]), PATIENCE);
     turn(&drive, 20.0);
     thread::sleep(Duration::from_millis(500));
     readings(&news);
     let before = drive.pace();
 
-    let over = Arc::new(AtomicBool::new(false));
-    let threads = 2 * thread::available_parallelism().unwrap().get();
-    let load: Vec<_> = (0..threads)
-        .map(|n| {
-            let over = over.clone();
-            thread::spawn(move || {
-                let mut x = n as u64;
-                while !over.load(SeqCst) {
-                    for _ in 0..10_000 {
-                        x = black_box(x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1));
-                    }
-                }
-            })
-        })
-        .collect();
-    // How late a thread of ordinary priority is at the same time. If it is not late, nothing was busy.
-    let ordinary = {
-        let over = over.clone();
-        thread::spawn(move || {
-            let (mut last, mut longest) = (Instant::now(), Duration::ZERO);
-            while !over.load(SeqCst) {
-                thread::sleep(Duration::from_millis(4));
-                longest = longest.max(last.elapsed());
-                last = Instant::now();
-            }
-            longest
-        })
-    };
-
+    let load = Load::start();
     let end = Instant::now() + BUSY_FOR;
     let (mut seen, mut slowest) = (0, f32::INFINITY);
     let mut stopped = None;
@@ -68,13 +38,9 @@ fn a_busy_computer_does_not_make_the_command_late() {
         thread::sleep(Duration::from_millis(100));
     }
     let after = drive.pace();
-    over.store(true, SeqCst);
-    for thread in load {
-        thread.join().unwrap();
-    }
-    let ordinary = ordinary.join().unwrap();
+    let ordinary = load.end();
     println!(
-        "{threads} busy threads for {} s: {} commands, longest interval {:.1} ms; an ordinary thread waited up to {:.1} ms; \
+        "every processor busy for {} s: {} commands, longest interval {:.1} ms; an ordinary thread waited up to {:.1} ms; \
          {seen} readings, slowest {slowest:.1} rad/s; {} damaged, {} unanswered",
         BUSY_FOR.as_secs(), after.commands - before.commands, after.longest.as_secs_f64() * 1e3, ordinary.as_secs_f64() * 1e3,
         drive.losses().0, drive.losses().1,

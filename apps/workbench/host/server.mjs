@@ -4,7 +4,7 @@
  * holds a different key that reads and proposes, and nothing more.
  */
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, relative, resolve, sep } from 'node:path';
@@ -25,8 +25,11 @@ const STRANGER = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title
 
 const same = (a, b) => typeof a === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
-/** @param invited told of the next link that opens a page, once the present one is used */
-export function serve(port, { home = join(ROOT, '.local'), invited = null } = {}) {
+/**
+ * @param invited told of the next link that opens a page, once the present one is used
+ * @param board the serial port of a real board. Without it none can be connected, whatever a page asks for
+ */
+export function serve(port, { home = join(ROOT, '.local'), invited = null, board = null } = {}) {
   mkdirSync(join(home, 'devices'), { recursive: true });
   const personKey = randomBytes(24).toString('hex');
   // Opens one browser as the person's, once. An agent that fetches the front page gets no key to the motor.
@@ -49,7 +52,7 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null } = {}
     else if (kind === 'record') {
       records.keep(detail).then((head) => tell('record', head), (error) => session.note('event', 'record-failed', { detail: error.message }));
     }
-  });
+  }, board);
   const whole = () => {
     // A proposal was made for one motor in one connection; another one is another matter.
     if (proposal && proposal.generation !== session.generation) { session.note('event', 'proposal-dropped', { id: proposal.id }); proposal = null; }
@@ -71,16 +74,27 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null } = {}
   }, FRAME_MS);
 
   const actions = {
-    connect({ motor, event, after }) {
+    connect({ motor, event, after, locked }) {
+      // What a board was when it was first seen, with its firmware locked. The program keeps and compares it.
+      const kept = join(home, 'board', `${motor}.json`);
+      if (motor === 'board1') return board ? session.connect({ id: 'board1', motor, port: board }, { board: kept }) : { ok: false, reason: 'no-board' };
       const built = simulator(home);
       if (!built) return { ok: false, reason: 'no-simulator' };
+      if (motor === 'practice') {
+        const lock = locked !== false;
+        // Practice begins with the locked one, and the motor may have been calibrated anew since the last time.
+        if (lock && ['closed', 'lost'].includes(session.phase)) rmSync(kept, { force: true });
+        return session.connect({ id: 'virtual-practice', motor, commit: built.commit ?? null, uncommitted: built.uncommitted ?? null },
+          { ...virtualMotor({ path: built.path, motor: '2804', flash: join(home, 'devices', '2804.flash') }), board: kept, locked: lock });
+      }
       if (!MOTORS.some((m) => m.id === motor) || !EVENTS.some((e) => e.id === event) || !(after >= 1 && after <= 600)) return { ok: false, reason: 'bad-value' };
       return session.connect({ id: `virtual-${motor}`, kind: 'virtual', motor, event, after, commit: built.commit ?? null, uncommitted: built.uncommitted ?? null },
         virtualMotor({ path: built.path, motor, event, after, flash: join(home, 'devices', `${motor}.flash`) }));
     },
     disconnect: () => session.disconnect(),
     restart: () => session.restart(),
-    start: ({ mode, values }, page) => session.start({ mode, values, owner: page }),
+    start: ({ mode, values, seconds }, page) => session.start({ mode, values, seconds, owner: page }),
+    rehearse: (args, page) => session.rehearse(page),
     target: ({ values }) => session.retarget(values),
     trial: ({ loop, value, from, length }, page) => session.trial({ loop, value, from, length, owner: page }),
     calibrate: ({ stage }, page) => session.calibrate(stage, page),
@@ -126,7 +140,7 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null } = {}
         if (path === '/api/samples') return json(response, 200, { columns: COLUMNS, generation: session.generation, rows: session.samples.filter((r) => r[0] >= (session.samples.at(-1)[0] - PAGE_S)) });
         if (path === '/api/journal') return json(response, 200, { journal: session.journal, frames: session.frames });
         if (path === '/api/records') return json(response, 200, records.heads);
-        if (path === '/api/start') return json(response, 200, { motors: MOTORS.map(({ args, ...m }) => m), events: EVENTS.map(({ args, ...e }) => e), simulator: Boolean(simulator(home)), columns: COLUMNS });
+        if (path === '/api/start') return json(response, 200, { motors: MOTORS.map(({ args, ...m }) => m), events: EVENTS.map(({ args, ...e }) => e), simulator: Boolean(simulator(home)), board, columns: COLUMNS });
         const id = /^\/api\/records\/([\w-]+)$/.exec(path)?.[1];
         const found = id && records.read(id);
         if (found) return response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }).end(await found);
@@ -138,6 +152,7 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null } = {}
       if (path === '/api/propose') {
         // An agent waits its turn: a proposal nobody has answered yet is not replaced.
         if (proposal) return json(response, 409, { ok: false, reason: 'proposal-open' });
+        if (session.view().board) return json(response, 409, { ok: false, reason: 'not-on-a-board' });
         const checked = proposalOf(input, table, session.values);
         if (!checked.ok) return json(response, 422, checked);
         proposals += 1;

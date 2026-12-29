@@ -41,12 +41,12 @@ impl Session {
         if t.length.is_some_and(|l| !(0.2..=1.5).contains(&l)) { return Err("bad-value".into()); }
         let values = {
             let s = self.lock();
-            if let Some(why) = s.busy(false) { return Err(why); }
+            if let Some(why) = s.barred().or(s.busy(false)) { return Err(why); }
             if let Some(why) = refuse_trial(t.mode, t.value, t.from, &s.values) { return Err(why.into()); }
             trial_target(t.mode, t.value, s.position().unwrap_or(0.0))
         };
         let from = (t.mode == Mode::Velocity).then_some(t.from);
-        let id = self.begin(permit, Plan { kind: "trial", looped: Some(t.mode), mode: t.mode, size: Some(t.value), from, values, owner: t.owner.clone() })?;
+        let id = self.begin(permit, Plan { kind: "trial", time: crate::board::LONGEST, looped: Some(t.mode), mode: t.mode, size: Some(t.value), from, values, owner: t.owner.clone() })?;
         let (drive, ticket) = {
             let s = self.lock();
             let (Some(drive), Some(run)) = (s.drive.clone(), s.running(&id)) else { return Err("trial-stopped".into()) };

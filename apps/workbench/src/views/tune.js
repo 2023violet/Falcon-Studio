@@ -182,11 +182,13 @@ export class Tune {
   async compare(loop) {
     const { app } = this;
     const { seen, against } = app.trial;
+    const turn = this.comparing = {};
     const heads = app.client.records.filter((r) => r.kind === 'trial' && r.loop === loop && (!app.state?.source || r.source?.id === app.state.source.id) && r.ending === 'finished' && (loop === 'current' ? r.fast : r.edge) && r.gains).slice(-8);
     const now = seen[loop] ?? heads.at(-1)?.id ?? null;
     const base = against[loop] !== now ? against[loop] : null;
     const read = new Map(await Promise.all([...new Set([...heads.map((r) => r.id), now, base])].filter(Boolean).map(async (id) => [id, await this.read(id)])));
-    if (this.loop !== loop || this.tab === 'all') return;
+    // Reading takes a moment, and what was asked for first can come last: only the latest is drawn.
+    if (this.comparing !== turn || this.loop !== loop || this.tab === 'all') return;
     // Steps of one size are judged by one band, the widest any of them needs, or their times would not compare.
     const kin = (r) => `${r.size}/${r.from ?? 0}`;
     const widest = new Map();

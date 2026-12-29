@@ -50,6 +50,7 @@ export class Records {
 
   title(r) {
     if (r.kind === 'calibration') return tx(`标定：${STEPS[r.loop]?.() ?? r.loop}`, `Calibration: ${STEPS[r.loop]?.() ?? r.loop}`);
+    if (r.kind === 'rehearsal') return tx('演练：电机不通电', 'Rehearsal with the motor off');
     if (r.kind === 'fault') return tx('没在运行时出的故障', 'Fault while not running');
     if (r.kind === 'trial') { const m = MODES[r.loop]; const size = `${num(r.size * m.scale, r.loop === 'current' ? 2 : 1)}${m.unit === '°' ? '' : ' '}${m.unit}`; return tx(`试${m.name()}环，跳 ${size}`, `${m.name()} loop trial, ${size} step`); }
     return r.target ? targetText(r.mode, r.target) : tx('没有开始就停了', 'Stopped before it began');
@@ -112,7 +113,7 @@ export class Records {
     const turn = readTurn(record);
     fill(this.detail,
       h('header', {}, h('h1', {}, this.title(head)),
-        h('p', { className: 'aside' }, tx(`${motor ? motor.zh : ''}，虚拟电机，不能证明实物。${clockText(record.at)}，${num(length, 1)} 秒，${record.rows.length} 个读数${record.truncated ? '，太长，只留了前面一段' : ''}。`, `${motor ? motor.en : ''}, a virtual motor: no evidence about hardware. ${clockText(record.at)}, ${num(length, 1)} s, ${record.rows.length} readings${record.truncated ? ', cut because it was too long' : ''}.`)),
+        h('p', { className: 'aside' }, tx(`${record.source?.kind === 'board' ? 'Board1，真实电机。' : `${motor ? motor.zh : tx('按真板的规矩练习', '')}，虚拟电机，不能证明实物。`}${clockText(record.at)}，${num(length, 1)} 秒，${record.rows.length} 个读数${record.truncated ? '，太长，只留了前面一段' : ''}。`, `${record.source?.kind === 'board' ? 'Board1, a real motor. ' : `${motor ? motor.en : 'Practice for a real board'}, a virtual motor: no evidence about hardware. `}${clockText(record.at)}, ${num(length, 1)} s, ${record.rows.length} readings${record.truncated ? ', cut because it was too long' : ''}.`)),
         record.fault ? h('p', { className: 'warn hot' }, record.fault.faults.map(faultName).join(tx('、', ', ')), tx(`，发生在第 ${num(record.fault.t - t0, 2)} 秒`, ` at ${num(record.fault.t - t0, 2)} s`)) : null,
         h('div', { className: 'row' },
           h('button', { 'data-key': 'csv', onclick: () => saveFile(`falcon-${id}.csv`, csvOf(record), 'text/csv') }, tx('导出 CSV', 'Export CSV')),

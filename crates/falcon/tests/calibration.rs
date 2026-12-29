@@ -227,7 +227,7 @@ fn a_stop_during_anything_arrives_on_a_line_that_loses_every_fifth_frame() {
         bench.session.noise().lose(200);
         let (session, permit) = (bench.session.clone(), bench.permit());
         let asked = thread::spawn(move || match round % 3 {
-            0 => session.start(permit, falcon::session::Start { mode: Mode::Velocity, values: vec![20.0], owner: None }),
+            0 => session.start(permit, falcon::session::Start { mode: Mode::Velocity, values: vec![20.0], seconds: None, owner: None }),
             1 => session.trial(permit, Trial { mode: Mode::Velocity, value: 10.0, from: 0.0, length: None, owner: None }),
             _ => session.calibrate(permit, stage("rotor")),
         });

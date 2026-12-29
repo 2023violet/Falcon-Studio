@@ -22,7 +22,7 @@ impl Session {
     pub fn calibrate(&self, permit: Permit, wanted: Stage) -> Reply {
         let (mask, drive, ticket) = {
             let mut s = self.lock();
-            if let Some(why) = s.busy(false) { return Err(why); }
+            if let Some(why) = s.barred().or(s.busy(false)) { return Err(why); }
             let mask = stage(&wanted.name, &s.values)?;
             let (Some(drive), Some(ticket)) = (s.drive.clone(), permit.ticket.filter(|_| permit.generation == s.generation)) else { return Err("stopped".into()) };
             if !drive.allows(ticket) { return Err("stopped".into()); }

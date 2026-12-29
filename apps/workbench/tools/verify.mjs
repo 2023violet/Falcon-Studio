@@ -251,6 +251,10 @@ const journeys = {
     v.check('位置环两次大小不同就不叠图，并且说明', /大小不同/.test(await v.text('.remarks')), [first, await v.text('.history')]);
     await v.enter('try-value', '30');
     await v.tried();
+    // The page asks for a new record twice, before and after it selects it. The first answer may come last.
+    await v.page.run(`{ const plain = window.fetch, asked = new Set(); window.fetch = async (url, options) => { const slow = /^\\/api\\/records\\/./.test(url) && !asked.has(url); asked.add(url); const answer = await plain(url, options); if (slow) await new Promise((go) => setTimeout(go, 300)); return answer; }; }`);
+    await v.tried();
+    v.check('先发出的读取后回来，也不会把选中的试动换回旧的', await v.page.run('document.querySelector(".history tbody tr:first-child").classList.contains("now")'), await v.text('.history'));
     v.check('大小相同时叠上对照', !/大小不同/.test(await v.text('.remarks')) || await v.page.run('document.querySelector(".history tr.base") !== null'), await v.text('.remarks'));
     await v.shot('tune-position');
     await v.go('records');
@@ -442,6 +446,82 @@ const journeys = {
     v.check('做成的和中止的标定都在记录里，都打得开', kept.length === 4 + tries && kept.slice(-2).every((text) => text.includes('方向、极对数和零位')) && (await v.text('.record, main')).includes('方向、极对数和零位'), kept);
   },
 
+  /** A real board, played by the virtual motor: first with locked firmware, then with one that turns. */
+  async board(v) {
+    v.check('没有写明串口时，页面上没有真板，也接不上', !(await v.page.run('Boolean(document.querySelector(\'[data-key="connect-board1"]\'))')) && !(await v.host.session.ask('connect', { about: {}, board: join(v.home, 'x.json') })).ok);
+    await v.shot('board-choose');
+    await v.page.click('[data-key="connect-practice"]');
+    await v.page.until('document.querySelector(".news").innerText.includes("锁定固件")', 10000);
+    v.check('没见过的板子，能转的固件接不上', (await v.get('s.phase')) === 'closed');
+
+    await v.page.click('[data-key="connect-practice-locked"]');
+    await v.until('s.phase === "open"', 15000);
+    v.check('锁着的板子：说明电机动不了', (await v.text('h1:not(.vh)')).includes('电机动不了'), await v.text('h1:not(.vh)'));
+    await v.go('run');
+    await v.shot('board-locked');
+    await v.page.click('[data-key="start"]');
+    await v.page.until('document.querySelector(".news").innerText.includes("锁着")', 8000);
+    v.check('按开始，板子拒绝，电机没有动', (await v.get('s.status.state')) === 'disabled' && !(await v.get('s.run')), await v.text('.news'));
+    await v.page.click('[data-key="rehearse"]');
+    await v.until('s.run?.kind === "rehearsal" && s.run.phase === "running"');
+    await v.sleep(1500);
+    v.check('演练时说电机不通电，停止键可用', (await v.text('.word')).includes('不通电') && (await v.get('s.status.state')) === 'disabled', await v.text('.word'));
+    await v.page.key(' ');
+    await v.still();
+    await v.go('connect');
+    await v.drawn();
+    v.check('演练后写出指令的最长间隔', /最长 [\d.]+ ms/.test(await v.text('.facts')), await v.text('.facts'));
+    await v.page.click('[data-key="disconnect"]');
+    await v.until('s.phase === "closed"');
+
+    await v.page.click('[data-key="connect-practice"]');
+    await v.until('s.phase === "open" && s.ready.velocity.length === 0', 15000);
+    for (const place of ['calibrate', 'tune']) { await v.go(place); await v.drawn(); v.check(`真板上打不开${place === 'tune' ? '调试' : '标定'}`, (await v.text('main')).includes('真板上不做'), await v.text('main')); }
+    for (const [action, args] of [['save'], ['restart'], ['write', { changes: { 'velocity-kp': 0.1 } }], ['calibrate', { stage: 'rotor' }], ['trial', { loop: 'velocity', value: 2 }], ['start', { mode: 'position', values: [1] }]]) {
+      const answer = await v.host.session.ask(action, args);
+      v.check(`绕过页面也不行：${action}`, !answer.ok && answer.reason === 'not-on-a-board', answer);
+    }
+    const agent = await fetch(`http://127.0.0.1:${v.host.port}/api/propose`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${v.host.agentKey}` }, body: '{}' }).then((r) => r.json());
+    v.check('Agent 不能给真板提案', agent.reason === 'not-on-a-board', agent);
+
+    await v.go('run');
+    await v.enter('aim-0', '8');
+    v.check('超过 5 rad/s 的目标留不住', Math.abs(await v.get('f.plan.velocity[0]')) <= 5, await v.get('f.plan.velocity[0]'));
+    await v.enter('aim-0', '3');
+    await v.enter('seconds', '3');
+    v.check('转动前写明要有人守着 12 V', (await v.text('.under-say')).includes('12 V 开关'), await v.text('.under-say'));
+    await v.shot('board-run');
+    await v.start();
+    const from = Date.now();
+    await v.still();
+    const took = (Date.now() - from) / 1000;
+    v.check('转 3 秒自己停', near(took, 3, 0.7), took);
+    await v.page.until('document.querySelector(".foot, .under .last")?.innerText.includes("到时自动停")', 5000).catch(() => {});
+    v.check('写明是到时自动停', (await v.text('.under .last')).includes('到时自动停'), await v.text('.under .last'));
+    const record = JSON.parse(await v.host.records.read(v.host.records.heads.at(-1).id));
+    const rows = record.rows.filter((r) => r[7] !== null).slice(-60);
+    const speed = (rows.at(-1)[2] - rows[0][2]) / (rows.at(-1)[0] - rows[0][0]);
+    v.check('平均转速相符', near(speed, 3, 0.2), speed);
+
+    await v.enter('aim-0', '5');
+    await v.enter('seconds', '10');
+    await v.start();
+    await v.sleep(600);
+    const pressed = Date.now();
+    await v.page.key(' ');
+    await v.still();
+    v.check('按空格，0.3 秒内设备报告输出已关', Date.now() - pressed < 300, Date.now() - pressed);
+
+    await v.start();
+    await v.sleep(500);
+    v.host.session.child.kill('SIGKILL');
+    await v.until('s.phase === "lost"');
+    await v.go('connect');
+    v.check('设备程序被杀掉，页面说连接断了、不会接着转', (await v.text('.word')).includes('连接断了') && (await v.text('main')).includes('不会接着转'), [await v.text('.word'), await v.text('main')]);
+    v.check('连接断开时没看到停下，提醒断开 12 V', (await v.text('main')).includes('马上断开 12 V'), await v.text('main'));
+    await v.sleep(1000);
+    v.check('没有自己接回去', (await v.get('s.phase')) === 'lost');
+  },
   async agent(v) {
     await v.connect();
     const agent = { 'content-type': 'application/json', authorization: `Bearer ${v.host.agentKey}` };

@@ -20,7 +20,8 @@ Connecting makes the device drop the motion command of any other program.
   falcon parameters  every parameter and its value
   falcon watch       readings, one a line, until stopped
   falcon ports       this computer's serial ports; opens none
-  falcon host        for the workbench: drives a virtual motor by lines of JSON (src/host.rs)
+  falcon host        for the workbench: drives a motor by lines of JSON (src/host.rs). A board
+                     only with --port, and only as src/board.rs permits
 
   --port <name>      the device on this serial port, such as COM3
   --virtual <path>   the simulator to start (or set FALCON_SIMULATOR)
@@ -64,9 +65,6 @@ fn options(mut words: impl Iterator<Item = String>, simulator: Option<PathBuf>) 
             "--" => arguments = words.by_ref().collect(),
             _ => return Err(format!("unknown option: {word}")),
         }
-    }
-    if o.command == "host" && port.is_some() {
-        return Err("host drives virtual motors only; a device on a serial port can be read, not driven".into());
     }
     o.source = match (port, chosen) {
         (Some(_), Some(_)) => return Err("--port and --virtual exclude each other".into()),
@@ -218,7 +216,8 @@ fn list_ports(json: bool) -> io::Result<()> {
 
 fn run(o: &Options) -> io::Result<()> {
     if o.command == "host" {
-        falcon::host::serve(io::stdin().lock(), io::stdout());
+        let port = if let Some(Source::Port(name)) = &o.source { Some(name.clone()) } else { None };
+        falcon::host::serve(io::stdin().lock(), io::stdout(), port);
         return Ok(());
     }
     if o.command == "ports" {
@@ -274,7 +273,7 @@ mod tests {
         let o = options(["info", "--port", "COM3"].map(String::from).into_iter(), Some("sim.exe".into())).unwrap();
         assert!(matches!(o.source, Some(Source::Port(name)) if name == "COM3"));
         assert!(parsed("ports").is_ok() && parsed("host").is_ok());
-        assert!(parsed("host --port COM3").err().unwrap().contains("virtual motors only"));
+        assert!(matches!(parsed("host --port COM3").unwrap().source, Some(Source::Port(name)) if name == "COM3"));
         for (line, why) in [("", "say what"), ("run", "unknown command"), ("info", "--port <name> or"), ("info --port COM3 --virtual a", "exclude"), ("info --port COM3 -- --flash a", "for the simulator"), ("watch --hz", "needs a value"), ("watch --hz 0", "from 1 to 200"), ("watch --hz NaN", "from 1 to 200"), ("info --now", "unknown option")] {
             assert!(parsed(line).err().unwrap().contains(why), "{line}");
         }

@@ -9,7 +9,7 @@ use crate::device::{Device, OpenError};
 use crate::link::{AskError, Port};
 
 /// The bit rates the firmware can be set to. It starts out at the first.
-const BAUDS: [u32; 2] = [115_200, 230_400];
+pub const BAUDS: [u32; 2] = [115_200, 230_400];
 /// One read waits this long. Changing it for every read would mean setting up the port again.
 const SLICE: Duration = Duration::from_millis(10);
 
@@ -33,14 +33,13 @@ impl SerialPort {
         port.discard_input_buffer()?;
         Ok(SerialPort(port))
     }
-}
 
-impl Port for SerialPort {
-    fn write(&mut self, bytes: &[u8]) -> io::Result<()> {
+    pub(crate) fn send(&self, bytes: &[u8]) -> io::Result<()> {
         self.0.write_all(bytes)
     }
 
-    fn read(&mut self, _wait: Duration) -> io::Result<Vec<u8>> {
+    /// Waits for at most one [`SLICE`]; empty when nothing came.
+    pub(crate) fn receive(&self) -> io::Result<Vec<u8>> {
         let mut chunk = [0; 1024];
         match self.0.read(&mut chunk) {
             Ok(0) => Err(io::Error::new(io::ErrorKind::BrokenPipe, "the serial port has closed")),
@@ -48,6 +47,16 @@ impl Port for SerialPort {
             Err(e) if matches!(e.kind(), io::ErrorKind::TimedOut | io::ErrorKind::Interrupted) => Ok(Vec::new()),
             Err(e) => Err(e),
         }
+    }
+}
+
+impl Port for SerialPort {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<()> {
+        self.send(bytes)
+    }
+
+    fn read(&mut self, _wait: Duration) -> io::Result<Vec<u8>> {
+        self.receive()
     }
 }
 

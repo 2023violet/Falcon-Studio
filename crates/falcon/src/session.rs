@@ -2,9 +2,10 @@
 //! reports what the device confirmed. It decides nothing about safety: the firmware does. It never
 //! moves the motor by itself, and a new connection starts with nothing running.
 //!
-//! It drives virtual motors only, as [`crate::drive::Drive`] does. What it tells and answers is JSON:
+//! A virtual motor can do everything; a real board only what [`crate::board`] fixes. What it tells and answers is JSON:
 //! this is the contract with whatever shows it, whose words and layout do not belong here.
 
+mod board;
 mod calibrate;
 mod connect;
 mod motion;
@@ -28,13 +29,22 @@ pub use motion::{Halt, Start};
 pub use record::{COLUMNS, Row};
 pub use trial::Trial;
 
-/// A virtual motor to connect to.
+/// A motor to connect to.
 #[derive(Clone)]
 pub struct Source {
     /// What the records say about it.
     pub about: Map<String, Value>,
-    pub simulator: PathBuf,
-    pub arguments: Vec<String>,
+    pub to: To,
+}
+
+#[derive(Clone)]
+pub enum To {
+    Virtual { simulator: PathBuf, arguments: Vec<String> },
+    /// A virtual motor on a slow line, treated in every way as a board, to practise and to test that.
+    /// `kept` is the file that says what the board was when it was first seen.
+    Practice { simulator: PathBuf, arguments: Vec<String>, locked: bool, kept: PathBuf },
+    /// A real board on this serial port.
+    Board { port: String, kept: PathBuf },
 }
 
 /// What the session tells without being asked, in the order it happens.
@@ -71,7 +81,7 @@ impl From<&str> for Refusal {
 
 impl From<DriveError> for Refusal {
     fn from(error: DriveError) -> Self {
-        match error { DriveError::Stopped => "stopped", DriveError::NoReply => "no-reply", DriveError::Closed => "closed" }.into()
+        match error { DriveError::Stopped => "stopped", DriveError::NoReply => "no-reply", DriveError::Closed => "closed", DriveError::Forbidden => "not-on-a-board" }.into()
     }
 }
 
@@ -183,6 +193,9 @@ struct State {
     pair: Option<Pair>,
     tables: Map<String, Value>,
     writing: bool,
+    board: Option<board::Connected>,
+    /// The device was told to stop and has not reported its output off.
+    unstopped: bool,
 }
 
 struct Inner {
@@ -207,7 +220,7 @@ impl Session {
         let state = State {
             generation: 0, journal: VecDeque::new(), entry: 0, phase: Phase::Closed, source: None, device: None, drive: None, status: None, off: Vec::new(),
             values: Values::new(), stored: None, own_lease: None, learned: false, run: None, calibration: None, results: Map::new(), fault: None,
-            samples: VecDeque::new(), frames: VecDeque::new(), last_us: None, turns: 0, pair: None, tables: Map::new(), writing: false,
+            samples: VecDeque::new(), frames: VecDeque::new(), last_us: None, turns: 0, pair: None, tables: Map::new(), writing: false, board: None, unstopped: false,
         };
         Session(Arc::new(Inner { state: Mutex::new(state), line: Mutex::default(), moved: Condvar::new(), tell: Box::new(tell), patience }))
     }
@@ -307,6 +320,8 @@ impl State {
         self.pair = None;
         self.tables = Map::new();
         self.writing = false;
+        self.board = None;
+        self.unstopped = false;
     }
 
     fn calibrating(&self) -> bool {
@@ -343,10 +358,13 @@ impl State {
     fn blocks(&self, mode: Mode) -> Vec<&'static str> {
         if self.phase != Phase::Open { return vec!["closed"]; }
         let set = |name| at(&self.values, name) > 0.0;
+        // Locked firmware is asked all the same: that it refuses is what a rehearsal is to show.
+        let locked = self.board.as_ref().is_some_and(|b| b.locked);
         let mut blocks = Vec::new();
+        if self.board.is_some() && mode != Mode::Velocity { blocks.push("not-on-a-board"); }
         if self.status.as_ref().is_some_and(|s| s.state == "fault") { blocks.push("fault"); }
         if self.calibrating() { blocks.push("calibrating"); }
-        if !set("commutation-valid") { blocks.push("no-commutation"); } else if at(&self.values, "adc-zero-state") != 1.0 { blocks.push("zero-pending"); }
+        if !set("commutation-valid") { blocks.push("no-commutation"); } else if !locked && at(&self.values, "adc-zero-state") != 1.0 { blocks.push("zero-pending"); }
         match mode {
             Mode::Velocity | Mode::Position if !set("velocity-kp") => blocks.push("no-speed-gains"),
             Mode::Impedance if !set("model-flux") => blocks.push("no-flux"),
@@ -358,6 +376,8 @@ impl State {
     /// Whether a restart would lose something. The device also counts the time limit this host widened, and values put back.
     fn unsaved(&self) -> bool {
         if self.learned { return true; }
+        // Only the limits, which are meant to be lost.
+        if self.board.is_some() { return false; }
         if !self.status.as_ref().is_some_and(|s| s.unsaved) { return false; }
         let Some(stored) = &self.stored else { return true };
         stored.iter().any(|(name, value)| self.values.get(name) != Some(value) && !(*name == "command-lease-us" && self.own_lease.is_some()))
@@ -368,7 +388,7 @@ impl State {
             "state": s.state, "mode": s.mode, "faults": s.faults, "inhibited": s.output_off, "dirty": self.unsaved(), "sensorFresh": s.position.is_some(),
             "physicalApplied": s.physical, "crcErrors": s.crc_errors, "droppedFrames": s.dropped_frames, "receiveLosses": s.receive_losses,
         }));
-        let link = self.drive.as_ref().map(|d| { let (damaged, unanswered) = d.losses(); json!({ "damaged": damaged, "unanswered": unanswered }) });
+        let link = self.drive.as_ref().map(|d| { let ((damaged, unanswered), pace) = (d.losses(), d.pace()); json!({ "damaged": damaged, "unanswered": unanswered, "commands": pace.commands, "longestMs": pace.longest.as_secs_f64() * 1e3 }) });
         let ready: Map<String, Value> = [Mode::Current, Mode::Velocity, Mode::Position, Mode::Impedance].map(|m| (m.name().into(), json!(self.blocks(m)))).into_iter().collect();
         let run = self.run.as_ref().map(|r| json!({
             "since": r.targets.first().map(|t| t[0]), "id": r.id, "kind": r.kind, "mode": r.mode.name(), "target": { "mode": r.mode.name(), "values": r.target },
@@ -387,6 +407,7 @@ impl State {
             "generation": self.generation, "source": self.source.as_ref().map(|s| &s.about), "device": self.device, "status": status, "link": link, "ready": ready,
             "values": self.values, "stored": self.stored, "storedKnown": self.stored.is_some(), "run": run, "calibration": calibration, "results": self.results,
             "tables": self.tables, "fault": self.fault, "writing": self.writing, "moving": self.moving(), "owner": self.owner(),
+            "board": self.board.as_ref().map(|b| json!({ "locked": b.locked, "speed": crate::board::SPEED, "seconds": crate::board::LONGEST.as_secs() })), "unstopped": self.unstopped,
             "commanded": self.drive.as_ref().is_some_and(|d| d.commands()),
         })
     }

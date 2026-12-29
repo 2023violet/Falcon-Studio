@@ -9,6 +9,7 @@ use serde_json::json;
 
 use super::connect::LEASE;
 use super::{Permit, Phase, Refusal, Reply, Run, RunPhase, Session, State, as_json, done, few_letters, now_ms, stamp};
+use crate::board::{LONGEST, SPEED};
 use crate::drive::{Answer, Arrival, Drive, DriveError, Ticket, result_of};
 use crate::messages::{ACCEPTED, Lifecycle, Mode, Order, Question, order_number};
 use crate::rules::{at, neutral, refuse_target};
@@ -25,11 +26,15 @@ pub struct Start {
     pub mode: Mode,
     /// In A (d, q), rad/s or rad on the output side; for impedance position, speed, stiffness, damping, torque.
     pub values: Vec<f64>,
+    /// For how long, with a board; it never runs longer than [`crate::board::LONGEST`].
+    pub seconds: Option<f64>,
     pub owner: Option<String>,
 }
 
 pub(super) struct Plan {
     pub kind: &'static str,
+    /// How long a board's motor stays on.
+    pub time: Duration,
     pub looped: Option<Mode>,
     pub mode: Mode,
     pub size: Option<f64>,
@@ -49,7 +54,12 @@ pub struct Halt {
 
 impl Session {
     pub fn start(&self, permit: Permit, start: Start) -> Reply {
-        let plan = Plan { kind: "run", looped: None, mode: start.mode, size: None, from: None, values: start.values, owner: start.owner };
+        let time = match (start.seconds, self.lock().board.is_some()) {
+            (None, _) => LONGEST,
+            (Some(seconds), true) if seconds > 0.0 && seconds <= LONGEST.as_secs_f64() => Duration::from_secs_f64(seconds),
+            _ => return Err("bad-value".into()),
+        };
+        let plan = Plan { kind: "run", time, looped: None, mode: start.mode, size: None, from: None, values: start.values, owner: start.owner };
         self.begin(permit, plan).map(|id| [("id".into(), id.into())].into_iter().collect())
     }
 
@@ -58,11 +68,13 @@ impl Session {
             let mut s = self.lock();
             if let Some(why) = s.busy(false) { return Err(why); }
             if let Some(why) = s.blocks(plan.mode).first() { return Err((*why).into()); }
-            if let Some(why) = refuse_target(plan.mode, &plan.values, &s.values) { return Err(why.into()); }
+            if let Some(why) = s.refuse(plan.mode, &plan.values) { return Err(why.into()); }
             // Its first command is to stay where it is, and that has to be within reach as well.
             if matches!(plan.mode, Mode::Position | Mode::Impedance) && s.position().is_some_and(|p| p.abs() > at(&s.values, "remote-position-cap")) { return Err("over-position-limit".into()); }
             let (Some(drive), Some(ticket)) = (s.drive.clone(), permit.ticket.filter(|_| permit.generation == s.generation)) else { return Err("stopped".into()) };
             if !drive.allows(ticket) { return Err("stopped".into()); }
+            // Not before this one is the only one to start: a refused request must not change the time of another.
+            drive.stay_on(plan.time);
             let at = now_ms();
             let id = format!("{}-{}", stamp(at), few_letters());
             s.run = Some(Run {
@@ -72,15 +84,15 @@ impl Session {
             self.changed(&s);
             (id, drive, ticket)
         };
-        match self.switch_on(&id, &drive, ticket, plan.mode, &plan.values, plan.kind == "run") {
+        match self.switch_on(&id, &drive, ticket, plan.mode, &plan.values, plan.kind) {
             Ok(()) => Ok(id),
             Err(why) => Err(self.fail_start(&id, &drive, why)),
         }
     }
 
-    fn switch_on(&self, id: &str, drive: &Drive, ticket: Ticket, mode: Mode, values: &[f64], at_once: bool) -> Result<(), Refusal> {
-        let (lease, now) = { let s = self.lock(); (at(&s.values, LEASE), s.status.as_ref().map(|now| now.mode.clone())) };
-        if lease.is_nan() || lease < LEASE_US {
+    fn switch_on(&self, id: &str, drive: &Drive, ticket: Ticket, mode: Mode, values: &[f64], kind: &str) -> Result<(), Refusal> {
+        let (board, lease, now) = { let s = self.lock(); (s.board.is_some(), at(&s.values, LEASE), s.status.as_ref().map(|now| now.mode.clone())) };
+        if board { self.bound(drive)?; } else if lease.is_nan() || lease < LEASE_US {
             // Noted before it is asked for: if the answer is lost, the device may have taken it all the same.
             // The device marks its memory as changed. Only the host did that, so nobody is asked to save it.
             if !lease.is_nan() { self.lock().own_lease.get_or_insert(lease); }
@@ -100,6 +112,7 @@ impl Session {
             let parameters = as_json(&s.values);
             if let Some(run) = s.run.as_mut().filter(|r| r.id == id) { run.parameters = Some(parameters); }
         }
+        let rehearsed = kind == "rehearsal";
         // One command reaches the device before it is armed, so arming never meets an empty lease.
         let arrival = drive.hold(ticket, &Order::Setpoint(mode, still.clone()));
         match arrival.recv_timeout(Duration::from_secs(1)) {
@@ -107,14 +120,16 @@ impl Session {
             Ok(Err(result)) => return Err(Refusal::from("device").with("result", result)),
             Err(_) => return Err(if drive.allows(ticket) { "no-reply" } else { "stopped" }.into()),
         }
-        step(drive, ticket, &Order::Arm, Some("ready"))?;
-        step(drive, ticket, &Order::Start, Some("running"))?;
+        if !rehearsed {
+            step(drive, ticket, &Order::Arm, Some("ready"))?;
+            step(drive, ticket, &Order::Start, Some("running"))?;
+        }
         let mut s = self.lock();
         let Some(run) = s.run.as_mut().filter(|r| r.id == id && r.phase == RunPhase::Starting) else { return Err("stopped".into()) };
         run.phase = RunPhase::Running;
         run.target = still;
-        if at_once { s.aim(id, values.to_vec()); }
-        self.event(&mut s, "running", json!({ "mode": mode.name(), "values": values }));
+        if kind == "run" { s.aim(id, values.to_vec()); }
+        self.event(&mut s, if rehearsed { "rehearsing" } else { "running" }, json!({ "mode": mode.name(), "values": values }));
         self.changed(&s);
         Ok(())
     }
@@ -123,10 +138,16 @@ impl Session {
         let stopped = |s: &State| s.running(id).is_none_or(|r| r.phase == RunPhase::Stopping);
         // Stopped on the way: STOP has gone out and closes the run itself.
         { let s = self.lock(); if stopped(&s) { return if s.drive.is_some() { "stopped" } else { "closed" }.into(); } }
-        let _ = drive.stop();
+        let halt = {
+            let mut s = self.lock();
+            if stopped(&s) { return "stopped".into(); }
+            s.run = None;
+            s.off.clear();
+            Halt { session: self.clone(), generation: s.generation, drive: s.drive.clone(), answer: Some(drive.halt()), why: "start-refused".into() }
+        };
+        // It may be on: perhaps only the answer that said so was lost.
+        let _ = halt.confirm();
         let mut s = self.lock();
-        if stopped(&s) { return "stopped".into(); }
-        s.run = None;
         self.event(&mut s, "start-refused", json!({ "result": why.more.get("result").cloned().unwrap_or(why.reason.clone().into()) }));
         self.changed(&s);
         why
@@ -136,7 +157,7 @@ impl Session {
     pub fn retarget(&self, values: Vec<f64>) -> Reply {
         let mut s = self.lock();
         let Some((id, mode)) = s.run.as_ref().filter(|r| r.phase == RunPhase::Running && r.kind == "run").map(|r| (r.id.clone(), r.mode)) else { return Err("not-running".into()) };
-        if let Some(why) = refuse_target(mode, &values, &s.values) { return Err(why.into()); }
+        if let Some(why) = s.refuse(mode, &values) { return Err(why.into()); }
         s.aim(&id, values);
         self.changed(&s);
         done()
@@ -162,13 +183,16 @@ impl Session {
         self.halt(why).confirm()
     }
 
-    /// Nobody watches the motor any more, and the drive has told it to stop.
+    /// Nobody watches the motor any more, and the drive has told it to stop. What the device says to that is not known here.
     pub(super) fn unattended(&self, generation: u64) {
         let mut s = self.lock();
         if s.generation != generation || !s.moving() { return; }
         s.stopping("page-gone");
-        self.event(&mut s, "stop", json!({ "why": "page-gone", "result": "ACCEPTED" }));
+        self.event(&mut s, "stop", json!({ "why": "page-gone" }));
         self.changed(&s);
+        let board = s.board.is_some();
+        drop(s);
+        if board { self.confirm_later("page-gone"); }
     }
 
     pub fn clear_fault(&self) -> Reply {
@@ -190,6 +214,13 @@ impl Session {
 }
 
 impl State {
+    fn refuse(&self, mode: Mode, values: &[f64]) -> Option<&'static str> {
+        refuse_target(mode, values, &self.values).or_else(|| {
+            let slow = values.first().is_some_and(|v| v.abs() <= SPEED);
+            (self.board.is_some() && !slow).then_some("over-board-speed")
+        })
+    }
+
     /// Where the output is, unless the device's last reading of it is too old.
     pub(super) fn position(&self) -> Option<f64> {
         self.status.as_ref().and_then(|now| now.position).map(f64::from).filter(|p| p.is_finite())
@@ -200,7 +231,7 @@ impl State {
         self.run.as_ref().is_some_and(|r| r.phase != RunPhase::Stopping) || self.calibration.as_ref().is_some_and(|c| c.running && c.state == "WAITING")
     }
 
-    fn stopping(&mut self, why: &str) {
+    pub(super) fn stopping(&mut self, why: &str) {
         if let Some(run) = self.run.as_mut().filter(|r| r.phase != RunPhase::Stopping) {
             run.phase = RunPhase::Stopping;
             run.ending = why.into();
@@ -255,6 +286,12 @@ impl Halt {
                 s.stopping(&self.why);
                 self.session.changed(&s);
             }
+        }
+        let mut s = self.session.lock();
+        if s.generation == self.generation && s.drive.is_some() {
+            s.unstopped = true;
+            self.session.event(&mut s, "stop-unconfirmed", json!({}));
+            self.session.changed(&s);
         }
         Err("stop-unconfirmed".into())
     }

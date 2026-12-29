@@ -15,7 +15,7 @@ use falcon::session::{Permit, Stage, Start};
 use serde_json::{Value, json};
 
 fn velocity(speed: f64) -> Start {
-    Start { mode: Mode::Velocity, values: vec![speed], owner: Some("a".into()) }
+    Start { mode: Mode::Velocity, values: vec![speed], seconds: None, owner: Some("a".into()) }
 }
 
 #[test]
@@ -195,6 +195,8 @@ fn parameters_are_written_read_back_and_stored_without_this_hosts_own_time_limit
 fn routine_reading_leaves_the_journal_alone() {
     let bench = Bench::connected(calibrated_flash(), &[]);
     bench.start(Mode::Velocity, &[20.0]);
+    // What the device answered to the start is noted a moment after the start itself is over.
+    until("the last answer is noted", 2, || bench.told.lock().unwrap().journal.iter().any(|e| e["kind"] == "in" && e["text"] == "START"));
     let count = || bench.told.lock().unwrap().journal.len();
     let before = count();
     thread::sleep(Duration::from_millis(2500));

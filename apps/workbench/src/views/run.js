@@ -47,7 +47,7 @@ export class Run {
     const v = this.app.values;
     return {
       current: Math.min(v['remote-current-cap'] ?? 0, v['current-limit'] ?? 0),
-      velocity: (v['velocity-limit'] ?? 0) / (v['gear-ratio'] || 1),
+      velocity: Math.min(this.app.bounds?.speed ?? Infinity, (v['velocity-limit'] ?? 0) / (v['gear-ratio'] || 1)),
       position: (v['remote-position-cap'] ?? 0) * DEG,
       impedance: (v['remote-position-cap'] ?? 0) * DEG,
     };
@@ -82,7 +82,7 @@ export class Run {
     this.wayKey = way?.key ?? null;
     fill(this.head,
       h('h1', { className: 'vh' }, tx('运行', 'Run')),
-      segments({ prefix: 'mode', label: tx('控制方式', 'Control mode'), value: this.mode, options: Object.entries(MODES).map(([id, m]) => [id, m.name()]), disabled: app.moving, commit: (id) => app.setMode(id) }),
+      segments({ prefix: 'mode', label: tx('控制方式', 'Control mode'), value: this.mode, options: Object.entries(MODES).map(([id, m]) => [id, m.name()]), disabled: app.moving || Boolean(app.bounds), commit: (id) => app.setMode(id) }),
       h('div', { className: 'say' }, h('p', { className: 'ask' }, this.sentence(mode, running)), h('div', { className: 'under-say' }, this.remark(mode, running, blocks, way))),
       h('div', { className: 'go' }, this.go(running, blocks, way)));
   }
@@ -107,8 +107,14 @@ export class Run {
   remark(mode, running, blocks, way) {
     const { app } = this;
     if (running) return h('p', { className: 'aside' }, tx('改数字后按回车，或拖动右边的目标。', 'Type and press Enter, or drag the target on the right.'));
+    if (app.state?.run?.kind === 'rehearsal') return h('p', { className: 'aside' }, tx('正在演练 60 秒：持续发送“不要动”的指令，电机不通电。', 'Rehearsing for 60 s: the command not to move is kept alive and the motor stays off.'));
     if (app.moving) return h('p', { className: 'aside' }, tx('电机正忙着别的事。', 'The motor is busy with something else.'));
     if (blocks.length) return h('p', { className: 'warn' }, refusalText({ reason: blocks[0] }), tx('。', '.'));
+    if (app.bounds) return [
+      app.bounds.locked ? h('p', { className: 'aside' }, tx('固件锁着，按开始会被板子拒绝，电机不会动。', 'The firmware is locked: the board will refuse to start and the motor will not move.'))
+        : h('p', { className: 'warn' }, tx('电机会转。板上没有急停，先有人守在 12 V 开关旁。', 'The motor will turn. The board has no emergency stop: somebody must be at the 12 V switch first.')),
+      h('p', { className: 'aside' }, tx(`最快 ${app.bounds.speed} rad/s，最长 ${app.bounds.seconds} 秒，不能改。`, `At most ${app.bounds.speed} rad/s for ${app.bounds.seconds} s. This is fixed.`)),
+    ];
     const back = way && way.by < 0;
     const distance = way && (way.far ? tx(`${back ? '往回' : '往前'}转 ${num(way.turns, 1)} 圈`, `${num(way.turns, 1)} turns ${back ? 'back' : 'forward'}`) : tx(`${back ? '往回' : '往前'} ${num(Math.abs(way.by), 0)}°`, `${num(Math.abs(way.by), 0)}° ${back ? 'back' : 'forward'}`));
     if (way?.far) return [
@@ -131,6 +137,9 @@ export class Run {
     });
     const clause = (...parts) => [h('span', { className: 'clause' }, parts), ' '];
     if (mode === 'current') return clause(tx('输出 ', 'Put out '), cell(1, tx('电流，安', 'Current in ampere'), 1, -most, most), tx(' A 的转矩电流。', ' A of torque current.'));
+    if (mode === 'velocity' && app.bounds) return [
+      ...clause(tx('以 ', 'Turn at '), cell(0, tx('转速，弧度每秒', 'Speed in radians per second'), 1, -most, most), tx(' rad/s 转 ', ' rad/s for ')),
+      ...clause(field({ key: 'seconds', label: tx('转几秒', 'For how many seconds'), value: app.plan.seconds, min: 1, max: app.bounds.seconds, disabled: running, commitOnLeave: !running, commit: (seconds) => { app.plan = { ...app.plan, seconds }; app.show(); } }), tx(' 秒，然后停。', ' s, then stop.'))];
     if (mode === 'velocity') return clause(tx('以 ', 'Turn at a steady '), cell(0, tx('转速，弧度每秒', 'Speed in radians per second'), 1, -most, most), tx(' rad/s 匀速转。', ' rad/s.'));
     if (mode === 'position') return clause(tx('转到 ', 'Go to '), cell(0, tx('角度，度', 'Angle in degrees'), DEG, -most, most), tx('° 停住。', '° and hold.'));
     return [...clause(tx('像弹簧一样停在 ', 'Hold '), cell(0, tx('角度，度', 'Angle in degrees'), DEG, -most, most), tx('°，', '° like a spring,')),
@@ -147,13 +156,16 @@ export class Run {
       const word = { connect: tx('去连接', 'Connect'), diagnose: tx('去看故障', 'See the fault'), calibrate: tx('去标定', 'Calibrate') }[to];
       return to ? h('button', { className: 'main', 'data-key': 'fix', onclick: () => app.go(to) }, word) : null;
     }
+    if (app.bounds?.locked) return [
+      h('button', { className: 'main', 'data-key': 'rehearse', disabled: app.pending.has('rehearse'), onclick: () => app.rehearse() }, tx('演练 60 秒', 'Rehearse for 60 s')),
+      h('button', { className: 'link', 'data-key': 'start', disabled: app.pending.has('start'), onclick: () => app.start() }, tx('开始，看它拒绝', 'Start, to see it refuse'))];
     return h('button', { className: 'main', 'data-key': 'start', disabled: app.pending.has('start'), onclick: () => app.start() }, way?.far ? tx(`开始，转 ${num(way.turns, 1)} 圈`, `Start, ${num(way.turns, 1)} turns`) : tx('开始', 'Start'));
   }
 
   controls() {
     const { app, scope } = this;
     const last = app.client.records.at(-1);
-    const fresh = last && !app.moving && app.open && Date.now() - last.at - (last.seconds ?? 0) * 1000 < 120000 && last.kind === 'run';
+    const fresh = last && !app.moving && app.open && Date.now() - last.at - (last.seconds ?? 0) * 1000 < 120000 && ['run', 'rehearsal'].includes(last.kind);
     fill(this.foot,
       h('div', { className: 'segments', role: 'group', 'aria-label': tx('显示多长时间', 'Time shown') }, WINDOWS.map((s) => h('button', { 'data-key': `window-${s}`, 'aria-pressed': String(Math.abs(scope.window - s) < 0.01), onclick: () => { scope.window = s; this.controls(); scope.redraw(); } }, `${s} s`))),
       h('button', { 'data-key': 'hold', 'aria-pressed': String(!scope.live), disabled: !app.client.rows.length, onclick: () => (scope.live ? scope.hold() : scope.follow()) }, scope.live ? tx('定住画面', 'Hold the picture') : tx('回到现在', 'Back to now')),

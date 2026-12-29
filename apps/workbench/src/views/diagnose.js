@@ -2,14 +2,15 @@
 import { fill, h } from '../core/dom.js';
 import { margins } from '../core/margins.js';
 import { getLocale, num, plain, tx } from '../core/text.js';
-import { canClear, clockText, faultHelp, faultName, targetText } from '../core/words.js';
+import { canClear, clockText, HALTS, faultHelp, faultName, targetText } from '../core/words.js';
 import { saveFile } from '../core/evidence.js';
 import { from, Scope } from '../ui/scope.js';
 import { lanesFor } from './run.js';
 
 const EVENTS = {
+  limited: () => tx('真板的限值已写入并读回', 'The limits for a real board are in force'), rehearsing: () => tx('开始演练', 'Rehearsal began'), halted: (e) => tx(`${HALTS[e.why]?.() ?? e.why}，工作台叫停`, `${HALTS[e.why]?.() ?? e.why}: the workbench called a stop`), 'stop-unconfirmed': () => tx('没有确认停下', 'The stop was not confirmed'),
   connected: () => tx('接上设备', 'Connected'), disconnected: () => tx('断开', 'Disconnected'), 'link-lost': () => tx('连接断了', 'Connection lost'), 'no-reply': () => tx('设备没有回答', 'The device did not answer'),
-  'proposal-dropped': () => tx('提案作废：它是给上一次连接的', 'Proposal dropped: it was made for the connection before'), lease: (e) => tx(`指令时限放宽到 ${e.us / 1000} ms，方便这台电脑跟上`, `Command lease raised to ${e.us / 1000} ms so the host can keep up`), running: () => tx('输出打开，开始运行', 'Output on, running'), stop: (e) => tx(`发出停止，设备回答 ${e.result}`, `Stop sent, the device answered ${e.result}`),
+  'proposal-dropped': () => tx('提案作废：它是给上一次连接的', 'Proposal dropped: it was made for the connection before'), lease: (e) => tx(`指令时限放宽到 ${e.us / 1000} ms，方便这台电脑跟上`, `Command lease raised to ${e.us / 1000} ms so the host can keep up`), running: () => tx('输出打开，开始运行', 'Output on, running'), stop: (e) => !e.result ? tx('没有页面看着，已发出停止', 'No page is watching, so a stop was sent') : tx(`发出停止，设备回答 ${e.result}`, `Stop sent, the device answered ${e.result}`),
   ended: () => tx('这次运行结束', 'The run ended'), 'start-refused': (e) => tx(`没能启动：${e.result}`, `Did not start: ${e.result}`), fault: (e) => tx(`故障：${e.faults.map(faultName).join('、')}`, `Fault: ${e.faults.map(faultName).join(', ')}`), 'fault-cleared': () => tx('故障已清除', 'Fault cleared'),
   saved: () => tx('参数已保存到设备', 'Parameters saved to the device'), calibrating: () => tx('开始标定', 'Calibration started'), calibrated: () => tx('标定完成', 'Calibration finished'), 'calibration-failed': (e) => tx(`标定没有成功：${e.failure}`, `Calibration failed: ${e.failure}`), proposed: () => tx('收到一份提案', 'A proposal arrived'), 'record-failed': () => tx('记录没有写进硬盘', 'The record could not be written to disk'),
 };

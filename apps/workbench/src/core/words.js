@@ -10,6 +10,8 @@ export const MODES = {
   impedance: { name: () => tx('阻抗', 'Impedance'), unit: '°', scale: DEG, digits: 1 },
 };
 
+const differing = ({ differs = [] }) => differs.slice(0, 4).map((d) => (d.now === null || d.kept === null ? d.name : `${d.name} ${plain(Number(d.now.toPrecision(6)))}${tx('，记的是 ', ', noted ')}${plain(Number(d.kept.toPrecision(6)))}`)).join(tx('；', '; ')) + (differs.length > 4 ? tx(`；共 ${differs.length} 处`, `; ${differs.length} in all`) : '');
+
 const REFUSALS = {
   closed: () => tx('还没有接上电机', 'No motor is connected'),
   'already-open': () => tx('已经接上一台，先断开', 'One is already connected. Disconnect it first'),
@@ -45,6 +47,16 @@ const REFUSALS = {
   'host-gone': () => tx('工作台的主机程序没有回应', 'The workbench host is not answering'),
   'no-key': () => tx('工作台重新启动过，请用新的链接打开', 'The workbench was restarted. Open it with the new link'),
   'page-not-listening': () => tx('页面正在重新连接，稍后再试', 'The page is reconnecting. Try again shortly'),
+  'not-on-a-board': () => tx('真板上不做这个，只能低速转', 'Not done with a real board, which only turns slowly here'),
+  'over-board-speed': () => tx('真板最快只能给 5 rad/s', 'A real board is given 5 rad/s at most'),
+  'not-locked': () => tx('演练只在固件锁着时做', 'A rehearsal is for locked firmware only'),
+  'no-board': () => tx('启动工作台时没有允许真板', 'The workbench was not started with a real board'),
+  'no-device': (a) => tx(`打不开：${a.detail ?? ''}`, `Cannot be opened: ${a.detail ?? ''}`),
+  'board-differs': (a) => tx(`板子和记下的不一样，没有接上。不同的是：${differing(a)}`, `The board is not what was noted, so it was not connected. It differs in ${differing(a)}`),
+  'board-unsaved': () => tx('板子里有没保存的改动，说不清是谁改的。给板子重新上电再接', 'The board holds changes nobody saved. Restart it, then connect'),
+  'board-unknown': () => tx('这块板还没有在锁定固件下接过，先那样接一次', 'This board has not been seen with locked firmware yet. Connect it that way first'),
+  'board-record': (a) => tx(`记着这块板的文件读写不了：${a.detail ?? ''}`, `The file about this board cannot be read or written: ${a.detail ?? ''}`),
+  'limits-not-taken': (a) => tx(`限值没有写进去（${a.name}），没有启动`, `A limit was not taken (${a.name}), so nothing started`),
   'proposal-open': () => tx('已有一份提案在等人看', 'Another proposal is waiting for a person'),
 };
 const RESULTS = {
@@ -59,7 +71,7 @@ const RESULTS = {
   UNKNOWN: () => tx('没有收到结果，以读回值为准', 'No result arrived. Trust the value read back'),
 };
 export const resultText = (result) => RESULTS[result]?.() ?? result;
-export const refusalText = ({ reason, result }) => (reason === 'device' && result ? tx(`设备拒绝了：${resultText(result)}`, `The device refused: ${resultText(result)}`) : REFUSALS[reason]?.() ?? tx(`没有成功（${reason}）`, `It did not work (${reason})`));
+export const refusalText = ({ reason, result, ...more }) => (reason === 'device' && result ? tx(`设备拒绝了：${resultText(result)}`, `The device refused: ${resultText(result)}`) : REFUSALS[reason]?.(more) ?? tx(`没有成功（${reason}）`, `It did not work (${reason})`));
 
 const FAULTS = {
   COMMAND_TIMEOUT: [() => tx('指令中断', 'Command stream stopped'), () => tx('在指令有效时间内没有收到新指令。检查线缆，或电脑是否卡顿。', 'No new command arrived within the lease. Check the cable, or whether this computer stalled.')],
@@ -93,9 +105,15 @@ export const targetText = (mode, values) => ({
   impedance: () => tx(`像弹簧一样停在 ${short(values[0] * DEG, 1)}°`, `Hold ${short(values[0] * DEG, 1)}° like a spring`),
 }[mode]?.() ?? '');
 
+/** Why the workbench tells a motor to stop without being asked. That it has stopped is known only later. */
+export const HALTS = {
+  'time-up': () => tx('时间到', 'Time is up'), 'over-speed': () => tx('转得太快', 'Too fast'), 'over-current': () => tx('电流太大', 'Too much current'),
+  stuck: () => tx('有电流却不转', 'Current but no motion'), 'no-readings': () => tx('读数断了', 'No readings'),
+};
 export const ENDINGS = {
   stopped: () => tx('手动停止', 'Stopped by hand'), finished: () => tx('做完', 'Finished'), fault: () => tx('故障停机', 'Fault'), failed: () => tx('没有成功', 'Failed'),
-  'link-lost': () => tx('连接断开', 'Connection lost'), disconnect: () => tx('断开前停止', 'Stopped to disconnect'), 'page-gone': () => tx('页面关闭，自动停止', 'Page closed, so it stopped'), 'trial-failed': () => tx('试动没做完', 'Trial not finished'),
+  'link-lost': () => tx('连接断开', 'Connection lost'), disconnect: () => tx('断开前停止', 'Stopped to disconnect'), 'page-gone': () => tx('页面关闭，自动停止', 'Page closed, so it stopped'), 'time-up': () => tx('到时自动停', 'Time was up'), ...Object.fromEntries(['over-speed', 'over-current', 'stuck', 'no-readings'].map((why) => [why, () => tx(`${HALTS[why]()}，工作台停了它`, `${HALTS[why]()}, stopped by the workbench`)])),
+  'trial-failed': () => tx('试动没做完', 'Trial not finished'),
 };
 
 export const unitText = (unit) => unit.replaceAll('*', '·').replaceAll('^2', '²').replace(/^C$/, '°C').replace(/^us$/, 'µs').replace(/^ohm$/, 'Ω');

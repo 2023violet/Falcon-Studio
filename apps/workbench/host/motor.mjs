@@ -28,8 +28,10 @@ export class Motor {
   /**
    * @param table  the firmware's parameter table (data/parameters.json)
    * @param emit   receives (kind, detail): state, journal, record
+   * @param board  the serial port of the one real board that may be connected, if any
    */
-  constructor(table, emit) {
+  constructor(table, emit, board = null) {
+    this.board = board;
     this.table = table;
     this.emit = emit;
     this.state = null;
@@ -40,6 +42,7 @@ export class Motor {
     this.waiting = new Map();
     this.asked = 0;
     this.child = null;
+    this.doubt = false;
     // A process that was started anew counts its connections from the beginning; here they go on.
     this.base = 0;
     this.launch();
@@ -47,7 +50,7 @@ export class Motor {
   }
 
   launch() {
-    const child = spawn(PROGRAM, ['host'], { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
+    const child = spawn(PROGRAM, ['host', ...(this.board ? ['--port', this.board] : [])], { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
     this.child = child;
     this.gone = new Promise((done) => {
       const end = () => { if (this.child === child) this.ended(); done(); };
@@ -58,7 +61,7 @@ export class Motor {
     createInterface({ input: child.stdout, crlfDelay: Infinity }).on('line', (line) => { if (this.child === child) this.read(line); });
   }
 
-  /** The program is gone, and a virtual motor's power with it. */
+  /** The program is gone, and a virtual motor's power with it. A board switches off by itself when no command comes. */
   ended() {
     this.child = null;
     for (const [, { done }] of this.waiting) done({ ok: false, reason: 'closed' });
@@ -66,7 +69,9 @@ export class Motor {
     this.base = this.generation;
     if (!this.state || this.closing) return;
     const was = this.state.phase;
-    this.state = { ...this.state, phase: was === 'closed' ? 'closed' : 'lost', status: null, link: null, run: null, calibration: null, writing: false, moving: false, owner: null, commanded: false, ready: Object.fromEntries(Object.keys(this.state.ready).map((mode) => [mode, ['closed']])) };
+    // The next process knows nothing of this one: that a board was not seen to stop is remembered here.
+    this.doubt ||= this.state.unstopped || Boolean(this.state.board && !this.state.board.locked && this.state.moving);
+    this.state = { ...this.state, phase: was === 'closed' ? 'closed' : 'lost', unstopped: this.doubt, status: null, link: null, run: null, calibration: null, writing: false, moving: false, owner: null, commanded: false, ready: Object.fromEntries(Object.keys(this.state.ready).map((mode) => [mode, ['closed']])) };
     const entry = { n: (this.journal.at(-1)?.n ?? 0) + 1, at: Date.now(), t: this.samples.at(-1)?.[0] ?? null, generation: this.generation, kind: 'event', text: 'link-lost' };
     this.remember(entry);
     this.emit('state', this.view());
@@ -109,7 +114,8 @@ export class Motor {
     } else if (line.state) {
       const generation = this.base + line.state.generation;
       if (generation !== this.generation) Object.assign(this, { samples: [], fresh: [], frames: [] });
-      this.state = { ...line.state, generation };
+      if (line.state.phase === 'open' && line.state.status?.inhibited) this.doubt = false;
+      this.state = { ...line.state, generation, unstopped: line.state.unstopped || this.doubt };
       this.emit('state', this.view());
     } else if (line.journal) {
       this.remember({ ...line.journal, n: (this.journal.at(-1)?.n ?? 0) + 1, generation: this.base + line.journal.generation });
@@ -160,11 +166,13 @@ export class Motor {
 
   // ── What a person may ask for ──────────────────────────────────────────────
 
-  /** @param about what the records say about it  @param motor { simulator, arguments } */
+  /** @param about what the records say about it  @param motor { simulator, arguments }, { board } or all of them and { locked } (crates/falcon/src/session.rs, To) */
   connect(about, motor) { return this.ask('connect', { about, ...motor }); }
   disconnect() { return this.ask('disconnect'); }
   restart() { return this.ask('restart'); }
-  start({ mode, values, owner = null }) { return this.ask('start', { mode, values, owner }, owner); }
+  /** @param seconds only for a board */
+  start({ mode, values, seconds = null, owner = null }) { return this.ask('start', { mode, values, seconds, owner }, owner); }
+  rehearse(owner = null) { return this.ask('rehearse', { owner }, owner); }
   retarget(values) { return this.ask('target', { values }); }
   trial({ loop, value, from = 0, length = null, owner = null }) { return this.ask('trial', { loop, value, from, length, owner }, owner); }
   calibrate(stage, owner = null) { return this.ask('calibrate', { stage, owner }, owner); }

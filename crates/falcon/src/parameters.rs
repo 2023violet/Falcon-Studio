@@ -57,4 +57,12 @@ impl Kind {
             Kind::F32 => Value::F32(f32::from_le_bytes(raw)),
         }
     }
+
+    /// `None` when a value of this kind cannot be that number.
+    pub(crate) fn of(self, number: f64) -> Option<Value> {
+        match self {
+            Kind::F32 => Some(number as f32).filter(|v| v.is_finite()).map(Value::F32),
+            Kind::U32 => (number.fract() == 0.0 && (0.0..=f64::from(u32::MAX)).contains(&number)).then_some(Value::U32(number as u32)),
+        }
+    }
 }

@@ -1,6 +1,8 @@
 //! What the tests against the firmware's own simulator share. Everything here is a virtual motor.
 #![allow(dead_code)]
 
+pub mod load;
+
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering::SeqCst};
 use std::sync::{Arc, Condvar, Mutex};
@@ -150,7 +152,7 @@ pub fn readings(news: &Receiver<Event>) -> Vec<Telemetry> {
 
 use std::sync::atomic::AtomicBool;
 
-use falcon::session::{News, Permit, Row, Session, Source, Start};
+use falcon::session::{News, Permit, Row, Session, Source, Start, To};
 use serde_json::{Map, Value as Json, json};
 
 /// A session somebody watches, and all it told.
@@ -181,10 +183,15 @@ impl Drop for Bench {
 
 impl Bench {
     pub fn new(flash: PathBuf) -> Self {
+        Self::patient(flash, Duration::from_secs(1))
+    }
+
+    /// Its motor may be left alone for so long.
+    pub fn patient(flash: PathBuf, patience: Duration) -> Self {
         let _place = place();
         let told = Arc::new(Mutex::new(Told::default()));
         let all = told.clone();
-        let session = Session::new(Duration::from_secs(1), move |news| {
+        let session = Session::new(patience, move |news| {
             let mut told = all.lock().unwrap();
             match news {
                 News::State(view) => {
@@ -214,7 +221,7 @@ impl Bench {
 
     pub fn source(&self, more: &[&str]) -> Source {
         let arguments = ["--flash", self.flash.to_str().unwrap()].iter().chain(M2804).chain(more).map(|a| a.to_string()).collect();
-        Source { about: Map::from_iter([("id".to_string(), json!("virtual-2804")), ("kind".to_string(), json!("serial"))]), simulator: simulator(), arguments }
+        Source { about: Map::from_iter([("id".to_string(), json!("virtual-2804")), ("kind".to_string(), json!("serial"))]), to: To::Virtual { simulator: simulator(), arguments } }
     }
 
     /// Connected, and ready to run as soon as the device has measured its current zero.
@@ -242,7 +249,7 @@ impl Bench {
     }
 
     pub fn start(&self, mode: Mode, values: &[f64]) {
-        self.session.start(self.permit(), Start { mode, values: values.to_vec(), owner: Some("a".into()) }).unwrap();
+        self.session.start(self.permit(), Start { mode, values: values.to_vec(), seconds: None, owner: Some("a".into()) }).unwrap();
     }
 
     pub fn last(&self) -> Row {
@@ -251,6 +258,11 @@ impl Bench {
 
     pub fn record(&self) -> Json {
         self.told.lock().unwrap().records.last().cloned().expect("a record")
+    }
+
+    pub fn assert_off_or_fault(&self) {
+        let view = self.view();
+        assert!(["disabled", "fault"].contains(&self.state().as_str()) && view["moving"] == false, "{}", view["status"]);
     }
 
     /// Disabled, and still so a while later.

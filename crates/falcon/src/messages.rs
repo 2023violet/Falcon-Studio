@@ -161,7 +161,9 @@ const RESULTS: [&str; 16] = [
 pub(crate) const OK: u8 = 0;
 pub(crate) const ACCEPTED: u8 = 1;
 pub(crate) const APPLIED: u8 = 2;
+pub(crate) const BAD_SESSION: u8 = 8;
 pub(crate) const BUSY: u8 = 10;
+pub(crate) const OUTPUT_LOCKED: u8 = 12;
 
 const STATES: [&str; 5] = ["boot", "disabled", "ready", "running", "fault"];
 const MODES: [&str; 4] = ["current", "velocity", "position", "impedance"];

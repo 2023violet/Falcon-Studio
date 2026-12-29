@@ -7,13 +7,14 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value as Json, json};
 
-use super::{Phase, Refusal, Reply, Session, Source, State, done};
+use super::{Phase, Refusal, Reply, Session, Source, State, To, board, done};
 use crate::drive::{Answer, Drive, DriveError, Event, result_of};
 use crate::generated::TABLES;
 use crate::messages::{ACCEPTED, APPLIED, About, Calibration, OK, Order, Part, Question, Telemetry, many_values, one_value};
-use crate::parameters::{Kind, Parameter, Value};
+use crate::parameters::{Parameter, Value};
 use crate::rules::{Values, at};
-use crate::virtual_motor::VirtualMotor;
+use crate::serial::{BAUDS, SerialPort};
+use crate::virtual_motor::{Noise, VirtualMotor};
 
 /// How often is looked at what the readings do not tell.
 const TEND: Duration = Duration::from_millis(60);
@@ -27,11 +28,14 @@ pub(super) fn granted(answer: Answer) -> Result<Vec<u8>, Refusal> {
 impl Session {
     pub fn connect(&self, mut source: Source) -> Reply {
         // Whoever asks does not decide this.
-        source.about.insert("kind".into(), "virtual".into());
+        source.about.insert("kind".into(), if matches!(source.to, To::Board { .. }) { "board" } else { "virtual" }.into());
         let generation = {
             let mut s = self.lock();
             if s.phase != Phase::Closed && s.phase != Phase::Lost { return Err("already-open".into()); }
+            // A board that was not seen to stop stays one until it is seen off, even if it cannot be reached now.
+            let unstopped = s.unstopped && !matches!(source.to, To::Virtual { .. });
             s.reset();
+            s.unstopped = unstopped;
             s.generation += 1;
             s.phase = Phase::Opening;
             s.source = Some(source.clone());
@@ -49,9 +53,23 @@ impl Session {
     }
 
     fn open(&self, generation: u64, source: &Source) -> Result<(), Refusal> {
-        let motor = VirtualMotor::start(&source.simulator, &source.arguments).map_err(|e| Refusal::from("no-device").with("detail", e.to_string()))?;
-        let noise = motor.noise();
-        let (drive, news) = Drive::new(motor, self.0.patience);
+        let missing = |e: std::io::Error| Refusal::from("no-device").with("detail", e.to_string());
+        let patience = self.0.patience;
+        let ((drive, news), noise) = match &source.to {
+            To::Virtual { simulator, arguments } => {
+                let motor = VirtualMotor::start(simulator, arguments).map_err(missing)?;
+                let noise = motor.noise();
+                (Drive::new(motor, patience), noise)
+            }
+            To::Practice { simulator, arguments, locked, .. } => {
+                let motor = VirtualMotor::start(simulator, arguments).map_err(missing)?;
+                let noise = motor.noise();
+                noise.slow();
+                if *locked { noise.lock(); }
+                (Drive::board(motor.into(), patience), noise)
+            }
+            To::Board { port, .. } => (Drive::board(SerialPort::open(port, BAUDS[0]).map_err(missing)?.into(), patience), Noise::default()),
+        };
         let drive = Arc::new(drive);
         drive.watched();
         {
@@ -67,8 +85,11 @@ impl Session {
         // The one table whoever shows this knows as well.
         let table = &TABLES[0];
         let known = about.parameter_table == table.fingerprint;
+        // The simulator calls itself locked, whatever it is to be.
+        let locked = if let To::Practice { locked, .. } = &source.to { *locked } else { about.locked };
+        let firmware = about.firmware.to_string();
         self.lock().device = Some(json!({
-            "firmware": about.firmware, "protocol": about.protocol, "modes": about.modes, "physicalModes": about.physical_modes, "locked": about.locked,
+            "firmware": about.firmware, "protocol": about.protocol, "modes": about.modes, "physicalModes": about.physical_modes, "locked": locked,
             "storage": about.storage, "calibration": about.calibration, "parameterTable": format!("0x{:08X}", about.parameter_table), "known": known,
         }));
         if !known { return Err("unknown-parameter-table".into()); }
@@ -79,9 +100,12 @@ impl Session {
         self.ingest(generation, first, asked, Instant::now());
         let values = read_all(&drive)?;
         let tables = read_tables(&drive)?;
+        let kept = match &source.to { To::Virtual { .. } => None, To::Practice { kept, .. } => Some((kept, false)), To::Board { kept, .. } => Some((kept, true)) };
+        if let Some((kept, real)) = kept { board::known(kept, board::facts(real), &board::Found { values: &values, tables: &tables, firmware: &firmware, locked, unsaved })?; }
         let mut s = self.lock();
         if s.generation != generation || s.phase != Phase::Opening { return Err("closed".into()); }
         s.values = values;
+        s.board = kept.map(|_| board::Connected { locked });
         // Right after power-up memory equals storage, unless the device says something changed.
         if !unsaved { keep_stored(&mut s); }
         s.tables = tables;
@@ -100,6 +124,7 @@ impl Session {
                 Event::Reading { telemetry, asked, came } => self.ingest(generation, telemetry, asked, came),
                 Event::Seen { way, name, sequence, payload, .. } => self.seen(generation, way, name, sequence, &payload),
                 Event::Unattended => self.unattended(generation),
+                Event::Halted(why) => self.halted(generation, why),
                 Event::Lost(why) => return self.dropped(generation, why),
             }
         }
@@ -109,6 +134,7 @@ impl Session {
     fn dropped(&self, generation: u64, why: &str) {
         let mut s = self.lock();
         if s.generation != generation || s.phase == Phase::Closed || s.phase == Phase::Lost { return; }
+        if s.board.as_ref().is_some_and(|b| !b.locked) && s.moving() { s.unstopped = true; }
         if why == "no-reply" { self.event(&mut s, "no-reply", json!({})); }
         self.end_run(&mut s, "link-lost");
         let phase = if s.phase == Phase::Opening { Phase::Closed } else { Phase::Lost };
@@ -146,8 +172,12 @@ impl Session {
         self.leave("disconnected")
     }
 
+    /// Gives the connection up. That a board was not seen to stop outlives it.
     fn leave(&self, text: &str) -> Reply {
         let mut s = self.lock();
+        // A virtual motor is switched off with its connection.
+        s.unstopped &= s.board.is_some();
+        let unstopped = s.unstopped;
         self.end_run(&mut s, "disconnect");
         s.generation += 1;
         let drive = self.shut(&mut s, Phase::Closed);
@@ -155,14 +185,14 @@ impl Session {
         self.changed(&s);
         drop(s);
         if let Some(drive) = drive { drive.end(); }
-        done()
+        if unstopped { Err("stop-unconfirmed".into()) } else { done() }
     }
 
     /// A restart is a power cycle: what was not saved is gone. Nothing runs afterwards.
     pub fn restart(&self) -> Reply {
         let (source, drive) = {
             let s = self.lock();
-            if let Some(why) = s.busy(true) { return Err(why); }
+            if let Some(why) = s.barred().or(s.busy(true)) { return Err(why); }
             (s.source.clone(), s.drive.clone())
         };
         let (Some(source), Some(drive)) = (source, drive) else { return Err("closed".into()) };
@@ -184,6 +214,7 @@ impl Session {
             let (calibrating, zero_pending) = {
                 let s = self.lock();
                 if s.generation != generation || s.drive.is_none() { return; }
+                if s.unstopped && round % 8 == 0 { let _ = drive.halt(); }
                 let waits = !s.moving() && at(&s.values, "commutation-valid") > 0.0 && at(&s.values, "adc-zero-state") != 1.0;
                 (s.calibration.as_ref().is_some_and(|c| c.running && !c.over && c.state != "WAITING"), waits)
             };
@@ -225,7 +256,7 @@ impl Session {
             .map(|(name, asked)| {
                 let p = TABLES[0].parameter(name).filter(|p| p.writable)?;
                 let asked = asked.as_f64().filter(|v| v.is_finite())?;
-                Some((p, asked, raw_value(p.kind, asked)?))
+                Some((p, asked, p.kind.of(asked)?))
             })
             .collect();
         let (generation, drive) = self.begin_writing(|| list.as_ref().is_some_and(|l| !l.is_empty()))?;
@@ -236,7 +267,7 @@ impl Session {
 
     fn begin_writing(&self, good: impl FnOnce() -> bool) -> Result<(u64, Arc<Drive>), Refusal> {
         let mut s = self.lock();
-        if let Some(why) = s.busy(false) { return Err(why); }
+        if let Some(why) = s.barred().or(s.busy(false)) { return Err(why); }
         if !good() { return Err("bad-value".into()); }
         let drive = s.drive.clone().ok_or("closed")?;
         s.writing = true;
@@ -305,7 +336,7 @@ impl Session {
         let p = TABLES[0].parameter(LEASE).ok_or("bad-value")?;
         // Until the device has confirmed it, nobody knows which one is in force.
         self.lock().values.insert(LEASE, None);
-        let result = tune(drive, p, raw_value(p.kind, us).ok_or("bad-value")?)?;
+        let result = tune(drive, p, p.kind.of(us).ok_or("bad-value")?)?;
         if result != "APPLIED" { return Err(Refusal::from("device").with("result", result)); }
         self.lock().values.insert(LEASE, Some(us));
         Ok(())
@@ -318,16 +349,9 @@ fn keep_stored(s: &mut State) {
     s.stored = Some(TABLES[0].parameters.iter().filter(|p| p.saved).map(|p| (p.name, s.values.get(p.name).copied().flatten())).collect());
 }
 
-fn raw_value(kind: Kind, value: f64) -> Option<Value> {
-    match kind {
-        Kind::F32 => Some(value as f32).filter(|v| v.is_finite()).map(Value::F32),
-        Kind::U32 => (value.fract() == 0.0 && (0.0..=f64::from(u32::MAX)).contains(&value)).then_some(Value::U32(value as u32)),
-    }
-}
-
 /// The device's word for how the write ended. It takes a new value over between two of its control
 /// steps, and answers BUSY as long as it is measuring its current zero.
-fn tune(drive: &Drive, p: &Parameter, value: Value) -> Result<String, DriveError> {
+pub(super) fn tune(drive: &Drive, p: &Parameter, value: Value) -> Result<String, DriveError> {
     let end = Instant::now() + Duration::from_secs(3);
     let sent = loop {
         let body = drive.change(&Order::Write(p.id, value))?;

@@ -1,0 +1,159 @@
+{
+  "schema": 2,
+  "name": "真板第一次由工作台转动",
+  "risk": "high",
+  "milestones": [
+    "虚拟电机按真串口的速度运行，指令不迟到",
+    "真板模式和异常自动停通过测试与复核",
+    "锁定固件上走完全部流程",
+    "真板低速转动，每种停法都停下"
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "title": "给虚拟电机加上真串口的速度和停顿，确认指令仍按时发出",
+      "done_when": "115200 的速度、处理器占满、运行 60 秒，两次指令最长隔不超过 70 ms；丢一次应答不会让电机停下；停止仍能送到并确认",
+      "verify": "自动测试，只用虚拟电机",
+      "verify_argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--manifest-path",
+        "crates/falcon/Cargo.toml",
+        "--test",
+        "slow_line",
+        "--",
+        "--include-ignored"
+      ],
+      "depends_on": [],
+      "covers": [
+        1
+      ],
+      "tests_assumption": "A1",
+      "irreversible": false,
+      "estimate_h": 2
+    },
+    {
+      "id": 2,
+      "title": "在 Rust 里加真板模式和异常自动停",
+      "done_when": "真板模式只放行计划写明的速度运行和限值，其余会动或会改设备的请求全部被拒；接上时核对不符就不让转；电流、转速、堵转、超时各能触发停机。都用虚拟电机扮演真板测试，不打开串口",
+      "verify": "自动测试；每条拒绝和每种自动停各一项",
+      "verify_argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--manifest-path",
+        "crates/falcon/Cargo.toml",
+        "--test",
+        "board_mode",
+        "--",
+        "--include-ignored"
+      ],
+      "depends_on": [
+        1
+      ],
+      "covers": [
+        4
+      ],
+      "irreversible": false,
+      "estimate_h": 4
+    },
+    {
+      "id": 3,
+      "title": "请没有参与编写的复核者检查前两步，跑全部原有检查",
+      "done_when": "复核没有未处理的阻断问题；原有界面检查不改判据全部通过",
+      "verify": "界面检查用命令；复核报告另存文件",
+      "verify_argv": [
+        "node",
+        "apps/workbench/tools/verify.mjs",
+        "board",
+        "run",
+        "tune",
+        "surprises",
+        "encoder",
+        "driver",
+        "calibrate",
+        "agent",
+        "layout"
+      ],
+      "depends_on": [
+        2
+      ],
+      "covers": [
+        4
+      ],
+      "irreversible": false,
+      "estimate_h": 2
+    },
+    {
+      "id": 4,
+      "title": "锁定演练：接 Board1，锁定固件，电机不能动",
+      "done_when": "计划第二节的表逐项通过，数值写进证据文件",
+      "verify": "开始前必须取得负责人对打开 COM3 的同意；人工核对记录，证据为 docs/evidence 下的演练记录",
+      "depends_on": [
+        3
+      ],
+      "covers": [
+        1,
+        4
+      ],
+      "irreversible": true,
+      "estimate_h": 1
+    },
+    {
+      "id": 5,
+      "title": "上电转动：按计划第三节的顺序",
+      "done_when": "计划第三节的表 1 至 9 逐项通过；任何一项不过即停止并换回锁定固件",
+      "verify": "开始前必须有负责人的签字和当次同意，且有人守在 12 V 开关旁；证据为 docs/evidence 下的上电记录",
+      "depends_on": [
+        4
+      ],
+      "covers": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "irreversible": true,
+      "estimate_h": 1
+    },
+    {
+      "id": 6,
+      "title": "写结论，更新说明文档",
+      "done_when": "状态、工作台说明、核心说明与实测一致；没验证的写明没验证",
+      "verify": "人工核对，证据为更新后的上电记录",
+      "depends_on": [
+        5
+      ],
+      "covers": [
+        5
+      ],
+      "irreversible": false,
+      "estimate_h": 1
+    }
+  ],
+  "if_then": [
+    {
+      "if": "慢串口上指令间隔超过 70 ms",
+      "then": "先分清是等应答、读数太长还是线程晚醒；优先减少每轮读取，不放宽 100 ms 时限"
+    },
+    {
+      "if": "接上时核对不符",
+      "then": "不转，把不同的项目列给负责人，与固件方核对是谁改的"
+    },
+    {
+      "if": "上电时有一项没有通过",
+      "then": "断开输出，换回锁定固件，当天不重试；查明原因后重新申请同意"
+    },
+    {
+      "if": "固件在此期间更新",
+      "then": "重新导入参数表并重跑第 1 至 4 步，再申请上电"
+    }
+  ],
+  "early_signals": [
+    "为了通过而想放宽 100 ms 时限或提高 17 rad/s 的自动停",
+    "现场没有人守在 12 V 开关旁却想先转一下",
+    "锁定演练里出现说不清来源的停顿或丢失"
+  ],
+  "first_step": 1
+}

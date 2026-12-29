@@ -1,4 +1,4 @@
-//! Drives a virtual motor. One thread owns the connection and does nothing else: it repeats the
+//! Drives a motor. One thread owns the connection and does nothing else: it repeats the
 //! motor's command before the device lets go of it, reads what the motor does, and carries requests
 //! one at a time. STOP goes past all of them.
 //!
@@ -6,7 +6,9 @@
 //! request that moves the motor or changes the device never is, for its answer may be all that was
 //! lost. BUSY is the exception: the device then says that it has not carried the request out.
 //!
-//! Only a virtual motor can be driven. A serial port does not fit:
+//! A virtual motor can be told anything. A board can be told only what [`crate::board`] permits, and
+//! the same thread stops its motor when a reading says that something is wrong, or when time is up.
+//! A serial port is always a board; it does not fit where a virtual motor does:
 //!
 //! ```compile_fail,E0308
 //! # fn no(port: falcon::serial::SerialPort) {
@@ -21,9 +23,11 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, SyncSender, TryRecvErr
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use crate::generated::SETPOINT;
-use crate::messages::{BUSY, OK, Order, Question, Telemetry, message_name, result_name};
+use crate::board::{self, Guard};
+use crate::generated::{SETPOINT, START};
+use crate::messages::{BAD_SESSION, BUSY, OK, Order, Question, Telemetry, message_name, result_name};
 use crate::priority;
+use crate::serial::SerialPort;
 use crate::virtual_motor::VirtualMotor;
 use crate::wire::{Frame, Framer, Role, encode};
 
@@ -54,6 +58,8 @@ pub enum DriveError {
     NoReply,
     /// The connection is over.
     Closed,
+    /// Not with a board. Nothing was sent.
+    Forbidden,
 }
 
 /// Permission to move the motor, as it was before some moment. Every STOP ends all that were given.
@@ -85,6 +91,8 @@ pub enum Event {
     Lost(&'static str),
     /// Nobody said for too long that anyone still watches the motor. It has been told to stop.
     Unattended,
+    /// A board's motor has been told to stop, and why. Nobody asked for it.
+    Halted(&'static str),
 }
 
 /// How evenly commands left.
@@ -139,9 +147,12 @@ struct Shared {
     longest: AtomicU64,
     damaged: AtomicU64,
     unanswered: AtomicU64,
+    /// For how many milliseconds a board's motor may be switched on.
+    on_for: AtomicU64,
 }
 
 pub struct Drive {
+    board: bool,
     inbox: Sender<Inbox>,
     shared: Arc<Shared>,
     began: Instant,
@@ -151,17 +162,22 @@ pub struct Drive {
 impl Drive {
     /// Takes the motor over. Unless [`Drive::watched`] is called at least every `patience`, it is stopped.
     pub fn new(motor: VirtualMotor, patience: Duration) -> (Self, Receiver<Event>) {
-        Self::over(Line::from(motor), patience)
+        Self::over(Line::from(motor), false, patience)
     }
 
-    fn over(line: Line, patience: Duration) -> (Self, Receiver<Event>) {
+    /// The same with a board, or with a virtual motor that is treated as one.
+    pub fn board(board: Board, patience: Duration) -> (Self, Receiver<Event>) {
+        Self::over(board.0, true, patience)
+    }
+
+    fn over(line: Line, board: bool, patience: Duration) -> (Self, Receiver<Event>) {
         let (inbox, from_all) = channel();
         let (events, news) = sync_channel(EVENTS_MAX);
         let shared = Arc::new(Shared::default());
         let began = Instant::now();
         let Line { output, input } = line;
         let bytes = inbox.clone();
-        thread::spawn(move || {
+        let reader = thread::spawn(move || {
             priority::raise();
             for part in output {
                 if bytes.send(Inbox::Bytes(part)).is_err() {
@@ -194,13 +210,18 @@ impl Drive {
             misses: 0,
             polling: false,
             unattended: false,
+            forgotten: false,
             stopped: None,
+            guard: board.then(Guard::default),
         };
         let worker = thread::spawn(move || {
             priority::raise();
             worker.run();
+            // Lets go of the line; a serial port is free again once the reader has ended, too.
+            drop(worker);
+            let _ = reader.join();
         });
-        (Drive { inbox, shared, began, worker: Mutex::new(Some(worker)) }, news)
+        (Drive { board, inbox, shared, began, worker: Mutex::new(Some(worker)) }, news)
     }
 
     /// Permission to move the motor from now on until the next STOP.
@@ -230,13 +251,24 @@ impl Drive {
     /// Changes the device without moving the motor. The answer's first byte is the result.
     pub fn change(&self, order: &Order) -> Answer {
         assert!(!moves(order), "what moves the motor needs a ticket");
+        self.permits(order)?;
         let wait = if matches!(order, Order::Save) { SAVE_WAIT } else { REPLY_WAIT };
         self.carry(order.message(), order.payload(), 1, wait, None)
     }
 
     /// What can set the motor moving. Refused once a STOP has come after `ticket`.
     pub fn order(&self, ticket: Ticket, order: &Order) -> Answer {
+        self.permits(order)?;
         self.carry(order.message(), order.payload(), 1, REPLY_WAIT, Some(ticket))
+    }
+
+    fn permits(&self, order: &Order) -> Result<(), DriveError> {
+        if self.board && !board::permits(order) { Err(DriveError::Forbidden) } else { Ok(()) }
+    }
+
+    /// How long a board's motor stays on when it is started next, at most [`board::LONGEST`].
+    pub fn stay_on(&self, time: Duration) {
+        self.shared.on_for.store(time.as_millis() as u64, SeqCst);
     }
 
     fn carry(&self, message: u8, payload: Vec<u8>, attempts: u32, longest: Duration, ticket: Option<Ticket>) -> Answer {
@@ -251,6 +283,10 @@ impl Drive {
     pub fn hold(&self, ticket: Ticket, order: &Order) -> Receiver<Result<Arrival, String>> {
         let (reached, arrival) = sync_channel(1);
         assert!(matches!(order, Order::Setpoint(..)), "only a target is held");
+        if self.permits(order).is_err() {
+            let _ = reached.try_send(Err("FORBIDDEN".into()));
+            return arrival;
+        }
         let _ = self.inbox.send(Inbox::Hold(Hold { ticket, payload: order.payload(), sent: None, reached, known: false }));
         arrival
     }
@@ -270,7 +306,8 @@ impl Drive {
         wait
     }
 
-    /// Stops the motor and gives the connection up. Returns once the virtual motor is switched off.
+    /// Stops the motor and gives the connection up. Returns once the virtual motor is switched off, or
+    /// the serial port free.
     pub fn end(&self) {
         self.shared.stops.fetch_add(1, SeqCst);
         let _ = self.inbox.send(Inbox::End);
@@ -304,7 +341,7 @@ fn moves(order: &Order) -> bool {
     matches!(order, Order::SetMode(_) | Order::Setpoint(..) | Order::Arm | Order::Start | Order::Calibrate(_) | Order::Record(_))
 }
 
-/// Both directions of a connection that may be driven. There is no way to make one from a serial port.
+/// Both directions of a connection that may be driven.
 struct Line {
     input: Box<dyn FnMut(&[u8]) -> bool + Send>,
     output: Box<dyn Iterator<Item = Vec<u8>> + Send>,
@@ -314,6 +351,32 @@ impl From<VirtualMotor> for Line {
     fn from(mut motor: VirtualMotor) -> Self {
         let output = motor.take_output().expect("its output is taken once");
         Line { input: Box::new(move |bytes| crate::link::Port::write(&mut motor, bytes).is_ok()), output: Box::new(output.into_iter()) }
+    }
+}
+
+/// The line to a board. Whatever it is made from, [`Drive::board`] is the only one to take it.
+pub struct Board(Line);
+
+impl From<VirtualMotor> for Board {
+    fn from(motor: VirtualMotor) -> Self {
+        Board(motor.into())
+    }
+}
+
+impl From<SerialPort> for Board {
+    fn from(port: SerialPort) -> Self {
+        let port = Arc::new(port);
+        let from = port.clone();
+        let output = std::iter::from_fn(move || loop {
+            // Whoever wrote to it has let go.
+            if Arc::strong_count(&from) == 1 { return None; }
+            match from.receive() {
+                Ok(bytes) if bytes.is_empty() => {}
+                Ok(bytes) => return Some(bytes),
+                Err(_) => return None,
+            }
+        });
+        Board(Line { input: Box::new(move |bytes| port.send(bytes).is_ok()), output: Box::new(output) })
     }
 }
 
@@ -374,8 +437,12 @@ struct Worker {
     /// Readings begin once the first one has been asked for, after HELLO.
     polling: bool,
     unattended: bool,
+    /// The device has been restarted, or somebody else has connected to it.
+    forgotten: bool,
     /// When the last STOP was asked for.
     stopped: Option<Instant>,
+    /// Only for a board.
+    guard: Option<Guard>,
 }
 
 impl Worker {
@@ -390,6 +457,7 @@ impl Worker {
             if self.active.is_none() && !self.send_next(Instant::now()) {
                 return self.close("gone");
             }
+            if self.forgotten { return self.close("forgotten"); }
             match self.wait_for_news() {
                 None => {}
                 Some(Inbox::Bytes(bytes)) => self.take(&bytes),
@@ -429,7 +497,7 @@ impl Worker {
         for sent in &self.late {
             next = next.min(sent.at + sent.wait);
         }
-        next
+        self.guard.as_ref().and_then(Guard::due).map_or(next, |due| next.min(due))
     }
 
     /// Windows wakes a waiting thread for a time limit up to 16 ms late, a sleeping one within half a millisecond.
@@ -469,6 +537,14 @@ impl Worker {
         self.shared.commanding.store(false, SeqCst);
         self.hold = None;
         self.commanded = None;
+        if let Some(guard) = &mut self.guard { guard.over(); }
+    }
+
+    /// Something is wrong with a board's motor, or its time is up.
+    fn halt(&mut self, why: &'static str) {
+        self.shared.stops.fetch_add(1, SeqCst);
+        self.stop(None);
+        self.tell(Event::Halted(why));
     }
 
     // ── Sending ──────────────────────────────────────────────────────────────
@@ -543,6 +619,9 @@ impl Worker {
             if let Some(before) = self.commanded.replace(at) {
                 self.shared.longest.fetch_max((at - before).as_micros() as u64, SeqCst);
             }
+        }
+        if message == START && let Some(guard) = &mut self.guard {
+            guard.switched_on(at, Duration::from_millis(self.shared.on_for.load(SeqCst)));
         }
         let sent = Sent { what, message, sequence: self.sequence, at, wait };
         let ok = self.write(message, self.sequence, payload);
@@ -622,6 +701,7 @@ impl Worker {
         self.heard = now;
         self.misses = 0;
         let result = body.first().copied();
+        if result == Some(BAD_SESSION) && sent.message != Question::Hello.message() { self.forgotten = true; }
         match sent.what {
             What::Command => {
                 // It may answer the command before this one.
@@ -644,6 +724,8 @@ impl Worker {
                         self.shared.stops.fetch_add(1, SeqCst);
                         self.let_go();
                     }
+                    let wrong = self.guard.as_mut().and_then(|g| g.look(&telemetry, now));
+                    if let Some(why) = wrong { self.halt(why); }
                     self.tell(Event::Reading { telemetry, asked: sent.at, came: now });
                 }
             }
@@ -732,6 +814,7 @@ impl Worker {
             self.stop(None);
             self.tell(Event::Unattended);
         }
+        if let Some(why) = self.guard.as_ref().and_then(|g| g.late(now)) { self.halt(why); }
     }
 
     // ── The end ──────────────────────────────────────────────────────────────

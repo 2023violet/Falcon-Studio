@@ -2,7 +2,8 @@
 import { installActions } from './core/actions.js';
 import { readPrefs, writePrefs } from './core/keep.js';
 import { getLocale, setLocale, tx } from './core/text.js';
-import { DEG, refusalText } from './core/words.js';
+import { h, fill } from './core/dom.js';
+import { DEG, ENDINGS, HALTS, refusalText } from './core/words.js';
 import { decode } from './data/recordings.js';
 import { Frame } from './ui/frame.js';
 import { Palette } from './ui/palette.js';
@@ -24,12 +25,13 @@ export class App {
     setLocale(prefs.locale ?? 'zh');
     this.view = 'connect';
     this.source = { motor: '2804', event: 'none', after: 20 };
-    this.plan = { mode: 'velocity', current: [0, 0.05], velocity: [5], position: [90 / DEG], impedance: [0, 0, 0.02, 0.0003, 0] };
+    this.plan = { mode: 'velocity', current: [0, 0.05], velocity: [5], seconds: 3, position: [90 / DEG], impedance: [0, 0, 0.02, 0.0003, 0] };
     this.draft = {};
     this.trial = { loop: 'velocity', current: 0.3, velocity: 8, position: 90 / DEG, from: 0, length: null, seen: { current: null, velocity: null, position: null }, against: { current: null, velocity: null, position: null } };
     this.pending = new Set();
     this.setTheme(prefs.theme ?? 'auto', false);
     this.views = { connect: new Connect(this), calibrate: new Calibrate(this), run: new Run(this), tune: new Tune(this), diagnose: new Diagnose(this), records: new Records(this) };
+    this.barred = h('div', { className: 'page' });
     this.palette = new Palette(this);
     this.frame = new Frame(this);
     root.append(this.frame.node);
@@ -60,6 +62,8 @@ export class App {
     this.readOf = this.client.generation;
     return this.readRow = now;
   }
+  /** What a real board is held to; null for a virtual motor that is not treated as one. */
+  get bounds() { return this.open ? this.state.board : null; }
   /** What the motor is being asked for; at rest, what this page is about to ask for. */
   get shownMode() { return this.state?.run?.mode ?? (this.view === 'tune' ? this.trial.loop : this.view === 'run' ? this.plan.mode : 'velocity'); }
   /** What tripped first, then whatever followed from it. */
@@ -90,8 +94,8 @@ export class App {
     this.show();
   }
 
-  async connect() {
-    const answer = await this.ask('connect', this.source);
+  async connect(source = this.source) {
+    const answer = await this.ask('connect', source);
     if (!answer.ok) return;
     this.views.calibrate.traces = {};
     if (this.moving) this.frame.say(tx('已接上。注意：它正在动', 'Connected. Careful: it is moving'), true);
@@ -130,7 +134,9 @@ export class App {
     this.show();
   }
 
-  start() { this.frame.hush(); return this.ask('start', { mode: this.plan.mode, values: this.plan[this.plan.mode] }); }
+  start() { this.frame.hush(); return this.ask('start', { mode: this.plan.mode, values: this.plan[this.plan.mode], ...(this.bounds ? { seconds: this.plan.seconds } : {}) }); }
+
+  rehearse() { this.frame.hush(); return this.ask('rehearse'); }
 
   async stop() {
     this.wanted = null;
@@ -227,6 +233,9 @@ export class App {
       });
       return;
     }
+    if (kind === 'journal' && detail.text === 'halted') this.frame.say(tx(`${HALTS[detail.why]()}，正在停`, `${HALTS[detail.why]()}, stopping`), detail.why !== 'time-up');
+    // A record comes once the device has reported its output off, or the connection has ended.
+    if (kind === 'record' && detail.ending in HALTS && this.open && !this.state.unstopped) this.frame.say(ENDINGS[detail.ending](), detail.ending !== 'time-up');
     if (kind === 'state' && detail.fault && detail.fault.at !== this.faultSeen) {
       this.faultSeen = detail.fault.at;
       this.views.diagnose.enter();
@@ -235,7 +244,12 @@ export class App {
   }
 
   /** Keeps what this page plans in step with the motor it is meant for. */
-  follow({ generation, run, source }) {
+  follow({ generation, run, source, board }) {
+    if (board && this.slowFor !== generation) {
+      // What was planned for a virtual motor is not what a board begins with.
+      this.slowFor = generation;
+      this.plan = { ...this.plan, mode: 'velocity', velocity: [3], seconds: 3 };
+    }
     if (generation !== this.meant) {
       // Another connection is another motor, or the same one with its memory gone.
       const lost = Object.keys(this.draft).length;
@@ -265,8 +279,15 @@ export class App {
   draw() {
     // A button under a finger stays the same button until it is let go, or the click would be lost.
     if (this.pressed) { this.owed = true; this.frame.live(); return; }
-    this.frame.show(this.views[this.view].node);
-    this.views[this.view].show();
+    if (this.bounds && ['calibrate', 'tune'].includes(this.view)) {
+      fill(this.barred, h('h1', {}, tx('真板上不做这一页的事', 'Not with a real board')),
+        h('p', {}, tx('现在只允许低速转动。标定、改参数和保存都关着，板子里存的东西不会变。', 'It may only turn slowly for now. Calibrating, changing and saving parameters are shut off, so nothing the board has stored changes.')),
+        h('div', { className: 'row' }, h('button', { className: 'main', 'data-key': 'to-run', onclick: () => this.go('run') }, tx('去运行', 'Run it'))));
+      this.frame.show(this.barred);
+    } else {
+      this.frame.show(this.views[this.view].node);
+      this.views[this.view].show();
+    }
     this.palette.refresh();
     this.frame.live();
   }

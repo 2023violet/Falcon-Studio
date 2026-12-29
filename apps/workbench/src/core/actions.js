@@ -19,9 +19,9 @@ export function installActions(app) {
     { id: 'language', power: 'read', title: () => (getLocale() === 'zh' ? '换成英文 English' : 'Switch to Chinese 中文'), run: () => app.switchLanguage() },
     { id: 'device.connect', power: 'link', title: () => tx('接上虚拟电机', 'Connect the virtual motor'), when: () => !app.open, run: () => { app.go('connect'); app.connect(); } },
     { id: 'device.disconnect', power: 'link', title: () => tx('断开连接', 'Disconnect'), when: () => app.open, run: () => app.ask('disconnect') },
-    { id: 'device.save', power: 'store', title: () => tx('把参数保存到设备', 'Save parameters to the device'), when: () => idle() && app.state.status.dirty, run: () => app.save() },
+    { id: 'device.save', power: 'store', title: () => tx('把参数保存到设备', 'Save parameters to the device'), when: () => idle() && !app.bounds && app.state.status.dirty, run: () => app.save() },
     { id: 'motor.start', power: 'motion', title: () => (far() ? tx(`到运行页看：要转 ${num(far().turns, 1)} 圈`, `Look at it on the run page: ${num(far().turns, 1)} turns to go`) : tx(`开始：${targetText(app.plan.mode, app.plan[app.plan.mode])}`, `Start: ${targetText(app.plan.mode, app.plan[app.plan.mode]).toLowerCase()}`)), when: ready, run: () => { const look = far(); app.go('run'); if (!look) app.start(); } },
-    { id: 'motor.try', power: 'motion', title: () => app.views.tune.trialText(), when: () => idle() && app.state.ready[app.trial.loop].length === 0, run: () => { app.go('tune', 'trial'); app.tryOnce(); } },
+    { id: 'motor.try', power: 'motion', title: () => app.views.tune.trialText(), when: () => idle() && !app.bounds && app.state.ready[app.trial.loop].length === 0, run: () => { app.go('tune', 'trial'); app.tryOnce(); } },
     { id: 'motor.stop', power: 'motion', title: () => tx('停止', 'Stop'), when: () => app.state?.phase === 'open', run: () => app.stop() },
   ].map((a) => ({ when: () => true, ...a }));
 
