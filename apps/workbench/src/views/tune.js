@@ -5,7 +5,7 @@ import { readTrial, readTurn } from '../core/trial.js';
 import { clash, FIFTH } from '../core/clash.js';
 import { DEG, clockText, refusalText, resultText, unitText } from '../core/words.js';
 import { englishName, GROUPS, groupOf, NAMES } from '../data/parameter-names.js';
-import { choice, field, forget, segments } from '../ui/field.js';
+import { choice, field, forget, refusedAt, segments } from '../ui/field.js';
 import { RingPlate } from '../ui/ringplate.js';
 import { BANDS, stepBand } from '../core/step.js';
 import { Scope } from '../ui/scope.js';
@@ -13,6 +13,7 @@ import { Scope } from '../ui/scope.js';
 /** What follows the step, as far as the device's record reaches: about eight seconds. */
 const evenly = (w) => (w >= 1.6 ? tx(' rad/s，再匀速转两圈。', ' rad/s, then turn evenly for two turns.') : w >= 0.8 ? tx(' rad/s，再匀速转一圈多。', ' rad/s, then turn evenly for just over a turn.') : tx(' rad/s。', ' rad/s.'));
 
+/** Of a loop's names the first is the one people turn; the rest wait under “more” until asked for. */
 export const LOOPS = {
   current: {
     name: () => tx('电流环', 'Current loop'), names: ['current-bandwidth', 'current-kp-d', 'current-kp-q', 'current-ki-d', 'current-ki-q', 'dead-time-comp', 'current-limit'],
@@ -146,7 +147,8 @@ export class Tune {
 
   // ── One parameter, wherever it appears ─────────────────────────────────────
 
-  editor(p) {
+  /** @param chief true for the large one, whose number stays where it is when it changes */
+  editor(p, chief = false) {
     const { app } = this;
     const now = app.values[p.name];
     const draft = app.draft[p.name];
@@ -157,7 +159,7 @@ export class Tune {
     if (FLAGS.has(p.name)) return h('button', { className: `flag ${changed ? 'changed' : ''}`, role: 'switch', 'aria-checked': String(Boolean(changed ? draft : now)), 'data-key': `p-${p.name}`, 'aria-label': nameOf(p), onclick: () => app.edit(p.name, (changed ? draft : now) ? 0 : 1) }, (changed ? draft : now) ? tx('开', 'on') : tx('关', 'off'));
     const bound = (v) => (typeof v === 'number' ? v : undefined);
     const typed = field({ key: `p-${p.name}`, label: nameOf(p), value: changed ? draft : now, min: bound(p.min) ?? (p.max === null ? -Infinity : 0), max: bound(p.max), className: changed ? 'changed' : '', commit: (v) => app.edit(p.name, v === null ? null : p.type === 'u32' ? Math.round(v) : Math.fround(v) === now ? now : v) });
-    return [changed ? h('button', { className: 'undo', 'data-key': `undo-${p.name}`, title: tx('撤回', 'undo'), 'aria-label': tx(`撤回到 ${plain(now)}`, `Back to ${plain(now)}`), onclick: () => app.edit(p.name, null) }, `${plain(now)} →`) : null, typed, h('span', { className: 'unit' }, unit)];
+    return [changed ? h('button', { className: 'undo', 'data-key': `undo-${p.name}`, title: tx('撤回', 'undo'), 'aria-label': tx(`撤回到 ${plain(now)}`, `Back to ${plain(now)}`), onclick: () => app.edit(p.name, null) }, chief ? tx(`撤回到 ${plain(now)}`, `Back to ${plain(now)}`) : `${plain(now)} →`) : null, typed, h('span', { className: 'unit' }, unit)];
   }
 
   /** What the number in the box differs from, said only when it differs. */
@@ -187,9 +189,22 @@ export class Tune {
     const spec = LOOPS[loop];
     // The firmware's own rule (foc_board_profile.c): the speed loop at most a fifth of the current loop.
     const fifth = ((app.draft['current-bandwidth'] ?? app.values['current-bandwidth']) || 0) / FIFTH;
-    fill(this.side, h('ul', {}, spec.names.map((name) => { const p = app.byName[name]; return h('li', {}, h('span', { title: p.brief }, nameOf(p)), h('div', {}, this.editor(p)), this.standing(p)); })),
-      spec.terms ? h('details', { open: this.explained, ontoggle: (e) => { this.explained = e.target.open; } }, h('summary', { 'data-key': 'terms' }, tx('这些词是什么意思', 'What these words mean')), h('dl', {}, spec.terms().map(([name, text]) => [h('dt', {}, name), h('dd', {}, text)]))) : null,
-      loop !== 'position' ? h('p', { className: 'aside' }, loop === 'current' ? tx('改带宽会重新算出下面的比例和积分。', 'Changing the bandwidth derives the gains below it again.') : tx(`改带宽会重新算出速度环和位置环的参数，前提是做过标定第 3 步“转动惯量”。最高是电流环带宽的五分之一${fifth ? `，现在是 ${num(fifth, 0)} Hz` : ''}。`, `Changing the bandwidth derives the speed and position gains again, once the inertia is known. At most a fifth of the current loop’s${fifth ? `, now ${num(fifth, 0)} Hz` : ''}.`)) : null);
+    const known = app.values['model-inertia'] > 0 && app.values['model-flux'] > 0;
+    const hint = {
+      current: tx('一般只改它，比例和积分会跟着算好。', 'Usually the only one to change; the gains follow from it.'),
+      velocity: !known ? tx('做过标定第 3 步“转动惯量”以后，比例和积分才会跟着它算。', 'The gains follow from it only once calibration step 3 has measured the inertia.')
+        : tx(`一般只改它，比例、积分和位置环会跟着算好。${fifth ? `最高 ${num(fifth, 0)}\u00a0Hz，是电流环带宽的五分之一。` : ''}`, `Usually the only one to change; the speed and position gains follow from it.${fifth ? ` At most ${num(fifth, 0)}\u00a0Hz, a fifth of the current loop’s.` : ''}`),
+      position: tx('多快跟上目标。改速度环带宽时会重新算它。', 'How quickly it follows. Changing the speed bandwidth derives it again.'),
+    }[loop];
+    const row = (p) => h('li', {}, h('span', { title: p.brief }, nameOf(p)), h('div', {}, this.editor(p)), this.standing(p));
+    const [chief, ...rest] = spec.names.map((name) => app.byName[name]);
+    // Nothing changed may hide. While all are listed each keeps its place, so none jumps from under the hand.
+    const open = this.more ? [] : rest.filter((p) => p.name in app.draft || refusedAt(`p-${p.name}`) || this.standing(p));
+    const more = rest.length - open.length;
+    fill(this.side, h('ul', {}, h('li', { className: 'chief' }, h('span', { title: chief.brief }, nameOf(chief)), h('div', {}, this.editor(chief, true)), this.standing(chief), h('p', { className: 'aside' }, hint)), open.map(row)),
+      more ? h('button', { className: 'link more', 'data-key': 'more', 'aria-expanded': String(Boolean(this.more)), onclick: () => { this.more = !this.more; app.show(); } }, this.more ? tx('收起', 'Show fewer') : tx(`更多参数（${more} 个）`, `${more} more parameters`)) : null,
+      this.more ? h('ul', {}, rest.map(row)) : null,
+      spec.terms ? h('details', { open: this.explained, ontoggle: (e) => { this.explained = e.target.open; } }, h('summary', { 'data-key': 'terms' }, tx('这些词是什么意思', 'What these words mean')), h('dl', {}, spec.terms().map(([name, text]) => [h('dt', {}, name), h('dd', {}, text)]))) : null);
     const value = app.trial[loop];
     const v = app.values;
     const blocks = app.open ? [...app.state.ready[loop]] : ['closed'];

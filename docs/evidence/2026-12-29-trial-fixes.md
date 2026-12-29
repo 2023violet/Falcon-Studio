@@ -31,7 +31,7 @@
 | --- | --- |
 | `cargo test -- --include-ignored`，各组依次跑 | 68 项通过 |
 | `node --test` | 49 项通过 |
-| `node tools/verify.mjs`，11 个流程 | 202 项通过，见 [report.json](../../apps/workbench/evidence/report.json) |
+| `node tools/verify.mjs`，11 个流程 | 202 项通过（提交 `4c70167` 时） |
 
 `cargo test` 之后只改过网页、检查工具和文档，没有再改 Rust。
 

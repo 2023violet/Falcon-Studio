@@ -20,7 +20,7 @@ const REACH = 3;
 /** A held picture goes on taking readings up to this many, about ten minutes of them. */
 const KEPT_MOST = 120000;
 const TEXT = '12px Falcon, "Microsoft YaHei UI", sans-serif';
-const STRONG = '600 13px Falcon, "Microsoft YaHei UI", sans-serif';
+const STRONG = '600 14px Falcon, "Microsoft YaHei UI", sans-serif';
 
 /** Round limits that hold the data, and the marks between them. */
 export function axis(low, high, least, marks = 3) {

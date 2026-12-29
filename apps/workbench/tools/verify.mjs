@@ -55,6 +55,8 @@ async function visit(name, { calibrated = true, size = [1440, 900], theme = 'lig
     text: (selector) => page.run(`document.querySelector(${JSON.stringify(selector)})?.innerText ?? ''`),
     go: async (place) => { await page.click(`[data-key="go-${place}"]`); await sleep(120); },
     async enter(key, value) { await page.click(`[data-key="${key}"]`); await page.key('a', { ctrl: true }); await page.type(value); await page.key('Enter'); await sleep(80); },
+    /** Lists every parameter of the loop, not only the one that is usually turned. */
+    async more() { await page.click('[data-key="more"]'); await v.drawn(); },
     choose: (key, value) => page.run(`(() => { const e = document.querySelector('[data-key="${key}"]'); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('change')); })()`),
     async connect() { await page.click('[data-key="connect-2804"]'); await v.until('s.phase === "open" && (s.ready.velocity.length === 0 || !s.values["commutation-valid"])'); },
     async start() { await page.click('[data-key="start"]'); await v.until('s.run?.phase === "running"'); },
@@ -158,6 +160,14 @@ const journeys = {
     await v.shot('refused');
     await v.enter('aim-0', '9');
 
+    // On a busy computer the steps above take longer and the motor goes further; past 100 rad the firmware takes no position. Turn back first.
+    if (await v.get('f.latest[2]') > 60) {
+      await v.enter('aim-0', '-9');
+      await v.start();
+      await v.until('f.latest[2] < 40', 20000);
+      await v.page.click('.stop');
+      await v.still();
+    }
     await v.page.click('[data-key="mode-position"]');
     await v.sleep(300);
     v.check('位置模式开始前写明要转几圈', /圈/.test(await v.text('[data-key="start"]')) && /圈/.test(await v.text('.under-say')), [await v.text('[data-key="start"]'), await v.text('.under-say')]);
@@ -381,6 +391,7 @@ const journeys = {
 
     await v.go('tune');
     await v.page.click('[data-key="tab-velocity"]');
+    await v.more();
     await v.enter('p-velocity-ki', '0.05');
     await v.go('connect');
     await v.page.click('[data-key="restart"]');
@@ -654,10 +665,20 @@ const journeys = {
     v.check('每组参数都跳得到', groups.length === 8 && !far.length, [groups, far]);
 
     await v.page.click('[data-key="tab-velocity"]');
+    const rows = () => v.page.run('[...document.querySelectorAll(".gains .amount, .gains .flag")].map((e) => e.dataset.key.slice(2))');
+    const few = await rows();
+    await v.more();
+    v.check('调试页先只摆出带宽，其余点开就有', few[0] === 'velocity-bandwidth' && few.length < 5 && (await rows()).length === 10, [few, await rows()]);
     const flag = await v.get('s.values["cogging-enable"]');
     await v.page.click('[data-key="p-cogging-enable"]');
     await v.enter('p-velocity-ki', '0.05');
     const drafted = await v.get('f.draft');
+    await v.enter('p-velocity-limit', '-5');
+    await v.more();
+    const left = await rows();
+    v.check('收起后，改过没写入的仍摆在外面', left.includes('cogging-enable') && left.includes('velocity-ki') && left.includes('velocity-limit') && !left.includes('accel'), left);
+    v.check('填错的那行，参数名不被挤成竖排', await v.page.run('(() => { const n = document.querySelector(".gains li:not(.chief):has(.refused) > span"); return n.getBoundingClientRect().height < 30; })()'));
+    await v.shot('tune-refused');
     await v.page.click('[data-key="undo-velocity-ki"]');
     await v.drawn();
     v.check('开关进草稿，单项撤得回', drafted['cogging-enable'] === (flag ? 0 : 1) && drafted['velocity-ki'] === 0.05 && JSON.stringify(await v.get('f.draft')) === JSON.stringify({ 'cogging-enable': flag ? 0 : 1 }), [drafted, await v.get('f.draft')]);
@@ -796,10 +817,15 @@ journeys.layout = async (v) => {
   for (const [name, [size, locale, theme]] of Object.entries(WINDOWS)) {
     await v.page.run(`localStorage.setItem('falcon.workbench.prefs', '${JSON.stringify({ theme, locale })}')`);
     await v.page.size(...size);
+    await v.page.touch(size[0] < 500);
     await v.page.load();
+    let tabs = null;
     for (const place of ['connect', 'calibrate', 'run', 'tune', 'diagnose', 'records']) {
       await v.go(place);
       await v.sleep(150);
+      if (place === 'tune' && size[0] < 500) await v.more();
+      // The second look at a page is not the first: what the first one fetched is there by then.
+      if (place === 'calibrate') { await v.go('run'); await v.go(place); }
       await v.drawn();
       const seen = await v.page.run(`(() => {
         const shown = [...document.querySelectorAll('body *')].filter((e) => e.checkVisibility({ visibilityProperty: true }));
@@ -823,10 +849,47 @@ journeys.layout = async (v) => {
             const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
             return !(top && (e.contains(top) || top.closest('label')?.contains(e)));
           }).map((e) => e.dataset.key ?? e.ariaLabel ?? e.innerText.slice(0, 20)),
+          // On a touch screen a finger 20 px off the middle still has to land on it, or on what is inside it.
+          touch: matchMedia('(pointer: coarse)').matches,
+          tight: !matchMedia('(pointer: coarse)').matches ? [] : shown.filter((e) => e.matches('button:enabled, input:enabled, select:enabled, summary, .handle')).filter((e) => {
+            e.scrollIntoView({ block: 'center', inline: 'center' });
+            const r = e.getBoundingClientRect();
+            const hit = (dx, dy) => { const t = document.elementFromPoint(r.x + r.width / 2 + dx, r.y + r.height / 2 + dy); return t && (e.contains(t) || t.closest('label')?.contains(e)); };
+            return r.width < 44 || !hit(0, -20) || !hit(0, 20);
+          }).map((e) => (e.dataset.key ?? e.className) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)),
           virtual: /虚拟电机|Virtual motor/.test(document.querySelector('.about').innerText) && document.querySelector('.about').checkVisibility(),
         };
       })()`);
-      v.check(`${name} ${place}：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、图没变形、语言一致、标明虚拟电机`, seen.at === place && seen.wider <= 0 && !seen.cut && seen.stop && !seen.small && !seen.unnamed && !seen.covered.length && !seen.squashed && !seen.foreign.length && seen.virtual, seen);
+      v.check(`${name} ${place}：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机`, seen.at === place && seen.wider <= 0 && !seen.cut && seen.stop && !seen.small && !seen.unnamed && !seen.covered.length && !seen.tight.length && seen.touch === size[0] < 500 && !seen.squashed && !seen.foreign.length && seen.virtual, seen);
+      const read = await v.page.run(`(() => {
+        const out = { alone: [], cramped: [], long: [], hollow: [], twice: [...document.querySelectorAll('nav [aria-current] small')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.textContent).join(''), tabs: [...document.querySelectorAll('.bar nav button')].map((e) => Math.round(e.offsetLeft)).join(' ') };
+        const shown = [...document.querySelectorAll('.motor *, main *')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('.vh'));
+        // Text that runs on: a block whose own words, and those of what stands in its lines, wrap.
+        for (const e of shown.filter((e) => e.innerText?.trim().length > 8 && !e.matches('button, select, table, tr, td, th') && !['inline', 'grid', 'flex'].includes(getComputedStyle(e).display) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) )) {
+          const style = getComputedStyle(e);
+          const size = parseFloat(style.fontSize);
+          const lines = [];
+          const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+          for (let n; (n = walk.nextNode());) for (let i = 0; i < n.data.length; i += 1) {
+            if (!n.data[i].trim()) continue;
+            const range = document.createRange();
+            range.setStart(n, i); range.setEnd(n, i + 1);
+            const r = range.getBoundingClientRect();
+            if (!r.width) continue;
+            const line = lines.find((l) => Math.abs(l.at - r.bottom) < size * 0.8);
+            if (line) { line.left = Math.min(line.left, r.left); line.right = Math.max(line.right, r.right); line.text += n.data[i]; } else lines.push({ at: r.bottom, left: r.left, right: r.right, text: n.data[i] });
+          }
+          if (Math.max(...lines.map((l) => (l.right - l.left) / size)) > 45) out.long.push(lines[0].text.slice(0, 30));
+          if (lines.length < 2) continue;
+          const last = lines.at(-1);
+          if ((last.right - last.left) / size < 3.5) out.alone.push(lines.map((l) => l.text).join(' | ').slice(-50));
+          if (size < 20 && parseFloat(style.lineHeight) / size < 1.6) out.cramped.push(lines[0].text.slice(0, 30));
+        }
+        // On a narrow page a drawing with nothing in it is only a hole between things that belong together.
+        if (innerWidth <= 900) for (const c of shown.filter((e) => e.matches('.steps canvas'))) if (!c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(Boolean)) out.hollow.push(c.dataset.stage);
+        return out;
+      })()`);
+      v.check(`${name} ${place}：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位`, read.tabs === (tabs ??= read.tabs) && !read.alone.length && !read.cramped.length && !read.long.length && !read.hollow.length && !read.twice.trim(), read);
       if (['zh-390', 'en-1280-dark', 'zh-1280-at-200'].includes(name)) await v.shot(`layout-${name}-${place}`);
     }
   }

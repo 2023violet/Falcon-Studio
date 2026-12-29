@@ -39,6 +39,9 @@ const LIGHT_ROTOR_LIMIT = 50;
 const tooSlow = (v, result) => result?.view?.failure === 'INERTIA' && result.view.admission === 10 && v['velocity-limit'] < LIGHT_ROTOR_LIMIT;
 const turns = (rad) => Math.ceil(rad / (2 * Math.PI));
 
+/** The corrections that have a result but are switched off. */
+export const unused = (v) => ['encoder-lut-enable', 'cogging-enable'].filter((name) => !v[name]).length;
+
 export const STEPS = {
   rotor: () => tx('方向、极对数和零位', 'Direction, pole pairs and zero'),
   electrical: () => tx('电阻、电感和磁链', 'Resistance, inductance and flux'),
@@ -108,7 +111,7 @@ export class Calibrate {
     if (c && !this.traces[c.stage]) this.traces[c.stage] = [];
     fill(this.node,
       h('header', { className: 'lead' },
-        h('h1', {}, c?.state === 'WAITING' ? tx('等转子停稳，就开始标定。', 'Calibration starts once the rotor rests.') : c?.running ? tx('正在标定，电机会自己转。', 'Calibrating. The motor turns by itself.') : next ? list.filter((x) => x.done).length < 3 ? tx('做完前三步就能运行。', 'After the first three steps it can run.') : tx('已经能运行，后面几步让它转得更匀。', 'It can run now. The later steps make it smoother.') : tx('六步都有结果。', 'All six steps have results.')),
+        h('h1', {}, c?.state === 'WAITING' ? tx('等转子停稳，就开始标定。', 'Calibration starts once the rotor rests.') : c?.running ? tx('正在标定，电机会自己转。', 'Calibrating. The motor turns by itself.') : next ? list.filter((x) => x.done).length < 3 ? tx('做完前三步就能运行。', 'After the first three steps it can run.') : tx('已经能运行，后面几步让它转得更匀。', 'It can run now. The later steps make it smoother.') : unused(v) ? tx(`六步都有结果，${unused(v)} 项没在用。`, `All six steps have results, ${unused(v)} not in use.`) : tx('六步都有结果。', 'All six steps have results.')),
         s.status.dirty && !c?.running ? h('div', { className: 'row' }, h('button', { className: next ? '' : 'main', 'data-key': 'save', disabled: app.moving || app.pending.has('save'), onclick: () => app.save() }, tx('保存到设备', 'Save to the device')), h('p', { className: 'aside' }, tx('设备正在用这些结果，但还没有存下，重启就没了。', 'The device uses these results but has not stored them; a restart loses them.'))) : null),
       h('ol', { className: 'steps' }, list.map((step, i) => this.step(step, i, { v, c, s, next }))));
     this.recall(list, c);
@@ -124,13 +127,13 @@ export class Calibrate {
     const result = s.results[step.id];
     const fault = s.status.faults.length ? refusalText({ reason: 'fault' }) : null;
     const waiting = c?.state === 'WAITING' && c.stage === step.id;
-    return h('li', { className: `${running ? 'running' : ''} ${step.done ? 'done' : ''}`, 'aria-current': running ? 'step' : null },
+    return h('li', { className: `${running ? 'running' : ''} ${step.done ? 'done' : ''} ${step === next ? 'next' : ''}`, 'aria-current': running ? 'step' : null },
       h('span', { className: 'number' }, i + 1),
       h('div', { className: 'what' }, h('h2', {}, step.name),
         h('p', {}, running ? h('b', {}, (step.id === 'encoder-fine' && c.state === 'COGGING' ? FINE : PHASES[c.state])?.() ?? tx('开始', 'Starting')) : waiting ? tx('等转子停稳', 'Waiting for the rotor to rest') : step.motion),
         failed ? h('p', { className: 'warn' }, tx('没有成功：', 'It failed: '), tooSlow(app.values, result) ? tx(`转得太慢，转子又轻，量不准。能放心转快的话，把转速上限提到 ${LIGHT_ROTOR_LIMIT} rad/s 再做，那时最多转约 ${turns(inertiaTravel({ 'velocity-limit': LIGHT_ROTOR_LIMIT }))} 圈`, `It turned too slowly to measure so light a rotor. If it may safely turn faster, raise the speed limit to ${LIGHT_ROTOR_LIMIT} rad/s and do it again; it then makes up to about ${turns(inertiaTravel({ 'velocity-limit': LIGHT_ROTOR_LIMIT }))} turns`) : FAILURES[c.failure]?.() ?? c.failure, c.failure === 'LINK' ? tx('。', '.') : tx('。之前的结果没有变。', '. Earlier results are unchanged.')) : null,
         failed && tooSlow(app.values, result) ? h('div', { className: 'row' }, h('button', { 'data-key': 'raise', disabled: app.moving, onclick: () => app.go('tune', { draft: { 'velocity-limit': LIGHT_ROTOR_LIMIT } }) }, tx(`去把转速上限改成 ${LIGHT_ROTOR_LIMIT}`, `Go and set the limit to ${LIGHT_ROTOR_LIMIT}`))) : null),
-      h('canvas', { 'data-stage': step.id, className: (step.done && step.curve) || this.traces[step.id] || (c?.running && c.stage === step.id) ? '' : 'blank', role: 'img', 'aria-label': step.done && step.curve ? tx('一圈里的修正量', 'Correction over one turn') : tx('这一步里转子走过的路', 'How the rotor moved in this step') }),
+      h('canvas', { 'data-stage': step.id, role: 'img', 'aria-label': step.done && step.curve ? tx('一圈里的修正量', 'Correction over one turn') : tx('这一步里转子走过的路', 'How the rotor moved in this step') }),
       h('dl', { className: 'found' }, step.done ? step.facts.map(([name, value]) => [h('dt', {}, name), h('dd', {}, value)]) : null, result?.ok && step.id === 'rotor' ? this.trust(result.view) : null),
       h('div', { className: 'act' }, running ? null : needs ? h('p', { className: 'aside' }, needs)
         : h('button', { className: step === next ? 'main' : '', 'data-key': `cal-${step.id}`, disabled: app.moving || app.pending.has('calibrate') || Boolean(fault), title: fault, onclick: () => this.begin(step.id) }, step.done ? tx('重做', 'Do again') : tx('开始', 'Start'))));
@@ -182,10 +185,12 @@ export class Calibrate {
     const { colours, state } = this.app;
     for (const { canvas, step } of this.canvases ?? []) {
       if (!canvas.isConnected) continue;
-      const { ctx, width, height } = surface(canvas);
       const running = state.calibration?.running && state.calibration.stage === step.id;
       const curve = !running && step.done && step.curve;
       const points = curve ? step.curve.map((v, i) => [i, v * step.unit]) : this.traces[step.id] ?? [];
+      // Narrow pages leave no room for a drawing that has nothing to show.
+      canvas.classList.toggle('blank', points.length < 2 && !running);
+      const { ctx, width, height } = surface(canvas);
       if (points.length < 2) continue;
       ctx.strokeStyle = colours.line;
       ctx.beginPath();
@@ -201,7 +206,7 @@ export class Calibrate {
       const t1 = points.at(-1)[0];
       ctx.beginPath();
       points.forEach(([t, v], i) => ctx[i ? 'lineTo' : 'moveTo'](((t - t0) / (t1 - t0)) * (width - 8) + 1, height / 2 - ((v - middle) / half) * (height / 2 - 6)));
-      ctx.strokeStyle = colours.ink;
+      ctx.strokeStyle = running ? colours.ink : colours['ink-3'];
       ctx.lineWidth = 1.5;
       ctx.lineJoin = 'round';
       ctx.stroke();

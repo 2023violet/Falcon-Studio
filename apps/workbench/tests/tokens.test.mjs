@@ -37,3 +37,19 @@ for (const [name, selector] of [['light', ':root'], ['dark', ':root[data-theme="
     assert.deepEqual(greys.filter((g) => !/^#(..)\1\1$/.test(t[g])), [], 'greys have no tint');
   });
 }
+
+const sheets = ['base', 'views'].map((name) => [name, readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]);
+const declared = (property) => sheets.flatMap(([name, text]) => [...text.matchAll(new RegExp(`(?:^|[;{\\s])(${property}):\\s*([^;}]+)`, 'g'))].map((m) => [`${name}: ${m[1]}: ${m[2].trim()}`, m[2]]));
+
+test('type comes in five sizes, far enough apart to tell which matters', () => {
+  const sizes = declared('font|font-size').flatMap(([where, value]) => [...value.matchAll(/([\d.]+)px/g)].slice(0, 1).map((m) => [where, Number(m[1])]));
+  assert.ok(sizes.length > 20);
+  assert.deepEqual(sizes.filter(([, px]) => ![12, 14, 20, 32, 44].includes(px)).map(([where]) => where), []);
+});
+
+test('space comes in steps of 8 px, with 4 between things that belong together', () => {
+  // Up to 2 px is a line's own thickness, not a distance.
+  const spaces = declared('(?:padding|margin|scroll-margin)(?:-\\w+)*|(?:row-|column-)?gap');
+  assert.ok(spaces.length > 100);
+  assert.deepEqual(spaces.filter(([, value]) => [...value.replace(/calc\(.*\)/, '').matchAll(/([\d.]+)px/g)].some((m) => { const px = Number(m[1]); return px > 2 && px !== 4 && px % 8; })).map(([where]) => where), []);
+});

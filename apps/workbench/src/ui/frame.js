@@ -4,7 +4,7 @@ import { margins } from '../core/margins.js';
 import { BANDS } from '../core/step.js';
 import { getLocale, num, plain, turned, tx } from '../core/text.js';
 import { DEG, faultName } from '../core/words.js';
-import { measured } from '../views/calibrate.js';
+import { measured, unused } from '../views/calibrate.js';
 import { drawRotor } from './rotor.js';
 
 const TYPING = 'input[type="text"], textarea';
@@ -65,7 +65,7 @@ export class Frame {
   /** Old news leaves the page altogether, for ears as well as eyes. */
   hush() { clearTimeout(this.timer); this.news.classList.remove('on'); this.news.textContent = ''; }
 
-  /** Every place says how it stands, so the row reads as the state of the whole job. */
+  /** Every other place says how it stands, so the row reads as the state of the whole job. */
   places() {
     const { app } = this;
     const s = app.state;
@@ -74,7 +74,7 @@ export class Frame {
     // Said once, at the first place that needs it.
     const wait = '';
     const steps = Object.values(measured(v, s?.tables)).filter(Boolean).length;
-    const idle = ['encoder-lut-enable', 'cogging-enable'].filter((name) => !v[name]).length;
+    const idle = unused(v);
     const drafts = Object.keys(app.draft).length;
     const blocks = s?.ready[app.plan.mode] ?? [];
     return [

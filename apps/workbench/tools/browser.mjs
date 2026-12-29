@@ -78,6 +78,8 @@ export async function open(url) {
       throw new Error(`timed out: ${expression}`);
     },
     size: (width, height, scale = 1) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false }),
+    /** A finger in place of the mouse, as the page sees it. */
+    touch: (on) => send('Emulation.setTouchEmulationEnabled', { enabled: on, maxTouchPoints: 5 }),
     async load(address = url) {
       await send('Page.navigate', { url: address });
       await page.until('document.readyState === "complete" && Boolean(window.falcon)');

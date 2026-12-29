@@ -9,6 +9,7 @@ import { plain, tx } from '../core/text.js';
 let editing = null;
 /** What was typed and cannot be used, by field, with the value it was meant to replace. */
 const refused = new Map();
+export const refusedAt = (key) => refused.has(key);
 /** Takes back what was typed into these fields and refused. */
 export const forget = (prefix) => { for (const key of refused.keys()) if (key.startsWith(prefix)) refused.delete(key); };
 
