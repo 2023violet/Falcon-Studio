@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { clash } from '../src/core/clash.js';
 import { csvOf } from '../src/core/evidence.js';
+import { springSpeed } from '../src/core/margins.js';
 import { spacing, stepBand, stepFigures, stepNoise } from '../src/core/step.js';
 import { readTrial } from '../src/core/trial.js';
 import { turned } from '../src/core/text.js';
 import { canClear, faultName, faultHelp } from '../src/core/words.js';
 import { NAMES, englishName } from '../src/data/parameter-names.js';
+import { Scope } from '../src/ui/scope.js';
 import { faultNames } from '../host/messages.mjs';
 
 const near = (a, b, tolerance) => assert.ok(Math.abs(a - b) <= tolerance, `${a} vs ${b}`);
@@ -20,6 +23,44 @@ test('a first-order step reads back its own time constant, and settles where it 
   assert.equal(f.overshoot, 0);
   near(f.error, 0, 1e-6);
   assert.equal(f.hole, 0);
+});
+
+test('a spring lets go: the top speed is that of the damped swing, below, at and above critical damping', () => {
+  const values = { 'model-inertia': 2.8e-6, 'gear-ratio': 1 };
+  for (const damping of [0.0001, 0.0003, 2 * Math.sqrt(0.02 * 2.8e-6), 0.002]) {
+    let [angle, speed, top] = [1, 0, 0];
+    for (let i = 0; i < 200000; i += 1) { speed -= ((0.02 * angle + damping * speed) / 2.8e-6) * 1e-6; angle += speed * 1e-6; top = Math.max(top, -speed); }
+    near(springSpeed(values, 1, 0.02, damping), top, 0.002 * top);
+  }
+  assert.equal(springSpeed({ 'model-inertia': 0 }, 1, 0.02, 0.0003), null, 'nothing is said about an unknown motor');
+});
+
+test('a held picture keeps its readings after the page has let go of them, and takes on the new ones once', () => {
+  const scope = Object.assign(Object.create(Scope.prototype), { end: null });
+  const rows = (from, to) => Array.from({ length: to - from }, (_, i) => [from + i, 0]);
+  assert.equal(scope.held(rows(0, 10), 1).length, 10);
+  scope.end = 9;
+  scope.held(rows(0, 10), 1);
+  assert.deepEqual(scope.held(rows(5, 20), 1).map((r) => r[0]), rows(0, 20).map((r) => r[0]));
+  assert.equal(scope.held(rows(15, 30), 1).length, 30);
+  assert.equal(scope.held(rows(0, 3), 2).length, 3, 'another connection has another clock');
+  assert.equal(scope.end, null);
+});
+
+test('a refused value is explained by the limit it breaks, with the number that would do', () => {
+  const table = Object.fromEntries(JSON.parse(readFileSync(new URL('../data/parameters.json', import.meta.url), 'utf8')).parameters.map((p) => [p.name, p]));
+  const v = { 'model-inertia': 2.8e-6, 'model-flux': 0.003, 'current-bandwidth': 150, 'velocity-bandwidth': 20, 'current-limit': 2.5, 'iq-limit': 2.5, 'velocity-limit': 12, 'max-speed': 0, 'peak-current': 0, 'rated-current': 0, 'trip-overspeed': 0, 'trip-overcurrent': 3, 'trip-undervoltage': 8, 'trip-overvoltage': 16 };
+  const why = (name, asked, more = {}) => clash(table[name], asked, { ...v, ...more }, (n) => NAMES[n]);
+  assert.match(why('current-bandwidth', 80), /不能低于“速度环带宽”（现在 20）的五倍，也就是 100/);
+  assert.match(why('velocity-bandwidth', 31), /不能超过“电流环带宽”（现在 150）的五分之一，也就是 30/);
+  assert.equal(why('current-bandwidth', 80, { 'model-inertia': 0 }), null, 'without an inertia nothing is derived, and nothing refused');
+  assert.match(why('velocity-limit', 5000), /最大是 1000/);
+  assert.match(why('velocity-limit', 50, { 'max-speed': 40 }), /不能大于“电机最高转速”（现在 40）/);
+  assert.match(why('trip-overspeed', 10), /不能小于“转速上限”（现在 12）/);
+  assert.equal(why('trip-overspeed', 0), null, '0 leaves it to the firmware');
+  assert.match(why('trip-overcurrent', 2.5), /要大于“电流矢量上限”（现在 2.5）/);
+  assert.match(why('iq-limit', 2.6), /不能大于“电流矢量上限”/);
+  assert.equal(why('velocity-limit', 50), null);
 });
 
 const second = (z, w) => { const d = w * Math.sqrt(1 - z * z); return (t) => 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + ((z * w) / d) * Math.sin(d * t)); };

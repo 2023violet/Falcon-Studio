@@ -2,9 +2,10 @@
 import { fill, h } from '../core/dom.js';
 import { fit, getLocale, num, plain, tx } from '../core/text.js';
 import { readTrial, readTurn } from '../core/trial.js';
+import { clash, FIFTH } from '../core/clash.js';
 import { DEG, clockText, refusalText, resultText, unitText } from '../core/words.js';
 import { englishName, GROUPS, groupOf, NAMES } from '../data/parameter-names.js';
-import { choice, field, segments } from '../ui/field.js';
+import { choice, field, forget, segments } from '../ui/field.js';
 import { RingPlate } from '../ui/ringplate.js';
 import { BANDS, stepBand } from '../core/step.js';
 import { Scope } from '../ui/scope.js';
@@ -16,11 +17,23 @@ export const LOOPS = {
   current: {
     name: () => tx('电流环', 'Current loop'), names: ['current-bandwidth', 'current-kp-d', 'current-kp-q', 'current-ki-d', 'current-ki-q', 'dead-time-comp', 'current-limit'],
     lane: { unit: 'A', scale: 1, least: 0.1, digits: 3, band: BANDS.current }, gains: ['current-bandwidth', 'current-kp-d', 'current-ki-d'], title: () => tx('d 轴电流', 'd current'),
+    terms: () => [
+      [tx('d 轴、q 轴电流', 'd and q current'), tx('电机电流分成两份：q 轴的出力，d 轴的几乎不出力。所以用 d 轴试，电机基本不转。', 'The motor current has two parts: q makes the torque, d makes next to none. That is why the trial uses d and the motor hardly turns.')],
+      [tx('带宽', 'Bandwidth'), tx('环有多快。大则跟得紧，太大会抖、会叫。', 'How fast the loop is. Higher follows more closely; too high shakes and whines.')],
+      [tx('比例、积分', 'Proportional, integral'), tx('比例管“差多少就推多少”，积分管“一直差一点就慢慢补上”。一般改带宽就行，它们会自动算好。', 'Proportional pushes by how far off it is; integral slowly makes up what stays off. Usually the bandwidth is enough: both are derived from it.')],
+      [tx('死区补偿', 'Dead-time compensation'), tx('功率管切换时会丢一点电压，这里补回来。', 'Makes up the little voltage lost while the power stage switches.')],
+    ],
     say: (cell) => [tx('d 轴电流从 0 跳到 ', 'Step the d current from 0 to '), cell, tx(' A，转子基本不转。', ' A; the rotor hardly turns.')],
   },
   velocity: {
     name: () => tx('速度环', 'Speed loop'), names: ['velocity-bandwidth', 'velocity-kp', 'velocity-ki', 'model-inertia', 'accel', 'decel', 'encoder-lut-enable', 'cogging-enable', 'velocity-limit', 'iq-limit'],
     lane: { unit: 'rad/s', scale: 1, least: 1, digits: 2, band: BANDS.velocity }, gains: ['velocity-bandwidth', 'velocity-kp', 'velocity-ki'], title: () => tx('转速', 'Speed'),
+    terms: () => [
+      [tx('带宽', 'Bandwidth'), tx('环有多快。大则跟得紧，太大会抖、会叫。', 'How fast the loop is. Higher follows more closely; too high shakes and whines.')],
+      [tx('转动惯量', 'Inertia'), tx('转起来有多“沉”。标定第 3 步量出来，带宽靠它算比例和积分。', 'How hard it is to get turning. Calibration step 3 measures it; the gains are derived from it and the bandwidth.')],
+      [tx('编码器修正、齿槽补偿', 'Encoder and cogging tables'), tx('前者抵消测角的误差，后者抵消磁铁一格一格的顿挫感。标定第 4、5 步做好后才有用。', 'One cancels the angle sensor’s error, the other the notchy pull of the magnets. They need calibration steps 4 and 5.')],
+      [tx('转速上限、电流上限', 'Speed and current limit'), tx('电机最快能转多快、最多能用多大力。', 'How fast it may turn and how hard it may push.')],
+    ],
     say: (cell, from, to) => [tx('转速从 ', 'Step the speed from '), from, tx(' 跳到 ', ' to '), cell, evenly(to)],
   },
   position: {
@@ -82,7 +95,10 @@ export class Tune {
   }
 
   enter(detail) {
-    if (detail === 'limits') { this.tab = 'all'; this.words = ''; this.jump = 'limits'; }
+    if (detail === 'limits') { this.tab = 'all'; this.words = ''; this.jump = '#group-limits'; }
+    else if (detail?.parameter) { this.tab = 'all'; this.words = ''; this.jump = `#param-${detail.parameter}`; }
+    // Put where it can be looked at; writing it is left to the person.
+    else if (detail?.draft) { this.tab = 'velocity'; this.app.trial.loop = 'velocity'; Object.assign(this.app.draft, detail.draft); this.app.outcome = null; }
     else if (detail === undefined && this.app.state?.proposal?.trial) this.tab = this.app.state.proposal.trial.loop;
     else if (detail === 'trial' || this.tab !== 'all') this.tab = this.app.trial.loop;
   }
@@ -96,7 +112,8 @@ export class Tune {
       segments({ prefix: 'tab', label: tx('看哪个环', 'Which loop'), value: this.tab, options: [...Object.entries(LOOPS).map(([id, l]) => [id, l.name()]), ['all', tx('全部参数', 'All parameters')]], commit: (id) => { this.tab = id; if (id !== 'all') app.trial.loop = id; app.show(); } }),
       h('div', { className: 'row' },
         h('button', { className: count ? 'main' : '', 'data-key': 'write', disabled: !count || !free || app.pending.has('write'), onclick: () => app.write() }, s?.writing ? tx('正在写', 'Writing') : count ? tx(`写入 ${count} 处改动`, `Write ${count} change${count > 1 ? 's' : ''}`) : tx('写入', 'Write')),
-        count ? h('button', { className: 'quiet', 'data-key': 'discard', onclick: () => { app.draft = {}; app.outcome = null; app.show(); } }, tx('放弃改动', 'Discard')) : null,
+        count ? h('button', { className: 'quiet', 'data-key': 'discard', onclick: () => { app.draft = {}; app.outcome = null; forget('p-'); app.show(); } }, tx('放弃改动', 'Discard')) : null,
+        !count && app.undoable ? h('button', { className: 'quiet', 'data-key': 'undo-write', disabled: !free || app.pending.has('write'), title: app.written.lines.slice(0, 8).map((l) => `${nameOf(app.byName[l.name])} ${plain(l.now)} → ${plain(l.was)}`).join('\n'), onclick: () => app.undoWrite() }, tx('撤回上次写入', 'Undo the last write')) : null,
         h('button', { 'data-key': 'save', disabled: !free || !s?.status.dirty || app.pending.has('save') || count > 0, title: count ? tx('先写入或放弃改动', 'Write or discard the changes first') : null, onclick: () => app.save() }, tx('保存到设备', 'Save to the device')),
         h('p', { className: count ? 'warn' : 'aside' }, count ? tx('改动还没写入，现在试的是旧参数', 'Not written yet; a trial would use the old values') : !app.open ? tx('没有接上，看不到现在的值', 'Not connected, so present values are unknown') : app.moving ? tx('电机在动时不能写参数', 'Parameters cannot be written while the motor moves') : s.status.dirty ? tx('有改动没保存，重启会丢', 'Changes not saved; a restart loses them') : tx('没有未保存的改动', 'Nothing left to save'))));
     this.body.hidden = this.tab === 'all';
@@ -149,9 +166,17 @@ export class Tune {
     const { stored } = app.state ?? {};
     const now = app.values[p.name];
     const line = app.outcome?.find((l) => l.name === p.name && !l.ok);
-    if (line) return h('small', { className: 'warn' }, line.result === 'APPLIED' ? tx(`写入后又被带宽重新算成了 ${plain(line.now)}`, `Written, then derived again from the bandwidth: ${plain(line.now)}`) : tx(`没有写成：${resultText(line.result)}。设备里仍是 ${plain(line.now)}`, `Not written: ${resultText(line.result)}. The device still holds ${plain(line.now)}`));
+    if (line) return h('small', { className: 'warn' }, line.result === 'APPLIED' ? tx(`写入后又被带宽重新算成了 ${plain(line.now)}`, `Written, then derived again from the bandwidth: ${plain(line.now)}`) : tx(`没有写成：${this.why(p, line)}。设备里仍是 ${plain(line.now)}`, `Not written: ${this.why(p, line)}. The device still holds ${plain(line.now)}`));
     if (stored && p.saved && stored[p.name] !== now && now !== undefined) return h('small', {}, stored[p.name] === null ? tx('没有保存', 'not saved') : tx(`保存的是 ${plain(stored[p.name])}`, `stored: ${plain(stored[p.name])}`));
     return null;
+  }
+
+  why(p, line) {
+    const { app } = this;
+    if (line.result !== 'INVALID_ARGUMENT') return resultText(line.result);
+    return clash(p, line.asked, app.values, (name) => nameOf(app.byName[name]))
+      // What was written with it has changed since, and may have been what stood in its way.
+      ?? (app.outcome.length > 1 ? tx('当时和别的限值冲突，现在看不出冲突了，再写一次试试', 'It was in conflict with another limit then, but no longer seems to be. Write it again') : resultText(line.result));
   }
 
   // ── One loop ───────────────────────────────────────────────────────────────
@@ -161,8 +186,9 @@ export class Tune {
     const { loop } = this;
     const spec = LOOPS[loop];
     // The firmware's own rule (foc_board_profile.c): the speed loop at most a fifth of the current loop.
-    const fifth = ((app.draft['current-bandwidth'] ?? app.values['current-bandwidth']) || 0) / 5;
+    const fifth = ((app.draft['current-bandwidth'] ?? app.values['current-bandwidth']) || 0) / FIFTH;
     fill(this.side, h('ul', {}, spec.names.map((name) => { const p = app.byName[name]; return h('li', {}, h('span', { title: p.brief }, nameOf(p)), h('div', {}, this.editor(p)), this.standing(p)); })),
+      spec.terms ? h('details', { open: this.explained, ontoggle: (e) => { this.explained = e.target.open; } }, h('summary', { 'data-key': 'terms' }, tx('这些词是什么意思', 'What these words mean')), h('dl', {}, spec.terms().map(([name, text]) => [h('dt', {}, name), h('dd', {}, text)]))) : null,
       loop !== 'position' ? h('p', { className: 'aside' }, loop === 'current' ? tx('改带宽会重新算出下面的比例和积分。', 'Changing the bandwidth derives the gains below it again.') : tx(`改带宽会重新算出速度环和位置环的参数，前提是做过标定第 3 步“转动惯量”。最高是电流环带宽的五分之一${fifth ? `，现在是 ${num(fifth, 0)} Hz` : ''}。`, `Changing the bandwidth derives the speed and position gains again, once the inertia is known. At most a fifth of the current loop’s${fifth ? `, now ${num(fifth, 0)} Hz` : ''}.`)) : null);
     const value = app.trial[loop];
     const v = app.values;
@@ -335,15 +361,23 @@ export class Tune {
     const words = this.words.trim().toLowerCase();
     const hits = app.table.filter((p) => !words || `${NAMES[p.name]} ${p.name} ${p.id} ${p.brief}`.toLowerCase().includes(words));
     const groups = GROUPS.map((g) => ({ ...g, name: getLocale() === 'zh' ? g.zh : g.en, list: hits.filter((p) => groupOf(p) === g.id) })).filter((g) => g.list.length);
+    // The lists are made anew each time; whoever reads them stays where they were, unless they look for something else.
+    const at = this.found === words ? this.table.querySelector('.lists')?.scrollTop : 0;
+    this.found = words;
     fill(this.table,
       h('div', { className: 'index' }, h('input', { type: 'text', 'data-key': 'search', placeholder: tx('名称、编号或用途', 'Name, number or purpose'), 'aria-label': tx('查找参数', 'Find a parameter'), value: this.words, oninput: (e) => { this.words = e.target.value; this.show(); } }),
         h('ul', {}, groups.map((g) => h('li', {}, h('button', { 'data-key': `group-${g.id}`, onclick: () => this.table.querySelector(`#group-${g.id}`).scrollIntoView({ block: 'start' }) }, g.name, h('span', {}, g.list.length)))))),
       h('div', { className: 'lists' }, groups.length ? groups.map((g) => h('section', {}, h('h2', { id: `group-${g.id}` }, g.name), h('ul', { className: 'plist' }, g.list.map((p) => this.line(p))))) : h('p', {}, tx('没有匹配的参数', 'No parameter matches'))));
-    if (this.jump) { const id = this.jump; this.jump = null; requestAnimationFrame(() => this.table.querySelector(`#group-${id}`)?.scrollIntoView({ block: 'start' })); }
+    if (at) this.table.querySelector('.lists').scrollTop = at;
+    if (!this.jump) return;
+    const place = this.table.querySelector(this.jump);
+    this.jump = null;
+    place?.scrollIntoView({ block: place.matches('li') ? 'center' : 'start' });
+    place?.querySelector('input, button')?.focus({ preventScroll: true });
   }
 
   line(p) {
     const limit = (v) => (typeof v === 'number' ? plain(v) : tx('别的限值', 'another limit'));
-    return h('li', {}, h('span', { title: p.brief }, nameOf(p), h('small', {}, p.name)), h('div', {}, this.editor(p)), h('span', { className: 'range' }, p.access === 'ro' ? tx('只读', 'read only') : `${limit(p.min)} ${tx('到', 'to')} ${limit(p.max)}`), h('span', { className: 'id' }, p.id), this.standing(p));
+    return h('li', { id: `param-${p.name}` }, h('span', { title: p.brief }, nameOf(p), h('small', {}, p.name)), h('div', {}, this.editor(p)), h('span', { className: 'range' }, p.access === 'ro' ? tx('只读', 'read only') : `${limit(p.min)} ${tx('到', 'to')} ${limit(p.max)}`), h('span', { className: 'id' }, p.id), this.standing(p));
   }
 }

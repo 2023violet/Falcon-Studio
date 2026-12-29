@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T04:32:46.995Z",
+ "at": "2026-12-29T13:22:59.391Z",
  "browser": "Chrome/159.0.8154.113",
  "node": "v24.24.0",
  "firmware": {
@@ -7,7 +7,7 @@
   "uncommitted": false
  },
  "note": "Virtual motor only. Nothing here is evidence about hardware.",
- "passed": 191,
+ "passed": 202,
  "failed": 0,
  "checks": [
   {
@@ -29,23 +29,24 @@
    "seen": {
     "failedAt": "SWEEP",
     "failure": "ABORTED",
-    "owner": "bc5c43c2-4d20-48e7-b436-a854f784747c",
+    "owner": "f1dfbc07-14c9-4498-a70f-8e4f1993804e",
     "passed": [
+     "ADC_ZERO",
      "ALIGN",
      "SWEEP"
     ],
     "running": false,
     "stage": "rotor",
-    "startedAt": 1798518487554,
+    "startedAt": 1798550215279,
     "state": "FAILED",
-    "t": 0.979225
+    "t": 0.287225
    }
   },
   {
    "journey": "calibrate",
    "what": "第一步找到 7 对极，零位接近虚拟电机的 1.1 rad",
    "passed": true,
-   "seen": 1.1034982204437256
+   "seen": 1.0919578075408936
   },
   {
    "journey": "calibrate",
@@ -63,31 +64,28 @@
    "journey": "calibrate",
    "what": "转得太慢时量不准，说明原因和办法，不自己改上限",
    "passed": true,
-   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n没有成功：转得太慢，转子又轻，量不准。能放心转快的话，把转速上限提到 50 rad/s 再做，那时最多转约 83 圈。之前的结果没有变。\n\n开始"
+   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n没有成功：转得太慢，转子又轻，量不准。能放心转快的话，把转速上限提到 50 rad/s 再做，那时最多转约 83 圈。之前的结果没有变。\n\n去把转速上限改成 50\n开始"
+  },
+  {
+   "journey": "calibrate",
+   "what": "失败提示旁的按钮只把新上限放进草稿",
+   "passed": true,
+   "seen": {
+    "velocity-limit": 50
+   }
   },
   {
    "journey": "calibrate",
    "what": "转速上限由人提高",
    "passed": true,
-   "seen": {
-    "ok": true,
-    "outcome": [
-     {
-      "asked": 50,
-      "name": "velocity-limit",
-      "now": 50,
-      "ok": true,
-      "result": "APPLIED"
-     }
-    ]
-   }
+   "seen": null
   },
   {
    "journey": "calibrate",
    "what": "量到的惯量接近虚拟电机的 2.78e-6",
    "passed": true,
    "seen": [
-    0.0000028629074222408235,
+    0.0000028770500648533925,
     "NONE"
    ]
   },
@@ -102,11 +100,11 @@
    "what": "做成的和中止的标定都在记录里，都打得开",
    "passed": true,
    "seen": [
-    "标定：转动惯量\n20:29:03 做完",
-    "标定：转动惯量\n20:28:48 没有成功",
-    "标定：电阻、电感和磁链\n20:28:41 做完",
-    "标定：方向、极对数和零位\n20:28:10 做完",
-    "标定：方向、极对数和零位\n20:28:07 没有成功"
+    "标定：转动惯量\n05:17:51 做完",
+    "标定：转动惯量\n05:17:34 没有成功",
+    "标定：电阻、电感和磁链\n05:17:28 做完",
+    "标定：方向、极对数和零位\n05:16:58 做完",
+    "标定：方向、极对数和零位\n05:16:55 没有成功"
    ]
   },
   {
@@ -125,6 +123,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -141,6 +140,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -157,6 +157,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -173,6 +174,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -189,6 +191,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -205,6 +208,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -221,6 +225,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -237,6 +242,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -253,6 +259,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -269,6 +276,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -285,6 +293,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -301,6 +310,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -317,6 +327,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -333,6 +344,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -349,6 +361,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -365,6 +378,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -381,6 +395,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -397,6 +412,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -413,6 +429,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -429,6 +446,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -445,6 +463,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -461,6 +480,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -477,6 +497,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -493,6 +514,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -509,6 +531,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -525,6 +548,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -541,6 +565,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -557,6 +582,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -573,6 +599,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -589,6 +616,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -605,6 +633,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -621,6 +650,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -637,6 +667,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -653,6 +684,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -669,6 +701,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -685,6 +718,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -701,6 +735,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -717,6 +752,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -733,6 +769,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -749,6 +786,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -765,6 +803,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -781,6 +820,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -797,6 +837,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -813,6 +854,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -829,6 +871,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -845,6 +888,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -861,6 +905,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -877,6 +922,7 @@
     "stop": true,
     "small": 0,
     "unnamed": 0,
+    "cut": 0,
     "squashed": 0,
     "foreign": [],
     "covered": [],
@@ -986,9 +1032,23 @@
   },
   {
    "journey": "controls",
+   "what": "一次撤回写入，连带算出的增益也都回来",
+   "passed": true,
+   "seen": [
+    [
+     10,
+     0.004919359460473061,
+     0.07727312296628952,
+     15.707963943481445
+    ],
+    "[10,0.004919359460473061,0.07727312296628952,15.707963943481445]"
+   ]
+  },
+  {
+   "journey": "controls",
    "what": "回看以前的试动，选另一次作对照",
    "passed": true,
-   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n20:29:55\t20\t0.00984\t0.309\t8.0\t29.2\t<9.7\t31.3\t−0.03\t0.192\t对照\n20:29:50\t10\t0.00492\t0.0773\t8.0\t87.4\t<11\t96.5\t0.01\t0.224\t用这组参数\n\n两次之间还改了：位置环比例 31.42 → 15.71。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.3 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n05:19:21\t20\t0.00984\t0.309\t8.0\t26.8\t<9.0\t28.8\t0.03\t0.192\t对照\n05:19:14\t10\t0.00492\t0.0773\t8.0\t84.8\t<10\t111\t0.01\t0.222\t用这组参数\n\n两次之间还改了：位置环比例 31.42 → 15.71。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
   },
   {
    "journey": "controls",
@@ -1020,16 +1080,22 @@
    "what": "CSV 存到磁盘，行数和数值与记录一致，写明是虚拟电机",
    "passed": true,
    "seen": [
-    271,
-    270,
+    443,
+    442,
     "# source,virtual motor 2804. Not evidence about hardware\n# firmware,2.0.0\n# parameter_table,0x5757EBAE\n# started,2026-12"
    ]
   },
   {
    "journey": "controls",
+   "what": "导出后说明文件名和去处",
+   "passed": true,
+   "seen": "已交给浏览器下载：falcon-20261229T131926-v4im.csv"
+  },
+  {
+   "journey": "controls",
    "what": "完整记录存到磁盘，和主机上的一样",
    "passed": true,
-   "seen": 57607
+   "seen": 72627
   },
   {
    "journey": "controls",
@@ -1062,7 +1128,7 @@
    "journey": "controls",
    "what": "通信报文列得出来",
    "passed": true,
-   "seen": "发生过什么\n通信报文\n导出诊断包\n20:30:00\n收到\nSTOP\nACCEPTED\n01\n20:30:00\n发出\nSTOP\n20:29:59\n收到\nSTART\nACCEPTED\n010a000000\n20:29:59\n发出\nSTART\n20:29:59\n收到\nARM\nACCEPTED\n0109000000\n20:29:59\n发出\nARM\n20:29:58\n收到\nSTOP\nACCEPTED\n01\n"
+   "seen": "发生过什么\n通信报文\n导出诊断包\n05:19:28\n收到\nSTOP\nACCEPTED\n01\n05:19:28\n发出\nSTOP\n05:19:26\n收到\nSTART\nACCEPTED\n0109000000\n05:19:26\n发出\nSTART\n05:19:26\n收到\nARM\nACCEPTED\n0108000000\n05:19:26\n发出\nARM\n05:19:24\n收到\nSTOP\nACCEPTED\n01\n"
   },
   {
    "journey": "controls",
@@ -1107,16 +1173,16 @@
    "journey": "tune",
    "what": "试动得到上升时间和转子环",
    "passed": true,
-   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n20:30:06\t10\t0.00492\t0.0773\t8.0\t109\t<9.6\t117\t0.01\t0.221\t\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n05:19:46\t10\t0.00492\t0.0773\t8.0\t109\t<9.6\t117\t0.03\t0.220\t\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
   },
   {
    "journey": "tune",
    "what": "试动能从 4 rad/s 起跳到 8",
    "passed": true,
    "seen": {
-    "before": 4.107952613058138,
-    "after": 8.040903269708476,
-    "rise": 0.027718265023303677
+    "before": 3.904540368997874,
+    "after": 8.061723154683634,
+    "rise": 0.023519897331414328
    }
   },
   {
@@ -1135,7 +1201,7 @@
    "journey": "tune",
    "what": "前后对照列出改了什么",
    "passed": true,
-   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n20:30:20\t20\t0.00984\t0.309\t8.0\t19.7\t<9.4\t21.8\t−0.08\t0.189\t\n20:30:15\t10\t0.00492\t0.0773\t8.0\t90.2\t<9.9\t114\t−0.04\t0.224\t对照用这组参数\n20:30:10\t10\t0.00492\t0.0773\t4.0 到 8.0\t27.7\t<28\t31.0\t−0.02\t0.229\t对照用这组参数\n20:30:06\t10\t0.00492\t0.0773\t8.0\t109\t<9.6\t117\t0.01\t0.221\t对照用这组参数\n\n两次之间还改了：位置环比例 15.71 → 31.42。\n\n时间从电流开始变化算起。数值按 4.72 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n05:20:06\t20\t0.00984\t0.309\t8.0\t27.4\t<8.9\t29.6\t−0.02\t0.193\t\n05:20:02\t10\t0.00492\t0.0773\t8.0\t100\t<9.9\t109\t0.01\t0.217\t对照用这组参数\n05:19:54\t10\t0.00492\t0.0773\t4.0 到 8.0\t23.5\t29\t—\t—\t0.221\t对照用这组参数\n05:19:46\t10\t0.00492\t0.0773\t8.0\t109\t<9.6\t117\t0.03\t0.220\t对照用这组参数\n\n两次之间还改了：位置环比例 15.71 → 31.42。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
   },
   {
    "journey": "tune",
@@ -1154,16 +1220,22 @@
   },
   {
    "journey": "tune",
+   "what": "写不进去时说明和哪个限值冲突、最低能填多少",
+   "passed": true,
+   "seen": "电流环带宽\n150 →\nHz\n没有写成：不能低于“速度环带宽”（现在 20）的五倍，也就是 100。设备里仍是 150\n电流环 d 轴比例\nV/A\n电流环 q 轴比例\nV/A\n电流环 d 轴积分\nV/(A·s)\n电流环 q 轴积分\nV/(A·s)\n死区补偿电压\nV\n电流矢量上限\nA\n这些词是什么意思\n\n改带宽会重新算出下面的比例和积分。"
+  },
+  {
+   "journey": "tune",
    "what": "电流环上升时间接近 150 Hz 一阶环的 2.3 ms",
    "passed": true,
-   "seen": 2.09
+   "seen": 2.2
   },
   {
    "journey": "tune",
    "what": "累计转得太远，位置试动开始前就说明怎么办",
    "passed": true,
    "seen": [
-    113.0787353515625,
+    112.84212493896484,
     "从现在的位置转过 ° 停住。\n\n离上电时的位置太远，固件不接受。重启设备会从这里重新计，也可以改大“远程位置指令上限”。"
    ]
   },
@@ -1175,7 +1247,13 @@
   },
   {
    "journey": "tune",
-   "what": "越界的数字不进草稿",
+   "what": "越界的数字不进草稿，旁边写明范围",
+   "passed": true,
+   "seen": "转速上限\nvelocity-limit\n只能填 0.1 到 1000\nrad/s\n0.1 到 1000\n72"
+  },
+  {
+   "journey": "tune",
+   "what": "填错一个数，参数表停在原处，说明看得见",
    "passed": true,
    "seen": null
   },
@@ -1196,15 +1274,15 @@
    "what": "位置环两次大小不同就不叠图，并且说明",
    "passed": true,
    "seen": [
-    "20:30:26\t31.4\t20\t30.0\t70.3\t1.3\t111\t0.4\t",
-    "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n20:30:28\t31.4\t20\t−30.0\t71.7\t1.3\t115\t−0.3\t\n20:30:26\t31.4\t20\t30.0\t70.3\t1.3\t111\t0.4\t对照\n\n两次跳的大小不同，没有叠在一起画。\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
+    "05:20:12\t31.4\t20\t30.0\t68.3\t1.3\t113\t0.4\t",
+    "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n05:20:15\t31.4\t20\t−30.0\t73.9\t1.1\t112\t−0.3\t\n05:20:12\t31.4\t20\t30.0\t68.3\t1.3\t113\t0.4\t对照\n\n两次跳的大小不同，没有叠在一起画。\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
    ]
   },
   {
    "journey": "tune",
    "what": "先发出的读取后回来，也不会把选中的试动换回旧的",
    "passed": true,
-   "seen": "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n20:30:33\t31.4\t20\t30.0\t73.0\t1.1\t118\t0.3\t\n20:30:31\t31.4\t20\t30.0\t68.7\t1.3\t116\t0.3\t对照\n20:30:28\t31.4\t20\t−30.0\t71.7\t1.3\t115\t−0.3\t对照\n20:30:26\t31.4\t20\t30.0\t70.3\t1.3\t111\t0.4\t对照\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
+   "seen": "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n05:20:19\t31.4\t20\t30.0\t71.2\t1.2\t118\t0.4\t\n05:20:17\t31.4\t20\t30.0\t70.8\t1.1\t113\t0.3\t对照\n05:20:15\t31.4\t20\t−30.0\t73.9\t1.1\t112\t−0.3\t对照\n05:20:12\t31.4\t20\t30.0\t68.3\t1.3\t113\t0.4\t对照\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
   },
   {
    "journey": "tune",
@@ -1234,16 +1312,16 @@
    "journey": "run",
    "what": "以 5 rad/s 运行，实测平均相符",
    "passed": true,
-   "seen": 5.008929328123728
+   "seen": 4.988456014792124
   },
   {
    "journey": "run",
    "what": "拖动目标标签，设备收到新目标并跟上",
    "passed": true,
    "seen": {
-    "dragged": 5.7,
+    "dragged": 5.1,
     "held": "handle live",
-    "speed": 5.684774808088938
+    "speed": 5.104844399293264
    }
   },
   {
@@ -1260,7 +1338,13 @@
   },
   {
    "journey": "run",
-   "what": "超过上限的目标不会发出",
+   "what": "超过上限的目标不会发出，旁边写明能填多少",
+   "passed": true,
+   "seen": "以 只能填 −200 到 200 rad/s 匀速转。\n\n改数字后按回车，或拖动右边的目标。"
+  },
+  {
+   "journey": "run",
+   "what": "Esc 退回原来的数",
    "passed": true,
    "seen": null
   },
@@ -1268,7 +1352,7 @@
    "journey": "run",
    "what": "定住画面时读数仍在记录",
    "passed": true,
-   "seen": 82
+   "seen": 92
   },
   {
    "journey": "run",
@@ -1323,11 +1407,20 @@
   },
   {
    "journey": "run",
+   "what": "填了不能用的数就按开始：电机不动，写明为什么",
+   "passed": true,
+   "seen": [
+    "“转速，弧度每秒”填的 9999 不能用，什么都没做。先改好它",
+    "以 只能填 −200 到 200 rad/s 匀速转。\n\n负载轻重变了，也尽量保持这个转速。\n\n上限 200 rad/s、2.5 A，去改"
+   ]
+  },
+  {
+   "journey": "run",
    "what": "位置模式开始前写明要转几圈",
    "passed": true,
    "seen": [
-    "开始，转 5.0 圈",
-    "要从现在的位置往回转 5.0 圈，途中最快可到 200 rad/s。\n\n改成最近的 1890.0°"
+    "开始，转 12.8 圈",
+    "要从现在的位置往回转 12.8 圈，途中最快可到 200 rad/s。\n\n改成最近的 4770.0°"
    ]
   },
   {
@@ -1335,8 +1428,8 @@
    "what": "“最近的”只差半圈以内，说出的角度和计划一致",
    "passed": true,
    "seen": [
-    32.98672286269283,
-    32.79861831665039
+    83.25220532012952,
+    82.08935546875
    ]
   },
   {
@@ -1349,7 +1442,22 @@
    "journey": "run",
    "what": "位置模式转到 90°",
    "passed": true,
-   "seen": 89.25846029133797
+   "seen": 89.1815523337841
+  },
+  {
+   "journey": "run",
+   "what": "阻抗模式一开始就停在转子现在的位置",
+   "passed": true,
+   "seen": [
+    1.5550883635269475,
+    1.553155541419983
+   ]
+  },
+  {
+   "journey": "run",
+   "what": "弹簧拉得太远时先劝改成现在的位置，并说明会关断",
+   "passed": true,
+   "seen": "运行\n电流\n速度\n位置\n阻抗\n\n像弹簧一样停在 °， 刚度  N·m/rad， 阻尼  N·m·s/rad。\n\n要从现在的位置往前转 9.8 圈。弹簧会猛拉过去，转速一过 250 rad/s 就自动关断。\n\n改成现在的位置\n仍然开始，转 9.8 圈"
   },
   {
    "journey": "run",
@@ -1361,13 +1469,19 @@
    "journey": "run",
    "what": "阻抗模式回到 0°",
    "passed": true,
-   "seen": -1.62597716579251
+   "seen": -1.5875250012852251
+  },
+  {
+   "journey": "run",
+   "what": "电流模式说明越转越快，写出关断转速",
+   "passed": true,
+   "seen": "给的是力，不管转速：没有负载时会越转越快，超过 250 rad/s 就自动关断。\n\n上限 200 rad/s、2.5 A，去改"
   },
   {
    "journey": "run",
    "what": "电流模式输出 0.05 A",
    "passed": true,
-   "seen": 0.04945967155220234
+   "seen": 0.04959420169272074
   },
   {
    "journey": "run",
@@ -1379,7 +1493,7 @@
    "journey": "run",
    "what": "页面关掉后电机自动停止",
    "passed": true,
-   "seen": "11 ms"
+   "seen": "9 ms"
   },
   {
    "journey": "run",
@@ -1438,11 +1552,11 @@
    "passed": true,
    "seen": {
     "failure": "NONE",
-    "owner": "750a93e7-4052-4a38-8433-766aa08f3c64",
+    "owner": "f2d4e4c6-d9ec-4753-b2a6-b607437bf898",
     "passed": [],
     "running": true,
     "stage": "rotor",
-    "startedAt": 1798518668815,
+    "startedAt": 1798550476130,
     "state": "WAITING",
     "t": 0
    }
@@ -1480,12 +1594,12 @@
      ]
     },
     {
-     "id": "20261229T043111-enj3",
+     "id": "20261229T132119-e7kh",
      "kind": "run",
      "loop": null,
      "mode": "velocity",
      "phase": "running",
-     "since": 16.928425,
+     "since": 22.296425,
      "size": null,
      "target": {
       "mode": "velocity",
@@ -1511,7 +1625,7 @@
    "journey": "surprises",
    "what": "要转很多圈时，查找框只带到运行页，不直接启动",
    "passed": true,
-   "seen": "到运行页看：要转 48.7 圈\n电机会动"
+   "seen": "到运行页看：要转 48.5 圈\n电机会动"
   },
   {
    "journey": "surprises",
@@ -1626,7 +1740,11 @@
    "journey": "board",
    "what": "按开始，板子拒绝，电机没有动",
    "passed": true,
-   "seen": "设备拒绝了：功率输出锁着"
+   "seen": [
+    "设备拒绝了：功率输出锁着",
+    "disabled",
+    null
+   ]
   },
   {
    "journey": "board",
@@ -1638,7 +1756,7 @@
    "journey": "board",
    "what": "演练后写出指令的最长间隔",
    "passed": true,
-   "seen": "固件\n2.0.0\n参数表\n0x5757EBAE，与工作台一致\n功率输出\n没有实物，扮成锁着的板子\n存储\n开机时已载入\n换相参数\n7 对极，零位 1.092 rad\n电流零点\n这次开机已测\n读数\n每秒约 50 次，时间是设备自己的时钟\n通信\n没有丢失和损坏\n指令节奏\n发了 73 条，两条之间最长 23.8 ms\n失联保护\n100 ms 收不到指令，电机自动停。设备里存的是 2.5 ms"
+   "seen": "固件\n2.0.0\n参数表\n0x5757EBAE，与工作台一致\n功率输出\n没有实物，扮成锁着的板子\n存储\n开机时已载入\n换相参数\n7 对极，零位 1.092 rad\n电流零点\n这次开机已测\n读数\n每秒约 50 次，时间是设备自己的时钟\n通信\n没有丢失和损坏\n指令节奏\n发了 73 条，两条之间最长 24.0 ms\n失联保护\n100 ms 收不到指令，电机自动停。设备里存的是 2.5 ms"
   },
   {
    "journey": "board",
@@ -1731,7 +1849,7 @@
    "journey": "board",
    "what": "转 3 秒自己停",
    "passed": true,
-   "seen": 2.985
+   "seen": 2.953
   },
   {
    "journey": "board",
@@ -1743,13 +1861,13 @@
    "journey": "board",
    "what": "平均转速相符",
    "passed": true,
-   "seen": 2.9944308632543923
+   "seen": 2.991799065420562
   },
   {
    "journey": "board",
    "what": "按空格，0.3 秒内设备报告输出已关",
    "passed": true,
-   "seen": 125
+   "seen": 73
   },
   {
    "journey": "board",
@@ -1810,6 +1928,12 @@
   },
   {
    "journey": "agent",
+   "what": "Ctrl K 按中文名找到参数，光标停在它的数字上",
+   "passed": true,
+   "seen": "<input type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" class=\"amount \" data-key=\"p-model-inertia\" aria-label=\"转动惯量\" title=\"0 … 1\" style=\"width: calc(10.4ch + 20px);\">"
+  },
+  {
+   "journey": "agent",
    "what": "没有页面错误",
    "passed": true,
    "seen": []
@@ -1836,7 +1960,7 @@
    "journey": "others",
    "what": "从故障直接打开那次的记录",
    "passed": true,
-   "seen": "以 5 rad/s 匀速转\n\n2804 空转子，虚拟电机，不能证明实物。20:32:35，10.9 秒，2187 个读数。\n\n跟不上指令，发生在第 10.85 秒\n\n导出 CSV\n导出完整记录"
+   "seen": "以 5 rad/s 匀速转\n\n2804 空转子，虚拟电机，不能证明实物。05:22:48，10.5 秒，2327 个读数。\n\n跟不上指令，发生在第 10.54 秒\n\n导出 CSV\n导出完整记录"
   },
   {
    "journey": "others",

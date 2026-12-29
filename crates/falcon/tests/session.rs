@@ -115,6 +115,18 @@ fn a_fault_ends_the_run_is_kept_with_what_led_to_it_and_clearing_it_starts_nothi
 
 #[test]
 #[ignore = "needs the simulator"]
+fn a_fault_while_nothing_runs_is_kept_and_no_run_is_said_to_have_ended() {
+    let bench = Bench::connected(calibrated_flash(), &["--driver-fault-us", "6000000,6100000"]);
+    until("the fault", 10, || bench.state() == "fault");
+    until("the record", 2, || !bench.told.lock().unwrap().records.is_empty());
+    assert_eq!(bench.record()["kind"], "fault");
+    let told = bench.told.lock().unwrap();
+    let said: Vec<&str> = told.journal.iter().filter(|e| e["kind"] == "event").filter_map(|e| e["text"].as_str()).collect();
+    assert!(said.contains(&"kept") && !said.contains(&"ended"), "{said:?}");
+}
+
+#[test]
+#[ignore = "needs the simulator"]
 fn a_protection_that_trips_is_kept_with_the_devices_own_snapshot() {
     let bench = Bench::connected(calibrated_flash(), &["--load-torque-nm", "0.06,5000000"]);
     bench.start(Mode::Velocity, &[20.0]);

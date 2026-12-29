@@ -27,8 +27,13 @@ for (const [name, selector] of [['light', ':root'], ['dark', ':root[data-theme="
       for (const mark of ['fast', 'slow', 'edge']) need(mark, surface, mark === 'edge' || surface === 'ground' ? 2.6 : 3);
       need('hazard', surface, 4.5);
     }
-    need('on-hazard', 'hazard', 4.5);
+    need('on-halt', 'halt', 4.5);
     need('ink-2', 'band', 4.5);
+    // STOP at rest wears the rim.
+    need('ink', 'rim', 4.5);
     assert.deepEqual(low, []);
+    // A trace of green or brown in the greys spreads over the whole screen.
+    const greys = ['ground', 'plate', 'plot', 'ink', 'ink-2', 'ink-3', 'line', 'grid', 'rim', 'edge', 'band'];
+    assert.deepEqual(greys.filter((g) => !/^#(..)\1\1$/.test(t[g])), [], 'greys have no tint');
   });
 }

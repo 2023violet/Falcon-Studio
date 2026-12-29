@@ -17,6 +17,8 @@ const SPACE = 14;
 const WORDS = 16;
 /** The error lane shows this many times the allowance either way; beyond it the picture is cut and says so. */
 const REACH = 3;
+/** A held picture goes on taking readings up to this many, about ten minutes of them. */
+const KEPT_MOST = 120000;
 const TEXT = '12px Falcon, "Microsoft YaHei UI", sans-serif';
 const STRONG = '600 13px Falcon, "Microsoft YaHei UI", sans-serif';
 
@@ -117,7 +119,21 @@ export class Scope {
     this.redraw();
   }
 
-  redraw() { if (this.rows) this.draw(this.rows, this.extra); }
+  redraw() { if (this.source) this.draw(this.source, this.extra); }
+
+  /**
+   * Readings that keep coming are let go of after a minute. While the picture is held, what is in it is
+   * kept here, and what comes meanwhile is added, so that looking takes as long as it takes.
+   */
+  held(rows, stream) {
+    // Another connection has another clock: the time looked at does not exist there.
+    if (this.kept && stream !== undefined && this.kept.stream !== stream) { this.end = null; this.mark = null; }
+    if (this.live || stream === undefined) { this.kept = null; return rows; }
+    this.kept ??= { stream, rows: [...rows] };
+    const mine = this.kept.rows;
+    for (let i = from(rows, mine.at(-1)?.[0] ?? -Infinity); i < rows.length && mine.length < KEPT_MOST; i += 1) if (!(rows[i][0] <= mine.at(-1)?.[0])) mine.push(rows[i]);
+    return mine;
+  }
 
   wireHandle() {
     const { handle } = this;
@@ -141,9 +157,11 @@ export class Scope {
   }
 
   /**
-   * @param extra { target: {value, live, text, min, max}, zero: time shown as 0, events: [{t, text, hazard}], ghost: rows, now, read: the reading to print, null when there is no present one }
+   * @param extra { stream: which connection the readings come from, where they keep coming, target: {value, live, text, min, max}, zero: time shown as 0, events: [{t, text, hazard}], ghost: rows, now, read: the reading to print, null when there is no present one }
    */
-  draw(rows, extra = {}) {
+  draw(source, extra = {}) {
+    this.source = source;
+    const rows = this.held(source, extra.stream);
     this.rows = rows;
     this.extra = extra;
     const { ctx, width, height } = surface(this.canvas);

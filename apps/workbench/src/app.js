@@ -4,6 +4,7 @@ import { readPrefs, writePrefs } from './core/keep.js';
 import { getLocale, setLocale, tx } from './core/text.js';
 import { h, fill } from './core/dom.js';
 import { DEG, ENDINGS, HALTS, refusalText } from './core/words.js';
+import { saveFile } from './core/evidence.js';
 import { decode } from './data/recordings.js';
 import { Frame } from './ui/frame.js';
 import { Palette } from './ui/palette.js';
@@ -35,7 +36,9 @@ export class App {
     this.palette = new Palette(this);
     this.frame = new Frame(this);
     root.append(this.frame.node);
-    this.actions = installActions(this);
+    // What was typed and cannot be used is explained where it stands.
+    root.addEventListener('refused', (e) => { this.explained = e.target.dataset.key; this.show(); });
+    Object.assign(this, installActions(this));
     if (this.state?.phase === 'open') this.view = 'run';
     client.on((kind, detail) => this.heard(kind, detail));
     addEventListener('pointerdown', (e) => { this.pressed = Boolean(e.target.closest?.('button')); }, true);
@@ -95,6 +98,7 @@ export class App {
   }
 
   async connect(source = this.source) {
+    if (this.unfit(this.views.connect.node)) return;
     const answer = await this.ask('connect', source);
     if (!answer.ok) return;
     this.views.calibrate.traces = {};
@@ -105,7 +109,25 @@ export class App {
   setMode(mode) {
     if (this.moving) return;
     this.plan = { ...this.plan, mode };
+    // A spring pulls harder the farther it is stretched, so it is first put where the rotor is.
+    if (mode === 'impedance') this.holdHere();
     this.show();
+  }
+
+  /** Plans to hold the rotor by the spring where it is now. */
+  holdHere() {
+    const here = this.now?.[this.client.columns.position];
+    if (here === null || here === undefined) return;
+    this.aim([Math.round(here * DEG * 10) / 10 / DEG, ...this.plan.impedance.slice(1)]);
+  }
+
+  /** Whether a number here was typed and cannot be used. Nothing is done with the old one in its place. */
+  unfit(place) {
+    const input = place.querySelector('[aria-invalid="true"]');
+    if (!input) return false;
+    this.frame.say(tx(`“${input.ariaLabel}”填的 ${input.value} 不能用，什么都没做。先改好它`, `“${input.ariaLabel}” cannot be ${input.value}, so nothing was done. Put it right first`), true);
+    input.focus();
+    return true;
   }
 
   /** Plans a target, or moves the one in force while a run goes on. */
@@ -134,7 +156,11 @@ export class App {
     this.show();
   }
 
-  start() { this.frame.hush(); return this.ask('start', { mode: this.plan.mode, values: this.plan[this.plan.mode], ...(this.bounds ? { seconds: this.plan.seconds } : {}) }); }
+  start() {
+    if (this.unfit(this.views.run.head)) return null;
+    this.frame.hush();
+    return this.ask('start', { mode: this.plan.mode, values: this.plan[this.plan.mode], ...(this.bounds ? { seconds: this.plan.seconds } : {}) });
+  }
 
   rehearse() { this.frame.hush(); return this.ask('rehearse'); }
 
@@ -160,11 +186,49 @@ export class App {
   }
 
   async write() {
+    if (this.unfit(this.views.tune.tab === 'all' ? this.views.tune.table : this.views.tune.side)) return;
+    const before = { ...this.values };
+    const { generation } = this.state;
     const answer = await this.ask('write', { changes: { ...this.draft } });
     this.outcome = answer.outcome ?? null;
     // A line leaves the draft only when the device read the value back.
     for (const line of answer.outcome ?? []) if (line.ok) delete this.draft[line.name];
     if (answer.ok) this.frame.say(tx('已写入并读回核对，设备正在用。还没有保存', 'Written and read back. The device uses it now, but has not saved it'));
+    else if (answer.outcome) { const bad = answer.outcome.filter((line) => !line.ok).length; this.frame.say(tx(`有 ${bad} 处没有写成，看参数旁边的说明`, `${bad} not written. See the notes beside them`), true); }
+    this.show();
+    if (!answer.outcome || !await this.readBack(answer.outcome)) return;
+    // A bandwidth changes the gains derived from it as well; undoing brings all of them back.
+    const lines = this.table.filter((p) => p.access !== 'ro' && this.values[p.name] !== before[p.name] && typeof before[p.name] === 'number').map((p) => ({ name: p.name, was: before[p.name], now: this.values[p.name] }));
+    if (lines.length) this.written = { generation, lines };
+    this.show();
+  }
+
+  /** The answer to a write can overtake the values it is about. */
+  async readBack(outcome) {
+    const there = () => !this.state.writing && outcome.every((line) => this.values[line.name] === line.now);
+    for (let i = 0; !there() && i < 100; i += 1) await new Promise((go) => setTimeout(go, 10));
+    return there();
+  }
+
+  /** Only while everything it changed is still as it left it: what came later is not to be lost with it. */
+  get undoable() {
+    return Boolean(this.written) && this.open && this.written.generation === this.state.generation && this.written.lines.every((line) => this.values[line.name] === line.now);
+  }
+
+  async undoWrite() {
+    if (!this.undoable) return;
+    const { lines } = this.written;
+    const left = () => lines.filter((line) => this.values[line.name] !== line.was);
+    let answer = null;
+    // Writing a bandwidth derives the gains again, over what was just put back; those are written once more.
+    for (let i = 0; i < 3 && left().length; i += 1) {
+      answer = await this.ask('write', { changes: Object.fromEntries(left().map((line) => [line.name, line.was])) });
+      if (!answer.outcome || !await this.readBack(answer.outcome)) break;
+    }
+    this.outcome = left().length ? answer?.outcome ?? null : null;
+    this.written = null;
+    if (left().length) this.frame.say(tx(`有 ${left().length} 处没有撤回成功，看参数旁边的说明`, `${left().length} could not be put back. See the notes beside them`), true);
+    else this.frame.say(tx('已撤回到写入前的值。还没有保存', 'Back to the values before the write. Not saved yet'));
     this.show();
   }
 
@@ -175,6 +239,7 @@ export class App {
 
   async tryOnce() {
     const { loop } = this.trial;
+    if (this.unfit(this.views.tune.say)) return;
     this.frame.hush();
     const answer = await this.ask('trial', { loop, value: this.trial[loop], from: loop === 'velocity' ? this.trial.from : 0, length: loop === 'current' ? null : this.trial.length });
     if (!answer.ok) return;
@@ -184,6 +249,12 @@ export class App {
     against[loop] = seen[loop] ?? this.client.records.findLast((r) => r.id !== answer.id && r.kind === 'trial' && r.loop === loop && r.ending === 'finished' && r.source?.motor === this.state?.source?.motor)?.id ?? null;
     seen[loop] = answer.id;
     this.show();
+  }
+
+  /** The browser puts the file where it puts downloads; it does not tell the page how that went. */
+  take(name, text, type) {
+    saveFile(name, text, type);
+    this.frame.say(tx(`已交给浏览器下载：${name}`, `Handed to the browser as a download: ${name}`));
   }
 
   recorded(id) {
@@ -288,6 +359,9 @@ export class App {
       this.frame.show(this.views[this.view].node);
       this.views[this.view].show();
     }
+    // The explanation makes its row taller, and at the edge of the screen it would stay outside.
+    if (this.explained) for (const words of this.views[this.view].node.querySelectorAll(`[data-key="${this.explained}"] ~ .refused`)) words.scrollIntoView({ block: 'nearest' });
+    this.explained = null;
     this.palette.refresh();
     this.frame.live();
   }

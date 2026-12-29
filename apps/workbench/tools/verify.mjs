@@ -117,7 +117,11 @@ const journeys = {
     await v.sleep(300);
     v.check('按回车后目标改变', (await v.get('s.run.target.values[0]')) === 9);
     await v.enter('aim-0', '9999');
-    v.check('超过上限的目标不会发出', (await v.get('s.run.target.values[0]')) === 9);
+    await v.drawn();
+    v.check('超过上限的目标不会发出，旁边写明能填多少', (await v.get('s.run.target.values[0]')) === 9 && /只能填 −200 到 200/.test(await v.text('.say .refused')), await v.text('.say'));
+    await v.page.key('Escape');
+    await v.drawn();
+    v.check('Esc 退回原来的数', (await v.page.run('document.querySelector("[data-key=aim-0]").value')) === '9' && !(await v.text('.say .refused')));
 
     await v.page.click('[data-key="hold"]');
     const count = v.host.session.samples.length;
@@ -145,6 +149,14 @@ const journeys = {
     v.check('停止后不会自己再转', (await v.get('s.status.state')) === 'disabled' && !v.host.session.run);
     v.check('这次运行已存为记录', v.host.records.heads.at(-1)?.ending === 'stopped');
     v.check('放宽的指令时限不算用户的改动', (await v.get('s.status.dirty')) === false);
+    await v.page.click('[data-key="aim-0"]');
+    await v.page.key('a', { ctrl: true });
+    await v.page.type('9999');
+    await v.page.click('[data-key="start"]');
+    await v.sleep(700);
+    v.check('填了不能用的数就按开始：电机不动，写明为什么', !v.host.session.moving && /9999 不能用/.test(await v.text('.news')) && (await v.page.run('document.querySelector("[data-key=aim-0]").value')) === '9999', [await v.text('.news'), await v.text('.say')]);
+    await v.shot('refused');
+    await v.enter('aim-0', '9');
 
     await v.page.click('[data-key="mode-position"]');
     await v.sleep(300);
@@ -163,6 +175,12 @@ const journeys = {
     await v.page.click('[data-key="stop"]');
     await v.still();
     await v.page.click('[data-key="mode-impedance"]');
+    await v.drawn();
+    v.check('阻抗模式一开始就停在转子现在的位置', near(await v.get('f.plan.impedance[0]'), await v.get('f.latest[2]'), 0.02), [await v.get('f.plan.impedance[0]'), await v.get('f.latest[2]')]);
+    await v.enter('aim-0', '3600');
+    v.check('弹簧拉得太远时先劝改成现在的位置，并说明会关断', /猛拉过去.+自动关断/.test(await v.text('.under-say')) && await v.page.run('document.querySelector(".go .main").dataset.key === "here"'), await v.text('.command'));
+    await v.page.click('[data-key="here"]');
+    await v.enter('aim-0', '0');
     // Pressed for as long as a slow finger, while the rotor still swings and the distance to go keeps changing.
     const slow = await v.page.at('[data-key="start"]');
     await v.page.mouse('mousePressed', slow, true);
@@ -174,6 +192,7 @@ const journeys = {
     await v.page.click('[data-key="stop"]');
     await v.still();
     await v.page.click('[data-key="mode-current"]');
+    v.check('电流模式说明越转越快，写出关断转速', /越转越快，超过 250 rad\/s 就自动关断/.test(await v.text('.under-say')), await v.text('.under-say'));
     await v.start();
     await v.ran(0.6);
     const began = await v.get('s.run.since');
@@ -220,6 +239,11 @@ const journeys = {
     v.check('记录里每个指令都带着当时的控制方式', kept.columns.at(-1) === 'mode' && kept.rows.some((r) => r.at(-1) === 'velocity'));
     await v.shot('tune');
     await v.page.click('[data-key="tab-current"]');
+    await v.enter('p-current-bandwidth', '80');
+    await v.page.click('[data-key="write"]');
+    await v.page.until('Boolean(document.querySelector(".gains li small.warn"))', 5000).catch(() => {});
+    v.check('写不进去时说明和哪个限值冲突、最低能填多少', /不能低于“速度环带宽”（现在 20）的五倍，也就是 100/.test(await v.text('.gains')) && (await v.get('s.values["current-bandwidth"]')) === 150, await v.text('.gains'));
+    await v.page.click('[data-key="discard"]');
     await v.tried();
     const rise = Number(await v.page.run('document.querySelectorAll(".history tr.now td")[4].innerText'));
     v.check('电流环上升时间接近 150 Hz 一阶环的 2.3 ms', near(rise, 2.33, 0.5), rise);
@@ -231,7 +255,9 @@ const journeys = {
     await v.sleep(150);
     v.check('全部参数都列出', (await v.page.run('document.querySelectorAll(".plist li").length')) === v.host.session.table.parameters.length);
     await v.enter('p-velocity-limit', '-5');
-    v.check('越界的数字不进草稿', (await v.get('Object.keys(f.draft).length')) === 0);
+    await v.drawn();
+    v.check('越界的数字不进草稿，旁边写明范围', (await v.get('Object.keys(f.draft).length')) === 0 && /只能填 0.1 到 1000/.test(await v.text('#param-velocity-limit')), await v.text('#param-velocity-limit'));
+    v.check('填错一个数，参数表停在原处，说明看得见', await v.page.run('(() => { const b = document.querySelector("#param-velocity-limit .refused").getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; })()'));
     await v.shot('parameters');
     await v.page.click('[data-key="save"]');
     await v.until('!s.status.dirty');
@@ -434,10 +460,13 @@ const journeys = {
     await v.until('!s.calibration.running', 60000);
     await v.drawn();
     v.check('转得太慢时量不准，说明原因和办法，不自己改上限', (await v.get('s.results.inertia.ok')) === false && /转速上限提到 50 rad\/s 再做，那时最多转约 83 圈/.test(await v.text('.steps li:nth-child(3)')) && (await v.get('s.values["velocity-limit"]')) === 12, await v.text('.steps li:nth-child(3)'));
-    const raised = await v.host.session.write({ 'velocity-limit': 50 });
-    v.check('转速上限由人提高', raised.ok, raised);
-    // Raised past the page, which has to have heard of it before anyone can go by what it says.
+    await v.page.click('[data-key="raise"]');
+    await v.drawn();
+    v.check('失败提示旁的按钮只把新上限放进草稿', (await v.get('f.view')) === 'tune' && (await v.get('f.draft["velocity-limit"]')) === 50 && (await v.get('s.values["velocity-limit"]')) === 12, await v.get('f.draft'));
+    await v.page.click('[data-key="write"]');
     await v.until('s.values["velocity-limit"] === 50', 3000);
+    v.check('转速上限由人提高', true);
+    await v.go('calibrate');
     // Before the encoder is corrected the device refuses about one in five as too scattered. A person tries again.
     let tries = 0;
     do {
@@ -473,7 +502,9 @@ const journeys = {
     await v.shot('board-locked');
     await v.page.click('[data-key="start"]');
     await v.page.until('document.querySelector(".news").innerText.includes("锁着")', 8000);
-    v.check('按开始，板子拒绝，电机没有动', (await v.get('s.status.state')) === 'disabled' && !(await v.get('s.run')), await v.text('.news'));
+    // The refusal can overtake the state it leaves behind.
+    const off = await v.until('!s.run && s.status.state === "disabled"', 3000).then(() => true, () => false);
+    v.check('按开始，板子拒绝，电机没有动', off, [await v.text('.news'), await v.get('s.status.state'), await v.get('s.run')]);
     await v.page.click('[data-key="rehearse"]');
     await v.until('s.run?.kind === "rehearsal" && s.run.phase === "running"');
     await v.sleep(1500);
@@ -554,6 +585,11 @@ const journeys = {
     await v.page.key('Enter');
     await v.sleep(150);
     v.check('Ctrl K 查找能换页', (await v.get('f.view')) === 'diagnose');
+    await v.page.key('k', { ctrl: true });
+    await v.page.type('转动惯量');
+    await v.page.key('Enter');
+    await v.drawn();
+    v.check('Ctrl K 按中文名找到参数，光标停在它的数字上', (await v.page.run('document.activeElement.dataset.key')) === 'p-model-inertia', await v.page.run('document.activeElement.outerHTML.slice(0, 200)'));
   },
 
   /** Everything else a person can press, and the files taken along. */
@@ -637,6 +673,15 @@ const journeys = {
     await v.enter('p-velocity-bandwidth', '20');
     await v.page.click('[data-key="write"]');
     await v.until('Object.keys(f.draft).length === 0 && s.values["velocity-bandwidth"] === 20');
+    const gains = '[s.values["velocity-bandwidth"], s.values["velocity-kp"], s.values["velocity-ki"], s.values["position-kp"]]';
+    const stored = JSON.stringify(await v.get(gains.replaceAll('s.values', 's.stored')));
+    await v.page.until('Boolean(document.querySelector("[data-key=undo-write]:enabled"))', 5000);
+    await v.page.click('[data-key="undo-write"]');
+    await v.page.until('document.querySelector(".news").innerText.includes("已撤回")', 5000).catch(() => {});
+    v.check('一次撤回写入，连带算出的增益也都回来', JSON.stringify(await v.get(gains)) === stored && !(await v.page.run('Boolean(document.querySelector("[data-key=undo-write]"))')), [await v.get(gains), stored]);
+    await v.enter('p-velocity-bandwidth', '20');
+    await v.page.click('[data-key="write"]');
+    await v.until('Object.keys(f.draft).length === 0 && s.values["velocity-bandwidth"] === 20');
     await v.tried();
     const two = await newest();
     await v.page.click(`[data-key="see-${one.id}"]`);
@@ -662,6 +707,7 @@ const journeys = {
     const csv = await saved('csv', '.csv');
     const lines = csv.trim().split('\n').filter((line) => !line.startsWith('#'));
     v.check('CSV 存到磁盘，行数和数值与记录一致，写明是虚拟电机', lines.length === record.rows.length + 1 && lines[0] === record.columns.join(',') && lines.at(-1) === record.rows.at(-1).map((x) => x ?? '').join(',') && csv.includes('Not evidence about hardware'), [lines.length, record.rows.length, csv.slice(0, 120)]);
+    v.check('导出后说明文件名和去处', (await v.text('.news')).includes(`falcon-${record.id}.csv`), await v.text('.news'));
     const text = await saved('json', '.json');
     v.check('完整记录存到磁盘，和主机上的一样', text !== '' && JSON.stringify(JSON.parse(text)) === JSON.stringify(record), text.length);
     const other = v.host.records.heads.find((r) => r.kind === 'run' && r.id !== record.id).id;
@@ -767,6 +813,7 @@ journeys.layout = async (v) => {
           stop: stop.top >= 0 && stop.bottom <= innerHeight + 1 && stop.right <= innerWidth && stop.height >= 32,
           small: words.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12).length,
           unnamed: shown.filter((e) => e.matches('button, input, select') && !(e.innerText?.trim() || e.ariaLabel)).length,
+          cut: (() => { const t = document.querySelector('.history'); return t && t.checkVisibility() ? Math.max(0, t.scrollWidth - t.clientWidth) : 0; })(),
           squashed: shown.filter((e) => e.tagName === 'CANVAS' && e.width && Math.abs(e.width / devicePixelRatio - e.getBoundingClientRect().width) > 1).length,
           foreign: ${locale === 'en'} ? words.filter(chinese).map((e) => e.innerText.slice(0, 20)) : [],
           // Whatever can be pressed has to be on top at its own middle once it is scrolled into view.
@@ -779,7 +826,7 @@ journeys.layout = async (v) => {
           virtual: /虚拟电机|Virtual motor/.test(document.querySelector('.about').innerText) && document.querySelector('.about').checkVisibility(),
         };
       })()`);
-      v.check(`${name} ${place}：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、图没变形、语言一致、标明虚拟电机`, seen.at === place && seen.wider <= 0 && seen.stop && !seen.small && !seen.unnamed && !seen.covered.length && !seen.squashed && !seen.foreign.length && seen.virtual, seen);
+      v.check(`${name} ${place}：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、图没变形、语言一致、标明虚拟电机`, seen.at === place && seen.wider <= 0 && !seen.cut && seen.stop && !seen.small && !seen.unnamed && !seen.covered.length && !seen.squashed && !seen.foreign.length && seen.virtual, seen);
       if (['zh-390', 'en-1280-dark', 'zh-1280-at-200'].includes(name)) await v.shot(`layout-${name}-${place}`);
     }
   }

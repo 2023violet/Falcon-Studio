@@ -11,9 +11,12 @@ export const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 /** fetch refuses some of the ports Chrome may pick. */
 const listed = (port) => new Promise((done, fail) => { get(`http://127.0.0.1:${port}/json/list`, async (reply) => { let text = ''; for await (const part of reply) text += part; done(text); }).once('error', fail); });
 
+/** The first one a person can see: a page left behind keeps its fields, with the same names, out of sight. */
+const shown = (selector) => `[...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.checkVisibility())`;
+
 export async function open(url) {
   const profile = await mkdtemp(join(tmpdir(), 'falcon-verify-'));
-  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', '--force-device-scale-factor=1', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-proxy-server', '--hide-scrollbars', '--force-device-scale-factor=1', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const address = await new Promise((done, fail) => {
     let text = '';
     chrome.stderr.on('data', (part) => {
@@ -80,15 +83,15 @@ export async function open(url) {
       await page.until('document.readyState === "complete" && Boolean(window.falcon)');
     },
     async at(selector) {
-      await page.until(`Boolean(document.querySelector(${JSON.stringify(selector)}))`, 3000).catch(() => {});
-      const box = await page.run(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`);
+      await page.until(`Boolean(${shown(selector)})`, 3000).catch(() => {});
+      const box = await page.run(`(() => { const e = ${shown(selector)}; if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`);
       if (!box) throw new Error(`nothing matches ${selector}`);
       return box;
     },
     mouse: (type, [x, y], held = false) => send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', buttons: held ? 1 : 0, clickCount: 1 }),
     async click(selector) {
       // A person waits for a button to become available too.
-      await page.until(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); return Boolean(e) && !e.disabled; })()`, 5000).catch(() => { throw new Error(`nothing to click at ${selector}`); });
+      await page.until(`(() => { const e = ${shown(selector)}; return Boolean(e) && !e.disabled; })()`, 5000).catch(() => { throw new Error(`nothing to click at ${selector}`); });
       const at = await page.at(selector);
       await page.mouse('mouseMoved', at);
       await page.mouse('mousePressed', at, true);

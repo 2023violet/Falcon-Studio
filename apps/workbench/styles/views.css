@@ -12,6 +12,8 @@
 .ask input:disabled, .ask select:disabled { border-bottom-color: var(--line); }
 .amount.changed, .flag.changed { border: 2px solid var(--ink); font-weight: 600; }
 .amount[aria-invalid] { text-decoration: line-through; }
+/* What would do instead, right beside the number that will not. */
+.refused { margin-left: 8px; padding: 2px 7px; border: 1.5px solid var(--ink); border-radius: 3px; font-size: 14px; font-weight: 600; line-height: 1.4; white-space: nowrap; vertical-align: middle; }
 .segments { display: inline-flex; flex-wrap: wrap; }
 .segments button { border-radius: 0; margin-left: -1px; }
 .segments button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
@@ -85,6 +87,12 @@
 .gains li, .plist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); min-height: 47px; }
 .gains li > small, .plist li > small { grid-column: 1 / -1; color: var(--ink-3); }
 .gains .aside { margin-top: 14px; }
+.gains li > div:has(.refused), .plist li > div:has(.refused) { flex-wrap: wrap; }
+.gains li .refused, .plist li .refused { order: 1; margin: 2px 0 0; }
+.gains details { margin-top: 14px; }
+.gains summary { cursor: pointer; color: var(--ink-2); padding: 4px 0; }
+.gains details dt { margin-top: 8px; font-weight: 600; }
+.gains details dd { color: var(--ink-2); }
 .gains li > div, .plist li > div { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .gains .amount, .plist .amount { text-align: right; max-width: 14ch; min-width: 6.5ch; }
 .unit { color: var(--ink-3); width: 62px; font-size: 12px; white-space: nowrap; }
@@ -120,6 +128,15 @@
 .history .do { padding-right: 0; }
 /* The bandwidth sets both gains; where the table is narrow they are the first to go. They stay in the list on the left. */
 @container (max-width: 760px) { .history .gain { display: none; } }
+/* Where there is little room every column stays, closer together, with the two buttons one above the other. */
+@container (max-width: 560px) {
+  .history table { font-size: 12px; }
+  .history th, .history td { padding-right: 6px; }
+  .history thead th { white-space: normal; min-width: 31px; }
+  .history tbody button { font-size: 12px; padding: 0 2px; }
+  .history tbody th button { padding-left: 7px; }
+  .history .do button { display: block; margin-left: auto; white-space: normal; text-align: right; }
+}
 .history .dash { display: inline-block; vertical-align: middle; margin-right: 6px; }
 .remarks { display: grid; gap: 2px; padding-top: 10px; }
 .remarks .aside { max-width: none; }
@@ -207,6 +224,8 @@
 .matrix .wait { display: grid; justify-items: center; padding: 4px; font-size: 12px; }
 .matrix .wait i { border: 1px solid var(--line); border-radius: 50%; }
 
+/* In a low window the ring gives way to the words under it. */
+@media (min-width: 1181px) and (max-height: 820px) { .pictures .ringbox { padding-block: 8px; } .pictures .ring { width: 144px; height: 144px; } }
 @media (min-width: 1700px) {
   .pictures { grid-template-columns: minmax(0, 1fr) 340px; }
   .pictures .ring { width: 260px; height: 260px; }

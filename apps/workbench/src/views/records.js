@@ -2,7 +2,7 @@
 import { analyse } from '../core/analysis.js';
 import { strongOrders } from '../core/causes.js';
 import { fill, h, surface } from '../core/dom.js';
-import { csvOf, saveFile } from '../core/evidence.js';
+import { csvOf } from '../core/evidence.js';
 import { fit, num, tx } from '../core/text.js';
 import { readTrial, readTurn } from '../core/trial.js';
 import { clockText, ENDINGS, faultName, MODES, targetText } from '../core/words.js';
@@ -42,7 +42,7 @@ export class Records {
     fill(this.list,
       segments({ prefix: 'shelf', label: tx('哪一批', 'Which set'), value: this.shelf, options: [['kept', tx('这台电脑上的', 'On this computer')], ['board', tx('Board1 实板', 'Board1 bench')]], commit: (id) => { this.shelf = id; this.app.show(); } }),
       this.shelf === 'kept' ? this.kept(heads) : [
-        h('p', { className: 'aside' }, tx('2026 年 12 月在实板上测的 99 条记录，只读。电机是 12 V 供电、不带负载的 2804。', '99 records measured on the real board in December 2026, read only. A bare 2804 at 12 V, unloaded.')),
+        h('p', { className: 'aside' }, tx('Board1 是一块真实驱动板的代号。这里是 2026 年 12 月用它测的 99 条记录，只读。电机是 12 V 供电、不带负载的 2804。', 'Board1 is what one real driver board is called. These 99 records were measured with it in December 2026 and are read only. The motor is a bare 2804 at 12 V, unloaded.')),
         h('ul', { className: 'heads asked' }, QUESTIONS.map((q) => h('li', {}, h('button', { 'data-key': `q-${q.id}`, 'aria-pressed': String(q.id === (this.run?.question ?? QUESTIONS[0].id)), onclick: () => { this.run = this.app.board.runs[q.id].find((r) => r.row === q.start.row && r.speed === q.start.speed); this.app.show(); } }, h('b', {}, q.title()))))),
       ]);
     if (this.shelf === 'kept') { this.sparks(); this.open(); } else this.board();
@@ -116,8 +116,8 @@ export class Records {
         h('p', { className: 'aside' }, tx(`${record.source?.kind === 'board' ? 'Board1，真实电机。' : `${motor ? motor.zh : tx('按真板的规矩练习', '')}，虚拟电机，不能证明实物。`}${clockText(record.at)}，${num(length, 1)} 秒，${record.rows.length} 个读数${record.truncated ? '，太长，只留了前面一段' : ''}。`, `${record.source?.kind === 'board' ? 'Board1, a real motor. ' : `${motor ? motor.en : 'Practice for a real board'}, a virtual motor: no evidence about hardware. `}${clockText(record.at)}, ${num(length, 1)} s, ${record.rows.length} readings${record.truncated ? ', cut because it was too long' : ''}.`)),
         record.fault ? h('p', { className: 'warn hot' }, record.fault.faults.map(faultName).join(tx('、', ', ')), tx(`，发生在第 ${num(record.fault.t - t0, 2)} 秒`, ` at ${num(record.fault.t - t0, 2)} s`)) : null,
         h('div', { className: 'row' },
-          h('button', { 'data-key': 'csv', onclick: () => saveFile(`falcon-${id}.csv`, csvOf(record), 'text/csv') }, tx('导出 CSV', 'Export CSV')),
-          h('button', { 'data-key': 'json', onclick: () => saveFile(`falcon-${id}.json`, JSON.stringify(record), 'application/json') }, tx('导出完整记录', 'Export the full record')),
+          h('button', { 'data-key': 'csv', onclick: () => app.take(`falcon-${id}.csv`, csvOf(record), 'text/csv') }, tx('导出 CSV', 'Export CSV')),
+          h('button', { 'data-key': 'json', onclick: () => app.take(`falcon-${id}.json`, JSON.stringify(record), 'application/json') }, tx('导出完整记录', 'Export the full record')),
           same.length ? h('select', { 'data-key': 'other', 'aria-label': tx('叠上另一次', 'Lay another over it'), onchange: (e) => { this.other = e.target.value || null; app.show(); } }, h('option', { value: '' }, tx('不叠加', 'Nothing laid over')), [...same].reverse().slice(0, 40).map((r) => h('option', { value: r.id, selected: r.id === this.other }, `${this.title(r)}  ${clockText(r.at)}`))) : null,
           this.draftFrom(record))),
       this.scope.node, turn ? h('div', { className: 'ringbox' }, this.ring.node) : null);

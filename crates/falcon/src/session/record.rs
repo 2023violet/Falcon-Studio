@@ -178,7 +178,8 @@ impl Session {
         fault.insert("journal".into(), s.journal.iter().rev().take(40).rev().cloned().collect());
         let mode = s.status.as_ref().map(|now| now.mode.clone());
         let mine = run.and_then(|id| s.run.take_if(|r| r.id == id));
-        self.event(&mut s, "ended", json!({ "why": "fault", "id": id }));
+        // Nothing ended when nothing was running; what is new is the record.
+        self.event(&mut s, if mine.is_some() { "ended" } else { "kept" }, json!({ "why": "fault", "id": id }));
         match mine {
             Some(run) => self.keep_run(&s, run, "fault", Some(fault.into())),
             None => {

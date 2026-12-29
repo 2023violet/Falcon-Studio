@@ -5,9 +5,9 @@ export const DEG = 180 / Math.PI;
 
 export const MODES = {
   current: { name: () => tx('电流', 'Current'), unit: 'A', scale: 1, digits: 2 },
-  velocity: { name: () => tx('速度', 'Speed'), unit: 'rad/s', scale: 1, digits: 2 },
-  position: { name: () => tx('位置', 'Position'), unit: '°', scale: DEG, digits: 1 },
-  impedance: { name: () => tx('阻抗', 'Impedance'), unit: '°', scale: DEG, digits: 1 },
+  velocity: { name: () => tx('速度', 'Speed'), about: () => tx('负载轻重变了，也尽量保持这个转速。', 'It tries to keep this speed whatever the load.'), unit: 'rad/s', scale: 1, digits: 2 },
+  position: { name: () => tx('位置', 'Position'), about: () => tx('转到就停住，推它会顶回来。', 'It goes there and stays, and pushes back when pushed.'), unit: '°', scale: DEG, digits: 1 },
+  impedance: { name: () => tx('阻抗', 'Impedance'), about: () => tx('推得越远，顶得越用力。刚度大就硬，阻尼大就不晃。', 'The farther it is pushed, the harder it pushes back. Stiffness makes it hard, damping keeps it from swinging.'), unit: '°', scale: DEG, digits: 1 },
 };
 
 const differing = ({ differs = [] }) => differs.slice(0, 4).map((d) => (d.now === null || d.kept === null ? d.name : `${d.name} ${plain(Number(d.now.toPrecision(6)))}${tx('，记的是 ', ', noted ')}${plain(Number(d.kept.toPrecision(6)))}`)).join(tx('；', '; ')) + (differs.length > 4 ? tx(`；共 ${differs.length} 处`, `; ${differs.length} in all`) : '');

@@ -1,6 +1,7 @@
 /** Run: one sentence that says what the motor should do, and what it really does beneath it. */
 import { fill, h } from '../core/dom.js';
 import { num, tx } from '../core/text.js';
+import { springSpeed, tripSpeed } from '../core/margins.js';
 import { DEG, ENDINGS, MODES, refusalText } from '../core/words.js';
 import { marksOf } from './diagnose.js';
 import { field, segments } from '../ui/field.js';
@@ -99,9 +100,11 @@ export class Run {
     const by = (app.plan[mode][0] - here) * DEG;
     const turns = Math.abs(by) / 360;
     const v = app.values;
-    const fastest = Math.min(mode === 'position' ? (v['position-kp'] ?? 0) * Math.abs(by) / DEG : Infinity, v['velocity-limit'] ?? 0);
+    // The position loop is held to the speed limit; a spring is not, and one stretched too far trips the firmware.
+    const fastest = mode === 'position' ? Math.min((v['position-kp'] ?? 0) * Math.abs(by) / DEG, v['velocity-limit'] ?? 0) : springSpeed(v, by / DEG, app.plan[mode][2], app.plan[mode][3]);
+    const harsh = mode === 'impedance' && (turns > 1 || 1.15 * fastest > tripSpeed(v));
     const near = here * DEG + (((app.plan[mode][0] * DEG - here * DEG + 180) % 360 + 360) % 360) - 180;
-    return { by, turns, far: turns > 1, fastest, near: Math.round(near * 10) / 10, key: `${Math.round(by)}` };
+    return { by, turns, far: turns > 1, harsh, fastest, near: Math.round(near * 10) / 10, key: `${Math.round(by)}` };
   }
 
   remark(mode, running, blocks, way) {
@@ -117,13 +120,14 @@ export class Run {
     ];
     const back = way && way.by < 0;
     const distance = way && (way.far ? tx(`${back ? '往回' : '往前'}转 ${num(way.turns, 1)} 圈`, `${num(way.turns, 1)} turns ${back ? 'back' : 'forward'}`) : tx(`${back ? '往回' : '往前'} ${num(Math.abs(way.by), 0)}°`, `${num(Math.abs(way.by), 0)}° ${back ? 'back' : 'forward'}`));
+    if (way?.harsh) return h('p', { className: 'warn' }, tx(`要从现在的位置${distance}。弹簧会猛拉过去，转速一过 ${num(tripSpeed(app.values), 0)} rad/s 就自动关断。`, `From here that is ${distance}. The spring will yank it there, and above ${num(tripSpeed(app.values), 0)} rad/s it trips.`));
     if (way?.far) return [
-      h('p', { className: 'warn' }, mode === 'position' ? tx(`要从现在的位置${distance}，途中最快可到 ${num(way.fastest, 0)} rad/s。`, `From here that is ${distance}, at up to ${num(way.fastest, 0)} rad/s on the way.`) : tx(`要从现在的位置${distance}。`, `From here that is ${distance}.`)),
+      h('p', { className: 'warn' }, tx(`要从现在的位置${distance}，途中最快可到 ${num(way.fastest, 0)} rad/s。`, `From here that is ${distance}, at up to ${num(way.fastest, 0)} rad/s on the way.`)),
       h('button', { className: 'link', 'data-key': 'near', onclick: () => { const next = [...app.plan[mode]]; next[0] = way.near / DEG; app.aim(next); } }, tx(`改成最近的 ${num(way.near, 1)}°`, `Use the nearest, ${num(way.near, 1)}°`)),
     ];
     const v = app.values;
-    return [way ? h('p', { className: 'aside' }, tx(`从现在的位置${distance}。`, `From here, ${distance}.`)) : null,
-      mode === 'current' ? h('p', { className: 'aside' }, tx(`给的是力，不管转速：没有负载时最快可到 ${num(v['velocity-limit'], 0)} rad/s。`, `This sets the push, not the speed: without a load it may reach ${num(v['velocity-limit'], 0)} rad/s.`)) : null,
+    return [way ? h('p', { className: 'aside' }, Math.abs(way.by) < 1 ? tx('就在现在的位置。', 'That is where it is now.') : tx(`从现在的位置${distance}。`, `From here, ${distance}.`)) : null, MODES[mode].about ? h('p', { className: 'aside' }, MODES[mode].about()) : null,
+      mode === 'current' ? h('p', { className: 'aside' }, tx(`给的是力，不管转速：没有负载时会越转越快，超过 ${num(tripSpeed(v), 0)} rad/s 就自动关断。`, `This sets the push, not the speed: without a load it keeps getting faster, and trips above ${num(tripSpeed(v), 0)} rad/s.`)) : null,
       h('button', { className: 'link', 'data-key': 'limits', onclick: () => app.go('tune', 'limits') }, tx(`上限 ${num(v['velocity-limit'], 0)} rad/s、${num(Math.min(v['current-limit'], v['iq-limit']), 1)} A，去改`, `Limits ${num(v['velocity-limit'], 0)} rad/s and ${num(Math.min(v['current-limit'], v['iq-limit']), 1)} A. Change`))];
   }
 
@@ -159,6 +163,9 @@ export class Run {
     if (app.bounds?.locked) return [
       h('button', { className: 'main', 'data-key': 'rehearse', disabled: app.pending.has('rehearse'), onclick: () => app.rehearse() }, tx('演练 60 秒', 'Rehearse for 60 s')),
       h('button', { className: 'link', 'data-key': 'start', disabled: app.pending.has('start'), onclick: () => app.start() }, tx('开始，看它拒绝', 'Start, to see it refuse'))];
+    if (way?.harsh) return [
+      h('button', { className: 'main', 'data-key': 'here', onclick: () => app.holdHere() }, tx('改成现在的位置', 'Hold it where it is')),
+      h('button', { className: 'link', 'data-key': 'start', disabled: app.pending.has('start'), onclick: () => app.start() }, way.far ? tx(`仍然开始，转 ${num(way.turns, 1)} 圈`, `Start anyway, ${num(way.turns, 1)} turns`) : tx('仍然开始', 'Start anyway'))];
     return h('button', { className: 'main', 'data-key': 'start', disabled: app.pending.has('start'), onclick: () => app.start() }, way?.far ? tx(`开始，转 ${num(way.turns, 1)} 圈`, `Start, ${num(way.turns, 1)} turns`) : tx('开始', 'Start'));
   }
 
@@ -189,7 +196,7 @@ export class Run {
     const same = !running || (running.kind === 'run' && running.mode === mode);
     const most = this.limits()[mode];
     const value = app.plan[mode][index] * m.scale;
-    const more = { events: marksOf(app), read: app.read };
+    const more = { events: marksOf(app), read: app.read, stream: app.client.generation };
     this.scope.draw(rows, same && app.open ? { ...more, target: { value, live: running?.phase === 'running', text: `${num(value, m.digits)}${m.unit === '°' ? '°' : ''}`, min: -most, max: most } } : more);
   }
 }

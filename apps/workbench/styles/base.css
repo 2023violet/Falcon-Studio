@@ -1,50 +1,52 @@
 /* Colour on this page means one thing: how far the motor is outside its allowance. Everything else
-   is porcelain and graphite, and only the rotor is round. Red is a fault, or STOP while it turns. */
+   is grey without any tint, and only the rotor is round. Red is a fault, or STOP while it turns. */
 /* At its regular weight Bahnschrift is heavier than the Chinese beside it, so that one is set at 330. */
 @font-face { font-family: Falcon; font-weight: 300; font-variation-settings: "wght" 300; src: local("Bahnschrift"); unicode-range: U+0020-024F, U+2070-20CF, U+2200-22FF; }
 @font-face { font-family: Falcon; font-weight: 400; font-variation-settings: "wght" 330; src: local("Bahnschrift"); unicode-range: U+0020-024F, U+2070-20CF, U+2200-22FF; }
 @font-face { font-family: Falcon; font-weight: 600; font-variation-settings: "wght" 600; src: local("Bahnschrift"); unicode-range: U+0020-024F, U+2070-20CF, U+2200-22FF; }
 :root {
-  --ground: #e6ebeb;
-  --plate: #f7f9f9;
-  --ink: #14222b;
-  --ink-2: #435560;
-  --ink-3: #5c6c76;
-  --line: #ccd4d6;
-  --grid: #e4e9ea;
-  --rim: #b9c3c6;
-  --plot: #f7f9f9;
-  --edge: #84939b;
-  --band: #dde3e4;
+  --ground: #ffffff;
+  --plate: #f7f7f7;
+  --ink: #1a1a1a;
+  --ink-2: #4d4d4d;
+  --ink-3: #6e6e6e;
+  --line: #e5e5e5;
+  --grid: #efefef;
+  --rim: #dadada;
+  --plot: #ffffff;
+  --edge: #949494;
+  --band: #ebebeb;
   --fast: #d97500;
-  --slow: #2f4fd0;
-  --fast-soft: #f2ddbd;
-  --slow-soft: #d3daf6;
-  --hazard: #c8102e;
-  --on-hazard: #fff;
+  --slow: #3a72ee;
+  --fast-soft: #fbe6c8;
+  --slow-soft: #d9e4fd;
+  --hazard: #cf222e;
+  --halt: #cf222e;
+  --on-halt: #fff;
   color-scheme: light;
   font: 14px/1.55 sans-serif;
   font-family: Falcon, Bahnschrift, "DIN Alternate", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 :root[data-theme="dark"] {
-  --ground: #172026;
-  --plate: #1f2a31;
-  --ink: #e6ecee;
-  --ink-2: #b1bec4;
-  --ink-3: #93a2aa;
-  --line: #34424a;
-  --grid: #223038;
-  --rim: #4a5a63;
-  --plot: #10181d;
-  --edge: #6d7e87;
-  --band: #26333b;
-  --fast: #d98e22;
-  --slow: #6f8dff;
-  --fast-soft: #4a3a20;
-  --slow-soft: #2b3761;
-  --hazard: #ff5a5f;
-  --on-hazard: #1b0c0d;
+  --ground: #1f1f1f;
+  --plate: #181818;
+  --ink: #e8e8e8;
+  --ink-2: #b4b4b4;
+  --ink-3: #969696;
+  --line: #2e2e2e;
+  --grid: #292929;
+  --rim: #3d3d3d;
+  --plot: #1f1f1f;
+  --edge: #757575;
+  --band: #333333;
+  --fast: #f0a33c;
+  --slow: #7da6ff;
+  --fast-soft: #4a3820;
+  --slow-soft: #2a3a5e;
+  --hazard: #ff6b66;
+  --halt: #d1323a;
+  --on-halt: #fff;
   color-scheme: dark;
 }
 
@@ -61,7 +63,7 @@ b { font-weight: 600; }
 
 button, input, select { font: inherit; color: inherit; }
 button {
-  background: none; border: 1px solid var(--edge); border-radius: 3px;
+  background: none; border: 1px solid var(--rim); border-radius: 3px;
   padding: 5px 12px; min-height: 32px; cursor: pointer; white-space: nowrap;
 }
 button:hover:not(:disabled) { border-color: var(--ink); }
@@ -117,10 +119,9 @@ input:disabled, select:disabled { color: var(--ink-3); border-color: var(--line)
 .tray { padding: 0 20px 12px; }
 .offer { width: 100%; white-space: normal; border: 2px solid var(--ink); font-weight: 600; text-align: left; }
 .stop { min-height: 60px; border-width: 0; border-top: 1px solid var(--line); border-radius: 0; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; flex: none; }
-.stop:not(:disabled) { background: var(--ink); color: var(--plate); }
-:root[data-theme="dark"] .stop:not(:disabled, .hot) { background: var(--ground); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.stop:not(:disabled) { background: var(--rim); color: var(--ink); }
 .stop small { font-size: 14px; font-weight: 400; opacity: .85; }
-.stop.hot, .stop.hot:hover:not(:disabled), .stop.hot:active:not(:disabled) { background: var(--hazard); color: var(--on-hazard); }
+.stop.hot, .stop.hot:hover:not(:disabled), .stop.hot:active:not(:disabled) { background: var(--halt); color: var(--on-halt); }
 .stop:focus-visible { outline-offset: -5px; outline-color: currentColor; }
 
 /* The six places, in the order the work goes. */
@@ -145,7 +146,7 @@ main { grid-area: main; overflow: auto; min-width: 0; }
 /* It opens over the page, never over the motor: STOP stays in sight and in reach. */
 .scrim { position: fixed; inset: 0 0 0 280px; z-index: 5; background: rgb(20 34 43 / .28); }
 .scrim[hidden] { display: none; }
-.palette { margin: 12vh auto auto; width: min(560px, 92%); border-radius: 3px; background: var(--plate); box-shadow: 0 18px 60px rgb(10 20 28 / .32); }
+.palette { margin: 12vh auto auto; width: min(560px, 92%); border-radius: 3px; background: var(--plate); box-shadow: 0 18px 60px rgb(0 0 0 / .32); }
 .palette input { width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 17px; padding: 16px 20px; background: none; }
 .palette input:focus { outline: none; }
 .palette ul { max-height: 46vh; overflow: auto; padding: 6px 0; }
