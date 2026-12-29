@@ -26,13 +26,41 @@ fn root_mean_square(values: impl Iterator<Item = f64>) -> f64 {
     (sum / n).sqrt()
 }
 
-/// The table less what repeats this many times a turn.
-fn without(table: &[f64], order: usize) -> Vec<f64> {
+/// What the firmware may leave out as noise, in amperes: it does so below 0.5 mA, and what it then finds differs a little each time.
+const FAINT: f64 = 0.0007;
+
+/// The part of a table that repeats this many times a turn: its size, and itself.
+fn wave(table: &[f64], order: usize) -> (f64, Vec<f64>) {
     let n = table.len() as f64;
     let angle = |i: usize| std::f64::consts::TAU * order as f64 * i as f64 / n;
     let sum = |wave: fn(f64) -> f64| table.iter().enumerate().map(|(i, v)| v * wave(angle(i))).sum::<f64>() * 2.0 / n;
     let (c, s) = (sum(f64::cos), sum(f64::sin));
-    table.iter().enumerate().map(|(i, v)| v - c * angle(i).cos() - s * angle(i).sin()).collect()
+    (c.hypot(s), (0..table.len()).map(|i| c * angle(i).cos() + s * angle(i).sin()).collect())
+}
+
+/// Takes out what only one of the two tables has, if it is so faint that the firmware may have left it out of the other.
+fn leave_out_the_doubtful(a: &mut [f64], b: &mut [f64]) {
+    for order in 1..=128 {
+        let ((in_a, _), (in_b, _)) = (wave(a, order), wave(b, order));
+        let (one, size, other) = if in_a > in_b { (&mut *a, in_a, in_b) } else { (&mut *b, in_b, in_a) };
+        if other > 0.0001 || !(0.0004..FAINT).contains(&size) { continue; }
+        println!("table cogging: {:.2} mA, {order} times a turn, is in one table only", size * 1e3);
+        let (_, part) = wave(one, order);
+        for (v, w) in one.iter_mut().zip(part) { *v -= w; }
+    }
+}
+
+#[test]
+fn only_what_the_firmware_may_have_left_out_is_left_out() {
+    let made = |waves: &[(f64, f64)]| -> Vec<f64> { (0..1024).map(|i| waves.iter().map(|(size, order)| size * (std::f64::consts::TAU * order * f64::from(i) / 1024.0 + 0.3).cos()).sum()).collect() };
+    let apart = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+    let main = (0.0098, 7.0);
+    let (mut a, mut b) = (made(&[main, (0.00058, 35.0)]), made(&[main, (0.00055, 14.0)]));
+    leave_out_the_doubtful(&mut a, &mut b);
+    assert!(apart(&a, &b) < 1e-9);
+    let (mut a, mut b) = (made(&[main, (0.0009, 14.0)]), made(&[main]));
+    leave_out_the_doubtful(&mut a, &mut b);
+    assert!(apart(&a, &b) > 0.0008, "too large to be left out by chance");
 }
 
 /// Against the storage the Node host left after the same six steps on the same virtual motor.
@@ -87,16 +115,11 @@ fn six_steps_from_nothing_find_what_the_program_before_found() {
     }
     for name in ["cogging", "encoder", "encoderFine"] {
         let numbers = |view: &Value| -> Vec<f64> { view["tables"][name].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect() };
-        let (new, old) = (numbers(&found), numbers(&before));
+        let (mut new, mut old) = (numbers(&found), numbers(&before));
         assert_eq!(new.len(), old.len(), "{name}");
-        let from = |old: &[f64]| root_mean_square(new.iter().zip(old).map(|(a, b)| a - b)) / root_mean_square(old.iter().copied());
-        let mut apart = from(&old);
-        if name == "cogging" {
-            // The firmware leaves out what it takes for noise. The second wave of this motor's seven is just
-            // about that small, so it is in some results and not in others, whichever program asks.
-            println!("table cogging: {:.2} % apart as stored", apart * 100.0);
-            apart = apart.min(from(&without(&old, 14)));
-        }
+        // Which of the faintest waves are in the table differs from one time to the next, whichever program asks.
+        if name == "cogging" { leave_out_the_doubtful(&mut new, &mut old); }
+        let apart = root_mean_square(new.iter().zip(&old).map(|(a, b)| a - b)) / root_mean_square(old.iter().copied());
         println!("table {name}: {:.2} % apart", apart * 100.0);
         if apart > worst.0 { worst = (apart, name); }
     }
@@ -144,11 +167,13 @@ fn a_calibration_is_ended_by_a_stop_and_by_a_watcher_that_falls_silent() {
 #[ignore = "needs the simulator"]
 fn a_calibration_waits_for_the_rotor_to_rest_and_a_stop_then_keeps_it_from_starting() {
     let bench = Bench::connected(calibrated_flash(), &["--load-torque-nm", "0.0025,4000000"]);
-    until("the rotor is dragged round", 10, || bench.last().velocity.is_some_and(|v| v.abs() > 3.0));
+    // At 3 rad/s it would have been moving for 6 ms and turned by less than counts as moving.
+    until("the rotor is dragged round", 10, || bench.last().velocity.is_some_and(|v| v.abs() > 20.0));
     bench.told.lock().unwrap().sent.clear();
     let (session, permit) = (bench.session.clone(), bench.permit());
     let asked = thread::spawn(move || session.calibrate(permit, stage("rotor")));
-    until("it waits", 2, || bench.view()["calibration"]["state"] == "WAITING");
+    until("it waits", 2, || asked.is_finished() || bench.view()["calibration"]["state"] == "WAITING");
+    if asked.is_finished() { panic!("it did not wait: {:?}", asked.join().unwrap()); }
     assert_eq!((bench.view()["moving"].as_bool(), bench.view()["owner"].as_str()), (Some(true), Some("a")));
     thread::sleep(Duration::from_millis(700));
     assert_eq!(bench.view()["calibration"]["state"], "WAITING");

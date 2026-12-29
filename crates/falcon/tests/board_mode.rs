@@ -22,7 +22,11 @@ fn source(bench: &Bench, locked: bool, kept: &Path, more: &[&str]) -> Source {
 
 /// Connected as one whose firmware is not locked, after it was seen locked.
 fn unlocked(more: &[&str]) -> (Bench, PathBuf) {
-    let bench = Bench::new(calibrated_flash());
+    unlocked_with(calibrated_flash(), more)
+}
+
+fn unlocked_with(flash: PathBuf, more: &[&str]) -> (Bench, PathBuf) {
+    let bench = Bench::new(flash);
     let kept = folder().join("board.json");
     bench.session.connect(source(&bench, true, &kept, &[])).unwrap();
     bench.session.disconnect().unwrap();
@@ -196,6 +200,52 @@ fn a_motor_whose_stored_zero_is_wrong_is_stopped() {
             assert!(fastest < 20.0, "the firmware's own limit is 20");
         }
     });
+}
+
+/// What happens to a motor told to turn at 3 rad/s: how it ended, and the faults the device reports.
+fn mishap(more: &[&str]) -> (String, Value) {
+    let (bench, _) = unlocked(more);
+    bench.session.start(bench.permit(), slowly(3.0, 10.0)).unwrap();
+    until("the end", 11, || bench.view()["run"].is_null());
+    bench.assert_off_or_fault();
+    let view = bench.view();
+    println!("{more:?}: {}, {}", bench.record()["ending"], view["status"]["faults"]);
+    assert_eq!(view["unstopped"], false);
+    (bench.record()["ending"].as_str().unwrap().into(), view["status"]["faults"].clone())
+}
+
+/// The simulated motor is switched on for less than a second before it is started, so all of it happens in the run.
+#[test]
+#[ignore = "needs the simulator"]
+fn a_mishap_on_a_board_ends_the_run_whoever_notices_first() {
+    thread::scope(|s| {
+        let all = [
+            (["--friction-nm", "0.05"], "stuck", "STALL"),
+            (["--load-torque-nm", "0.06,4000000"], "over-speed", "OVER_SPEED"),
+            (["--load-torque-nm", "-0.06,4000000"], "over-speed", "OVER_SPEED"),
+            (["--driver-fault-us", "4000000"], "fault", "DRIVER_FAULT"),
+            (["--encoder-stuck-us", "4000000"], "no-readings", "SAMPLE_INVALID"),
+        ].map(|(more, here, there)| (s.spawn(move || mishap(&more)), here, there));
+        for (run, here, there) in all {
+            let (ending, faults) = run.join().unwrap();
+            assert!(ending == here || (ending == "fault" && faults[0] == there), "{here}: {ending}, {faults}");
+        }
+    });
+}
+
+/// The firmware has its own rule for this, about as quick. Here it is given a longer one.
+#[test]
+#[ignore = "needs the simulator"]
+fn a_motor_that_is_held_is_stopped_without_the_firmware() {
+    let flash = calibrated_flash();
+    {
+        let bench = Bench::connected(flash.clone(), &[]);
+        bench.session.write(json!({ "trip-stall-ms": 5000 }).as_object().unwrap()).unwrap();
+        bench.session.save().unwrap();
+    }
+    let (bench, _) = unlocked_with(flash, &["--friction-nm", "0.05"]);
+    bench.session.start(bench.permit(), slowly(3.0, 10.0)).unwrap();
+    over(&bench, "stuck", Duration::from_secs(5));
 }
 
 #[test]

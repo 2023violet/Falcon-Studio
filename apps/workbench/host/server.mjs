@@ -35,7 +35,6 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null, board
   // Opens one browser as the person's, once. An agent that fetches the front page gets no key to the motor.
   let ticket = randomBytes(24).toString('hex');
   const agentKey = randomBytes(24).toString('hex');
-  writeFileSync(join(home, 'agent-key'), agentKey, { mode: 0o600 });
   const table = JSON.parse(readFileSync(join(ROOT, 'data/parameters.json'), 'utf8'));
   const records = new Records(join(home, 'records'));
   const pages = new Map();
@@ -111,6 +110,7 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null, board
   const json = (response, code, value) => response.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }).end(JSON.stringify(value));
   const body = async (request) => {
     let text = '';
+    request.setEncoding('utf8');
     for await (const part of request) {
       text += part;
       if (text.length > BODY_MAX) throw new Error('too large');
@@ -220,5 +220,12 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null, board
     server.closeAllConnections();
     await new Promise((done) => server.close(done));
   };
-  return new Promise((ready, fail) => server.once('error', fail).listen(port, '127.0.0.1', () => ready({ port: server.address().port, link: invite, agentKey, session, records, close })));
+  return new Promise((ready, fail) => {
+    server.once('error', async (error) => { clearInterval(beat); await session.close(); fail(error); });
+    server.listen(port, '127.0.0.1', () => {
+      // Only now: another workbench may be running here, and its agent goes on using its key.
+      writeFileSync(join(home, 'agent-key'), agentKey, { mode: 0o600 });
+      ready({ port: server.address().port, link: invite, agentKey, session, records, close });
+    });
+  });
 }

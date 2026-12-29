@@ -9,7 +9,7 @@
  * first time it calibrates a virtual motor and keeps its storage, which takes about three minutes.
  */
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -313,13 +313,25 @@ const journeys = {
     await v.enter('aim-0', '190');
     await v.start();
     await v.sleep(900);
-    await v.page.click('[data-key="stop"]');
-    await rest();
     await v.go('calibrate');
-    await v.page.run('[...document.querySelectorAll(".act button")].find((b) => !b.disabled).click()');
-    const red = await v.page.until('falcon.state().state.calibration?.state === "WAITING" && document.querySelector(".stop").classList.contains("hot")', 3000).then(() => true, () => false);
+    // The rotor rests after three quarters of a second. That is too short to be watched from outside the page on a busy computer.
+    const red = await v.page.run(`new Promise((done) => {
+      const stop = document.querySelector('.stop');
+      const steps = [
+        () => { const { status, run } = falcon.state().state; const begin = [...document.querySelectorAll('.act button')].find((b) => !b.disabled); if (status.state !== 'disabled' || run || !begin) return false; begin.click(); return true; },
+        () => falcon.state().state.calibration?.state === 'WAITING' && stop.classList.contains('hot'),
+      ];
+      stop.click();
+      const end = performance.now() + 5000;
+      const look = setInterval(() => {
+        while (steps.length && steps[0]()) steps.shift();
+        if (steps.length && performance.now() < end) return;
+        clearInterval(look);
+        stop.click();
+        done(!steps.length);
+      }, 5);
+    })`);
     v.check('等转子停稳时就算在动，停止键是红的', red, session.calibration);
-    await v.page.click('[data-key="stop"]');
     v.check('等待时停止，标定不会再开始', await still(3000) && !session.calibration, session.calibration);
 
     session.start({ mode: 'velocity', values: [30], owner: 'another-window' });
@@ -543,6 +555,187 @@ const journeys = {
     await v.sleep(150);
     v.check('Ctrl K 查找能换页', (await v.get('f.view')) === 'diagnose');
   },
+
+  /** Everything else a person can press, and the files taken along. */
+  async controls(v) {
+    const folder = join(v.home, 'downloads');
+    mkdirSync(folder);
+    await v.page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
+    const saved = async (key, ending) => {
+      const before = readdirSync(folder);
+      await v.page.click(`[data-key="${key}"]`);
+      for (const end = Date.now() + 8000; Date.now() < end; await v.sleep(50)) {
+        const file = readdirSync(folder).find((name) => !before.includes(name) && name.endsWith(ending));
+        if (file) return readFileSync(join(folder, file), 'utf8');
+      }
+      return '';
+    };
+    const newest = async () => JSON.parse(await v.host.records.read(v.host.records.heads.at(-1).id));
+    const once = async (speed) => { await v.go('run'); await v.enter('aim-0', String(speed)); await v.start(); await v.ran(1.2); await v.page.click('[data-key="stop"]'); await v.still(); await v.page.until('Boolean(document.querySelector("[data-key=last]"))', 5000); };
+
+    await v.page.click('[data-key="theme"]');
+    await v.page.click('[data-key="language"]');
+    await v.page.load();
+    v.check('换成深色和英文，刷新后还在', (await v.page.run('document.documentElement.dataset.theme')) === 'dark' && (await v.text('.bar')).includes('Connect'), await v.text('.bar'));
+    await v.page.click('[data-key="theme"]');
+    await v.page.click('[data-key="language"]');
+    await v.drawn();
+    v.check('换得回来', (await v.page.run('document.documentElement.dataset.theme')) === 'light' && (await v.text('.bar')).includes('连接'), await v.text('.bar'));
+
+    await v.connect();
+    await once(5);
+    const pictures = [];
+    for (const key of await v.page.run('[...document.querySelectorAll("[data-key^=window-]")].map((b) => b.dataset.key)')) { await v.page.click(`[data-key="${key}"]`); await v.drawn(); pictures.push(await v.page.run(`document.querySelector('[data-key="${key}"]').ariaPressed`)); }
+    v.check('每种显示时长都选得上', pictures.length > 2 && pictures.every((on) => on === 'true'), pictures);
+    const plot = await v.page.at('.scope canvas');
+    const looked = () => v.page.run('document.querySelector("[data-key=hold]").ariaPressed');
+    await v.page.mouse('mousePressed', plot, true);
+    for (let i = 1; i <= 5; i += 1) await v.page.mouse('mouseMoved', [plot[0] + 20 * i, plot[1]], true);
+    await v.page.mouse('mouseReleased', [plot[0] + 100, plot[1]]);
+    await v.drawn();
+    const panned = await looked();
+    await v.page.click('[data-key="hold"]');
+    await v.drawn();
+    v.check('拖动波形看以前的，再回到现在', panned === 'true' && (await looked()) === 'false', [panned, await looked()]);
+
+    await v.page.click('[data-key="limits"]');
+    await v.drawn();
+    v.check('“去改上限”带到全部参数', (await v.get('f.view')) === 'tune' && await v.page.run('!document.querySelector(".table").hidden'));
+    await v.page.click('[data-key="search"]');
+    await v.page.type('velocity-ki');
+    await v.drawn();
+    v.check('按名称找参数', (await v.page.run('document.querySelectorAll(".plist li").length')) === 1 && (await v.page.run('document.activeElement.dataset.key')) === 'search', await v.text('.plist'));
+    await v.page.key('a', { ctrl: true });
+    await v.page.type('没有这个参数');
+    await v.drawn();
+    v.check('找不到时说明', (await v.text('.lists')).includes('没有匹配'), await v.text('.lists'));
+    await v.page.key('a', { ctrl: true });
+    await v.page.type(' ');
+    await v.drawn();
+    const groups = await v.page.run('[...document.querySelectorAll("[data-key^=group-]")].map((b) => b.dataset.key)');
+    const far = [];
+    for (const key of groups) { await v.page.click(`[data-key="${key}"]`); await v.drawn(); if (!await v.page.run(`(() => { const b = document.getElementById('${key}').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; })()`)) far.push(key); }
+    v.check('每组参数都跳得到', groups.length === 8 && !far.length, [groups, far]);
+
+    await v.page.click('[data-key="tab-velocity"]');
+    const flag = await v.get('s.values["cogging-enable"]');
+    await v.page.click('[data-key="p-cogging-enable"]');
+    await v.enter('p-velocity-ki', '0.05');
+    const drafted = await v.get('f.draft');
+    await v.page.click('[data-key="undo-velocity-ki"]');
+    await v.drawn();
+    v.check('开关进草稿，单项撤得回', drafted['cogging-enable'] === (flag ? 0 : 1) && drafted['velocity-ki'] === 0.05 && JSON.stringify(await v.get('f.draft')) === JSON.stringify({ 'cogging-enable': flag ? 0 : 1 }), [drafted, await v.get('f.draft')]);
+    await v.page.click('[data-key="discard"]');
+    await v.drawn();
+    v.check('放弃全部改动', (await v.get('Object.keys(f.draft).length')) === 0);
+
+    await v.choose('try-length', '1.5');
+    await v.tried();
+    const one = await newest();
+    v.check('记录长度按选的来', near(one.edge.codes.length * one.edge.periodS, 1.5, 0.1), one.edge.codes.length * one.edge.periodS);
+    await v.choose('try-length', '');
+    await v.enter('p-velocity-bandwidth', '20');
+    await v.page.click('[data-key="write"]');
+    await v.until('Object.keys(f.draft).length === 0 && s.values["velocity-bandwidth"] === 20');
+    await v.tried();
+    const two = await newest();
+    await v.page.click(`[data-key="see-${one.id}"]`);
+    await v.page.until(`document.querySelector('[data-key="see-${one.id}"]').ariaPressed === 'true'`, 3000);
+    await v.page.click(`[data-key="base-${two.id}"]`);
+    v.check('回看以前的试动，选另一次作对照', await v.page.until('document.querySelector(".history tr.base") !== null && document.querySelector(".history tr.now td b, .history tr.now") !== null', 3000).catch(() => false), await v.text('.history'));
+    await v.page.click(`[data-key="back-${one.id}"]`);
+    await v.drawn();
+    v.check('“用这组参数”只进草稿', (await v.get('f.draft["velocity-bandwidth"]')) === 10 && (await v.get('s.values["velocity-bandwidth"]')) === 20, await v.get('f.draft'));
+    await v.page.click('[data-key="discard"]');
+    if (await v.page.run('Boolean(document.querySelector("[data-key=orders-all]"))')) {
+      const count = () => v.page.run('document.querySelectorAll(".orders li").length');
+      const few = await count();
+      await v.page.click('[data-key="orders-all"]');
+      v.check('转子环的其余几项展得开', await count() > few, [few, await count()]);
+    }
+
+    await once(8);
+    await v.page.click('[data-key="last"]');
+    await v.page.until('Boolean(document.querySelector("[data-key=csv]"))', 5000);
+    const record = await newest();
+    v.check('“上次”打开的就是刚才那次', (await v.page.run('document.querySelector(".heads [aria-pressed=true]").dataset.key')) === `rec-${record.id}`);
+    const csv = await saved('csv', '.csv');
+    const lines = csv.trim().split('\n').filter((line) => !line.startsWith('#'));
+    v.check('CSV 存到磁盘，行数和数值与记录一致，写明是虚拟电机', lines.length === record.rows.length + 1 && lines[0] === record.columns.join(',') && lines.at(-1) === record.rows.at(-1).map((x) => x ?? '').join(',') && csv.includes('Not evidence about hardware'), [lines.length, record.rows.length, csv.slice(0, 120)]);
+    const text = await saved('json', '.json');
+    v.check('完整记录存到磁盘，和主机上的一样', text !== '' && JSON.stringify(JSON.parse(text)) === JSON.stringify(record), text.length);
+    const other = v.host.records.heads.find((r) => r.kind === 'run' && r.id !== record.id).id;
+    await v.choose('other', other);
+    await v.drawn();
+    v.check('叠得上另一次运行', (await v.page.run('document.querySelector("[data-key=other]").value')) === other);
+    await v.page.click(`[data-key="rec-${other}"]`);
+    await v.page.until('Boolean(document.querySelector("[data-key=back]"))', 5000);
+    await v.page.click('[data-key="back"]');
+    await v.drawn();
+    v.check('把旧记录的参数放回草稿', (await v.get('f.view')) === 'tune' && (await v.get('f.draft["velocity-bandwidth"]')) === 10, await v.get('f.draft'));
+    await v.page.click('[data-key="discard"]');
+
+    await v.go('records');
+    await v.page.click('[data-key="shelf-board"]');
+    const answers = new Set();
+    for (const key of await v.page.run('[...document.querySelectorAll("[data-key^=q-]")].map((b) => b.dataset.key)')) {
+      await v.page.click(`[data-key="${key}"]`);
+      await v.page.until(`document.querySelector('[data-key="${key}"]').ariaPressed === 'true' && Boolean(document.querySelector('.matrix button')) && !document.querySelector('.matrix .wait')`, 15000);
+      answers.add(await v.text('.records .answer'));
+      await v.page.run('[...document.querySelectorAll(".matrix button")].at(-1).click()');
+      await v.drawn();
+    }
+    v.check('实板记录的三个问题都打得开', answers.size === 3, [...answers]);
+
+    await v.go('diagnose');
+    await v.page.click('[data-key="log-wire"]');
+    await v.drawn();
+    v.check('通信报文列得出来', (await v.page.run('document.querySelectorAll(".log ol.wire li").length')) > 5, (await v.text('.log')).slice(0, 200));
+    const pack = await saved('export-log', '.json').then((t) => JSON.parse(t || '{}'));
+    v.check('诊断包存到磁盘，标明虚拟电机，不带密钥', pack.schema === 'falcon.diagnosis/1' && /Not evidence/.test(pack.source) && pack.journal.length > 5 && pack.rows.length > 100 && !JSON.stringify(pack).includes(v.host.agentKey), Object.keys(pack));
+
+    await fetch(`http://127.0.0.1:${v.host.port}/api/propose`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${v.host.agentKey}` }, body: JSON.stringify({ reason: '试试放宽保护', changes: { 'trip-overspeed': 300 } }) });
+    await v.until('Boolean(s.proposal)');
+    await v.page.click('[data-key="offer"]');
+    await v.drawn();
+    const guards = await v.text('.guards');
+    await v.page.click('[data-key="leave"]');
+    await v.until('!s.proposal');
+    v.check('改保护的提案单独列出，“不用”就什么都不变', guards.includes('限制和保护') && (await v.get('Object.keys(f.draft).length')) === 0, guards);
+
+    await v.page.key('k', { ctrl: true });
+    await v.page.key('Escape');
+    v.check('Esc 关掉查找框', await v.page.run('document.querySelector(".scrim").hidden'));
+    await v.page.run('document.activeElement.blur()');
+    await v.page.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: '6', code: 'Digit6', modifiers: 1, windowsVirtualKeyCode: 54 });
+    await v.drawn();
+    v.check('Alt 加数字换页', (await v.get('f.view')) === 'records');
+  },
+
+  /** The other virtual motors, and the mishap no other journey has. */
+  async others(v) {
+    for (const motor of ['2804-load', 'unknown']) {
+      await v.page.click(`[data-key="connect-${motor}"]`);
+      await v.until('s.phase === "open"');
+      await v.drawn();
+      v.check(`${motor}：接得上，没标定过就不能转`, (await v.get('s.ready.velocity[0]')) === 'no-commutation' && (await v.text('h1:not(.vh)')).includes('还不能转'), await v.text('h1:not(.vh)'));
+      await v.page.click('[data-key="disconnect"]');
+      await v.until('s.phase === "closed"');
+      await v.drawn();
+    }
+    await v.choose('event', 'load');
+    await v.enter('after', '9');
+    await v.connect();
+    await v.page.click('[data-key="next"]');
+    await v.start();
+    await v.until('Boolean(s.fault)', 20000);
+    await v.go('diagnose');
+    v.check('突然被拖动：固件关断，说出是哪种故障', (await v.get('s.status.state')) === 'fault' && !/undefined|NaN/.test(await v.text('.verdict')), await v.text('.verdict'));
+    await v.page.until('Boolean(document.querySelector("[data-key=evidence]"))', 5000);
+    await v.page.click('[data-key="evidence"]');
+    await v.page.until('Boolean(document.querySelector("[data-key=csv]"))', 5000);
+    v.check('从故障直接打开那次的记录', (await v.get('f.view')) === 'records' && (await v.text('.detail .hot')).length > 0, await v.text('.detail header'));
+  },
 };
 
 /** The same pages in many windows, all looking at one motor that has run once. Starts on a phone. */
@@ -632,7 +825,7 @@ if (process.argv[2] === ALONE) {
   if (unknown.length) { console.log(`No such journey: ${unknown.join(', ')}. There are ${Object.keys(journeys).join(', ')}.`); process.exit(2); }
   if (!existsSync(FLASH)) await prepare();
   if (wanted.length) process.env.FALCON_EVIDENCE = join(LOCAL, 'verify', 'shots');
-  const longest = ['calibrate', 'layout', 'tune', 'run'];
+  const longest = ['calibrate', 'layout', 'controls', 'tune', 'run'];
   const rank = (name) => (longest.includes(name) ? longest.indexOf(name) : longest.length);
   const queue = Object.keys(journeys).filter((name) => !wanted.length || wanted.includes(name)).sort((a, b) => rank(a) - rank(b));
   const began = Date.now();

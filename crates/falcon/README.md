@@ -96,7 +96,7 @@ cargo test --manifest-path crates/falcon/Cargo.toml
 cargo test --manifest-path crates/falcon/Cargo.toml -- --include-ignored
 ```
 
-全部约六分钟，其中六步标定约两分半，`slow_line` 和 `on_time` 各有一分钟占满处理器。这两组测的是时间，跑的时候别做别的。六步标定要用工作台检查生成的旧结果作对照。
+全部约六分钟，其中六步标定约两分半，`slow_line` 和 `on_time` 各有一分钟占满处理器。这两组测的是时间，跑的时候别做别的。各组也不要同时跑，虚拟电机抢处理器会让测试超时。六步标定要用工作台检查生成的旧结果作对照。
 
 没有验证：
 

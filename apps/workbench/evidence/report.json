@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T00:36:25.767Z",
+ "at": "2026-12-29T04:32:46.995Z",
  "browser": "Chrome/159.0.8154.113",
  "node": "v24.24.0",
  "firmware": {
@@ -7,9 +7,114 @@
   "uncommitted": false
  },
  "note": "Virtual motor only. Nothing here is evidence about hardware.",
- "passed": 160,
+ "passed": 191,
  "failed": 0,
  "checks": [
+  {
+   "journey": "calibrate",
+   "what": "没标定过的电机不能运行",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "后面几步等前一步",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "标定途中能停，旧结果不变",
+   "passed": true,
+   "seen": {
+    "failedAt": "SWEEP",
+    "failure": "ABORTED",
+    "owner": "bc5c43c2-4d20-48e7-b436-a854f784747c",
+    "passed": [
+     "ALIGN",
+     "SWEEP"
+    ],
+    "running": false,
+    "stage": "rotor",
+    "startedAt": 1798518487554,
+    "state": "FAILED",
+    "t": 0.979225
+   }
+  },
+  {
+   "journey": "calibrate",
+   "what": "第一步找到 7 对极，零位接近虚拟电机的 1.1 rad",
+   "passed": true,
+   "seen": 1.1034982204437256
+  },
+  {
+   "journey": "calibrate",
+   "what": "惯量那一步事先写明朝一个方向转多少圈",
+   "passed": true,
+   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n开始"
+  },
+  {
+   "journey": "calibrate",
+   "what": "允许的行程已告诉设备",
+   "passed": true,
+   "seen": 125
+  },
+  {
+   "journey": "calibrate",
+   "what": "转得太慢时量不准，说明原因和办法，不自己改上限",
+   "passed": true,
+   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n没有成功：转得太慢，转子又轻，量不准。能放心转快的话，把转速上限提到 50 rad/s 再做，那时最多转约 83 圈。之前的结果没有变。\n\n开始"
+  },
+  {
+   "journey": "calibrate",
+   "what": "转速上限由人提高",
+   "passed": true,
+   "seen": {
+    "ok": true,
+    "outcome": [
+     {
+      "asked": 50,
+      "name": "velocity-limit",
+      "now": 50,
+      "ok": true,
+      "result": "APPLIED"
+     }
+    ]
+   }
+  },
+  {
+   "journey": "calibrate",
+   "what": "量到的惯量接近虚拟电机的 2.78e-6",
+   "passed": true,
+   "seen": [
+    0.0000028629074222408235,
+    "NONE"
+   ]
+  },
+  {
+   "journey": "calibrate",
+   "what": "标定结果提示保存",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "做成的和中止的标定都在记录里，都打得开",
+   "passed": true,
+   "seen": [
+    "标定：转动惯量\n20:29:03 做完",
+    "标定：转动惯量\n20:28:48 没有成功",
+    "标定：电阻、电感和磁链\n20:28:41 做完",
+    "标定：方向、极对数和零位\n20:28:10 做完",
+    "标定：方向、极对数和零位\n20:28:07 没有成功"
+   ]
+  },
+  {
+   "journey": "calibrate",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
   {
    "journey": "layout",
    "what": "zh-390 connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、图没变形、语言一致、标明虚拟电机",
@@ -785,19 +890,233 @@
    "seen": []
   },
   {
+   "journey": "controls",
+   "what": "换成深色和英文，刷新后还在",
+   "passed": true,
+   "seen": "Connect\nNot connected\nCalibrate\nConnect first\nRun\nTune\nDiagnose\nRecords\nNone yet\nFind\nGo light\n中文"
+  },
+  {
+   "journey": "controls",
+   "what": "换得回来",
+   "passed": true,
+   "seen": "连接\n没有接上\n标定\n先接上电机\n运行\n调试\n诊断\n记录\n还没有\n查找\n换深色\nEnglish"
+  },
+  {
+   "journey": "controls",
+   "what": "每种显示时长都选得上",
+   "passed": true,
+   "seen": [
+    "true",
+    "true",
+    "true",
+    "true",
+    "true"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "拖动波形看以前的，再回到现在",
+   "passed": true,
+   "seen": [
+    "true",
+    "false"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "“去改上限”带到全部参数",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "按名称找参数",
+   "passed": true,
+   "seen": "速度环积分\nvelocity-ki\nA/rad\n0 到 100000\n70"
+  },
+  {
+   "journey": "controls",
+   "what": "找不到时说明",
+   "passed": true,
+   "seen": "没有匹配的参数"
+  },
+  {
+   "journey": "controls",
+   "what": "每组参数都跳得到",
+   "passed": true,
+   "seen": [
+    [
+     "group-loops",
+     "group-limits",
+     "group-motor",
+     "group-tables",
+     "group-zero",
+     "group-heat",
+     "group-link",
+     "group-health"
+    ],
+    []
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "开关进草稿，单项撤得回",
+   "passed": true,
+   "seen": [
+    {
+     "cogging-enable": 0,
+     "velocity-ki": 0.05
+    },
+    {
+     "cogging-enable": 0
+    }
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "放弃全部改动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "记录长度按选的来",
+   "passed": true,
+   "seen": 1.536
+  },
+  {
+   "journey": "controls",
+   "what": "回看以前的试动，选另一次作对照",
+   "passed": true,
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n20:29:55\t20\t0.00984\t0.309\t8.0\t29.2\t<9.7\t31.3\t−0.03\t0.192\t对照\n20:29:50\t10\t0.00492\t0.0773\t8.0\t87.4\t<11\t96.5\t0.01\t0.224\t用这组参数\n\n两次之间还改了：位置环比例 31.42 → 15.71。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.3 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+  },
+  {
+   "journey": "controls",
+   "what": "“用这组参数”只进草稿",
+   "passed": true,
+   "seen": {
+    "velocity-bandwidth": 10,
+    "velocity-kp": 0.004919359460473061,
+    "velocity-ki": 0.07727312296628952
+   }
+  },
+  {
+   "journey": "controls",
+   "what": "转子环的其余几项展得开",
+   "passed": true,
+   "seen": [
+    2,
+    4
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "“上次”打开的就是刚才那次",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "CSV 存到磁盘，行数和数值与记录一致，写明是虚拟电机",
+   "passed": true,
+   "seen": [
+    271,
+    270,
+    "# source,virtual motor 2804. Not evidence about hardware\n# firmware,2.0.0\n# parameter_table,0x5757EBAE\n# started,2026-12"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "完整记录存到磁盘，和主机上的一样",
+   "passed": true,
+   "seen": 57607
+  },
+  {
+   "journey": "controls",
+   "what": "叠得上另一次运行",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "把旧记录的参数放回草稿",
+   "passed": true,
+   "seen": {
+    "velocity-kp": 0.004919359460473061,
+    "velocity-ki": 0.07727312296628952,
+    "position-kp": 15.707963943481445,
+    "velocity-bandwidth": 10
+   }
+  },
+  {
+   "journey": "controls",
+   "what": "实板记录的三个问题都打得开",
+   "passed": true,
+   "seen": [
+    "60 Hz 已存进板子。80 Hz 更圆，但离振荡的 100 Hz 只差 1.25 倍。",
+    "有用。每圈 7 次的起伏只剩原来的 3% 到 9%。表没有保存，板子重启后不带补偿。",
+    "扫描两次的表站得住，180 rad/s 的电流起伏从 188 mA 降到 46 mA。只扫一次的表在 90 rad/s 以下反而更差。"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "通信报文列得出来",
+   "passed": true,
+   "seen": "发生过什么\n通信报文\n导出诊断包\n20:30:00\n收到\nSTOP\nACCEPTED\n01\n20:30:00\n发出\nSTOP\n20:29:59\n收到\nSTART\nACCEPTED\n010a000000\n20:29:59\n发出\nSTART\n20:29:59\n收到\nARM\nACCEPTED\n0109000000\n20:29:59\n发出\nARM\n20:29:58\n收到\nSTOP\nACCEPTED\n01\n"
+  },
+  {
+   "journey": "controls",
+   "what": "诊断包存到磁盘，标明虚拟电机，不带密钥",
+   "passed": true,
+   "seen": [
+    "schema",
+    "source",
+    "language",
+    "state",
+    "journal",
+    "frames",
+    "columns",
+    "rows"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "改保护的提案单独列出，“不用”就什么都不变",
+   "passed": true,
+   "seen": "它还要改限制和保护，逐项看清楚：\n\n超速关断 0 300 rad/s"
+  },
+  {
+   "journey": "controls",
+   "what": "Esc 关掉查找框",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "Alt 加数字换页",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
    "journey": "tune",
    "what": "试动得到上升时间和转子环",
    "passed": true,
-   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n16:35:02\t10\t0.00492\t0.0773\t8.0\t87.9\t<8.7\t114\t0.00\t0.219\t\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n20:30:06\t10\t0.00492\t0.0773\t8.0\t109\t<9.6\t117\t0.01\t0.221\t\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
   },
   {
    "journey": "tune",
    "what": "试动能从 4 rad/s 起跳到 8",
    "passed": true,
    "seen": {
-    "before": 3.961939742537536,
-    "after": 7.9943241886723895,
-    "rise": 0.0173163242458382
+    "before": 4.107952613058138,
+    "after": 8.040903269708476,
+    "rise": 0.027718265023303677
    }
   },
   {
@@ -816,7 +1135,7 @@
    "journey": "tune",
    "what": "前后对照列出改了什么",
    "passed": true,
-   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n16:35:20\t20\t0.00984\t0.309\t8.0\t28.8\t<8.1\t31.1\t0.03\t0.197\t\n16:35:16\t10\t0.00492\t0.0773\t8.0\t93.3\t<8.0\t121\t−0.02\t0.226\t对照用这组参数\n16:35:11\t10\t0.00492\t0.0773\t4.0 到 8.0\t17.3\t32\t46.8\t0.01\t0.219\t对照用这组参数\n16:35:02\t10\t0.00492\t0.0773\t8.0\t87.9\t<8.7\t114\t0.00\t0.219\t对照用这组参数\n\n两次之间还改了：位置环比例 15.71 → 31.42。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n20:30:20\t20\t0.00984\t0.309\t8.0\t19.7\t<9.4\t21.8\t−0.08\t0.189\t\n20:30:15\t10\t0.00492\t0.0773\t8.0\t90.2\t<9.9\t114\t−0.04\t0.224\t对照用这组参数\n20:30:10\t10\t0.00492\t0.0773\t4.0 到 8.0\t27.7\t<28\t31.0\t−0.02\t0.229\t对照用这组参数\n20:30:06\t10\t0.00492\t0.0773\t8.0\t109\t<9.6\t117\t0.01\t0.221\t对照用这组参数\n\n两次之间还改了：位置环比例 15.71 → 31.42。\n\n时间从电流开始变化算起。数值按 4.72 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
   },
   {
    "journey": "tune",
@@ -837,14 +1156,14 @@
    "journey": "tune",
    "what": "电流环上升时间接近 150 Hz 一阶环的 2.3 ms",
    "passed": true,
-   "seen": 2.18
+   "seen": 2.09
   },
   {
    "journey": "tune",
    "what": "累计转得太远，位置试动开始前就说明怎么办",
    "passed": true,
    "seen": [
-    113.70738220214844,
+    113.0787353515625,
     "从现在的位置转过 ° 停住。\n\n离上电时的位置太远，固件不接受。重启设备会从这里重新计，也可以改大“远程位置指令上限”。"
    ]
   },
@@ -877,15 +1196,15 @@
    "what": "位置环两次大小不同就不叠图，并且说明",
    "passed": true,
    "seen": [
-    "16:35:27\t31.4\t20\t30.0\t70.7\t1.2\t113\t0.3\t",
-    "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n16:35:29\t31.4\t20\t−30.0\t71.0\t1.2\t115\t−0.3\t\n16:35:27\t31.4\t20\t30.0\t70.7\t1.2\t113\t0.3\t对照\n\n两次跳的大小不同，没有叠在一起画。\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
+    "20:30:26\t31.4\t20\t30.0\t70.3\t1.3\t111\t0.4\t",
+    "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n20:30:28\t31.4\t20\t−30.0\t71.7\t1.3\t115\t−0.3\t\n20:30:26\t31.4\t20\t30.0\t70.3\t1.3\t111\t0.4\t对照\n\n两次跳的大小不同，没有叠在一起画。\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
    ]
   },
   {
    "journey": "tune",
    "what": "先发出的读取后回来，也不会把选中的试动换回旧的",
    "passed": true,
-   "seen": "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n16:35:33\t31.4\t20\t30.0\t71.3\t1.2\t116\t0.3\t\n16:35:31\t31.4\t20\t30.0\t71.0\t1.2\t112\t0.3\t对照\n16:35:29\t31.4\t20\t−30.0\t71.0\t1.2\t115\t−0.3\t对照\n16:35:27\t31.4\t20\t30.0\t70.7\t1.2\t113\t0.3\t对照\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
+   "seen": "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n20:30:33\t31.4\t20\t30.0\t73.0\t1.1\t118\t0.3\t\n20:30:31\t31.4\t20\t30.0\t68.7\t1.3\t116\t0.3\t对照\n20:30:28\t31.4\t20\t−30.0\t71.7\t1.3\t115\t−0.3\t对照\n20:30:26\t31.4\t20\t30.0\t70.3\t1.3\t111\t0.4\t对照\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
   },
   {
    "journey": "tune",
@@ -915,16 +1234,16 @@
    "journey": "run",
    "what": "以 5 rad/s 运行，实测平均相符",
    "passed": true,
-   "seen": 5.0218604127566016
+   "seen": 5.008929328123728
   },
   {
    "journey": "run",
    "what": "拖动目标标签，设备收到新目标并跟上",
    "passed": true,
    "seen": {
-    "dragged": 5.5,
+    "dragged": 5.7,
     "held": "handle live",
-    "speed": 5.489541260401408
+    "speed": 5.684774808088938
    }
   },
   {
@@ -949,7 +1268,7 @@
    "journey": "run",
    "what": "定住画面时读数仍在记录",
    "passed": true,
-   "seen": 84
+   "seen": 82
   },
   {
    "journey": "run",
@@ -1007,8 +1326,8 @@
    "what": "位置模式开始前写明要转几圈",
    "passed": true,
    "seen": [
-    "开始，转 6.1 圈",
-    "要从现在的位置往回转 6.1 圈，途中最快可到 200 rad/s。\n\n改成最近的 2250.0°"
+    "开始，转 5.0 圈",
+    "要从现在的位置往回转 5.0 圈，途中最快可到 200 rad/s。\n\n改成最近的 1890.0°"
    ]
   },
   {
@@ -1016,8 +1335,8 @@
    "what": "“最近的”只差半圈以内，说出的角度和计划一致",
    "passed": true,
    "seen": [
-    39.269908169872416,
-    39.79376220703125
+    32.98672286269283,
+    32.79861831665039
    ]
   },
   {
@@ -1030,7 +1349,7 @@
    "journey": "run",
    "what": "位置模式转到 90°",
    "passed": true,
-   "seen": 89.15408813331128
+   "seen": 89.25846029133797
   },
   {
    "journey": "run",
@@ -1042,13 +1361,13 @@
    "journey": "run",
    "what": "阻抗模式回到 0°",
    "passed": true,
-   "seen": -1.604004546097666
+   "seen": -1.62597716579251
   },
   {
    "journey": "run",
    "what": "电流模式输出 0.05 A",
    "passed": true,
-   "seen": 0.04904315156756707
+   "seen": 0.04945967155220234
   },
   {
    "journey": "run",
@@ -1060,7 +1379,7 @@
    "journey": "run",
    "what": "页面关掉后电机自动停止",
    "passed": true,
-   "seen": "0 ms"
+   "seen": "11 ms"
   },
   {
    "journey": "run",
@@ -1119,11 +1438,11 @@
    "passed": true,
    "seen": {
     "failure": "NONE",
-    "owner": "79758e3f-a58c-45d9-9c28-8a98b5e9f305",
+    "owner": "750a93e7-4052-4a38-8433-766aa08f3c64",
     "passed": [],
     "running": true,
     "stage": "rotor",
-    "startedAt": 1798504556749,
+    "startedAt": 1798518668815,
     "state": "WAITING",
     "t": 0
    }
@@ -1161,12 +1480,12 @@
      ]
     },
     {
-     "id": "20261229T003559-y488",
+     "id": "20261229T043111-enj3",
      "kind": "run",
      "loop": null,
      "mode": "velocity",
      "phase": "running",
-     "since": 18.821425,
+     "since": 16.928425,
      "size": null,
      "target": {
       "mode": "velocity",
@@ -1192,7 +1511,7 @@
    "journey": "surprises",
    "what": "要转很多圈时，查找框只带到运行页，不直接启动",
    "passed": true,
-   "seen": "到运行页看：要转 55.5 圈\n电机会动"
+   "seen": "到运行页看：要转 48.7 圈\n电机会动"
   },
   {
    "journey": "surprises",
@@ -1251,147 +1570,6 @@
   },
   {
    "journey": "encoder",
-   "what": "没有页面错误",
-   "passed": true,
-   "seen": []
-  },
-  {
-   "journey": "calibrate",
-   "what": "没标定过的电机不能运行",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "calibrate",
-   "what": "后面几步等前一步",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "calibrate",
-   "what": "标定途中能停，旧结果不变",
-   "passed": true,
-   "seen": {
-    "failedAt": "SWEEP",
-    "failure": "ABORTED",
-    "owner": "1dec28f4-bad8-4810-ac11-e57098566c7d",
-    "passed": [
-     "ALIGN",
-     "SWEEP"
-    ],
-    "running": false,
-    "stage": "rotor",
-    "startedAt": 1798504502716,
-    "state": "FAILED",
-    "t": 1.044225
-   }
-  },
-  {
-   "journey": "calibrate",
-   "what": "第一步找到 7 对极，零位接近虚拟电机的 1.1 rad",
-   "passed": true,
-   "seen": 1.1040802001953125
-  },
-  {
-   "journey": "calibrate",
-   "what": "惯量那一步事先写明朝一个方向转多少圈",
-   "passed": true,
-   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n开始"
-  },
-  {
-   "journey": "calibrate",
-   "what": "允许的行程已告诉设备",
-   "passed": true,
-   "seen": 125
-  },
-  {
-   "journey": "calibrate",
-   "what": "转得太慢时量不准，说明原因和办法，不自己改上限",
-   "passed": true,
-   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n没有成功：转得太慢，转子又轻，量不准。能放心转快的话，把转速上限提到 50 rad/s 再做，那时最多转约 83 圈。之前的结果没有变。\n\n开始"
-  },
-  {
-   "journey": "calibrate",
-   "what": "转速上限由人提高",
-   "passed": true,
-   "seen": {
-    "ok": true,
-    "outcome": [
-     {
-      "asked": 50,
-      "name": "velocity-limit",
-      "now": 50,
-      "ok": true,
-      "result": "APPLIED"
-     }
-    ]
-   }
-  },
-  {
-   "journey": "calibrate",
-   "what": "量到的惯量接近虚拟电机的 2.78e-6",
-   "passed": true,
-   "seen": [
-    0.0000028025742722093128,
-    "NONE"
-   ]
-  },
-  {
-   "journey": "calibrate",
-   "what": "标定结果提示保存",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "calibrate",
-   "what": "做成的和中止的标定都在记录里，都打得开",
-   "passed": true,
-   "seen": [
-    "标定：转动惯量\n16:35:57 做完",
-    "标定：转动惯量\n16:35:42 没有成功",
-    "标定：电阻、电感和磁链\n16:35:36 做完",
-    "标定：方向、极对数和零位\n16:35:06 做完",
-    "标定：方向、极对数和零位\n16:35:02 没有成功"
-   ]
-  },
-  {
-   "journey": "calibrate",
-   "what": "没有页面错误",
-   "passed": true,
-   "seen": []
-  },
-  {
-   "journey": "agent",
-   "what": "Agent 不能启动电机",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "agent",
-   "what": "页面里的 Agent 接口也不能",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "agent",
-   "what": "提案不会抢走当前页面",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "agent",
-   "what": "接收后只进草稿，设备没变、电机没动",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "agent",
-   "what": "Ctrl K 查找能换页",
-   "passed": true,
-   "seen": null
-  },
-  {
-   "journey": "agent",
    "what": "没有页面错误",
    "passed": true,
    "seen": []
@@ -1460,7 +1638,7 @@
    "journey": "board",
    "what": "演练后写出指令的最长间隔",
    "passed": true,
-   "seen": "固件\n2.0.0\n参数表\n0x5757EBAE，与工作台一致\n功率输出\n没有实物，扮成锁着的板子\n存储\n开机时已载入\n换相参数\n7 对极，零位 1.092 rad\n电流零点\n这次开机已测\n读数\n每秒约 50 次，时间是设备自己的时钟\n通信\n没有丢失和损坏\n指令节奏\n发了 72 条，两条之间最长 25.0 ms\n失联保护\n100 ms 收不到指令，电机自动停。设备里存的是 2.5 ms"
+   "seen": "固件\n2.0.0\n参数表\n0x5757EBAE，与工作台一致\n功率输出\n没有实物，扮成锁着的板子\n存储\n开机时已载入\n换相参数\n7 对极，零位 1.092 rad\n电流零点\n这次开机已测\n读数\n每秒约 50 次，时间是设备自己的时钟\n通信\n没有丢失和损坏\n指令节奏\n发了 73 条，两条之间最长 23.8 ms\n失联保护\n100 ms 收不到指令，电机自动停。设备里存的是 2.5 ms"
   },
   {
    "journey": "board",
@@ -1553,7 +1731,7 @@
    "journey": "board",
    "what": "转 3 秒自己停",
    "passed": true,
-   "seen": 3.007
+   "seen": 2.985
   },
   {
    "journey": "board",
@@ -1565,13 +1743,13 @@
    "journey": "board",
    "what": "平均转速相符",
    "passed": true,
-   "seen": 2.9960706401766
+   "seen": 2.9944308632543923
   },
   {
    "journey": "board",
    "what": "按空格，0.3 秒内设备报告输出已关",
    "passed": true,
-   "seen": 89
+   "seen": 125
   },
   {
    "journey": "board",
@@ -1596,6 +1774,72 @@
   },
   {
    "journey": "board",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "agent",
+   "what": "Agent 不能启动电机",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "页面里的 Agent 接口也不能",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "提案不会抢走当前页面",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "接收后只进草稿，设备没变、电机没动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "Ctrl K 查找能换页",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "others",
+   "what": "2804-load：接得上，没标定过就不能转",
+   "passed": true,
+   "seen": "接上了，还不能转：还不知道这台电机的极对数和零位，先做标定第 1 步。"
+  },
+  {
+   "journey": "others",
+   "what": "unknown：接得上，没标定过就不能转",
+   "passed": true,
+   "seen": "接上了，还不能转：还不知道这台电机的极对数和零位，先做标定第 1 步。"
+  },
+  {
+   "journey": "others",
+   "what": "突然被拖动：固件关断，说出是哪种故障",
+   "passed": true,
+   "seen": "跟不上指令\n\n用尽电流，速度误差仍没有缩小。检查负载、换相参数和编码器。\n\n当时在做\n以 5 rad/s 匀速转\n关断快照\n这类故障固件不保存\n固件代码\nTRACKING_DIVERGENCE\n清除故障\n重启设备\n\n原因消失后才清得掉。清除后电机不会自己接着转。"
+  },
+  {
+   "journey": "others",
+   "what": "从故障直接打开那次的记录",
+   "passed": true,
+   "seen": "以 5 rad/s 匀速转\n\n2804 空转子，虚拟电机，不能证明实物。20:32:35，10.9 秒，2187 个读数。\n\n跟不上指令，发生在第 10.85 秒\n\n导出 CSV\n导出完整记录"
+  },
+  {
+   "journey": "others",
    "what": "没有页面错误",
    "passed": true,
    "seen": []

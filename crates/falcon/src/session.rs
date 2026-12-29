@@ -373,13 +373,14 @@ impl State {
         blocks
     }
 
-    /// Whether a restart would lose something. The device also counts the time limit this host widened, and values put back.
+    /// Whether a restart would lose something. The device's own word for it comes only with a later
+    /// reading, and also counts the time limit this host widened and values put back; so it is asked
+    /// only as long as nobody knows what is stored.
     fn unsaved(&self) -> bool {
         if self.learned { return true; }
         // Only the limits, which are meant to be lost.
         if self.board.is_some() { return false; }
-        if !self.status.as_ref().is_some_and(|s| s.unsaved) { return false; }
-        let Some(stored) = &self.stored else { return true };
+        let Some(stored) = &self.stored else { return self.status.as_ref().is_some_and(|s| s.unsaved) };
         stored.iter().any(|(name, value)| self.values.get(name) != Some(value) && !(*name == "command-lease-us" && self.own_lease.is_some()))
     }
 
@@ -447,6 +448,22 @@ fn as_json(values: &BTreeMap<&'static str, Option<f64>>) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The device says so only in a later reading, of which nobody is told.
+    #[test]
+    fn what_differs_from_storage_counts_as_unsaved_at_once() {
+        let session = Session::new(Duration::from_secs(1), |_| {});
+        let mut s = session.lock();
+        s.values = Values::from([("velocity-limit", Some(12.0)), ("command-lease-us", Some(2500.0))]);
+        s.stored = Some(s.values.clone());
+        assert!(!s.unsaved());
+        s.values.insert("velocity-limit", Some(50.0));
+        assert!(s.unsaved());
+        s.values.insert("velocity-limit", Some(12.0));
+        s.values.insert("command-lease-us", Some(100_000.0));
+        s.own_lease = Some(2500.0);
+        assert!(!s.unsaved(), "only this host widened it");
+    }
 
     #[test]
     fn a_name_carries_its_date() {

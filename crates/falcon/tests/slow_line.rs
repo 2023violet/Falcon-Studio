@@ -86,9 +86,10 @@ fn a_busy_computer_does_not_make_the_command_late_on_a_slow_line() {
     let after = drive.pace();
     assert_eq!(stopped, None, "the motor stopped");
     rehearsal.join().unwrap().unwrap();
-    until("the end of the rehearsal", 5, || rehearsing.view()["run"].is_null());
     let turned = turns.join().unwrap();
     let ordinary = load.end();
+    // An ordinary thread ends it. With every processor busy, that has come 13 s late.
+    until("the end of the rehearsal", 10, || rehearsing.view()["run"].is_null());
     let rehearsed = rehearsing.view()["link"].clone();
     println!("rehearsed for a minute: {rehearsed}; five runs of ten seconds: {turned}");
     assert_eq!(rehearsing.record()["ending"], "finished");

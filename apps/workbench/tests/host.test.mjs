@@ -124,6 +124,29 @@ test('the host answers nobody without a key and gives an agent no way to move th
   } finally { await host.close(); }
 });
 
+test('a workbench that cannot start leaves the key of the one that runs alone', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'falcon-host-'));
+  const host = await serve(0, { home });
+  try {
+    await assert.rejects(serve(host.port, { home }), { code: 'EADDRINUSE' });
+    assert.equal(readFileSync(join(home, 'agent-key'), 'utf8'), host.agentKey);
+  } finally { await host.close(); }
+});
+
+test('a reason that arrives in pieces keeps its Chinese characters', async () => {
+  const host = await serve(0, { home: mkdtempSync(join(tmpdir(), 'falcon-host-')) });
+  try {
+    const reason = '把速度环提到二十赫兹';
+    const text = Buffer.from(JSON.stringify({ reason, changes: { 'velocity-bandwidth': 20 } }));
+    const middle = text.indexOf(Buffer.from('环')) + 1;
+    const body = new ReadableStream({ async start(out) { out.enqueue(text.subarray(0, middle)); await new Promise((go) => setTimeout(go, 100)); out.enqueue(text.subarray(middle)); out.close(); } });
+    const headers = { 'content-type': 'application/json', authorization: `Bearer ${host.agentKey}` };
+    const at = `http://127.0.0.1:${host.port}/api`;
+    assert.equal((await fetch(`${at}/propose`, { method: 'POST', headers, body, duplex: 'half' })).status, 200);
+    assert.equal((await (await fetch(`${at}/state`, { headers })).json()).proposal.reason, reason);
+  } finally { await host.close(); }
+});
+
 test('a fault cleared while its record is still being completed is recorded all the same', async () => {
   const kept = [];
   const session = new Session(table, (kind, detail) => { if (kind === 'record') kept.push(detail); });
