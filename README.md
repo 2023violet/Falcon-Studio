@@ -8,7 +8,7 @@ Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发
 
 ## 当前状态
 
-见 [项目状态与下一步](docs/status.md)。首个前端工程已可运行（Mock 切片，零第三方依赖）：[apps/frontend](apps/frontend/README.md)（`node tools/serve.mjs` 后打开 `http://127.0.0.1:4399/apps/frontend/`；不连接真实设备，不是产品发布）。后端、桌面壳与正式技术栈尚未落地，不提供虚构的安装或发布命令。
+见 [项目状态与下一步](docs/status.md)。现行的是 [Gen 3 工作台](apps/workbench/README.md)和它背后的 [Rust 核心](crates/falcon/README.md)，目前接固件自带的虚拟电机，运行方法见工作台说明。本仓库的程序还没有让真电机转过；桌面安装包还没有做，没有正式版本。
 
 ## 文档导航
 
@@ -28,8 +28,8 @@ Falcon Studio 面向电机驱动器、机器人执行器及伺服系统的开发
 | [研发与验证规范](docs/engineering/workflow.md) | Agent 协作、质量门禁、性能验证 |
 | [开发计划](docs/engineering/roadmap.md) | 里程碑、依赖、并行任务、退出条件 |
 | [Gen 3 工作台](apps/workbench/README.md) | 正式方向的总工作台原型，接固件自带的虚拟电机：运行与验证命令 |
-| [Rust 核心](crates/falcon/README.md) | 连接、运行、停止、标定的核心与命令行工具；真板只读 |
-| [前端工程](apps/frontend/README.md) | 首个可运行前端（Mock 切片）：运行/测试/验证命令与边界 |
+| [Rust 核心](crates/falcon/README.md) | 连接、运行、停止、标定的核心与命令行工具；真板至今只读过 |
+| [前端工程](apps/frontend/README.md) | 第一代界面（Mock 切片），已由 Gen 3 取代，停止投入 |
 | [技术路线决定](docs/decisions/2026-12-22-rust-core-web-ui.md) | Rust 核心、网页界面、Tauri 外壳：理由、顺序、未决项 |
 | [初始技术决策](docs/decisions/2026-11-26-foundation.md) | 最初的候选与未验证假设 |
 | [AGENTS.md](AGENTS.md) | Agent 必读规则 |
