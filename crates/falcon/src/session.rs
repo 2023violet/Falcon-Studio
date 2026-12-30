@@ -11,6 +11,7 @@ mod connect;
 mod motion;
 mod record;
 mod trial;
+mod update;
 
 use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
@@ -28,6 +29,7 @@ pub use calibrate::Stage;
 pub use motion::{Halt, Start};
 pub use record::{COLUMNS, Row};
 pub use trial::Trial;
+pub use update::Install;
 
 /// A motor to connect to.
 #[derive(Clone)]
@@ -110,6 +112,8 @@ enum Phase {
     Closed,
     Opening,
     Open,
+    /// The motor is given another firmware.
+    Updating,
     Lost,
 }
 
@@ -196,6 +200,8 @@ struct State {
     board: Option<board::Connected>,
     /// The device was told to stop and has not reported its output off.
     unstopped: bool,
+    /// The firmware that is being put in, or was put in before this connection.
+    update: Option<Value>,
 }
 
 struct Inner {
@@ -220,7 +226,7 @@ impl Session {
         let state = State {
             generation: 0, journal: VecDeque::new(), entry: 0, phase: Phase::Closed, source: None, device: None, drive: None, status: None, off: Vec::new(),
             values: Values::new(), stored: None, own_lease: None, learned: false, run: None, calibration: None, results: Map::new(), fault: None,
-            samples: VecDeque::new(), frames: VecDeque::new(), last_us: None, turns: 0, pair: None, tables: Map::new(), writing: false, board: None, unstopped: false,
+            samples: VecDeque::new(), frames: VecDeque::new(), last_us: None, turns: 0, pair: None, tables: Map::new(), writing: false, board: None, unstopped: false, update: None,
         };
         Session(Arc::new(Inner { state: Mutex::new(state), line: Mutex::default(), moved: Condvar::new(), tell: Box::new(tell), patience }))
     }
@@ -404,11 +410,11 @@ impl State {
             view
         });
         json!({
-            "phase": match self.phase { Phase::Closed => "closed", Phase::Opening => "opening", Phase::Open => "open", Phase::Lost => "lost" },
+            "phase": match self.phase { Phase::Closed => "closed", Phase::Opening => "opening", Phase::Open => "open", Phase::Updating => "updating", Phase::Lost => "lost" },
             "generation": self.generation, "source": self.source.as_ref().map(|s| &s.about), "device": self.device, "status": status, "link": link, "ready": ready,
             "values": self.values, "stored": self.stored, "storedKnown": self.stored.is_some(), "run": run, "calibration": calibration, "results": self.results,
             "tables": self.tables, "fault": self.fault, "writing": self.writing, "moving": self.moving(), "owner": self.owner(),
-            "board": self.board.as_ref().map(|b| json!({ "locked": b.locked, "speed": crate::board::SPEED, "seconds": crate::board::LONGEST.as_secs() })), "unstopped": self.unstopped,
+            "board": self.board.as_ref().map(|b| json!({ "locked": b.locked, "speed": crate::board::SPEED, "seconds": crate::board::LONGEST.as_secs() })), "unstopped": self.unstopped, "update": self.update,
             "commanded": self.drive.as_ref().is_some_and(|d| d.commands()),
         })
     }

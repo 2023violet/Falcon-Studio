@@ -161,8 +161,11 @@ const RESULTS: [&str; 16] = [
 pub(crate) const OK: u8 = 0;
 pub(crate) const ACCEPTED: u8 = 1;
 pub(crate) const APPLIED: u8 = 2;
+pub(crate) const UNKNOWN_COMMAND: u8 = 6;
+pub(crate) const INVALID_ARGUMENT: u8 = 7;
 pub(crate) const BAD_SESSION: u8 = 8;
 pub(crate) const BUSY: u8 = 10;
+pub(crate) const BAD_STATE: u8 = 11;
 pub(crate) const OUTPUT_LOCKED: u8 = 12;
 
 const STATES: [&str; 5] = ["boot", "disabled", "ready", "running", "fault"];
@@ -231,13 +234,15 @@ pub struct About {
     /// The modes that may drive a real power stage.
     pub physical_modes: Vec<String>,
     pub parameter_table: u32,
+    /// Tells two builds of one version apart. Only firmware with a boot loader has it.
+    pub build: Option<u32>,
 }
 
 impl About {
     pub(crate) fn read(bytes: &[u8]) -> Result<Self, Short> {
         let b = Body::of(bytes, 13)?;
         Ok(About { protocol: b.0[1], firmware: format!("{}.{}.{}", b.0[2], b.0[3], b.0[4]), locked: b.flag(7, 0), storage: b.flag(7, 6), calibration: b.flag(7, 7),
-            modes: modes(b.0[5]), physical_modes: modes(b.0[6]), parameter_table: b.u32(9) })
+            modes: modes(b.0[5]), physical_modes: modes(b.0[6]), parameter_table: b.u32(9), build: (bytes.len() >= 17).then(|| b.u32(13)) })
     }
 }
 

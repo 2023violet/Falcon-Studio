@@ -10,12 +10,14 @@ use serde_json::{Map, Value as Json, json};
 use super::{Phase, Refusal, Reply, Session, Source, State, To, board, done};
 use crate::drive::{Answer, Drive, DriveError, Event, result_of};
 use crate::generated::TABLES;
-use crate::messages::{ACCEPTED, APPLIED, About, Calibration, OK, Order, Part, Question, Telemetry, many_values, one_value};
+use crate::messages::{ACCEPTED, APPLIED, About, Calibration, OK, Order, Part, Question, Telemetry, UNKNOWN_COMMAND, many_values, one_value};
 use crate::parameters::{Parameter, Value};
 use crate::rules::{Values, at};
 use crate::serial::{BAUDS, SerialPort};
 use crate::virtual_motor::{Noise, VirtualMotor};
 
+/// How long a boot loader may take to start the firmware.
+const BOOTING: Duration = Duration::from_secs(2);
 /// How often is looked at what the readings do not tell.
 const TEND: Duration = Duration::from_millis(60);
 
@@ -26,11 +28,28 @@ pub(super) fn granted(answer: Answer) -> Result<Vec<u8>, Refusal> {
 }
 
 impl Session {
-    pub fn connect(&self, mut source: Source) -> Reply {
+    pub fn connect(&self, source: Source) -> Reply {
+        let fits = matches!(source.to, To::Virtual { .. });
+        {
+            let mut s = self.lock();
+            if matches!(s.phase, Phase::Closed | Phase::Lost) { s.update = None; }
+        }
+        let reply = self.join(source);
+        if fits && matches!(&reply, Err(why) if why.reason == "no-firmware") {
+            // It waits for one, and can be given one.
+            let mut s = self.lock();
+            s.update = Some(json!({ "running": false, "failure": "no-firmware", "erased": true }));
+            self.changed(&s);
+        }
+        reply
+    }
+
+    pub(super) fn join(&self, mut source: Source) -> Reply {
         // Whoever asks does not decide this.
         source.about.insert("kind".into(), if matches!(source.to, To::Board { .. }) { "board" } else { "virtual" }.into());
         let generation = {
             let mut s = self.lock();
+            if s.phase == Phase::Updating { return Err("updating".into()); }
             if s.phase != Phase::Closed && s.phase != Phase::Lost { return Err("already-open".into()); }
             // A board that was not seen to stop stays one until it is seen off, even if it cannot be reached now.
             let unstopped = s.unstopped && !matches!(source.to, To::Virtual { .. });
@@ -81,7 +100,16 @@ impl Session {
         let listener = self.clone();
         thread::spawn(move || listener.listen(generation, news));
 
-        let about = About::read(&granted(drive.ask(&Question::Hello))?)?;
+        // After power-up a boot loader listens for a moment before it starts the firmware, and does not know
+        // HELLO. One that goes on like that has none to start.
+        let end = Instant::now() + BOOTING;
+        let hello = loop {
+            let answer = drive.ask(&Question::Hello);
+            if !matches!(&answer, Ok(body) if body.first() == Some(&UNKNOWN_COMMAND)) { break answer; }
+            if Instant::now() > end { return Err("no-firmware".into()); }
+            thread::sleep(Duration::from_millis(100));
+        };
+        let about = About::read(&granted(hello)?)?;
         // The one table whoever shows this knows as well.
         let table = &TABLES[0];
         let known = about.parameter_table == table.fingerprint;
@@ -90,7 +118,7 @@ impl Session {
         let firmware = about.firmware.to_string();
         self.lock().device = Some(json!({
             "firmware": about.firmware, "protocol": about.protocol, "modes": about.modes, "physicalModes": about.physical_modes, "locked": locked,
-            "storage": about.storage, "calibration": about.calibration, "parameterTable": format!("0x{:08X}", about.parameter_table), "known": known,
+            "storage": about.storage, "calibration": about.calibration, "build": super::update::build(about.build), "parameterTable": format!("0x{:08X}", about.parameter_table), "known": known,
         }));
         if !known { return Err("unknown-parameter-table".into()); }
 
@@ -147,7 +175,7 @@ impl Session {
 
     /// Whoever calls this ends the drive it gives back, after letting go of the state.
     #[must_use]
-    fn shut(&self, s: &mut State, phase: Phase) -> Option<Arc<Drive>> {
+    pub(super) fn shut(&self, s: &mut State, phase: Phase) -> Option<Arc<Drive>> {
         s.phase = phase;
         s.status = None;
         s.off.clear();
@@ -166,6 +194,8 @@ impl Session {
         {
             let s = self.lock();
             if s.phase == Phase::Closed { return done(); }
+            // Halfway through, the motor would be left without a firmware.
+            if s.phase == Phase::Updating { return Err("updating".into()); }
             if !s.moving() || s.drive.is_none() { drop(s); return self.leave("disconnected"); }
         }
         let _ = self.stop("disconnect");

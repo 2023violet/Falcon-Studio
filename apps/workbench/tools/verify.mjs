@@ -11,7 +11,7 @@
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../host/motor.mjs';
 import { serve } from '../host/server.mjs';
@@ -19,6 +19,7 @@ import { simulator, simulatorPath } from '../host/virtual.mjs';
 import { readTrial } from '../src/core/trial.js';
 import { inertiaTravel } from '../src/views/calibrate.js';
 import { open, sleep } from './browser.mjs';
+import { firmwareFile } from './firmware-file.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const LOCAL = join(ROOT, '.local');
@@ -576,6 +577,95 @@ const journeys = {
     await v.sleep(1000);
     v.check('没有自己接回去', (await v.get('s.phase')) === 'lost');
   },
+  /** All of it needs a virtual motor with a boot loader. Without one the device refuses, and keeps what it has. */
+  async firmware(v) {
+    const file = (name, bytes) => { const path = join(v.home, name); writeFileSync(path, bytes); return path; };
+    const pick = async (path) => {
+      const { result } = await v.page.send('Runtime.evaluate', { expression: 'document.querySelector("[data-key=firmware-file]")' });
+      await v.page.send('DOM.setFileInputFiles', { files: [path], objectId: result.objectId });
+      await v.page.until(`document.querySelector(".firmware").innerText.includes(${JSON.stringify(basename(path))})`);
+      await v.drawn();
+      return v.text('.firmware');
+    };
+    // The whole path names this computer's user, which is nobody's business in a picture that is kept.
+    const plainPath = 'for (const e of document.querySelectorAll(".path")) e.textContent = `…${e.textContent.slice(e.textContent.search(/.firmware.[^\\\\/]+$/))}`';
+    const newer = file('newer.bin', firmwareFile([2, 9, 1]));
+    await v.connect();
+    await v.page.run('document.querySelector(".firmware").scrollIntoView()');
+    const { firmware, build: had } = await v.get('s.device');
+    v.check('不是固件的文件、驱动版、坏文件，各说各的原因，都没有安装键', /不能装.*不是/.test(await pick(file('photo.bin', Buffer.alloc(3000, 7)))) && /不能装.*驱动版/.test(await pick(file('drive.bin', firmwareFile([2, 9, 1], { kind: 2 }))))
+      && /不能装.*损坏/.test(await pick(file('cut.bin', firmwareFile([2, 9, 1]).subarray(0, 9000)))) && await v.page.run('!document.querySelector("[data-key=firmware-install]")'));
+    const older = await pick(file('older.bin', firmwareFile([1, 0, 0])));
+    v.check('旧版本要在写明“换成旧版本”的按钮上确认', /更旧的版本/.test(older) && (await v.text('[data-key="firmware-install"]')) === '换成旧版本 1.0.0');
+    const seen = await pick(newer);
+    v.check('装之前并排看到现在的和要装的', seen.includes(firmware) && seen.includes('2.9.1') && /锁定版/.test(seen), seen);
+    await v.shot('firmware-offer');
+    v.check('选好文件后，只有“装上”一个主按钮', await v.page.run('document.querySelectorAll("main button.main").length') === 1);
+    await v.page.size(390, 844);
+    await v.drawn();
+    v.check('窄屏放得下，没有横向滚动', await v.page.run('document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll(".firmware *")].every((e) => e.getBoundingClientRect().right <= 390)'));
+    await v.page.run('document.querySelector(".firmware").scrollIntoView()');
+    await v.shot('firmware-offer-390');
+    await v.page.size(1440, 900);
+    await v.drawn();
+    const before = await v.get('({ values: s.values, tables: s.tables })');
+    await v.page.click('[data-key="firmware-install"]');
+    if (!had) {
+      await v.until('s.phase === "closed" && s.update?.failure', 20000);
+      await v.drawn();
+      v.check('没有升级功能的设备：说清原因，原来的固件还在', /固件没有换，原来的还在.*还没有升级功能/s.test(await v.text('main')) && await v.page.run('!document.querySelector("[data-key=firmware-install]")'), await v.text('main'));
+      await v.shot('firmware-refused');
+      await v.connect();
+      v.check('重新接上，固件、参数和标定都没有变', (await v.get('s.device.firmware')) === firmware && JSON.stringify(await v.get('s.tables')) === JSON.stringify(before.tables));
+      return;
+    }
+    await v.until('s.phase === "updating" && s.update.sent > 9000', 20000);
+    await v.drawn();
+    v.check('装的时候看得到进度，不能停止也不能取消', /已写入 \d+%/.test(await v.text('main')) && await v.page.run('document.querySelector("[data-key=stop]").disabled && !document.querySelector("main button")') && /正在换固件/.test(await v.text('.word')), await v.text('main'));
+    await v.shot('firmware-progress');
+    const again = await v.page.run('falcon.state().state.update.at');
+    // The power goes with the program.
+    v.host.session.child.kill();
+    await v.until('s.phase === "closed" && s.update?.failure === "interrupted"');
+    await v.drawn();
+    v.check('装到一半断开：说清它在等一份固件，同一个文件可以直接再装', /在等一份固件/.test(await v.text('main')) && await v.page.run('Boolean(document.querySelector("[data-key=firmware-install]"))'), await v.text('.firmware'));
+    await v.page.run(plainPath);
+    await v.shot('firmware-waiting');
+    // As somebody who comes back later sees it.
+    await v.page.load();
+    await v.page.click('[data-key="connect-2804"]');
+    await v.until('s.update?.failure === "no-firmware"', 20000);
+    await v.drawn();
+    await pick(newer);
+    await v.page.click('[data-key="firmware-install"]');
+    await v.until('s.phase === "open" && s.update?.running === false', 60000);
+    v.check('没有固件的电机接不上，但能装上一份，然后自己接好', (await v.get('s.device.firmware')) === '2.9.1' && again > 0);
+    v.check('断过一次，参数和标定仍在', JSON.stringify(await v.get('s.tables')) === JSON.stringify(before.tables) && (await v.get('s.values["velocity-kp"]')) === before.values['velocity-kp']);
+    await pick(newer);
+    v.check('已经装着的那份不再给安装键', await v.page.run('!document.querySelector("[data-key=firmware-install]")'));
+    // For a run the host widens a time limit in the device's memory; that it is gone afterwards is no difference.
+    await v.go('run');
+    await v.start();
+    await v.ran(0.3);
+    await v.page.click('[data-key="stop"]');
+    await v.still();
+    await v.go('connect');
+    await pick(file('older.bin', firmwareFile([1, 0, 0])));
+    await v.page.click('[data-key="firmware-install"]');
+    await v.until('s.phase === "open" && s.device?.firmware === "1.0.0" && s.update?.running === false', 60000);
+    await v.drawn();
+    await v.page.run('document.querySelector(".firmware").scrollIntoView()');
+    const done = await v.get('({ update: s.update, state: s.status.state })');
+    v.check('换完：逐项比过没有不同，备份在硬盘上，电机没有动', done.update.differs?.length === 0 && done.state === 'disabled' && JSON.parse(readFileSync(done.update.kept, 'utf8')).values['velocity-kp'] === before.values['velocity-kp'] && /和换之前一样/.test(await v.text('.firmware')), done);
+    await v.page.run(plainPath);
+    await v.shot('firmware-done');
+    await v.go('run');
+    await v.start();
+    v.check('换完固件，要人按开始才会转', await v.ran(0.3));
+    await v.page.click('[data-key="stop"]');
+    await v.still();
+  },
+
   async agent(v) {
     await v.connect();
     const agent = { 'content-type': 'application/json', authorization: `Bearer ${v.host.agentKey}` };
@@ -905,7 +995,7 @@ async function prepare() {
   const { virtualMotor } = await import('../host/virtual.mjs');
   const flash = join(home, 'devices', '2804.flash');
   const must = async (step) => { const answer = await step; if (!answer.ok) throw new Error(JSON.stringify(answer)); };
-  await must(host.session.connect({ id: 'virtual-2804', kind: 'virtual', motor: '2804' }, virtualMotor({ path: simulatorPath(LOCAL), motor: '2804', flash })));
+  await must(host.session.connect({ id: 'virtual-2804', kind: 'virtual', motor: '2804' }, virtualMotor({ ...built, motor: '2804', flash })));
   for (const stage of ['rotor', 'electrical', 'inertia', 'encoder', 'cogging', 'encoder-fine']) {
     while (host.session.values['commutation-valid'] && host.session.values['adc-zero-state'] !== 1) await sleep(100);
     // As on Board1: a rotor this light is measured at 40 rad/s.
@@ -963,7 +1053,7 @@ if (process.argv[2] === ALONE) {
   for (const c of failed) console.log(`FAIL ${c.journey}: ${c.what} ${JSON.stringify(c.seen)}`);
   if (!wanted.length) {
     const build = existsSync(join(LOCAL, 'virtual', 'build.json')) ? JSON.parse(readFileSync(join(LOCAL, 'virtual', 'build.json'), 'utf8')) : null;
-    writeFileSync(join(EVIDENCE, 'report.json'), `${JSON.stringify({ at: new Date().toISOString(), browser: version, node: process.version, firmware: build && { commit: build.commit, uncommitted: build.uncommitted }, note: 'Virtual motor only. Nothing here is evidence about hardware.', passed: checks.length - failed.length, failed: failed.length, checks }, null, 1)}\n`);
+    writeFileSync(join(EVIDENCE, 'report.json'), `${JSON.stringify({ at: new Date().toISOString(), browser: version, node: process.version, firmware: build && { commit: build.commit, uncommitted: build.uncommitted }, note: 'Virtual motor only. Nothing here is evidence about hardware.', passed: checks.length - failed.length, failed: failed.length, checks }, null, 1).replaceAll(JSON.stringify(tmpdir()).slice(1, -1), '…')}\n`); // the folder names this computer's user
   }
   console.log(`${checks.length - failed.length} passed, ${failed.length} failed, ${Math.round((Date.now() - began) / 1000)} s`);
   process.exit(failed.length ? 1 : 0);

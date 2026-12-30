@@ -20,6 +20,7 @@ export function installActions(app) {
     { id: 'language', power: 'read', title: () => (getLocale() === 'zh' ? '换成英文 English' : 'Switch to Chinese 中文'), run: () => app.switchLanguage() },
     { id: 'device.connect', power: 'link', title: () => tx('接上虚拟电机', 'Connect the virtual motor'), when: () => !app.open, run: () => { app.go('connect'); app.connect(); } },
     { id: 'device.disconnect', power: 'link', title: () => tx('断开连接', 'Disconnect'), when: () => app.open, run: () => app.ask('disconnect') },
+    { id: 'view.firmware', power: 'read', title: () => tx('换固件', 'Change the firmware'), when: () => idle() && !app.bounds, run: () => { app.go('connect'); app.views.connect.firmware.show(); } },
     { id: 'device.save', power: 'store', title: () => tx('把参数保存到设备', 'Save parameters to the device'), when: () => idle() && !app.bounds && app.state.status.dirty, run: () => app.save() },
     { id: 'device.undo', power: 'store', title: () => tx('撤回上次写入的参数', 'Undo the last write'), when: () => idle() && app.undoable, run: () => { app.go('tune'); app.undoWrite(); } },
     { id: 'motor.start', power: 'motion', title: () => (far() ? tx(`到运行页看：要转 ${num(far().turns, 1)} 圈`, `Look at it on the run page: ${num(far().turns, 1)} turns to go`) : tx(`开始：${targetText(app.plan.mode, app.plan[app.plan.mode])}`, `Start: ${targetText(app.plan.mode, app.plan[app.plan.mode]).toLowerCase()}`)), when: ready, run: () => { const look = far(); app.go('run'); if (!look) app.start(); } },

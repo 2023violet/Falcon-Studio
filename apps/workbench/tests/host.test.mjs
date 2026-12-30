@@ -108,7 +108,7 @@ test('the host answers nobody without a key and gives an agent no way to move th
     assert.equal((await fetch(`${at}/api/state`)).status, 401);
     assert.equal((await fetch(`${at}/api/state`, { headers: agent })).status, 200);
     assert.equal((await fetch(`${at}/api/state`, { headers: { ...agent, origin: 'http://elsewhere.example' } })).status, 403);
-    for (const action of ['start', 'write', 'save', 'calibrate', 'trial', 'connect', 'stop']) assert.equal((await post('/api/do', { action }, agent)).status, 403, action);
+    for (const action of ['start', 'write', 'save', 'calibrate', 'trial', 'connect', 'inspect', 'update', 'stop']) assert.equal((await post('/api/do', { action }, agent)).status, 403, action);
     assert.equal((await fetch(`${at}/api/events?page=12345678`, { headers: agent })).status, 404);
     for (const path of ['/host/server.mjs', '/.local/agent-key', '/package.json', '/src/%2e%2e/package.json', '/src/..%5cpackage.json', '/src/..%5c.local%5cvirtual%5cbuild.json', '/%5c%5cserver%5cshare%5cx.json']) assert.equal((await fetch(at + path)).status, 404, path);
     const front = await fetch(`${at}/`);
