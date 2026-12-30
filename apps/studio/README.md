@@ -1,6 +1,6 @@
 # Falcon Studio — Gen 2 前端设计预览
 
-> 状态（2026-12-18）：**设计提案 + 可运行原型，待负责人评审**。分支 `design/studio-gen2`；2026-12-18 本地运行集/证据 manifest 窄切片在独立分支 `feat/gen2-evidence-loop` 执行（未合并 `main`），仍待负责人确认是否契约化。
+> 状态（2026-12-29）：**已由 [Gen 3 工作台](../workbench/README.md)取代，停止投入**，只作历史保留；未决的待评审项随之作废。
 > 仅 Mock 数据；不连接真实设备、不打开串口、不产生物理输出；不是产品 Alpha，不构成体验或安全验收。浏览器本地 IndexedDB 记录只在当前浏览器 profile 内，不是后端持久化。
 > 设计概念、信息架构与评审边界见 [Gen 2 设计提案](../../docs/design/gen2/README.md)；命令、截图与未验证项见 [验证记录](../../docs/design/gen2/verification.md)。
 
