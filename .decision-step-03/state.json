@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "steps": {
+    "1": {
+      "status": "done",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": [
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test on_time -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-27 21:53:06",
+          "seconds": 60.9,
+          "fingerprint": "ab274050ac1c+c0d13d8dd41f",
+          "output_tail": "\nrunning 1 test\ntest a_busy_computer_does_not_make_the_command_late has been running for over 60 seconds\ntest a_busy_computer_does_not_make_the_command_late ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.63s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s\n     Running tests\\on_time.rs (crates\\falcon\\target\\debug\\build\\falcon/72aef54a912600c2\\out\\on_time-72aef54a912600c2.exe)\n",
+          "output_sha": "a8b393aa24d8fe16"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test on_time -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 05:18:53",
+          "seconds": 61.3,
+          "fingerprint": "ab274050ac1c+7a156edb6712",
+          "output_tail": "\nrunning 1 test\ntest a_busy_computer_does_not_make_the_command_late has been running for over 60 seconds\ntest a_busy_computer_does_not_make_the_command_late ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.73s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s\n     Running tests\\on_time.rs (crates\\falcon\\target\\debug\\build\\falcon/2403d89057d6281f\\out\\on_time-2403d89057d6281f.exe)\n",
+          "output_sha": "b8530200659d7392"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test on_time -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 06:17:41",
+          "seconds": 61.3,
+          "fingerprint": "ab274050ac1c+79e89c31b51f",
+          "output_tail": "\nrunning 1 test\ntest a_busy_computer_does_not_make_the_command_late has been running for over 60 seconds\ntest a_busy_computer_does_not_make_the_command_late ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.69s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s\n     Running tests\\on_time.rs (crates\\falcon\\target\\debug\\build\\falcon/2403d89057d6281f\\out\\on_time-2403d89057d6281f.exe)\n",
+          "output_sha": "42729697981d63eb"
+        }
+      ],
+      "started_at": "2026-12-27 21:37:22",
+      "finished_at": "2026-12-27 21:53:06",
+      "last_verify": {
+        "ok": true,
+        "fp": "ab274050ac1c+79e89c31b51f",
+        "cmd": "8672aa096be16dd0",
+        "at": "2026-12-28 06:17:41"
+      }
+    },
+    "2": {
+      "status": "done",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": [
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test motion_link -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-27 22:01:00",
+          "seconds": 22.0,
+          "fingerprint": "ab274050ac1c+59dd45c86192",
+          "output_tail": "\nrunning 6 tests\ntest only_a_virtual_motor_can_be_driven ... ok\ntest stop_does_not_wait_for_an_unanswered_question_and_ends_every_ticket ... ok\ntest every_order_leaves_as_the_official_frame_has_it ... ok\ntest a_motor_nobody_watches_is_stopped_and_does_not_start_again ... ok\ntest stop_arrives_and_is_confirmed_on_a_line_that_loses_every_fifth_frame ... ok\ntest what_moves_the_motor_or_changes_it_is_never_sent_twice ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.84s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s\n     Running tests\\motion_link.rs (crates\\falcon\\target\\debug\\build\\falcon/91507749331bdf21\\out\\motion_link-91507749331bdf21.exe)\n",
+          "output_sha": "2931e4dc394f9739"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test motion_link -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 05:19:15",
+          "seconds": 22.1,
+          "fingerprint": "ab274050ac1c+7a156edb6712",
+          "output_tail": "\nrunning 6 tests\ntest only_a_virtual_motor_can_be_driven ... ok\ntest every_order_leaves_as_the_official_frame_has_it ... ok\ntest a_motor_nobody_watches_is_stopped_and_does_not_start_again ... ok\ntest stop_does_not_wait_for_an_unanswered_question_and_ends_every_ticket ... ok\ntest stop_arrives_and_is_confirmed_on_a_line_that_loses_every_fifth_frame ... ok\ntest what_moves_the_motor_or_changes_it_is_never_sent_twice ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.50s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s\n     Running tests\\motion_link.rs (crates\\falcon\\target\\debug\\build\\falcon/62fe9fffebe9218c\\out\\motion_link-62fe9fffebe9218c.exe)\n",
+          "output_sha": "bfe4996bdc4a511f"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test motion_link -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 06:18:03",
+          "seconds": 22.2,
+          "fingerprint": "ab274050ac1c+79e89c31b51f",
+          "output_tail": "\nrunning 6 tests\ntest only_a_virtual_motor_can_be_driven ... ok\ntest stop_does_not_wait_for_an_unanswered_question_and_ends_every_ticket ... ok\ntest every_order_leaves_as_the_official_frame_has_it ... ok\ntest a_motor_nobody_watches_is_stopped_and_does_not_start_again ... ok\ntest stop_arrives_and_is_confirmed_on_a_line_that_loses_every_fifth_frame ... ok\ntest what_moves_the_motor_or_changes_it_is_never_sent_twice ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.61s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s\n     Running tests\\motion_link.rs (crates\\falcon\\target\\debug\\build\\falcon/62fe9fffebe9218c\\out\\motion_link-62fe9fffebe9218c.exe)\n",
+          "output_sha": "2bf543551f8ff12a"
+        }
+      ],
+      "started_at": "2026-12-27 21:56:17",
+      "finished_at": "2026-12-27 22:01:00",
+      "last_verify": {
+        "ok": true,
+        "fp": "ab274050ac1c+79e89c31b51f",
+        "cmd": "166f189f625a85aa",
+        "at": "2026-12-28 06:18:03"
+      }
+    },
+    "3": {
+      "status": "done",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": [
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test session -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-27 22:17:45",
+          "seconds": 11.7,
+          "fingerprint": "ab274050ac1c+1c62fc890395",
+          "output_tail": "\nrunning 10 tests\ntest the_motor_is_off_when_the_process_is_killed ... ok\ntest the_motor_is_off_when_whoever_started_the_process_is_gone ... ok\ntest parameters_are_written_read_back_and_stored_without_this_hosts_own_time_limit ... ok\ntest a_motor_whose_watcher_falls_silent_is_off_within_a_second_and_a_little ... ok\ntest a_stop_at_any_moment_of_starting_leaves_the_output_off_with_nothing_armed_after_it ... ok\ntest a_fault_ends_the_run_is_kept_with_what_led_to_it_and_clearing_it_starts_nothing ... ok\ntest nothing_runs_after_a_new_connection_or_a_restart ... ok\ntest the_motor_runs_in_three_ways_follows_new_targets_and_stops ... ok\ntest a_protection_that_trips_is_kept_with_the_devices_own_snapshot ... ok\ntest the_process_stops_a_motor_whose_page_hangs_and_does_not_start_it_again ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.49s\n\n   Compiling falcon v0.1.0 (D:\\study\\Software\\Falcon-Studio\\crates\\falcon)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.86s\n     Running tests\\session.rs (crates\\falcon\\target\\debug\\build\\falcon/437008b517fd1dc1\\out\\session-437008b517fd1dc1.exe)\n",
+          "output_sha": "acfff6492b9eb93e"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test session -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 05:19:29",
+          "seconds": 13.7,
+          "fingerprint": "ab274050ac1c+7a156edb6712",
+          "output_tail": "\nrunning 12 tests\ntest the_motor_is_off_when_the_process_is_killed ... ok\ntest a_motor_whose_watcher_falls_silent_is_off_within_a_second_and_a_little ... ok\ntest a_protection_that_trips_is_kept_with_the_devices_own_snapshot ... ok\ntest parameters_are_written_read_back_and_stored_without_this_hosts_own_time_limit ... ok\ntest a_fault_ends_the_run_is_kept_with_what_led_to_it_and_clearing_it_starts_nothing ... ok\ntest nothing_runs_after_a_new_connection_or_a_restart ... ok\ntest the_motor_is_off_when_whoever_started_the_process_is_gone ... ok\ntest a_stop_at_any_moment_of_starting_leaves_the_output_off_with_nothing_armed_after_it ... ok\ntest the_motor_runs_in_three_ways_follows_new_targets_and_stops ... ok\ntest routine_reading_leaves_the_journal_alone ... ok\ntest the_process_stops_a_motor_whose_page_hangs_and_does_not_start_it_again ... ok\ntest this_hosts_time_limit_is_never_stored_whatever_went_wrong_before ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.20s\n\n   Compiling falcon v0.1.0 (D:\\study\\Software\\Falcon-Studio\\crates\\falcon)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s\n     Running tests\\session.rs (crates\\falcon\\target\\debug\\build\\falcon/437008b517fd1dc1\\out\\session-437008b517fd1dc1.exe)\n",
+          "output_sha": "b5ed52e2559da91f"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test session -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 06:18:16",
+          "seconds": 12.8,
+          "fingerprint": "ab274050ac1c+79e89c31b51f",
+          "output_tail": "\nrunning 12 tests\ntest parameters_are_written_read_back_and_stored_without_this_hosts_own_time_limit ... ok\ntest the_motor_is_off_when_the_process_is_killed ... ok\ntest nothing_runs_after_a_new_connection_or_a_restart ... ok\ntest a_motor_whose_watcher_falls_silent_is_off_within_a_second_and_a_little ... ok\ntest routine_reading_leaves_the_journal_alone ... ok\ntest a_fault_ends_the_run_is_kept_with_what_led_to_it_and_clearing_it_starts_nothing ... ok\ntest the_motor_is_off_when_whoever_started_the_process_is_gone ... ok\ntest the_motor_runs_in_three_ways_follows_new_targets_and_stops ... ok\ntest a_protection_that_trips_is_kept_with_the_devices_own_snapshot ... ok\ntest the_process_stops_a_motor_whose_page_hangs_and_does_not_start_it_again ... ok\ntest a_stop_at_any_moment_of_starting_leaves_the_output_off_with_nothing_armed_after_it ... ok\ntest this_hosts_time_limit_is_never_stored_whatever_went_wrong_before ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.23s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s\n     Running tests\\session.rs (crates\\falcon\\target\\debug\\build\\falcon/437008b517fd1dc1\\out\\session-437008b517fd1dc1.exe)\n",
+          "output_sha": "1a533865ec328aaa"
+        }
+      ],
+      "started_at": "2026-12-27 22:01:00",
+      "finished_at": "2026-12-27 22:17:45",
+      "last_verify": {
+        "ok": true,
+        "fp": "ab274050ac1c+79e89c31b51f",
+        "cmd": "3667193855ef710e",
+        "at": "2026-12-28 06:18:16"
+      }
+    },
+    "4": {
+      "status": "done",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": [
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test calibration -- --include-ignored",
+          "exit_code": 0,
+          "ok": false,
+          "at": "2026-12-27 22:32:49",
+          "seconds": 153.8,
+          "fingerprint": "ab274050ac1c+475f1f4c5d1c",
+          "output_tail": "\nrunning 4 tests\ntest a_calibration_is_ended_by_a_stop_and_by_a_watcher_that_falls_silent ... ok\ntest a_calibration_waits_for_the_rotor_to_rest_and_a_stop_then_keeps_it_from_starting ... ok\ntest trials_record_a_step_of_each_loop_and_a_stop_ends_one ... ok\ntest six_steps_from_nothing_find_what_the_program_before_found has been running for over 60 seconds\ntest six_steps_from_nothing_find_what_the_program_before_found ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 153.48s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s\n     Running tests\\calibration.rs (crates\\falcon\\target\\debug\\build\\falcon/8f9fbb3ae490f8ee\\out\\calibration-8f9fbb3ae490f8ee.exe)\n",
+          "output_sha": "381b8423efb36858",
+          "note": "验证命令执行期间代码发生变化，本次结果不作为通过证据"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test calibration -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 04:32:13",
+          "seconds": 158.6,
+          "fingerprint": "ab274050ac1c+2a8470b118ee",
+          "output_tail": "\nrunning 4 tests\ntest a_calibration_waits_for_the_rotor_to_rest_and_a_stop_then_keeps_it_from_starting ... ok\ntest trials_record_a_step_of_each_loop_and_a_stop_ends_one ... ok\ntest a_calibration_is_ended_by_a_stop_and_by_a_watcher_that_falls_silent ... ok\ntest six_steps_from_nothing_find_what_the_program_before_found has been running for over 60 seconds\ntest six_steps_from_nothing_find_what_the_program_before_found ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 155.14s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s\n     Running tests\\calibration.rs (crates\\falcon\\target\\debug\\build\\falcon/8f9fbb3ae490f8ee\\out\\calibration-8f9fbb3ae490f8ee.exe)\n",
+          "output_sha": "89153d8a57114e9f"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test calibration -- --include-ignored",
+          "exit_code": 101,
+          "ok": false,
+          "at": "2026-12-28 05:22:04",
+          "seconds": 154.6,
+          "fingerprint": "ab274050ac1c+7a156edb6712",
+          "output_tail": "frame ... ok\ntest six_steps_from_nothing_find_what_the_program_before_found has been running for over 60 seconds\ntest six_steps_from_nothing_find_what_the_program_before_found ... FAILED\n\nfailures:\n\n---- six_steps_from_nothing_find_what_the_program_before_found stdout ----\nrotor: 30 s\nelectrical: 5 s\ninertia: 16 s\nencoder: 32 s\ncogging: 36 s\nencoder-fine: 32 s\ncurrent-kp-d                     0.795381 before,     0.793119 now, 0.28 %\ncurrent-kp-q                     0.884835 before,     0.884980 now, 0.02 %\ncurrent-ki-d                  3116.362793 before,  3115.341064 now, 0.03 %\ncurrent-ki-q                  3116.362793 before,  3115.341064 now, 0.03 %\nvelocity-kp                      0.004919 before,     0.004946 now, 0.54 %\nvelocity-ki                      0.077273 before,     0.077695 now, 0.54 %\nmodel-rs                         3.306563 before,     3.305479 now, 0.03 %\nmodel-ld                         0.000844 before,     0.000842 now, 0.28 %\nmodel-lq                         0.000939 before,     0.000939 now, 0.02 %\nmodel-flux                       0.003509 before,     0.003502 now, 0.22 %\nmodel-inertia                    0.000003 before,     0.000003 now, 0.33 %\nmodel-coulomb                    0.001637 before,     0.001631 now, 0.33 %\ntable cogging: 5.97 % apart\ntable encoder: 0.15 % apart\ntable encoderFine: 1.42 % apart\n\nthread 'six_steps_from_nothing_find_what_the_program_before_found' (28276) panicked at tests\\calibration.rs:75:5:\ncogging is 6.0 % away\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    six_steps_from_nothing_find_what_the_program_before_found\n\ntest result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 152.80s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s\n     Running tests\\calibration.rs (crates\\falcon\\target\\debug\\build\\falcon/8f9fbb3ae490f8ee\\out\\calibration-8f9fbb3ae490f8ee.exe)\nerror: test failed, to rerun pass `--test calibration`\n",
+          "output_sha": "9bf6cd1f14a0c07d"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test calibration -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 06:21:45",
+          "seconds": 208.8,
+          "fingerprint": "ab274050ac1c+79e89c31b51f",
+          "output_tail": "\nrunning 6 tests\ntest trials_record_a_step_of_each_loop_and_a_stop_ends_one ... ok\ntest a_calibration_nobody_knows_the_outcome_of_is_stopped ... ok\ntest a_calibration_is_ended_by_a_stop_and_by_a_watcher_that_falls_silent ... ok\ntest a_calibration_waits_for_the_rotor_to_rest_and_a_stop_then_keeps_it_from_starting ... ok\ntest a_stop_during_anything_arrives_on_a_line_that_loses_every_fifth_frame ... ok\ntest six_steps_from_nothing_find_what_the_program_before_found has been running for over 60 seconds\ntest six_steps_from_nothing_find_what_the_program_before_found ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 208.20s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s\n     Running tests\\calibration.rs (crates\\falcon\\target\\debug\\build\\falcon/8f9fbb3ae490f8ee\\out\\calibration-8f9fbb3ae490f8ee.exe)\n",
+          "output_sha": "e1a1f0f1fbe485cb"
+        }
+      ],
+      "started_at": "2026-12-27 22:17:45",
+      "finished_at": "2026-12-28 04:32:13",
+      "last_verify": {
+        "ok": true,
+        "fp": "ab274050ac1c+79e89c31b51f",
+        "cmd": "d452dbd7c88e89ed",
+        "at": "2026-12-28 06:21:45"
+      }
+    },
+    "5": {
+      "status": "done",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": [
+        {
+          "kind": "command",
+          "cmd": "node --test apps/workbench/tests/analysis.test.mjs apps/workbench/tests/figures.test.mjs apps/workbench/tests/host.test.mjs apps/workbench/tests/tokens.test.mjs",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 04:35:33",
+          "seconds": 10.1,
+          "fingerprint": "ab274050ac1c+2a8470b118ee",
+          "output_tail": ")\n✔ every official frame encodes and decodes to the same bytes (2.4431ms)\n✔ a stream cut anywhere gives the same frames, and a damaged one is dropped and counted (2.8091ms)\n✔ targets beyond a limit, or not numbers, never leave this computer (0.4065ms)\n✔ the output switches on with a target that asks for no motion (0.9469ms)\n✔ a calibration step names the one that is missing (0.1962ms)\n✔ a proposal needs a reason, known writable names and values in range (0.3148ms)\n✔ a record is never overwritten, and a strange id reads nothing (15.6932ms)\n✔ the host answers nobody without a key and gives an agent no way to move the motor (192.8759ms)\n✔ a fault cleared while its record is still being completed is recorded all the same (400.6912ms)\n✔ STOP leaves at once past an unanswered request, and takes back what would move the motor (1.0805ms)\n✔ a second STOP is sent anew when something that moves the motor has left since the first (0.3729ms)\n✔ a read that is due again anyway is asked once, so its loss does not hold back the next command (60.208ms)\n✔ a stop at any moment of starting leaves the output off, with nothing armed after it (1600.2327ms)\n✔ a calibration that waits for the rotor to rest is stopped like any motion (101.0012ms)\n✔ who set the motor moving stays its owner when another page asks in vain (29.8286ms)\n✔ a page that closes stops the motor it started, and the run is kept (724.8967ms)\n✔ a host that hangs for longer than a second finds its motor stopped, and it stays so (2594.4558ms)\n✔ a calibration is aborted when its page closes (1382.4937ms)\n✔ when the program that drives is killed the motor is off, the host says so, and a new connection starts nothing (1096.8189ms)\n✔ when the host is killed the motor is off (793.1426ms)\n✔ light: every ink reads on every surface, and marks stand out (9.6833ms)\n✔ dark: every ink reads on every surface, and marks stand out (0.3672ms)\nℹ tests 43\nℹ suites 0\nℹ pass 43\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9515.4762\n",
+          "output_sha": "998cf7a5361b8124"
+        },
+        {
+          "kind": "command",
+          "cmd": "node --test apps/workbench/tests/analysis.test.mjs apps/workbench/tests/figures.test.mjs apps/workbench/tests/host.test.mjs apps/workbench/tests/tokens.test.mjs",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 05:22:15",
+          "seconds": 11.4,
+          "fingerprint": "ab274050ac1c+7a156edb6712",
+          "output_tail": " the same frames, and a damaged one is dropped and counted (2.9753ms)\n✔ targets beyond a limit, or not numbers, never leave this computer (0.3031ms)\n✔ the output switches on with a target that asks for no motion (0.6761ms)\n✔ a calibration step names the one that is missing (0.1993ms)\n✔ a proposal needs a reason, known writable names and values in range (0.3211ms)\n✔ a record is never overwritten, and a strange id reads nothing (9.0591ms)\n✔ the host answers nobody without a key and gives an agent no way to move the motor (85.0179ms)\n✔ a fault cleared while its record is still being completed is recorded all the same (401.5698ms)\n✔ STOP leaves at once past an unanswered request, and takes back what would move the motor (1.2763ms)\n✔ a second STOP is sent anew when something that moves the motor has left since the first (0.4011ms)\n✔ a read that is due again anyway is asked once, so its loss does not hold back the next command (60.1173ms)\n✔ a stop at any moment of starting leaves the output off, with nothing armed after it (1579.5236ms)\n✔ a calibration that waits for the rotor to rest is stopped like any motion (99.6858ms)\n✔ who set the motor moving stays its owner when another page asks in vain (31.1392ms)\n✔ a page that closes stops the motor it started, and the run is kept (708.1399ms)\n✔ a page that closes before its start is answered stops it as well, whoever else looks on (1210.9741ms)\n✔ a host that hangs for longer than a second finds its motor stopped, and it stays so (2572.3031ms)\n✔ a calibration is aborted when its page closes (1379.5819ms)\n✔ when the program that drives is killed the motor is off, the host says so, and a new connection starts nothing (1078.1971ms)\n✔ when the host is killed the motor is off (811.2894ms)\n✔ light: every ink reads on every surface, and marks stand out (3.2458ms)\n✔ dark: every ink reads on every surface, and marks stand out (0.3465ms)\nℹ tests 44\nℹ suites 0\nℹ pass 44\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10819.9288\n",
+          "output_sha": "44fb4fdb0c0febfb"
+        },
+        {
+          "kind": "command",
+          "cmd": "node --test apps/workbench/tests/analysis.test.mjs apps/workbench/tests/figures.test.mjs apps/workbench/tests/host.test.mjs apps/workbench/tests/tokens.test.mjs",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 06:21:55",
+          "seconds": 10.7,
+          "fingerprint": "ab274050ac1c+79e89c31b51f",
+          "output_tail": " the same frames, and a damaged one is dropped and counted (2.5303ms)\n✔ targets beyond a limit, or not numbers, never leave this computer (0.2649ms)\n✔ the output switches on with a target that asks for no motion (0.6295ms)\n✔ a calibration step names the one that is missing (0.2157ms)\n✔ a proposal needs a reason, known writable names and values in range (0.3112ms)\n✔ a record is never overwritten, and a strange id reads nothing (7.9998ms)\n✔ the host answers nobody without a key and gives an agent no way to move the motor (64.247ms)\n✔ a fault cleared while its record is still being completed is recorded all the same (401.9381ms)\n✔ STOP leaves at once past an unanswered request, and takes back what would move the motor (1.1329ms)\n✔ a second STOP is sent anew when something that moves the motor has left since the first (0.3266ms)\n✔ a read that is due again anyway is asked once, so its loss does not hold back the next command (60.1265ms)\n✔ a stop at any moment of starting leaves the output off, with nothing armed after it (1564.3391ms)\n✔ a calibration that waits for the rotor to rest is stopped like any motion (101.4182ms)\n✔ who set the motor moving stays its owner when another page asks in vain (21.8305ms)\n✔ a page that closes stops the motor it started, and the run is kept (678.8196ms)\n✔ a page that closes before its start is answered stops it as well, whoever else looks on (1180.1585ms)\n✔ a host that hangs for longer than a second finds its motor stopped, and it stays so (2568.6466ms)\n✔ a calibration is aborted when its page closes (1314.8128ms)\n✔ when the program that drives is killed the motor is off, the host says so, and a new connection starts nothing (1068.7047ms)\n✔ when the host is killed the motor is off (771.2507ms)\n✔ light: every ink reads on every surface, and marks stand out (3.4833ms)\n✔ dark: every ink reads on every surface, and marks stand out (0.2858ms)\nℹ tests 44\nℹ suites 0\nℹ pass 44\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10125.4875\n",
+          "output_sha": "713ef9430ae500d6"
+        }
+      ],
+      "started_at": "2026-12-28 04:35:22",
+      "finished_at": "2026-12-28 04:35:33",
+      "last_verify": {
+        "ok": true,
+        "fp": "ab274050ac1c+79e89c31b51f",
+        "cmd": "af5c957671d66230",
+        "at": "2026-12-28 06:21:55"
+      }
+    },
+    "6": {
+      "status": "done",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": [
+        {
+          "kind": "command",
+          "cmd": "node apps/workbench/tools/verify.mjs run tune surprises encoder driver calibrate agent layout",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 05:17:51",
+          "seconds": 92.8,
+          "fingerprint": "ab274050ac1c+7a156edb6712",
+          "output_tail": "134 passed, 0 failed, 92 s\n",
+          "output_sha": "9663511a581b35cf"
+        },
+        {
+          "kind": "command",
+          "cmd": "node apps/workbench/tools/verify.mjs run tune surprises encoder driver calibrate agent layout",
+          "exit_code": 1,
+          "ok": false,
+          "at": "2026-12-28 05:23:49",
+          "seconds": 94.1,
+          "fingerprint": "ab274050ac1c+7a156edb6712",
+          "output_tail": "FAIL tune: 试动能从 4 rad/s 起跳到 8 {\"before\":4.0429981140710645,\"after\":8.856342205058468,\"rise\":0.015270866277879824}\nFAIL calibrate: 量到的惯量接近虚拟电机的 2.78e-6 [0,\"NONE\"]\n132 passed, 2 failed, 93 s\n",
+          "output_sha": "d14ad4b45f7cf7f0"
+        },
+        {
+          "kind": "command",
+          "cmd": "node apps/workbench/tools/verify.mjs run tune surprises encoder driver calibrate agent layout",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 06:23:28",
+          "seconds": 92.5,
+          "fingerprint": "ab274050ac1c+79e89c31b51f",
+          "output_tail": "134 passed, 0 failed, 92 s\n",
+          "output_sha": "9663511a581b35cf"
+        }
+      ],
+      "started_at": "2026-12-28 04:37:32",
+      "finished_at": "2026-12-28 05:17:51",
+      "last_verify": {
+        "ok": true,
+        "fp": "ab274050ac1c+79e89c31b51f",
+        "cmd": "5e4bdc58e0ee251c",
+        "at": "2026-12-28 06:23:28"
+      }
+    }
+  },
+  "gates": {
+    "A": {
+      "hash": "c98bafacda986194",
+      "at": "2026-12-27 21:37:22",
+      "confirmed_via": "token",
+      "max_fails": 2
+    },
+    "B": {
+      "hash": "51ffc195e45d80ff",
+      "a_hash": "c98bafacda986194",
+      "at": "2026-12-27 21:37:22",
+      "confirmed_via": "token"
+    }
+  },
+  "last_event": 17
+}

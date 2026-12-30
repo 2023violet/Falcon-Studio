@@ -1,0 +1,2 @@
+{"seq": 1, "at": "2026-11-29 08:53:50", "type": "init", "risk": "standard", "state_sha": "c1eb6ca11681e636"}
+{"seq": 2, "at": "2026-11-29 09:12:24", "type": "gate", "gate": "AB", "hash": "3d748755ca197c96", "state_sha": "942a4b04240dcf2c"}

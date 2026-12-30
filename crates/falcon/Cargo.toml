@@ -1,0 +1,17 @@
+[package]
+name = "falcon"
+version = "0.1.0"
+edition = "2024"
+description = "Reads a FalconFOC motor controller, and drives a virtual one."
+publish = false
+
+[dependencies]
+serial2 = "0.2.41"
+serde_json = "1.0.157"
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_System_Threading"] }
+
+[lints.rust]
+# One exception: src/priority.rs, one call to Windows.
+unsafe_code = "deny"

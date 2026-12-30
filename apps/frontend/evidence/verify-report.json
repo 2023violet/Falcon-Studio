@@ -1,0 +1,680 @@
+{
+  "generatedAt": "2026-12-14T00:51:59.281Z",
+  "url": "http://127.0.0.1:4399/apps/frontend/",
+  "chromeVersion": "Chrome/158.0.8127.108",
+  "assertions": [
+    {
+      "name": "三列结构（左栏 + 参数面板 + 波形）",
+      "ok": true,
+      "detail": "views=3"
+    },
+    {
+      "name": "三轨波形存在",
+      "ok": true,
+      "detail": "tracks=3 svg=3"
+    },
+    {
+      "name": "波形路径已绘制",
+      "ok": true,
+      "detail": "paths=5"
+    },
+    {
+      "name": "状态栏六项 + 事件入口",
+      "ok": true,
+      "detail": "items=7"
+    },
+    {
+      "name": "STOP 常驻可及",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无 undefined/NaN 文本",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "空态：新会话记录页显示\"本会话尚无记录\"、0 行、计数与汇总为 0",
+      "ok": true,
+      "detail": "{\"emptyVisible\":true,\"emptyText\":\"本会话尚无记录\",\"rows\":0,\"count\":\"共 0 条\",\"summary\":\"共 0 条 · 完成 0 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 0\"}"
+    },
+    {
+      "name": "光标读数条移出绘图区（不覆盖曲线）",
+      "ok": true,
+      "detail": "{\"position\":\"static\",\"overlaps\":false}"
+    },
+    {
+      "name": "Y 轴圆整刻度（含 0/20/40 类整步长）",
+      "ok": true,
+      "detail": "0 / 20 / 40"
+    },
+    {
+      "name": "字号刻度收敛（≤5 档且最小 ≥10px）",
+      "ok": true,
+      "detail": "10, 11, 12"
+    },
+    {
+      "name": "Mock 仿真读数点亮观察面（不全是 —）",
+      "ok": true,
+      "detail": "35.0 ℃ | 38.0 ℃ | 24.0 V"
+    },
+    {
+      "name": "数据条缺口刻度带范围与丢失样本数（可解释、可点跳转）",
+      "ok": true,
+      "detail": "[\"数据缺口 0.90–0.95 s · 缺 51 个样本（折线在此断开，可点跳转）\",\"数据缺口 30.50–30.54 s · 缺 41 个样本（折线在此断开，可点跳转）\"]"
+    },
+    {
+      "name": "数据来源 = Mock 且显式标注仿真",
+      "ok": true,
+      "detail": "Mock · 仿真"
+    },
+    {
+      "name": "设备事实来自协议基线（协议 1 / 固件 0.1.0 / 能力 63+64+128）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "门禁三层齐全",
+      "ok": true,
+      "detail": "layers=3"
+    },
+    {
+      "name": "使能生效且 INHIBIT 随之撤销（会话语义）",
+      "ok": true,
+      "detail": "enabled=true inhibit=false"
+    },
+    {
+      "name": "禁用写按钮原因对读屏可达（aria-describedby 指向行内门禁说明）",
+      "ok": true,
+      "detail": "{\"submit\":true,\"default\":true}"
+    },
+    {
+      "name": "参数写入门槛随使能关闭（提交/默认/保存禁用并可读原因）",
+      "ok": true,
+      "detail": "disabled=0→1 gate=\"已使能 · 提交 / 默认 / 保存禁用：写入需 DISABLED + INHIBIT 确认\""
+    },
+    {
+      "name": "STOP 请求如实拒绝并给出可见反馈",
+      "ok": true,
+      "detail": "STOP 未生效：Mock 无真实传输"
+    },
+    {
+      "name": "记录状态可达且状态栏同步",
+      "ok": true,
+      "detail": "rec=recording"
+    },
+    {
+      "name": "记录使用品牌橙而非危险红（红色专属 STOP/危险动作）",
+      "ok": true,
+      "detail": "color=rgb(255, 138, 76)"
+    },
+    {
+      "name": "设备面板可打开且可见（chip 触发）",
+      "ok": true,
+      "detail": "{\"open\":true,\"exists\":true,\"visible\":true,\"fits\":true,\"scrollable\":true,\"width\":600,\"role\":\"dialog\",\"ariaModal\":\"true\",\"focusInside\":true}"
+    },
+    {
+      "name": "设备面板在视口内且可滚动（600px 右锚抽屉，D6 密度）",
+      "ok": true,
+      "detail": "width=600 fits=true scroll=true"
+    },
+    {
+      "name": "设备面板为 dialog 且焦点进入面板",
+      "ok": true,
+      "detail": "role=dialog focus=true"
+    },
+    {
+      "name": "Esc 关闭设备面板且焦点回到触发者",
+      "ok": true,
+      "detail": "{\"open\":false,\"focusBack\":true}"
+    },
+    {
+      "name": "设备面板可关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "断开：传输/设备分层且未识别字段不占位 0",
+      "ok": true,
+      "detail": "{\"hasCalStart\":false,\"hasReplay\":false,\"fakeZero\":false,\"offTransport\":\"closed\",\"offDevice\":\"unidentified\",\"hsTransport\":\"opening\",\"hsDevice\":\"handshaking\",\"onTransport\":\"open\",\"onDevice\":\"identified\",\"generation\":[2,3],\"showsUnidentified\":true,\"showsFirmware\":true}"
+    },
+    {
+      "name": "连接：opening/handshaking → open/identified，世代递增",
+      "ok": true,
+      "detail": "[2,3]"
+    },
+    {
+      "name": "禁用来源按钮原因对读屏可达（aria-describedby 指向来源说明）",
+      "ok": true,
+      "detail": "{\"total\":2,\"described\":2}"
+    },
+    {
+      "name": "面板内无校准发起（发起归校准页签）、无 Replay 来源",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "评审辅助控件默认不进产品界面（?dev=1 才显示）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "设备面板可复制诊断摘要（成功/失败均有可见反馈）",
+      "ok": true,
+      "detail": "{\"label\":\"复制摘要\",\"visible\":true,\"text\":\"已复制诊断摘要（Mock）\"}"
+    },
+    {
+      "name": "Toast：重复触发复用同一节点并刷新计时、不抢焦点、不遮挡 STOP、4.2s 后自动消失",
+      "ok": true,
+      "detail": "{\"focusBefore\":true,\"first\":{\"visible\":true,\"text\":\"已复制诊断摘要（Mock）\",\"kind\":\"ok\",\"nodes\":1},\"second\":{\"text\":\"已复制诊断摘要（Mock）\",\"visible\":true,\"focusStillCopy\":true},\"overlapsStop\":false,\"inViewport\":true,\"autoHidden\":true,\"toastNodes\":1}"
+    },
+    {
+      "name": "断开时数据可见地失效（横幅+降饱和），重连后恢复",
+      "ok": true,
+      "detail": "{\"active\":true,\"bannerText\":\"已断开 · 数据不再刷新（不得当作实时）\",\"panelUnidentified\":true,\"noFakeZero\":true,\"restored\":true}"
+    },
+    {
+      "name": "未识别态：设备面板显示\"未识别\"，不伪造协议版本 0",
+      "ok": true,
+      "detail": "{\"active\":true,\"bannerText\":\"已断开 · 数据不再刷新（不得当作实时）\",\"panelUnidentified\":true,\"noFakeZero\":true,\"restored\":true}"
+    },
+    {
+      "name": "事件面板可打开且列出事件（可点事件跳转并暂停跟随）",
+      "ok": true,
+      "detail": "{\"open\":true,\"visible\":true,\"rows\":32,\"expanded\":\"true\",\"pausedAfterSeek\":true,\"closed\":true,\"expandedAfter\":\"false\",\"focusBack\":true,\"rootId\":\"bottomPanel\"}"
+    },
+    {
+      "name": "事件面板 Esc 关闭、aria-expanded 复位、焦点回触发按钮",
+      "ok": true,
+      "detail": "{\"open\":true,\"visible\":true,\"rows\":32,\"expanded\":\"true\",\"pausedAfterSeek\":true,\"closed\":true,\"expandedAfter\":\"false\",\"focusBack\":true,\"rootId\":\"bottomPanel\"}"
+    },
+    {
+      "name": "事件筛选：级别 chips 生效且计数同步",
+      "ok": true,
+      "detail": "{\"before\":12,\"chips\":4,\"warn\":{\"rows\":4,\"allWarn\":true,\"pressed\":\"true\",\"count\":\"共 4 条\"},\"stop\":{\"rows\":1,\"allContainStop\":true},\"emptyFiltered\":{\"rows\":0,\"visible\":true},\"restored\":17}"
+    },
+    {
+      "name": "事件搜索：文本过滤（含协议代码文案）且清空后恢复",
+      "ok": true,
+      "detail": "{\"before\":12,\"chips\":4,\"warn\":{\"rows\":4,\"allWarn\":true,\"pressed\":\"true\",\"count\":\"共 4 条\"},\"stop\":{\"rows\":1,\"allContainStop\":true},\"emptyFiltered\":{\"rows\":0,\"visible\":true},\"restored\":17}"
+    },
+    {
+      "name": "面板键盘：\"/\" 聚焦搜索；搜索内 Esc 先清空（面板不关），再 Esc 才关闭",
+      "ok": true,
+      "detail": "{\"slashFocus\":true,\"beforeEsc\":1,\"afterEsc\":{\"open\":true,\"value\":\"\",\"rows\":17},\"closed\":true,\"arrows\":{\"focused\":true,\"pressed\":\"true\",\"warnPressed\":\"false\"}}"
+    },
+    {
+      "name": "筛选 chips 方向键 roving（ArrowRight 选中错误级并聚焦）",
+      "ok": true,
+      "detail": "{\"focused\":true,\"pressed\":\"true\",\"warnPressed\":\"false\"}"
+    },
+    {
+      "name": "记录面板列出 Mock 记录且如实标注未写盘、文件动作禁用有可见原因",
+      "ok": true,
+      "detail": "{\"row\":true,\"notWritten\":true,\"disabledActions\":4,\"locateEnabled\":true,\"pausedAfterLocate\":true,\"summary\":\"共 2 条 · 完成 1 · 录制中 1 · 取消 0 · 累计 0.0 s · 缺口 4\",\"closed\":true}"
+    },
+    {
+      "name": "记录「定位」不依赖文件：可用且点击后暂停跟随",
+      "ok": true,
+      "detail": "{\"row\":true,\"notWritten\":true,\"disabledActions\":4,\"locateEnabled\":true,\"pausedAfterLocate\":true,\"summary\":\"共 2 条 · 完成 1 · 录制中 1 · 取消 0 · 累计 0.0 s · 缺口 4\",\"closed\":true}"
+    },
+    {
+      "name": "记录页汇总行：条数/状态/累计时长/缺口可见",
+      "ok": true,
+      "detail": "共 2 条 · 完成 1 · 录制中 1 · 取消 0 · 累计 0.0 s · 缺口 4"
+    },
+    {
+      "name": "禁用动作原因对读屏可达（记录打开/导出 aria-describedby 指向可见原因）",
+      "ok": true,
+      "detail": "{\"total\":4,\"described\":4}"
+    },
+    {
+      "name": "压力：事件有界 200、记录有界 50（不无限增长）",
+      "ok": true,
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":8,\"recordsCost\":9,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+    },
+    {
+      "name": "压力：满载渲染在预算内（事件 <800ms、记录 <400ms）且行数与计数一致",
+      "ok": true,
+      "detail": "{\"eventsLen\":200,\"recordsLen\":50,\"eventsCost\":8,\"recordsCost\":9,\"eventRows\":200,\"eventCountText\":\"共 200 条\",\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\",\"recordRows\":50,\"recordCountText\":\"共 50 条\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100\",\"debug\":{\"activeTab\":\"events\",\"eventsNow\":200,\"eventBodyRows\":300}}"
+    },
+    {
+      "name": "压力：满载下筛选精确（错误行数 = 会话中错误事件数，计数同步）",
+      "ok": true,
+      "detail": "{\"warnRows\":90,\"warnExpected\":90,\"warnCountText\":\"共 90 条\"}"
+    },
+    {
+      "name": "压力：记录汇总不虚增（条数 ≤ 上限 50）",
+      "ok": true,
+      "detail": "共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s · 缺口 100"
+    },
+    {
+      "name": "幂等：双击重连只产生一次连接请求（世代 +1、事件 +1）",
+      "ok": true,
+      "detail": "{\"gen\":5,\"transport\":\"open\",\"connectRequests\":1}"
+    },
+    {
+      "name": "幂等：重复断开只记一次事件；重复开始/停止记录各只生效一次",
+      "ok": true,
+      "detail": "{\"afterDisc\":{\"transport\":\"closed\",\"disconnects\":1},\"recordingNow\":\"recording\",\"duringStatus\":\"recording\",\"afterRec\":{\"status\":\"idle\",\"startedEvents\":1,\"latestStatus\":\"completed\",\"count\":50,\"before\":50}}"
+    },
+    {
+      "name": "面板快速开关 6 次：最终关闭、无重复 toast 节点、无水平溢出",
+      "ok": true,
+      "detail": "{\"open\":false,\"toastNodes\":1,\"docOverflow\":false}"
+    },
+    {
+      "name": "游标边界：T1 夹取 0、T2 夹取 T1+1ms、T2 上限 60s（始终 T1<T2）",
+      "ok": true,
+      "detail": "{\"atZero\":{\"t1\":0,\"t2\":1.4},\"atGap\":{\"t1\":0,\"t2\":0.001},\"atTop\":{\"t1\":0,\"t2\":60}}"
+    },
+    {
+      "name": "面板共存：设备压挤 + 底部压挤互不遮挡（底部右缘不越过设备面板左缘）",
+      "ok": true,
+      "detail": "{\"docked\":true,\"squeezed\":true,\"dpVisible\":true,\"bpVisible\":true,\"dpLeft\":828,\"dpRight\":1428,\"bpLeft\":12,\"bpRight\":816,\"bpHeight\":240}"
+    },
+    {
+      "name": "Esc 层级：压挤共存时先关底部浮层、再关设备面板并回焦设备 chip",
+      "ok": true,
+      "detail": "{\"afterFirst\":{\"bottomOpen\":false,\"deviceOpen\":true},\"afterSecond\":{\"bottomOpen\":false,\"deviceOpen\":false,\"focusId\":\"devChip\"}}"
+    },
+    {
+      "name": "英文界面底部面板无中文残留",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "底部面板 1280×800 几何正确（左右 12px、底 26px、高 240px、无溢出）",
+      "ok": true,
+      "detail": "{\"visible\":true,\"height\":240,\"left\":12,\"right\":1268,\"bottomGap\":26,\"fits\":true,\"closeVisible\":true,\"docOverflow\":false}"
+    },
+    {
+      "name": "记录页 1280×800 几何与事件页一致（240 高 / 左右 12 / 底 26）",
+      "ok": true,
+      "detail": "{\"height\":240,\"left\":12,\"right\":1268,\"bottomGap\":26,\"activeTab\":\"records\",\"summary\":\"共 50 条 · 完成 50 · 录制中 0 · 取消 0 · 累计 0.0 s\"}"
+    },
+    {
+      "name": "底部面板默认覆盖布局（默认不变）",
+      "ok": true,
+      "detail": "{\"body\":false,\"pressed\":\"false\",\"text\":\"压挤\"}"
+    },
+    {
+      "name": "底部面板压挤：内容上移，波形与数据条不被遮挡",
+      "ok": true,
+      "detail": "{\"body\":true,\"pressed\":\"true\",\"panelTop\":634,\"stageHeight\":800,\"contentBottom\":622,\"iqBottom\":551,\"noOverlap\":true,\"databarVisible\":true}"
+    },
+    {
+      "name": "底部面板切回覆盖后布局恢复",
+      "ok": true,
+      "detail": "{\"body\":false,\"stageHeight\":800}"
+    },
+    {
+      "name": "设备面板默认仍为覆盖布局（已批准路线 α 不变）",
+      "ok": true,
+      "detail": "{\"body\":false,\"paramsDisplay\":\"flex\",\"docked\":\"false\"}"
+    },
+    {
+      "name": "压挤布局：参数面板收起、波形保留可见、面板非模态",
+      "ok": true,
+      "detail": "{\"body\":true,\"paramsDisplay\":\"none\",\"waveformWidth\":450,\"panelVisible\":true,\"ariaModal\":\"false\",\"pressed\":\"true\"}"
+    },
+    {
+      "name": "压挤切回覆盖后参数面板恢复",
+      "ok": true,
+      "detail": "{\"body\":false,\"paramsDisplay\":\"flex\"}"
+    },
+    {
+      "name": "波形轨道可聚焦且有键盘操作说明",
+      "ok": true,
+      "detail": "{\"label\":\"位置轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点\",\"tabindex\":\"0\",\"focused\":true,\"pausedAfterZoom\":true,\"pausedAfterPan\":true,\"pausedAfterSeek\":true}"
+    },
+    {
+      "name": "键盘缩放/平移即脱离实时跟随；scope:seek 跳转并暂停",
+      "ok": true,
+      "detail": "{\"label\":\"位置轨道（可键盘操作）：←/→ 平移时间窗 10%（Shift 50%），+/= 以窗中心放大，-/_ 缩小，0 或 Home 复位本轨 Y 轴，Shift+0 或 End 复位整个视图，Esc 取消焦点\",\"tabindex\":\"0\",\"focused\":true,\"pausedAfterZoom\":true,\"pausedAfterPan\":true,\"pausedAfterSeek\":true}"
+    },
+    {
+      "name": "游标键盘：] 使 T1 +10ms、; 使 T2 −10ms（并暂停跟随）",
+      "ok": true,
+      "detail": "{\"before\":{\"t1\":0,\"t2\":60},\"afterT1\":{\"t1\":0.01,\"t2\":60},\"afterT2\":{\"t1\":0.01,\"t2\":59.99},\"paused\":true}"
+    },
+    {
+      "name": "跟随键盘：F 恢复实时跟随（播放头继续推进），再按 F 暂停",
+      "ok": true,
+      "detail": "{\"before\":{\"paused\":true,\"playhead\":9.89999999999998},\"resumed\":{\"paused\":false,\"playhead\":10.29999999999998,\"text\":\"实时\",\"pressed\":\"false\"},\"pausedAgain\":{\"paused\":true,\"text\":\"已暂停\",\"pressed\":\"true\"}}"
+    },
+    {
+      "name": "图例可隐藏/恢复通道：aria-pressed 同步、曲线 visibility 切换、当前值显示 — 并说明",
+      "ok": true,
+      "detail": "{\"ok\":true,\"before\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.39\",\"currentTitle\":\"\"},\"hidden\":{\"pressed\":\"false\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":true,\"visibility\":\"hidden\",\"current\":\"—\",\"currentTitle\":\"已隐藏：点击图例恢复显示\"},\"restored\":{\"pressed\":\"true\",\"label\":\"实测 · 点击显示/隐藏\",\"off\":false,\"visibility\":\"visible\",\"current\":\"11.39\",\"currentTitle\":\"\"}}"
+    },
+    {
+      "name": "语言切换（zh→en→zh）且会话不重建",
+      "ok": true,
+      "detail": "{\"before\":\"工作台\",\"en\":\"Workbench\",\"back\":\"工作台\",\"langAttr\":\"en\",\"hasEnglishStatus\":true,\"cjkLeaks\":[],\"intentNotes\":[{\"text\":\"Button intent: disable · device readback: disable\",\"hidden\":true,\"inView\":true,\"rects\":0}]}"
+    },
+    {
+      "name": "英文状态下状态栏同步为英文",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "英文界面无中文残留（含设备名）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "外观三态（dark/light/system）生效",
+      "ok": true,
+      "detail": "{\"dark\":\"dark\",\"light\":\"light\",\"system\":\"dark\"}"
+    },
+    {
+      "name": "参数面板可收起/展开（波形占宽）",
+      "ok": true,
+      "detail": "{\"before\":false,\"collapsed\":true,\"hidden\":true,\"expanded\":true}"
+    },
+    {
+      "name": "参数面板具备键盘流提示（Ctrl+Enter 提交全部草稿）",
+      "ok": true,
+      "detail": "Ctrl+Enter：提交全部草稿（仍受写入门槛约束）"
+    },
+    {
+      "name": "参数键盘流：Ctrl+Enter 提交草稿并进入待读回",
+      "ok": true,
+      "detail": "{\"ok\":true,\"id\":\"104\",\"pendingBefore\":1,\"pendingAfter\":3,\"activity\":\"Mock：草稿已标记「已提交 · 待读回」（本地模拟，未写入设备）\"}"
+    },
+    {
+      "name": "草稿校验：越界输入被夹取并给可见范围原因；非法输入被忽略并给可见原因",
+      "ok": true,
+      "detail": "{\"rowId\":\"104\",\"clampedText\":\"超出范围，已夹取到 10 – 235\",\"clampedValue\":\"235\",\"invalidText\":\"非法数值，已忽略（请输入数字）\",\"draftChipVisible\":false}"
+    },
+    {
+      "name": "参数面板键盘：\"/\" 聚焦搜索，Esc 清空搜索并恢复列表",
+      "ok": true,
+      "detail": "{\"slashFocus\":true,\"filtered\":2,\"cleared\":{\"value\":\"\",\"rows\":15}}"
+    },
+    {
+      "name": "空态：参数搜索无结果时给明确空态（不显示虚构行）",
+      "ok": true,
+      "detail": "{\"text\":\"无匹配的已核对参数\",\"rows\":0,\"restored\":15}"
+    },
+    {
+      "name": "参数组树方向键 roving：ArrowDown 选中下一组并聚焦（唯一 tabindex=0）",
+      "ok": true,
+      "detail": "{\"count\":12,\"before\":1,\"after\":2,\"focused\":true,\"tabindexOk\":true,\"rows\":0,\"label\":\"电机模型7\"}"
+    },
+    {
+      "name": "草稿可见性：未提交草稿计数在面板头可见",
+      "ok": true,
+      "detail": "{\"ok\":true,\"chipVisible\":true,\"chipText\":\"未提交 1\",\"draftValue\":\"235\",\"afterToggle\":\"235\",\"chipEn\":\"1 unsaved\",\"afterDevice\":\"235\",\"pendingBefore\":3,\"pendingAfter\":3}"
+    },
+    {
+      "name": "草稿安全：收起/展开、切语言、开设备面板后不丢不误提交",
+      "ok": true,
+      "detail": "{\"ok\":true,\"chipVisible\":true,\"chipText\":\"未提交 1\",\"draftValue\":\"235\",\"afterToggle\":\"235\",\"chipEn\":\"1 unsaved\",\"afterDevice\":\"235\",\"pendingBefore\":3,\"pendingAfter\":3}"
+    },
+    {
+      "name": "草稿放弃后：面板头计数消失、按钮回到无草稿态",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"text\":\"\"}"
+    },
+    {
+      "name": "校准页签显示待验收原因（不实现未验收布局）",
+      "ok": true,
+      "detail": "{\"view\":\"calibration\",\"hasReason\":true}"
+    },
+    {
+      "name": "1280×800 波形工具栏不裁切/不横向滚动（窄宽自适应）",
+      "ok": true,
+      "detail": "{\"contained\":true,\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false,\"colScrollable\":true,\"stageOverflow\":false,\"barWidth\":908,\"kids\":9,\"headParts\":14,\"colMetrics\":{\"scrollHeight\":680,\"clientHeight\":680}}"
+    },
+    {
+      "name": "1280×800 轨道标题无字符级竖排",
+      "ok": true,
+      "detail": "parts=14"
+    },
+    {
+      "name": "1280×800 页面无水平溢出",
+      "ok": true,
+      "detail": "{\"contained\":true,\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false,\"colScrollable\":true,\"stageOverflow\":false,\"barWidth\":908,\"kids\":9,\"headParts\":14,\"colMetrics\":{\"scrollHeight\":680,\"clientHeight\":680}}"
+    },
+    {
+      "name": "1280×800 左栏可滚动（内容不被无提示裁掉）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1280×800 默认收起参数面板（波形占宽，手动可展开）",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"noParams\":true}"
+    },
+    {
+      "name": "1280×800 英文文案不溢出（工具栏不横滚、无竖排）",
+      "ok": true,
+      "detail": "{\"barNoScroll\":true,\"noVerticalWrap\":true,\"docOverflow\":false}"
+    },
+    {
+      "name": "窄屏组合：1280 设备面板仅覆盖（压挤禁用并给原因）、面板不溢出",
+      "ok": true,
+      "detail": "{\"overlay\":true,\"dpFits\":true,\"dockDisabled\":true,\"dockReason\":\"Squeeze layout needs viewport width ≥ 1440px; too narrow here, overlay only\",\"bpFits\":true,\"afterFirst\":{\"device\":false,\"bottom\":true},\"afterSecond\":{\"device\":false,\"bottom\":false},\"squeezed\":true,\"overflow\":false}"
+    },
+    {
+      "name": "窄屏组合：底部面板覆盖几何正确、Esc 先关设备再关底部",
+      "ok": true,
+      "detail": "{\"overlay\":true,\"dpFits\":true,\"dockDisabled\":true,\"dockReason\":\"Squeeze layout needs viewport width ≥ 1440px; too narrow here, overlay only\",\"bpFits\":true,\"afterFirst\":{\"device\":false,\"bottom\":true},\"afterSecond\":{\"device\":false,\"bottom\":false},\"squeezed\":true,\"overflow\":false}"
+    },
+    {
+      "name": "窄屏组合：深色英文下底部压挤可用且无水平溢出",
+      "ok": true,
+      "detail": "{\"squeezed\":true,\"overflow\":false}"
+    },
+    {
+      "name": "1440×900 默认固定分屏（B 基线不受响应式影响）",
+      "ok": true,
+      "detail": "{\"visible\":true,\"noParams\":false}"
+    },
+    {
+      "name": "状态转换：1440 压挤 → 缩到 1280 自动释放为覆盖（面板保持打开、不溢出），回宽屏后不自动重新压挤",
+      "ok": true,
+      "detail": "{\"dockedStart\":{\"docked\":true,\"open\":true},\"dockedNarrow\":{\"docked\":false,\"open\":true,\"overflow\":false,\"dockDisabled\":true},\"dockedBack\":{\"docked\":false,\"open\":true}}"
+    },
+    {
+      "name": "状态转换：语言切换保留底部面板打开、页签与搜索词，焦点仍在搜索框",
+      "ok": true,
+      "detail": "{\"afterEn\":{\"open\":true,\"tab\":\"events\",\"query\":\"stop\",\"focusInSearch\":true},\"afterZh\":{\"open\":true,\"query\":\"stop\",\"focusInSearch\":true}}"
+    },
+    {
+      "name": "状态转换：主题切换保留底部面板状态，切换后仍可关闭",
+      "ok": true,
+      "detail": "{\"dark\":{\"open\":true,\"theme\":\"dark\"},\"closed\":true}"
+    },
+    {
+      "name": "英文工作台：工具栏/状态栏/参数头不溢出、无截断",
+      "ok": true,
+      "detail": "{\"barOverflow\":false,\"statusOverflow\":false,\"docOverflow\":false,\"barClipped\":[],\"statusClipped\":[],\"paramsHeaderClipped\":[],\"treeClipped\":[],\"treeHeights\":[25,25,25,25,25,25,25,25,25,25,34,34]}"
+    },
+    {
+      "name": "英文参数面板：组树两行内不重叠、状态列不截断",
+      "ok": true,
+      "detail": "{\"treeHeights\":[25,25,25,25,25,25,25,25,25,25,34,34],\"statusClipped\":[]}"
+    },
+    {
+      "name": "英文设备面板：面板与头部不横向溢出",
+      "ok": true,
+      "detail": "{\"panelOverflow\":false,\"headerOverflow\":false,\"title\":\"DeviceMock · SimulatedIdentified · Generation #6\"}"
+    },
+    {
+      "name": "英文底部面板：面板/筛选行不横向溢出、页签不截断",
+      "ok": true,
+      "detail": "{\"panelOverflow\":false,\"filterOverflow\":false,\"tabClipped\":0}"
+    },
+    {
+      "name": "i18n 词典：单位间距统一、英文无 CJK、同一概念中文术语唯一",
+      "ok": true,
+      "detail": "{\"units\":[],\"cjk\":[],\"terms\":[]}"
+    },
+    {
+      "name": "i18n 渲染：英文界面无中文残留、中文界面无 undefined/NaN/占位符",
+      "ok": true,
+      "detail": "{\"enCjk\":[],\"zhBad\":[]}"
+    },
+    {
+      "name": "屏幕阅读器：状态区 role=status/polite/atomic，记录开始与结束有播报、空闲刷新不刷屏",
+      "ok": true,
+      "detail": "{\"live\":{\"exists\":true,\"role\":\"status\",\"ariaLive\":\"polite\",\"atomic\":\"true\",\"statusBarLive\":null},\"recStart\":\"状态更新: 记录 进行中（Mock）\",\"idleTicks\":\"状态更新: 记录 进行中（Mock）\",\"recStop\":\"状态更新: 记录 空闲\",\"focusRing\":{\"width\":\"2px\",\"style\":\"solid\"}}"
+    },
+    {
+      "name": "键盘焦点可见：工具栏按钮 focus-visible 有 ≥2px 实线轮廓",
+      "ok": true,
+      "detail": "{\"width\":\"2px\",\"style\":\"solid\"}"
+    },
+    {
+      "name": "减少动效：reduced-motion 下面板动画与按钮过渡均关闭",
+      "ok": true,
+      "detail": "{\"panelAnim\":\"none\",\"tbtnTransition\":\"0s\"}"
+    },
+    {
+      "name": "对比度：浅/深主题文本与图形 token 达 WCAG 阈值（文本 4.5 / 图形 3.0）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "对比度：品牌强调文字实际使用 --brand-text（而非低对比填充色）",
+      "ok": true,
+      "detail": "{\"applied\":\"rgb(184, 66, 10)\",\"token\":\"#B8420A\"}"
+    },
+    {
+      "name": "高对比度模式：forced-colors 生效时圆点有边框、选中态有轮廓（颜色不是唯一载体）",
+      "ok": true,
+      "detail": "{\"matched\":true,\"dotBorder\":\"solid 1px\",\"selectedOutline\":\"solid 2px\"}"
+    },
+    {
+      "name": "焦点管理：无正 tabindex（Tab 顺序即 DOM 顺序）且可聚焦元素充足",
+      "ok": true,
+      "detail": "{\"positive\":0,\"focusables\":250}"
+    },
+    {
+      "name": "设备面板焦点陷阱：打开聚焦首个控件、Tab 从末尾回首个、Shift+Tab 从首个回末尾",
+      "ok": true,
+      "detail": "{\"trap\":{\"count\":7,\"openedFocus\":true},\"trapWrap\":{\"wrapped\":true},\"trapShift\":{\"wrappedBack\":true}}"
+    },
+    {
+      "name": "参数面板收起：焦点从面板内移到工具栏「参数」按钮（不丢焦点）",
+      "ok": true,
+      "detail": "{\"insideBefore\":true,\"rescued\":true,\"paramsCollapsed\":true}"
+    },
+    {
+      "name": "用户旅程：连接→使能→记录→停止→断开→重连状态闭环，且重连不自动恢复使能",
+      "ok": true,
+      "detail": "{\"enabled\":true,\"recStatus\":\"recording\",\"recOnChip\":true,\"stopStatus\":\"idle\",\"written\":false,\"recSamples\":500,\"stale\":true,\"afterReconnect\":{\"enabled\":false,\"transport\":\"open\",\"stale\":false}}"
+    },
+    {
+      "name": "性能：波形平移单次渲染 <120ms、10 次合计 <900ms",
+      "ok": true,
+      "detail": "{\"maxPan\":35,\"sumPan\":315}"
+    },
+    {
+      "name": "性能：缩放/游标/图例切换单次渲染 <140ms",
+      "ok": true,
+      "detail": "{\"maxZoom\":35,\"maxCursor\":34,\"maxLegend\":34}"
+    },
+    {
+      "name": "性能：波形 DOM 有界（路径 ≤40、路径总长 <3MB、刻度 ≤200）",
+      "ok": true,
+      "detail": "{\"paths\":5,\"pathChars\":36774,\"ticks\":2}"
+    },
+    {
+      "name": "高频切换 10 次视图/主题/语言：波形 DOM 不泄漏（3 轨、路径有界、单状态栏/toast），页面不溢出",
+      "ok": true,
+      "detail": "{\"baseline\":{\"tracks\":3,\"paths\":5,\"statusbars\":1,\"toastNodes\":1,\"events\":200,\"transport\":\"open\"},\"after\":{\"tracks\":3,\"paths\":5,\"statusbars\":1,\"toastNodes\":1,\"events\":200,\"transport\":\"open\"},\"overflow\":false}"
+    },
+    {
+      "name": "高频切换不重置会话：传输保持打开、事件流未清零",
+      "ok": true,
+      "detail": "{\"baselineEvents\":200,\"afterEvents\":200,\"transport\":\"open\"}"
+    },
+    {
+      "name": "偏好持久化：重载后恢复参数面板收起",
+      "ok": true,
+      "detail": "{\"paramsCollapsed\":true,\"deviceDocked\":true,\"bottomSqueezed\":true,\"activeTab\":\"records\",\"prefsBefore\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"},\"prefs\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"}}"
+    },
+    {
+      "name": "偏好持久化：重载后设备压挤 / 底部压挤 + 记录页签恢复",
+      "ok": true,
+      "detail": "{\"paramsCollapsed\":true,\"deviceDocked\":true,\"bottomSqueezed\":true,\"activeTab\":\"records\",\"prefsBefore\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"},\"prefs\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomSqueeze\":true,\"bottomTab\":\"records\"}}"
+    },
+    {
+      "name": "清除偏好后回到默认布局（无全局布局类残留）",
+      "ok": true,
+      "detail": "{\"noParams\":false,\"docked\":false,\"squeezed\":false}"
+    },
+    {
+      "name": "偏好矩阵：显式设置四类偏好并改回默认（记录最后选择）",
+      "ok": true,
+      "detail": "{\"nonDefault\":{\"paramsMode\":\"collapsed\",\"deviceDock\":true,\"bottomTab\":\"records\",\"bottomSqueeze\":true},\"defaults\":{\"paramsMode\":\"fixed\",\"deviceDock\":false,\"bottomTab\":\"events\",\"bottomSqueeze\":false}}"
+    },
+    {
+      "name": "偏好矩阵：重载后按最后选择恢复（固定分屏 / 覆盖 / 不压挤 / 事件页签）",
+      "ok": true,
+      "detail": "{\"paramsFixed\":true,\"deviceOverlay\":true,\"notSqueezed\":true,\"tab\":\"events\",\"prefs\":{\"paramsMode\":\"fixed\",\"deviceDock\":false,\"bottomSqueeze\":false,\"bottomTab\":\"events\"}}"
+    },
+    {
+      "name": "偏好×响应式：1280 重载后参数面板按响应式收起，偏好仍保留 fixed",
+      "ok": true,
+      "detail": "{\"collapsed\":true,\"paramsMode\":\"fixed\"}"
+    },
+    {
+      "name": "偏好×响应式：回到 1440 重载后恢复固定分屏（窄屏未覆盖偏好）",
+      "ok": true,
+      "detail": "{\"collapsed\":false}"
+    },
+    {
+      "name": "偏好：损坏 JSON 静默退化为默认且无未捕获错误",
+      "ok": true,
+      "detail": "{\"prefs\":{},\"noParams\":false,\"docked\":false,\"squeezed\":false,\"errors\":0}"
+    },
+    {
+      "name": "偏好：非法值逐项清洗、非白名单键不进入（只存布局/视图偏好）",
+      "ok": true,
+      "detail": "{\"prefs\":{\"paramsMode\":\"collapsed\"},\"keys\":[\"paramsMode\"],\"noParams\":true,\"docked\":false,\"squeezed\":false}"
+    },
+    {
+      "name": "无未捕获 JS 错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无控制台错误/异常",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "consoleErrors": [],
+  "screenshots": [
+    "device-panel-light-1440x900.png",
+    "device-panel-light-1280x800.png",
+    "bottom-panel-filtered-light-1440x900.png",
+    "bottom-panel-records-light-1440x900.png",
+    "panels-coexist-light-1440x900.png",
+    "bottom-panel-events-light-1440x900.png",
+    "bottom-panel-events-dark-1440x900.png",
+    "bottom-panel-events-light-1280x800.png",
+    "bottom-panel-squeezed-light-1440x900.png",
+    "device-panel-docked-light-1440x900.png",
+    "workbench-legend-hidden-light-1440x900.png",
+    "workbench-draft-chip-light-1440x900.png",
+    "workbench-light-1280x800.png",
+    "workbench-en-dark-1280x800.png",
+    "workbench-en-light-1440x900.png",
+    "device-panel-en-light-1440x900.png",
+    "bottom-panel-events-en-light-1440x900.png",
+    "device-panel-dark-1440x900.png",
+    "workbench-light-1440x900.png",
+    "workbench-dark-1440x900.png"
+  ],
+  "summary": {
+    "total": 129,
+    "passed": 129,
+    "failed": 0
+  }
+}

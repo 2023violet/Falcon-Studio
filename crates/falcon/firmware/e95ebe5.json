@@ -1,0 +1,1054 @@
+{
+ "fingerprint": "0xE50EE29E",
+ "commit": "e95ebe5",
+ "parameters": [
+  {
+   "id": 1,
+   "name": "rx-budget",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 2,
+   "name": "remote-current-cap",
+   "type": "f32",
+   "unit": "A",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 3,
+   "name": "remote-position-cap",
+   "type": "f32",
+   "unit": "rad",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 16,
+   "name": "pole-pairs",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 17,
+   "name": "electrical-offset",
+   "type": "f32",
+   "unit": "rad",
+   "writable": true,
+   "saved": false
+  },
+  {
+   "id": 18,
+   "name": "velocity-limit-ro",
+   "type": "f32",
+   "unit": "rad/s",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 32,
+   "name": "boot-configuration",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 33,
+   "name": "calibration-input",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 34,
+   "name": "calibration-rejection",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 35,
+   "name": "admission-failure",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 36,
+   "name": "supply-id",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 37,
+   "name": "review-id",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 38,
+   "name": "phase-a-offset",
+   "type": "f32",
+   "unit": "count",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 39,
+   "name": "phase-b-offset",
+   "type": "f32",
+   "unit": "count",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 40,
+   "name": "phase-c-offset",
+   "type": "f32",
+   "unit": "count",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 41,
+   "name": "encoder-cpr",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 42,
+   "name": "runtime-direction",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 43,
+   "name": "source-direction",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 44,
+   "name": "calibration-direction",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 45,
+   "name": "measurement-qualified",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 48,
+   "name": "store-state",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 49,
+   "name": "store-loaded-sequence",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 50,
+   "name": "store-stored-sequence",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 51,
+   "name": "store-calibration",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 60,
+   "name": "tuning-revision",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 61,
+   "name": "tuning-result",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 62,
+   "name": "tuning-sequence",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 64,
+   "name": "current-kp-d",
+   "type": "f32",
+   "unit": "V/A",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 65,
+   "name": "current-kp-q",
+   "type": "f32",
+   "unit": "V/A",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 66,
+   "name": "current-ki-d",
+   "type": "f32",
+   "unit": "V/(A*s)",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 67,
+   "name": "current-ki-q",
+   "type": "f32",
+   "unit": "V/(A*s)",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 68,
+   "name": "current-limit",
+   "type": "f32",
+   "unit": "A",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 69,
+   "name": "velocity-kp",
+   "type": "f32",
+   "unit": "A/(rad/s)",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 70,
+   "name": "velocity-ki",
+   "type": "f32",
+   "unit": "A/rad",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 71,
+   "name": "position-kp",
+   "type": "f32",
+   "unit": "1/s",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 72,
+   "name": "velocity-limit",
+   "type": "f32",
+   "unit": "rad/s",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 73,
+   "name": "iq-limit",
+   "type": "f32",
+   "unit": "A",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 74,
+   "name": "command-lease-us",
+   "type": "u32",
+   "unit": "us",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 80,
+   "name": "model-rs",
+   "type": "f32",
+   "unit": "ohm",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 81,
+   "name": "model-ld",
+   "type": "f32",
+   "unit": "H",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 82,
+   "name": "model-lq",
+   "type": "f32",
+   "unit": "H",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 83,
+   "name": "model-flux",
+   "type": "f32",
+   "unit": "Wb",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 84,
+   "name": "model-kt",
+   "type": "f32",
+   "unit": "N*m/A",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 85,
+   "name": "model-inertia",
+   "type": "f32",
+   "unit": "kg*m^2",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 86,
+   "name": "model-damping",
+   "type": "f32",
+   "unit": "N*m*s/rad",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 87,
+   "name": "dead-time-comp",
+   "type": "f32",
+   "unit": "V",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 88,
+   "name": "commutation-valid",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 89,
+   "name": "commutation-source",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 90,
+   "name": "adc-zero-state",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 91,
+   "name": "coast-status",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 92,
+   "name": "coast-flux",
+   "type": "f32",
+   "unit": "Wb",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 93,
+   "name": "coast-angle-error",
+   "type": "f32",
+   "unit": "rad",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 94,
+   "name": "driven-flux",
+   "type": "f32",
+   "unit": "Wb",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 95,
+   "name": "dead-time-v",
+   "type": "f32",
+   "unit": "V",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 96,
+   "name": "rated-current",
+   "type": "f32",
+   "unit": "A",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 97,
+   "name": "peak-current",
+   "type": "f32",
+   "unit": "A",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 98,
+   "name": "max-speed",
+   "type": "f32",
+   "unit": "rad/s",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 99,
+   "name": "gear-ratio",
+   "type": "f32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 104,
+   "name": "current-bandwidth",
+   "type": "f32",
+   "unit": "Hz",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 106,
+   "name": "accel",
+   "type": "f32",
+   "unit": "rad/s^2",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 107,
+   "name": "decel",
+   "type": "f32",
+   "unit": "rad/s^2",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 108,
+   "name": "velocity-bandwidth",
+   "type": "f32",
+   "unit": "Hz",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 109,
+   "name": "inertia-travel",
+   "type": "f32",
+   "unit": "rad",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 112,
+   "name": "trip-overcurrent",
+   "type": "f32",
+   "unit": "A",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 113,
+   "name": "trip-overvoltage",
+   "type": "f32",
+   "unit": "V",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 114,
+   "name": "trip-undervoltage",
+   "type": "f32",
+   "unit": "V",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 115,
+   "name": "trip-overspeed",
+   "type": "f32",
+   "unit": "rad/s",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 116,
+   "name": "trip-sustained-ms",
+   "type": "u32",
+   "unit": "ms",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 117,
+   "name": "trip-stall-ms",
+   "type": "u32",
+   "unit": "ms",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 118,
+   "name": "trip-divergence-ms",
+   "type": "u32",
+   "unit": "ms",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 119,
+   "name": "fet-temperature",
+   "type": "f32",
+   "unit": "C",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 120,
+   "name": "can-node-id",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 121,
+   "name": "can-master-id",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 122,
+   "name": "can-bitrate",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 123,
+   "name": "can-heartbeat-ms",
+   "type": "u32",
+   "unit": "ms",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 124,
+   "name": "output-zero",
+   "type": "f32",
+   "unit": "rad",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 125,
+   "name": "can-estimates-ms",
+   "type": "u32",
+   "unit": "ms",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 126,
+   "name": "can-status",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 127,
+   "name": "raw-faults",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 128,
+   "name": "can-protocol",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 129,
+   "name": "mit-p-max",
+   "type": "f32",
+   "unit": "rad",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 130,
+   "name": "mit-v-max",
+   "type": "f32",
+   "unit": "rad/s",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 131,
+   "name": "mit-t-max",
+   "type": "f32",
+   "unit": "N*m",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 132,
+   "name": "mit-kp-max",
+   "type": "f32",
+   "unit": "N*m/rad",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 133,
+   "name": "mit-kd-max",
+   "type": "f32",
+   "unit": "N*m*s/rad",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 134,
+   "name": "mit-reply-format",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 135,
+   "name": "thermal-tau",
+   "type": "f32",
+   "unit": "s",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 136,
+   "name": "i2t-load",
+   "type": "f32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 137,
+   "name": "thermal-current-limit",
+   "type": "f32",
+   "unit": "A",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 138,
+   "name": "fet-ntc-enable",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 139,
+   "name": "fet-derate-temp",
+   "type": "f32",
+   "unit": "C",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 140,
+   "name": "fet-limit-temp",
+   "type": "f32",
+   "unit": "C",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 141,
+   "name": "motor-ntc-enable",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 142,
+   "name": "motor-derate-temp",
+   "type": "f32",
+   "unit": "C",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 143,
+   "name": "motor-limit-temp",
+   "type": "f32",
+   "unit": "C",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 144,
+   "name": "ntc-beta",
+   "type": "f32",
+   "unit": "K",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 145,
+   "name": "ntc-r25",
+   "type": "f32",
+   "unit": "ohm",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 146,
+   "name": "ntc-pullup",
+   "type": "f32",
+   "unit": "ohm",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 147,
+   "name": "motor-temperature",
+   "type": "f32",
+   "unit": "C",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 148,
+   "name": "ntc-topology",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 149,
+   "name": "cogging-enable",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 150,
+   "name": "cogging-speed",
+   "type": "f32",
+   "unit": "rad/s",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 151,
+   "name": "cogging-keep-first",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 152,
+   "name": "cogging-status",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 153,
+   "name": "cogging-peak",
+   "type": "f32",
+   "unit": "A",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 154,
+   "name": "cogging-rms",
+   "type": "f32",
+   "unit": "A",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 155,
+   "name": "cogging-friction",
+   "type": "f32",
+   "unit": "A",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 156,
+   "name": "cogging-consistency",
+   "type": "f32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 157,
+   "name": "encoder-lut-enable",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 158,
+   "name": "encoder-lut-status",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 159,
+   "name": "encoder-lut-peak",
+   "type": "f32",
+   "unit": "rad",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 160,
+   "name": "encoder-lut-rms",
+   "type": "f32",
+   "unit": "rad",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 161,
+   "name": "encoder-lut-consistency",
+   "type": "f32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 162,
+   "name": "fast-step-worst",
+   "type": "f32",
+   "unit": "us",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 163,
+   "name": "fast-step-mean",
+   "type": "f32",
+   "unit": "us",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 164,
+   "name": "fast-late-writes",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 165,
+   "name": "fast-missed-periods",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 166,
+   "name": "cpu-load",
+   "type": "f32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 167,
+   "name": "fast-checks",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 168,
+   "name": "fast-check-errors",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 169,
+   "name": "fast-faults",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 170,
+   "name": "uart-baud",
+   "type": "u32",
+   "unit": "",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 171,
+   "name": "encoder-lut-dropped",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 172,
+   "name": "cogging-dropped",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 173,
+   "name": "adc-switch-a",
+   "type": "f32",
+   "unit": "count",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 174,
+   "name": "adc-switch-b",
+   "type": "f32",
+   "unit": "count",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 175,
+   "name": "adc-switch-c",
+   "type": "f32",
+   "unit": "count",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 176,
+   "name": "cogging-active",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 177,
+   "name": "model-coulomb",
+   "type": "f32",
+   "unit": "N*m",
+   "writable": true,
+   "saved": true
+  },
+  {
+   "id": 178,
+   "name": "inertia-fit",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  },
+  {
+   "id": 179,
+   "name": "uart-rx-errors",
+   "type": "u32",
+   "unit": "",
+   "writable": false,
+   "saved": false
+  }
+ ]
+}

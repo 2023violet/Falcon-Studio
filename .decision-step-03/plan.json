@@ -1,0 +1,182 @@
+{
+  "schema": 2,
+  "name": "第 3 步：运行、停止、标定搬进 Rust",
+  "risk": "standard",
+  "milestones": [
+    "电脑很忙时指令仍按时发出",
+    "运行和停止由 Rust 完成",
+    "标定、试动、记录由 Rust 完成",
+    "现有界面接上 Rust，全部检查通过"
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "title": "最小实验：单独的高优先级线程给虚拟电机连续发速度指令",
+      "done_when": "处理器占满 60 秒，虚拟电机一直在转，指令间隔最长不超过 50 ms；同时记下普通优先级的结果作对照",
+      "verify": "自动测试，虚拟电机进程同样提高优先级，避免测到的是它自己被挤开",
+      "verify_argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--manifest-path",
+        "crates/falcon/Cargo.toml",
+        "--test",
+        "on_time",
+        "--",
+        "--include-ignored"
+      ],
+      "depends_on": [],
+      "covers": [
+        1
+      ],
+      "irreversible": false,
+      "tests_assumption": "A1"
+    },
+    {
+      "id": 2,
+      "title": "补齐会动的消息和停止优先的收发规则",
+      "done_when": "运行、停止、写参数、标定的消息与官方帧逐字节一致；丢应答 20 % 时停止必达；会动的请求从不自动重发；真实串口上这些请求一律被拒绝",
+      "verify": "自动测试",
+      "verify_argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--manifest-path",
+        "crates/falcon/Cargo.toml",
+        "--test",
+        "motion_link",
+        "--",
+        "--include-ignored"
+      ],
+      "depends_on": [
+        1
+      ],
+      "covers": [
+        2,
+        5
+      ],
+      "irreversible": false
+    },
+    {
+      "id": 3,
+      "title": "把连接、参数、运行、停止、故障、失联停机搬进 Rust 会话",
+      "done_when": "在虚拟电机上走完三种运行方式、改目标、停止、故障与清除；重连后不自己转；失去界面 1 秒内停机",
+      "verify": "自动测试",
+      "verify_argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--manifest-path",
+        "crates/falcon/Cargo.toml",
+        "--test",
+        "session",
+        "--",
+        "--include-ignored"
+      ],
+      "depends_on": [
+        2
+      ],
+      "covers": [
+        2,
+        4
+      ],
+      "irreversible": false
+    },
+    {
+      "id": 4,
+      "title": "把六步标定、试动、快速记录和修正表搬进 Rust 会话",
+      "done_when": "虚拟电机从零标定六步，结果与旧程序在同一台虚拟电机上的结果相差不超过 5 %；中途停止和失去界面都会中止",
+      "verify": "自动测试；六步约 3 分钟，与其他测试分开跑",
+      "verify_argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--manifest-path",
+        "crates/falcon/Cargo.toml",
+        "--test",
+        "calibration",
+        "--",
+        "--include-ignored"
+      ],
+      "depends_on": [
+        3
+      ],
+      "covers": [
+        3,
+        4
+      ],
+      "irreversible": false
+    },
+    {
+      "id": 5,
+      "title": "Node 只留网页服务，设备一侧换成 Rust 进程",
+      "done_when": "主机单元测试不改判据全部通过；三种进程被杀的情况电机都停下",
+      "verify": "自动测试",
+      "verify_argv": [
+        "node",
+        "--test",
+        "apps/workbench/tests/analysis.test.mjs",
+        "apps/workbench/tests/figures.test.mjs",
+        "apps/workbench/tests/host.test.mjs",
+        "apps/workbench/tests/tokens.test.mjs"
+      ],
+      "depends_on": [
+        4
+      ],
+      "covers": [
+        3,
+        4
+      ],
+      "irreversible": false
+    },
+    {
+      "id": 6,
+      "title": "跑全部界面检查，请没有参与的复核者独立检查一遍",
+      "done_when": "八个界面流程全部通过；独立复核没有未处理的阻断问题；说明文档与现状一致",
+      "verify": "界面检查用命令；复核报告另存文件",
+      "verify_argv": [
+        "node",
+        "apps/workbench/tools/verify.mjs",
+        "run",
+        "tune",
+        "surprises",
+        "encoder",
+        "driver",
+        "calibrate",
+        "agent",
+        "layout"
+      ],
+      "depends_on": [
+        5
+      ],
+      "covers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "irreversible": false
+    }
+  ],
+  "if_then": [
+    {
+      "if": "第 1 步仍有超过 50 ms 的间隔",
+      "then": "先分开记录线程醒来、写入、虚拟电机应答三段时间，找出是哪一段，再改；两次不行就按止损条件停下"
+    },
+    {
+      "if": "某项界面检查在 Rust 上失败、在旧程序上通过",
+      "then": "以旧行为为准改 Rust；只有旧行为本身有错时才改检查，并写进修订记录请负责人确认"
+    },
+    {
+      "if": "固件在此期间又改了参数表",
+      "then": "用 import-firmware 重新导入并重新生成，不手改数据；消息格式变了就停下重新评估"
+    }
+  ],
+  "early_signals": [
+    "第 1 步的对照组也不出现迟到，说明没有真正制造出忙的情况",
+    "为了通过而想改界面检查的判据",
+    "Rust 会话开始出现只给界面用的文字或布局"
+  ],
+  "first_step": 1
+}

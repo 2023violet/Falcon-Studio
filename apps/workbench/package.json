@@ -1,0 +1,16 @@
+{
+  "name": "@falcon-studio/workbench",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Falcon Studio workbench for FalconFOC motors. Zero third-party dependencies.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node --test",
+    "verify": "node tools/verify.mjs",
+    "build-virtual": "node tools/build-virtual.mjs",
+    "import-firmware": "node tools/import-firmware.mjs",
+    "import-recordings": "node tools/import-recordings.mjs"
+  }
+}

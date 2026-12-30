@@ -1,0 +1,149 @@
+{
+  "schema": 2,
+  "name": "TECH-01 target environment and technology decision",
+  "risk": "standard",
+  "milestones": [
+    "目标环境与关键假设初筛完成",
+    "数据与渲染正确性/性能证据齐备",
+    "IPC、契约、记录和独立复核输入齐备"
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "title": "确定参考机并执行最小 WebView/native 能力探测",
+      "done_when": "目标 OS、CPU/GPU/驱动、WebView、工具版本与最小实际运行结果可复核；缺环境标 BLOCKED；具体依赖获批后才安装",
+      "verify": "文件证据：环境、许可/版本、批准记录和最小运行日志；A1 初筛不是最终通过",
+      "depends_on": [],
+      "covers": [
+        1
+      ],
+      "tests_assumption": "A1",
+      "irreversible": false,
+      "estimate_h": 2
+    },
+    {
+      "id": 2,
+      "title": "复验已存在的合成数据路径",
+      "done_when": "当前提交全部 Lab 测试通过；保留完整输出及代码指纹",
+      "verify": "Node 内建测试；Python 3 用于真实 golden vector",
+      "verify_argv": [
+        "node",
+        "--test",
+        "labs/tech-01/core.test.mjs",
+        "labs/tech-01/stream.test.mjs",
+        "labs/tech-01/bridge.test.mjs"
+      ],
+      "depends_on": [
+        1
+      ],
+      "covers": [
+        2
+      ],
+      "irreversible": false,
+      "estimate_h": 1
+    },
+    {
+      "id": 3,
+      "title": "完成等价渲染候选原型与目标桌面运行",
+      "done_when": "至少成熟 Canvas 对照、WebGPU、native 对照获得同工作量运行记录；验证缺口、极值和 GPU 失败恢复；不支持项明确",
+      "verify": "实际目标环境命令/截图或运行日志，固定数据、分辨率、帧间隔和输入延迟；新增命令在确认后登记",
+      "depends_on": [
+        1,
+        2
+      ],
+      "covers": [
+        2
+      ],
+      "tests_assumption": "A1",
+      "irreversible": false,
+      "estimate_h": 4
+    },
+    {
+      "id": 4,
+      "title": "验证 Rust 数据处理与二进制 Tauri IPC",
+      "done_when": "固定批次、类型、吞吐、延迟、背压/错误可复现，目标环境结果齐备",
+      "verify": "实际 Rust/desktop 构建、运行、压力测试报告；命令在依赖审批和实现后重新确认计划",
+      "depends_on": [
+        1,
+        2
+      ],
+      "covers": [
+        3
+      ],
+      "tests_assumption": "A2",
+      "irreversible": false,
+      "estimate_h": 4
+    },
+    {
+      "id": 5,
+      "title": "跨语言类型契约验证",
+      "done_when": "无损时间/整数、非法输入、未知值与版本边界有固定向量和运行时校验",
+      "verify": "Rust 与 TS 交叉生成/解码和漂移测试；实际命令随实现确认",
+      "depends_on": [
+        4
+      ],
+      "covers": [
+        3
+      ],
+      "irreversible": false,
+      "estimate_h": 3
+    },
+    {
+      "id": 6,
+      "title": "记录候选与资源错误验证",
+      "done_when": "记录/回放哈希和计数、磁盘错误、过载、缓存预算与许可得到验证",
+      "verify": "固定样本、文件产物、错误注入和运行日志；实际命令随实现确认",
+      "depends_on": [
+        1,
+        2,
+        4
+      ],
+      "covers": [
+        4
+      ],
+      "tests_assumption": "A3",
+      "irreversible": false,
+      "estimate_h": 4
+    },
+    {
+      "id": 7,
+      "title": "整理技术取舍与独立复核输入",
+      "done_when": "各标准有证据或明确阻断；固定版本、优劣、失败、非目标、回退及下一步记录齐全；不提前冻结",
+      "verify": "de.py coverage、verify --all、独立审查及 review 预览；实际 review 需用户批准",
+      "depends_on": [
+        3,
+        5,
+        6
+      ],
+      "covers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "irreversible": false,
+      "estimate_h": 2
+    }
+  ],
+  "if_then": [
+    {
+      "if": "目标 Windows/GPU 或依赖审批不可用",
+      "then": "步骤 BLOCKED，停止用替代 JS 结果填补正式门禁；先确认执行资源"
+    },
+    {
+      "if": "同等负载 WebView GPU 不达标或不兼容",
+      "then": "重审 A1，比较成熟 Canvas 或 native 候选，记录回退与重新确认"
+    },
+    {
+      "if": "记录/IPC 出现静默损失或不可解释错误",
+      "then": "不得通过，记录复现并重规划相关步骤"
+    }
+  ],
+  "early_signals": [
+    "缺少实际环境、命令或独立数据 oracle",
+    "用局部基准替代端到端验证",
+    "新增依赖未获得批准"
+  ],
+  "first_step": 1
+}

@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "steps": {
+    "1": {
+      "status": "done",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": [
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test slow_line -- --include-ignored",
+          "exit_code": 101,
+          "ok": false,
+          "at": "2026-12-28 16:54:39",
+          "seconds": 82.1,
+          "fingerprint": "93f497ffe097+5033d2a105b1",
+          "output_tail": "\nrunning 3 tests\ntest reading_takes_as_long_as_it_did_on_board1 ... ok\ntest a_lost_answer_or_a_pause_does_not_stop_the_motor_and_a_stop_gets_through ... ok\ntest a_busy_computer_does_not_make_the_command_late_on_a_slow_line has been running for over 60 seconds\ntest a_busy_computer_does_not_make_the_command_late_on_a_slow_line ... FAILED\n\nfailures:\n\n---- a_busy_computer_does_not_make_the_command_late_on_a_slow_line stdout ----\n\nthread '<unnamed>' (3648) panicked at tests\\slow_line.rs:73:13:\nassertion `left == right` failed\n  left: String(\"page-gone\")\n right: \"time-up\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\nthread 'a_busy_computer_does_not_make_the_command_late_on_a_slow_line' (12788) panicked at tests\\slow_line.rs:91:31:\ncalled `Result::unwrap()` on an `Err` value: Any { .. }\n\n\nfailures:\n    a_busy_computer_does_not_make_the_command_late_on_a_slow_line\n\ntest result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.26s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s\n     Running tests\\slow_line.rs (crates\\falcon\\target\\debug\\build\\falcon/57b073cb1418e3c9\\out\\slow_line-57b073cb1418e3c9.exe)\nerror: test failed, to rerun pass `--test slow_line`\n",
+          "output_sha": "1d5ea66cdcf7b1c4"
+        },
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test slow_line -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 17:11:11",
+          "seconds": 110.5,
+          "fingerprint": "93f497ffe097+cc1cadc652dc",
+          "output_tail": "\nrunning 3 tests\ntest reading_takes_as_long_as_it_did_on_board1 ... ok\ntest a_lost_answer_or_a_pause_does_not_stop_the_motor_and_a_stop_gets_through ... ok\ntest a_busy_computer_does_not_make_the_command_late_on_a_slow_line has been running for over 60 seconds\ntest a_busy_computer_does_not_make_the_command_late_on_a_slow_line ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 109.30s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s\n     Running tests\\slow_line.rs (crates\\falcon\\target\\debug\\build\\falcon/57b073cb1418e3c9\\out\\slow_line-57b073cb1418e3c9.exe)\n",
+          "output_sha": "3189baf4aa99c9de"
+        }
+      ],
+      "started_at": "2026-12-28 16:53:15",
+      "finished_at": "2026-12-28 17:11:12",
+      "last_verify": {
+        "ok": true,
+        "fp": "93f497ffe097+cc1cadc652dc",
+        "cmd": "85f7b87c51c8666b",
+        "at": "2026-12-28 17:11:11"
+      }
+    },
+    "2": {
+      "status": "done",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": [
+        {
+          "kind": "command",
+          "cmd": "cargo test --offline --manifest-path crates/falcon/Cargo.toml --test board_mode -- --include-ignored",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 17:11:35",
+          "seconds": 20.9,
+          "fingerprint": "93f497ffe097+cc1cadc652dc",
+          "output_tail": "\nrunning 10 tests\ntest a_start_that_was_never_answered_is_stopped_and_not_called_stopped ... ok\ntest a_board_that_was_restarted_is_a_lost_one ... ok\ntest a_refused_start_does_not_change_the_time_of_the_one_under_way ... ok\ntest a_board_turns_slowly_for_the_time_it_was_given_and_stops_when_told ... ok\ntest everything_else_is_refused_before_it_leaves_this_computer ... ok\ntest nothing_starts_when_a_limit_is_not_taken ... ok\ntest a_locked_board_is_rehearsed_and_nothing_stays_with_it ... ok\ntest a_motor_whose_stored_zero_is_wrong_is_stopped ... ok\ntest a_motor_that_cannot_be_seen_is_stopped ... ok\ntest a_board_that_was_not_seen_to_stop_is_not_called_stopped ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.67s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s\n     Running tests\\board_mode.rs (crates\\falcon\\target\\debug\\build\\falcon/d79450e82d37a4ce\\out\\board_mode-d79450e82d37a4ce.exe)\n",
+          "output_sha": "2895ed0eb236de22"
+        }
+      ],
+      "started_at": "2026-12-28 17:11:13",
+      "finished_at": "2026-12-28 17:11:36",
+      "last_verify": {
+        "ok": true,
+        "fp": "93f497ffe097+cc1cadc652dc",
+        "cmd": "e61562a4b8412c28",
+        "at": "2026-12-28 17:11:35"
+      }
+    },
+    "3": {
+      "status": "done",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": [
+        {
+          "kind": "command",
+          "cmd": "node apps/workbench/tools/verify.mjs board run tune surprises encoder driver calibrate agent layout",
+          "exit_code": 0,
+          "ok": true,
+          "at": "2026-12-28 17:15:19",
+          "seconds": 221.5,
+          "fingerprint": "93f497ffe097+cc1cadc652dc",
+          "output_tail": "Only 37 % of the processor is free: one journey at a time.\n160 passed, 0 failed, 221 s\n",
+          "output_sha": "8a9aebf8379c283f"
+        }
+      ],
+      "started_at": "2026-12-28 17:11:36",
+      "finished_at": "2026-12-28 17:15:19",
+      "last_verify": {
+        "ok": true,
+        "fp": "93f497ffe097+cc1cadc652dc",
+        "cmd": "19faad7e02069221",
+        "at": "2026-12-28 17:15:19"
+      }
+    },
+    "4": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    },
+    "5": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    },
+    "6": {
+      "status": "todo",
+      "fails": 0,
+      "spent_h": 0,
+      "evidence": []
+    }
+  },
+  "gates": {
+    "A": {
+      "hash": "f0c14427c4b3aca6",
+      "at": "2026-12-28 06:40:56",
+      "confirmed_via": "token",
+      "max_fails": 2
+    },
+    "B": {
+      "hash": "33294a1659e24ddf",
+      "a_hash": "f0c14427c4b3aca6",
+      "at": "2026-12-28 16:53:02",
+      "confirmed_via": "token"
+    }
+  },
+  "last_event": 13
+}

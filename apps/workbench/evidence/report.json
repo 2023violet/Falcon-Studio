@@ -1,0 +1,2733 @@
+{
+ "at": "2026-12-29T18:06:36.279Z",
+ "browser": "Chrome/159.0.8154.113",
+ "node": "v24.24.0",
+ "firmware": {
+  "commit": "30a0f5f",
+  "uncommitted": false
+ },
+ "note": "Virtual motor only. Nothing here is evidence about hardware.",
+ "passed": 253,
+ "failed": 0,
+ "checks": [
+  {
+   "journey": "calibrate",
+   "what": "没标定过的电机不能运行",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "后面几步等前一步",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "标定途中能停，旧结果不变",
+   "passed": true,
+   "seen": {
+    "failedAt": "SWEEP",
+    "failure": "ABORTED",
+    "owner": "2c49bdba-f68b-4dc9-b310-65760daec9fd",
+    "passed": [
+     "ADC_ZERO",
+     "ALIGN",
+     "SWEEP"
+    ],
+    "running": false,
+    "stage": "rotor",
+    "startedAt": 1798567306053,
+    "state": "FAILED",
+    "t": 0.306225
+   }
+  },
+  {
+   "journey": "calibrate",
+   "what": "第一步找到 7 对极，零位接近虚拟电机的 1.1 rad",
+   "passed": true,
+   "seen": 1.0921472311019897
+  },
+  {
+   "journey": "calibrate",
+   "what": "惯量那一步事先写明朝一个方向转多少圈",
+   "passed": true,
+   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n开始"
+  },
+  {
+   "journey": "calibrate",
+   "what": "允许的行程已告诉设备",
+   "passed": true,
+   "seen": 125
+  },
+  {
+   "journey": "calibrate",
+   "what": "转得太慢时量不准，说明原因和办法，不自己改上限",
+   "passed": true,
+   "seen": "3\n转动惯量\n\n一直朝一个方向转，最多约 20 圈，约 15 秒。转轴必须能一直转，不能有绕线或限位。带着负载做，结果才包含负载。\n\n没有成功：转得太慢，转子又轻，量不准。能放心转快的话，把转速上限提到 50 rad/s 再做，那时最多转约 83 圈。之前的结果没有变。\n\n去把转速上限改成 50\n开始"
+  },
+  {
+   "journey": "calibrate",
+   "what": "失败提示旁的按钮只把新上限放进草稿",
+   "passed": true,
+   "seen": {
+    "velocity-limit": 50
+   }
+  },
+  {
+   "journey": "calibrate",
+   "what": "转速上限由人提高",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "量到的惯量接近虚拟电机的 2.78e-6",
+   "passed": true,
+   "seen": [
+    0.0000028834854219894623,
+    "NONE"
+   ]
+  },
+  {
+   "journey": "calibrate",
+   "what": "标定结果提示保存",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "calibrate",
+   "what": "做成的和中止的标定都在记录里，都打得开",
+   "passed": true,
+   "seen": [
+    "标定：转动惯量\n10:03:15 做完",
+    "标定：转动惯量\n10:02:57 没有成功",
+    "标定：转动惯量\n10:02:39 没有成功",
+    "标定：转动惯量\n10:02:24 没有成功",
+    "标定：电阻、电感和磁链\n10:02:19 做完",
+    "标定：方向、极对数和零位\n10:01:49 做完",
+    "标定：方向、极对数和零位\n10:01:46 没有成功"
+   ]
+  },
+  {
+   "journey": "calibrate",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "connect",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": true,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 connect：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "0 65 130 195 260 325"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 calibrate：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "calibrate",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": true,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 calibrate：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "0 65 130 195 260 325"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 run：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "run",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": true,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 run：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "0 65 130 195 260 325"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 tune：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "tune",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": true,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 tune：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "0 65 130 195 260 325"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 diagnose：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "diagnose",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": true,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 diagnose：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "0 65 130 195 260 325"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 records：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "records",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": true,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-390 records：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "0 65 130 195 260 325"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "connect",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 connect：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 81 153 202 267 341"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 calibrate：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "calibrate",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 calibrate：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 81 153 202 267 341"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 run：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "run",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 run：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 81 153 202 267 341"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 tune：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "tune",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 tune：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 81 153 202 267 341"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 diagnose：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "diagnose",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 diagnose：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 81 153 202 267 341"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 records：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "records",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-800 records：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 81 153 202 267 341"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "connect",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 connect：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 calibrate：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "calibrate",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 calibrate：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 run：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "run",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 run：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 tune：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "tune",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 tune：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 diagnose：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "diagnose",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 diagnose：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 records：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "records",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-200 records：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "connect",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 connect：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 calibrate：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "calibrate",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 calibrate：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 run：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "run",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 run：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 tune：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "tune",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 tune：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 diagnose：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "diagnose",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 diagnose：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 records：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "records",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280-at-150 records：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "8 60 148 212 300 364"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "connect",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 connect：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 402 516 630 743 857"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 calibrate：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "calibrate",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 calibrate：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 402 516 630 743 857"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 run：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "run",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 run：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 402 516 630 743 857"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 tune：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "tune",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 tune：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 402 516 630 743 857"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 diagnose：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "diagnose",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 diagnose：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 402 516 630 743 857"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 records：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "records",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1100 records：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 402 516 630 743 857"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "connect",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 connect：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 421 554 687 820 953"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 calibrate：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "calibrate",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 calibrate：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 421 554 687 820 953"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 run：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "run",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 run：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 421 554 687 820 953"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 tune：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "tune",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 tune：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 421 554 687 820 953"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 diagnose：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "diagnose",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 diagnose：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 421 554 687 820 953"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 records：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "records",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1280 records：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 421 554 687 820 953"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "connect",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark connect：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 423 558 694 829 964"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark calibrate：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "calibrate",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark calibrate：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 423 558 694 829 964"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark run：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "run",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark run：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 423 558 694 829 964"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark tune：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "tune",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark tune：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 423 558 694 829 964"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark diagnose：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "diagnose",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark diagnose：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 423 558 694 829 964"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark records：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "records",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "en-1280-dark records：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 423 558 694 829 964"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark connect：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "connect",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark connect：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 446 604 762 920 1078"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark calibrate：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "calibrate",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark calibrate：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 446 604 762 920 1078"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark run：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "run",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark run：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 446 604 762 920 1078"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark tune：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "tune",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark tune：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 446 604 762 920 1078"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark diagnose：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "diagnose",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark diagnose：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 446 604 762 920 1078"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark records：不横向溢出、停止键在屏内、字不小于 12px、控件有名字且没被盖住、触屏上好按、图没变形、语言一致、标明虚拟电机",
+   "passed": true,
+   "seen": {
+    "at": "records",
+    "wider": 0,
+    "stop": true,
+    "small": 0,
+    "unnamed": 0,
+    "cut": 0,
+    "squashed": 0,
+    "foreign": [],
+    "covered": [],
+    "touch": false,
+    "tight": [],
+    "virtual": true
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "zh-1920-dark records：没有孤字、行不挤也不太长、没有空着的图、当前这页的状态不在导航里重复、切页时导航不挪位",
+   "passed": true,
+   "seen": {
+    "alone": [],
+    "cramped": [],
+    "long": [],
+    "hollow": [],
+    "twice": "",
+    "tabs": "288 446 604 762 920 1078"
+   }
+  },
+  {
+   "journey": "layout",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "controls",
+   "what": "换成深色和英文，刷新后还在",
+   "passed": true,
+   "seen": "Connect\nCalibrate\nConnect first\nRun\nTune\nDiagnose\nRecords\nNone yet\nFind\nGo light\n中文"
+  },
+  {
+   "journey": "controls",
+   "what": "换得回来",
+   "passed": true,
+   "seen": "连接\n标定\n先接上电机\n运行\n调试\n诊断\n记录\n还没有\n查找\n换深色\nEnglish"
+  },
+  {
+   "journey": "controls",
+   "what": "每种显示时长都选得上",
+   "passed": true,
+   "seen": [
+    "true",
+    "true",
+    "true",
+    "true",
+    "true"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "拖动波形看以前的，再回到现在",
+   "passed": true,
+   "seen": [
+    "true",
+    "false"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "“去改上限”带到全部参数",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "按名称找参数",
+   "passed": true,
+   "seen": "速度环积分\nvelocity-ki\nA/rad\n0 到 100000\n70"
+  },
+  {
+   "journey": "controls",
+   "what": "找不到时说明",
+   "passed": true,
+   "seen": "没有匹配的参数"
+  },
+  {
+   "journey": "controls",
+   "what": "每组参数都跳得到",
+   "passed": true,
+   "seen": [
+    [
+     "group-loops",
+     "group-limits",
+     "group-motor",
+     "group-tables",
+     "group-zero",
+     "group-heat",
+     "group-link",
+     "group-health"
+    ],
+    []
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "调试页先只摆出带宽，其余点开就有",
+   "passed": true,
+   "seen": [
+    [
+     "velocity-bandwidth"
+    ],
+    [
+     "velocity-bandwidth",
+     "velocity-kp",
+     "velocity-ki",
+     "model-inertia",
+     "accel",
+     "decel",
+     "encoder-lut-enable",
+     "cogging-enable",
+     "velocity-limit",
+     "iq-limit"
+    ]
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "收起后，改过没写入的仍摆在外面",
+   "passed": true,
+   "seen": [
+    "velocity-bandwidth",
+    "velocity-ki",
+    "cogging-enable",
+    "velocity-limit"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "填错的那行，参数名不被挤成竖排",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "开关进草稿，单项撤得回",
+   "passed": true,
+   "seen": [
+    {
+     "cogging-enable": 0,
+     "velocity-ki": 0.05
+    },
+    {
+     "cogging-enable": 0
+    }
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "放弃全部改动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "记录长度按选的来",
+   "passed": true,
+   "seen": 1.536
+  },
+  {
+   "journey": "controls",
+   "what": "一次撤回写入，连带算出的增益也都回来",
+   "passed": true,
+   "seen": [
+    [
+     10,
+     0.004919359460473061,
+     0.07727312296628952,
+     15.707963943481445
+    ],
+    "[10,0.004919359460473061,0.07727312296628952,15.707963943481445]"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "回看以前的试动，选另一次作对照",
+   "passed": true,
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n10:04:14\t20\t0.00984\t0.309\t8.0\t28.0\t<9.0\t30.0\t0.04\t0.195\t对照\n10:04:09\t10\t0.00492\t0.0773\t8.0\t104\t<10\t112\t0.00\t0.219\t用这组参数\n\n两次之间还改了：位置环比例 31.42 → 15.71。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.3 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+  },
+  {
+   "journey": "controls",
+   "what": "“用这组参数”只进草稿",
+   "passed": true,
+   "seen": {
+    "velocity-bandwidth": 10,
+    "velocity-kp": 0.004919359460473061,
+    "velocity-ki": 0.07727312296628952
+   }
+  },
+  {
+   "journey": "controls",
+   "what": "转子环的其余几项展得开",
+   "passed": true,
+   "seen": [
+    2,
+    4
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "“上次”打开的就是刚才那次",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "CSV 存到磁盘，行数和数值与记录一致，写明是虚拟电机",
+   "passed": true,
+   "seen": [
+    278,
+    277,
+    "# source,virtual motor 2804. Not evidence about hardware\n# firmware,2.0.0\n# parameter_table,0x5757EBAE\n# started,2026-12"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "导出后说明文件名和去处",
+   "passed": true,
+   "seen": "已交给浏览器下载：falcon-20261229T180418-ino2.csv"
+  },
+  {
+   "journey": "controls",
+   "what": "完整记录存到磁盘，和主机上的一样",
+   "passed": true,
+   "seen": 58204
+  },
+  {
+   "journey": "controls",
+   "what": "叠得上另一次运行",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "把旧记录的参数放回草稿",
+   "passed": true,
+   "seen": {
+    "velocity-kp": 0.004919359460473061,
+    "velocity-ki": 0.07727312296628952,
+    "position-kp": 15.707963943481445,
+    "velocity-bandwidth": 10
+   }
+  },
+  {
+   "journey": "controls",
+   "what": "实板记录的三个问题都打得开",
+   "passed": true,
+   "seen": [
+    "60 Hz 已存进板子。80 Hz 更圆，但离振荡的 100 Hz 只差 1.25 倍。",
+    "有用。每圈 7 次的起伏只剩原来的 3% 到 9%。表没有保存，板子重启后不带补偿。",
+    "扫描两次的表站得住，180 rad/s 的电流起伏从 188 mA 降到 46 mA。只扫一次的表在 90 rad/s 以下反而更差。"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "通信报文列得出来",
+   "passed": true,
+   "seen": "发生过什么\n通信报文\n导出诊断包\n10:04:20\n收到\nSTOP\nACCEPTED\n01\n10:04:20\n发出\nSTOP\n10:04:18\n收到\nSTART\nACCEPTED\n0109000000\n10:04:18\n发出\nSTART\n10:04:18\n收到\nARM\nACCEPTED\n0108000000\n10:04:18\n发出\nARM\n10:04:17\n收到\nSTOP\nACCEPTED\n01\n"
+  },
+  {
+   "journey": "controls",
+   "what": "诊断包存到磁盘，标明虚拟电机，不带密钥",
+   "passed": true,
+   "seen": [
+    "schema",
+    "source",
+    "language",
+    "state",
+    "journal",
+    "frames",
+    "columns",
+    "rows"
+   ]
+  },
+  {
+   "journey": "controls",
+   "what": "改保护的提案单独列出，“不用”就什么都不变",
+   "passed": true,
+   "seen": "它还要改限制和保护，逐项看清楚：\n\n超速关断 0 300 rad/s"
+  },
+  {
+   "journey": "controls",
+   "what": "Esc 关掉查找框",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "Alt 加数字换页",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "controls",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "tune",
+   "what": "试动得到上升时间和转子环",
+   "passed": true,
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n10:04:25\t10\t0.00492\t0.0773\t8.0\t107\t<11\t116\t0.02\t0.215\t\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+  },
+  {
+   "journey": "tune",
+   "what": "试动能从 4 rad/s 起跳到 8",
+   "passed": true,
+   "seen": {
+    "before": 3.8660310596353242,
+    "after": 8.047141363788937,
+    "rise": 0.02617072296797367
+   }
+  },
+  {
+   "journey": "tune",
+   "what": "改数字只进草稿，设备不变",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "tune",
+   "what": "写入后读回 20，标为未保存",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "tune",
+   "what": "前后对照列出改了什么",
+   "passed": true,
+   "seen": "试动\t带宽\nHz\n\tKp\nA/(rad/s)\n\tKi\nA/rad\n\t跳\nrad/s\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\nrad/s\n\t匀速起伏\nrad/s\n\t\n10:04:38\t20\t0.00984\t0.309\t8.0\t24.1\t<9.7\t26.2\t−0.08\t0.192\t\n10:04:34\t10\t0.00492\t0.0773\t8.0\t92.4\t<9.1\t102\t−0.06\t0.216\t对照用这组参数\n10:04:29\t10\t0.00492\t0.0773\t4.0 到 8.0\t26.2\t<28\t28.6\t−0.02\t0.222\t对照用这组参数\n10:04:25\t10\t0.00492\t0.0773\t8.0\t107\t<11\t116\t0.02\t0.215\t对照用这组参数\n\n两次之间还改了：位置环比例 15.71 → 31.42。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.2 rad/s，按停稳后的起伏放宽，跳幅相同的几次用同一条。"
+  },
+  {
+   "journey": "tune",
+   "what": "阶跃由固件快速记录，不靠 5 ms 一次的读数",
+   "passed": true,
+   "seen": {
+    "edge": 0.0002,
+    "fast": 0.0017000000000000001
+   }
+  },
+  {
+   "journey": "tune",
+   "what": "记录里每个指令都带着当时的控制方式",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "tune",
+   "what": "写不进去时说明和哪个限值冲突、最低能填多少",
+   "passed": true,
+   "seen": "电流环带宽\n撤回到 150\nHz\n没有写成：不能低于“速度环带宽”（现在 20）的五倍，也就是 100。设备里仍是 150\n\n一般只改它，比例和积分会跟着算好。\n\n更多参数（6 个）\n这些词是什么意思"
+  },
+  {
+   "journey": "tune",
+   "what": "电流环上升时间接近 150 Hz 一阶环的 2.3 ms",
+   "passed": true,
+   "seen": 2.13
+  },
+  {
+   "journey": "tune",
+   "what": "累计转得太远，位置试动开始前就说明怎么办",
+   "passed": true,
+   "seen": [
+    113.01555633544922,
+    "从现在的位置转过 ° 停住。\n\n离上电时的位置太远，固件不接受。重启设备会从这里重新计，也可以改大“远程位置指令上限”。"
+   ]
+  },
+  {
+   "journey": "tune",
+   "what": "全部参数都列出",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "tune",
+   "what": "越界的数字不进草稿，旁边写明范围",
+   "passed": true,
+   "seen": "转速上限\nvelocity-limit\n只能填 0.1 到 1000\nrad/s\n0.1 到 1000\n72"
+  },
+  {
+   "journey": "tune",
+   "what": "填错一个数，参数表停在原处，说明看得见",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "tune",
+   "what": "保存的参数重启后还在",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "tune",
+   "what": "100 ms 指令时限没有被存进设备",
+   "passed": true,
+   "seen": 2500
+  },
+  {
+   "journey": "tune",
+   "what": "位置环两次大小不同就不叠图，并且说明",
+   "passed": true,
+   "seen": [
+    "10:04:45\t31.4\t20\t30.0\t70.6\t1.2\t115\t0.4\t",
+    "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n10:04:47\t31.4\t20\t−30.0\t71.1\t1.1\t112\t−0.3\t\n10:04:45\t31.4\t20\t30.0\t70.6\t1.2\t115\t0.4\t对照\n\n两次跳的大小不同，没有叠在一起画。\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
+   ]
+  },
+  {
+   "journey": "tune",
+   "what": "先发出的读取后回来，也不会把选中的试动换回旧的",
+   "passed": true,
+   "seen": "试动\tKp\n1/s\n\t速度环带宽\nHz\n\t跳\n°\n\t上升\nms\n\t超调\n%\n\t稳定\nms\n\t偏差\n°\n\t\n10:04:51\t31.4\t20\t30.0\t71.3\t1.2\t117\t0.3\t\n10:04:49\t31.4\t20\t30.0\t70.9\t1.1\t118\t0.3\t对照\n10:04:47\t31.4\t20\t−30.0\t71.1\t1.1\t112\t−0.3\t对照\n10:04:45\t31.4\t20\t30.0\t70.6\t1.2\t115\t0.4\t对照\n\n两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
+  },
+  {
+   "journey": "tune",
+   "what": "大小相同时叠上对照",
+   "passed": true,
+   "seen": "两次的参数相同。\n\n时间从电流开始变化算起。数值按 5.00 ms 平均后判断，灰带是 ±1.5 °，这一跳的 5%。"
+  },
+  {
+   "journey": "tune",
+   "what": "实板记录和原脚本的数字一致",
+   "passed": true,
+   "seen": "2.40 rad/s"
+  },
+  {
+   "journey": "tune",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "run",
+   "what": "接上后电机没有动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "以 5 rad/s 运行，实测平均相符",
+   "passed": true,
+   "seen": 4.995448152224223
+  },
+  {
+   "journey": "run",
+   "what": "拖动目标标签，设备收到新目标并跟上",
+   "passed": true,
+   "seen": {
+    "dragged": 5.9,
+    "held": "handle live",
+    "speed": 5.888303577899933
+   }
+  },
+  {
+   "journey": "run",
+   "what": "运行中只打字不按回车，目标不变",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "按回车后目标改变",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "超过上限的目标不会发出，旁边写明能填多少",
+   "passed": true,
+   "seen": "以 只能填 −200 到 200 rad/s 匀速转。\n\n改数字后按回车，或拖动右边的目标。"
+  },
+  {
+   "journey": "run",
+   "what": "Esc 退回原来的数",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "定住画面时读数仍在记录",
+   "passed": true,
+   "seen": 82
+  },
+  {
+   "journey": "run",
+   "what": "查找框打开时停止键仍露在外面、点得到",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "在查找框里按空格也是停止，并关掉查找框",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "停下后左栏不再说输出打开",
+   "passed": true,
+   "seen": [
+    "输出关闭",
+    "设备确认输出已关闭"
+   ]
+  },
+  {
+   "journey": "run",
+   "what": "再次开始后不再留着“输出已关闭”",
+   "passed": true,
+   "seen": ""
+  },
+  {
+   "journey": "run",
+   "what": "焦点在输入框里，空格键也能停止",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "停止后不会自己再转",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "这次运行已存为记录",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "放宽的指令时限不算用户的改动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "填了不能用的数就按开始：电机不动，写明为什么",
+   "passed": true,
+   "seen": [
+    "“转速，弧度每秒”填的 9999 不能用，什么都没做。先改好它",
+    "以 只能填 −200 到 200 rad/s 匀速转。\n\n负载轻重变了，也尽量保持这个转速。\n\n上限 200 rad/s、2.5 A，去改"
+   ]
+  },
+  {
+   "journey": "run",
+   "what": "位置模式开始前写明要转几圈",
+   "passed": true,
+   "seen": [
+    "开始，转 4.9 圈",
+    "要从现在的位置往回转 4.9 圈，途中最快可到 200 rad/s。\n\n改成最近的 1890.0°"
+   ]
+  },
+  {
+   "journey": "run",
+   "what": "“最近的”只差半圈以内，说出的角度和计划一致",
+   "passed": true,
+   "seen": [
+    32.98672286269283,
+    32.40869903564453
+   ]
+  },
+  {
+   "journey": "run",
+   "what": "开始时下面的波形不跳动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "位置模式转到 90°",
+   "passed": true,
+   "seen": 89.70340629372596
+  },
+  {
+   "journey": "run",
+   "what": "阻抗模式一开始就停在转子现在的位置",
+   "passed": true,
+   "seen": [
+    1.5655603390389137,
+    1.5652357339859009
+   ]
+  },
+  {
+   "journey": "run",
+   "what": "弹簧拉得太远时先劝改成现在的位置，并说明会关断",
+   "passed": true,
+   "seen": "运行\n电流\n速度\n位置\n阻抗\n\n像弹簧一样停在 °， 刚度  N·m/rad， 阻尼  N·m·s/rad。\n\n要从现在的位置往前转 9.8 圈。弹簧会猛拉过去，转速一过 250 rad/s 就自动关断。\n\n改成现在的位置\n仍然开始，转 9.8 圈"
+  },
+  {
+   "journey": "run",
+   "what": "慢慢按下开始键，按下期间画面更新也不会丢掉这次点击",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "阻抗模式回到 0°",
+   "passed": true,
+   "seen": -1.5765387447986752
+  },
+  {
+   "journey": "run",
+   "what": "电流模式说明越转越快，写出关断转速",
+   "passed": true,
+   "seen": "给的是力，不管转速：没有负载时会越转越快，超过 250 rad/s 就自动关断。\n\n上限 200 rad/s、2.5 A，去改"
+  },
+  {
+   "journey": "run",
+   "what": "电流模式输出 0.05 A",
+   "passed": true,
+   "seen": 0.049325812381246815
+  },
+  {
+   "journey": "run",
+   "what": "换到别的页，停止键仍在",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "页面关掉后电机自动停止",
+   "passed": true,
+   "seen": "7 ms"
+  },
+  {
+   "journey": "run",
+   "what": "原因记为页面关闭",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "run",
+   "what": "重新打开页面：回到运行页，不恢复转动",
+   "passed": true,
+   "seen": [
+    "run",
+    "open"
+   ]
+  },
+  {
+   "journey": "run",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "surprises",
+   "what": "启动途中任何时刻停止，之后输出都关着",
+   "passed": true,
+   "seen": 0
+  },
+  {
+   "journey": "surprises",
+   "what": "查找框里选中的是停止",
+   "passed": true,
+   "seen": "停止\n电机会动"
+  },
+  {
+   "journey": "surprises",
+   "what": "试动自己结束后按回车，仍是停止，不会启动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "surprises",
+   "what": "停止排在查找框第一行",
+   "passed": true,
+   "seen": "停止\n电机会动\n打开连接\n打开标定\n打开运行\n打开调试\n打开诊断\n打开记录\n打开全部参数\n切换深浅\n换成英文 English\n断开连接"
+  },
+  {
+   "journey": "surprises",
+   "what": "鼠标停在停止上，试动自己结束后点下去，仍是停止",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "surprises",
+   "what": "等转子停稳时就算在动，停止键是红的",
+   "passed": true,
+   "seen": {
+    "failure": "NONE",
+    "owner": "1a6202d0-3b0d-4cf1-945a-c7950b5552f8",
+    "passed": [],
+    "running": true,
+    "stage": "rotor",
+    "startedAt": 1798567522754,
+    "state": "WAITING",
+    "t": 0
+   }
+  },
+  {
+   "journey": "surprises",
+   "what": "等待时停止，标定不会再开始",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "surprises",
+   "what": "别的窗口启动的，这里显示的就是它的目标",
+   "passed": true,
+   "seen": [
+    {
+     "mode": "velocity",
+     "current": [
+      0,
+      0.05
+     ],
+     "velocity": [
+      30
+     ],
+     "seconds": 3,
+     "position": [
+      1.5707963267948966
+     ],
+     "impedance": [
+      0,
+      0,
+      0.02,
+      0.0003,
+      0
+     ]
+    },
+    {
+     "id": "20261229T180525-8xa9",
+     "kind": "run",
+     "loop": null,
+     "mode": "velocity",
+     "phase": "running",
+     "since": 16.309425,
+     "size": null,
+     "target": {
+      "mode": "velocity",
+      "values": [
+       30
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "journey": "surprises",
+   "what": "从它现在的目标改起",
+   "passed": true,
+   "seen": {
+    "mode": "velocity",
+    "values": [
+     29
+    ]
+   }
+  },
+  {
+   "journey": "surprises",
+   "what": "要转很多圈时，查找框只带到运行页，不直接启动",
+   "passed": true,
+   "seen": "到运行页看：要转 48.5 圈\n电机会动"
+  },
+  {
+   "journey": "surprises",
+   "what": "重启后不留着上一次没写入的改动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "surprises",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "encoder",
+   "what": "编码器卡住：固件自己关断",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "encoder",
+   "what": "读数停更后不再显示旧数字",
+   "passed": true,
+   "seen": [
+    "没有读数",
+    "位置\n没有读数\n电流\n没有读数"
+   ]
+  },
+  {
+   "journey": "encoder",
+   "what": "这类故障只给重启，不给清除",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "encoder",
+   "what": "记录带着故障前的原始帧",
+   "passed": true,
+   "seen": [
+    "at",
+    "faults",
+    "frames",
+    "journal",
+    "record",
+    "run",
+    "snapshot",
+    "t",
+    "target"
+   ]
+  },
+  {
+   "journey": "encoder",
+   "what": "重启后恢复，电机没有自己转",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "encoder",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "driver",
+   "what": "驱动芯片故障：给出清除按钮",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "driver",
+   "what": "原因还在时清不掉，并且说明",
+   "passed": true,
+   "seen": "故障原因还在，清除不掉"
+  },
+  {
+   "journey": "driver",
+   "what": "原因消失后清得掉，电机不会自己接着转",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "driver",
+   "what": "清除后记录仍然保留这次故障",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "driver",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "board",
+   "what": "没有写明串口时，页面上没有真板，也接不上",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "board",
+   "what": "没见过的板子，能转的固件接不上",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "board",
+   "what": "锁着的板子：说明电机动不了",
+   "passed": true,
+   "seen": "接上了。固件锁着，电机动不了，可以演练。"
+  },
+  {
+   "journey": "board",
+   "what": "按开始，板子拒绝，电机没有动",
+   "passed": true,
+   "seen": [
+    "设备拒绝了：功率输出锁着",
+    "disabled",
+    null
+   ]
+  },
+  {
+   "journey": "board",
+   "what": "演练时说电机不通电，停止键可用",
+   "passed": true,
+   "seen": "演练中，电机不通电"
+  },
+  {
+   "journey": "board",
+   "what": "演练后写出指令的最长间隔",
+   "passed": true,
+   "seen": "固件\n2.0.0\n参数表\n0x5757EBAE，与工作台一致\n功率输出\n没有实物，扮成锁着的板子\n存储\n开机时已载入\n换相参数\n7 对极，零位 1.092 rad\n电流零点\n这次开机已测\n读数\n每秒约 50 次，时间是设备自己的时钟\n通信\n没有丢失和损坏\n指令节奏\n发了 73 条，两条之间最长 25.1 ms\n失联保护\n100 ms 收不到指令，电机自动停。设备里存的是 2.5 ms"
+  },
+  {
+   "journey": "board",
+   "what": "真板上打不开标定",
+   "passed": true,
+   "seen": "真板上不做这一页的事\n\n现在只允许低速转动。标定、改参数和保存都关着，板子里存的东西不会变。\n\n去运行"
+  },
+  {
+   "journey": "board",
+   "what": "真板上打不开调试",
+   "passed": true,
+   "seen": "真板上不做这一页的事\n\n现在只允许低速转动。标定、改参数和保存都关着，板子里存的东西不会变。\n\n去运行"
+  },
+  {
+   "journey": "board",
+   "what": "绕过页面也不行：save",
+   "passed": true,
+   "seen": {
+    "ok": false,
+    "reason": "not-on-a-board"
+   }
+  },
+  {
+   "journey": "board",
+   "what": "绕过页面也不行：restart",
+   "passed": true,
+   "seen": {
+    "ok": false,
+    "reason": "not-on-a-board"
+   }
+  },
+  {
+   "journey": "board",
+   "what": "绕过页面也不行：write",
+   "passed": true,
+   "seen": {
+    "ok": false,
+    "reason": "not-on-a-board"
+   }
+  },
+  {
+   "journey": "board",
+   "what": "绕过页面也不行：calibrate",
+   "passed": true,
+   "seen": {
+    "ok": false,
+    "reason": "not-on-a-board"
+   }
+  },
+  {
+   "journey": "board",
+   "what": "绕过页面也不行：trial",
+   "passed": true,
+   "seen": {
+    "ok": false,
+    "reason": "not-on-a-board"
+   }
+  },
+  {
+   "journey": "board",
+   "what": "绕过页面也不行：start",
+   "passed": true,
+   "seen": {
+    "ok": false,
+    "reason": "not-on-a-board"
+   }
+  },
+  {
+   "journey": "board",
+   "what": "Agent 不能给真板提案",
+   "passed": true,
+   "seen": {
+    "ok": false,
+    "reason": "not-on-a-board"
+   }
+  },
+  {
+   "journey": "board",
+   "what": "超过 5 rad/s 的目标留不住",
+   "passed": true,
+   "seen": 3
+  },
+  {
+   "journey": "board",
+   "what": "转动前写明要有人守着 12 V",
+   "passed": true,
+   "seen": "电机会转。板上没有急停，先有人守在 12 V 开关旁。\n\n最快 5 rad/s，最长 10 秒，不能改。"
+  },
+  {
+   "journey": "board",
+   "what": "转 3 秒自己停",
+   "passed": true,
+   "seen": 3.003
+  },
+  {
+   "journey": "board",
+   "what": "写明是到时自动停",
+   "passed": true,
+   "seen": "上次 3.5 秒，到时自动停，已存为记录"
+  },
+  {
+   "journey": "board",
+   "what": "平均转速相符",
+   "passed": true,
+   "seen": 2.9992925278219404
+  },
+  {
+   "journey": "board",
+   "what": "按空格，0.3 秒内设备报告输出已关",
+   "passed": true,
+   "seen": 75
+  },
+  {
+   "journey": "board",
+   "what": "设备程序被杀掉，页面说连接断了、不会接着转",
+   "passed": true,
+   "seen": [
+    "连接断了，不知道电机停没停",
+    "接哪一台？\n\n连接断开时没有看到电机停下。它收不到指令，应该已经自己停了；如果还在转，马上断开 12 V。\n\n刚才的连接断了。工作台不会自动重连，也不会接着转。\n\n虚拟电机\n\n跑的是整套板子固件和真实的串口协议，和板子一样会记住保存过的参数。结果不能证明实物。\n\n2804 空转子\n\n参数取自实测的 Board1\n\n还没有记录\n\n接上\n2804 带一个小云台\n\n同一台电机，惯量大十三倍\n\n还没有记录\n\n接上\n一台没见过的电机\n\n参数陌生，练习从头标定\n\n还没有记录\n\n接上\n\n演练故障：\n不演练\n编码器卡住\n驱动芯片报故障，三秒后解除\n突然被大力拖动\n\n真实电机\n\n只能低速转几秒，标定、改参数和保存都关着。接上时会核对板子和记下的是否一致。\n\n练习：固件锁着的板子\n\n虚拟电机，按真板的规矩来，先做这个\n\n用的是“2804 空转子”，要先标定过\n\n接上\n练习：能转的板子\n\n同一台虚拟电机，会转\n\n接上\n\n真的板子不会自己出现在这里：要在启动工作台时写明它的串口。"
+   ]
+  },
+  {
+   "journey": "board",
+   "what": "连接断开时没看到停下，提醒断开 12 V",
+   "passed": true,
+   "seen": "接哪一台？\n\n连接断开时没有看到电机停下。它收不到指令，应该已经自己停了；如果还在转，马上断开 12 V。\n\n刚才的连接断了。工作台不会自动重连，也不会接着转。\n\n虚拟电机\n\n跑的是整套板子固件和真实的串口协议，和板子一样会记住保存过的参数。结果不能证明实物。\n\n2804 空转子\n\n参数取自实测的 Board1\n\n还没有记录\n\n接上\n2804 带一个小云台\n\n同一台电机，惯量大十三倍\n\n还没有记录\n\n接上\n一台没见过的电机\n\n参数陌生，练习从头标定\n\n还没有记录\n\n接上\n\n演练故障：\n不演练\n编码器卡住\n驱动芯片报故障，三秒后解除\n突然被大力拖动\n\n真实电机\n\n只能低速转几秒，标定、改参数和保存都关着。接上时会核对板子和记下的是否一致。\n\n练习：固件锁着的板子\n\n虚拟电机，按真板的规矩来，先做这个\n\n用的是“2804 空转子”，要先标定过\n\n接上\n练习：能转的板子\n\n同一台虚拟电机，会转\n\n接上\n\n真的板子不会自己出现在这里：要在启动工作台时写明它的串口。"
+  },
+  {
+   "journey": "board",
+   "what": "没有自己接回去",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "board",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "agent",
+   "what": "Agent 不能启动电机",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "页面里的 Agent 接口也不能",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "提案不会抢走当前页面",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "接收后只进草稿，设备没变、电机没动",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "Ctrl K 查找能换页",
+   "passed": true,
+   "seen": null
+  },
+  {
+   "journey": "agent",
+   "what": "Ctrl K 按中文名找到参数，光标停在它的数字上",
+   "passed": true,
+   "seen": "<input type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" class=\"amount \" data-key=\"p-model-inertia\" aria-label=\"转动惯量\" title=\"0 … 1\" style=\"width: calc(10.4ch + 20px);\">"
+  },
+  {
+   "journey": "agent",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "journey": "others",
+   "what": "2804-load：接得上，没标定过就不能转",
+   "passed": true,
+   "seen": "接上了，还不能转：还不知道这台电机的极对数和零位，先做标定第 1 步。"
+  },
+  {
+   "journey": "others",
+   "what": "unknown：接得上，没标定过就不能转",
+   "passed": true,
+   "seen": "接上了，还不能转：还不知道这台电机的极对数和零位，先做标定第 1 步。"
+  },
+  {
+   "journey": "others",
+   "what": "突然被拖动：固件关断，说出是哪种故障",
+   "passed": true,
+   "seen": "跟不上指令\n\n用尽电流，速度误差仍没有缩小。检查负载、换相参数和编码器。\n\n当时在做\n以 5 rad/s 匀速转\n关断快照\n这类故障固件不保存\n固件代码\nTRACKING_DIVERGENCE\n清除故障\n重启设备\n\n原因消失后才清得掉。清除后电机不会自己接着转。"
+  },
+  {
+   "journey": "others",
+   "what": "从故障直接打开那次的记录",
+   "passed": true,
+   "seen": "以 5 rad/s 匀速转\n\n2804 空转子，虚拟电机，不能证明实物。10:06:24，11.1 秒，2439 个读数。\n\n跟不上指令，发生在第 11.14 秒\n\n导出 CSV\n导出完整记录"
+  },
+  {
+   "journey": "others",
+   "what": "没有页面错误",
+   "passed": true,
+   "seen": []
+  }
+ ]
+}
