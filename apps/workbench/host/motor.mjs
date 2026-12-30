@@ -64,14 +64,16 @@ export class Motor {
   /** The program is gone, and a virtual motor's power with it. A board switches off by itself when no command comes. */
   ended() {
     this.child = null;
-    for (const [, { done }] of this.waiting) done({ ok: false, reason: 'closed' });
+    for (const [, { done }] of this.waiting) done({ ok: false, reason: this.phase === 'updating' ? 'interrupted' : 'closed' });
     this.waiting.clear();
     this.base = this.generation;
     if (!this.state || this.closing) return;
     const was = this.state.phase;
+    // Halfway through a firmware: what the device has now is not known, and to be put right the same way.
+    const update = was === 'updating' ? { ...this.state.update, running: false, failure: 'interrupted', erased: true } : this.state.update ?? null;
     // The next process knows nothing of this one: that a board was not seen to stop is remembered here.
     this.doubt ||= this.state.unstopped || Boolean(this.state.board && !this.state.board.locked && this.state.moving);
-    this.state = { ...this.state, phase: was === 'closed' ? 'closed' : 'lost', unstopped: this.doubt, status: null, link: null, run: null, calibration: null, writing: false, moving: false, owner: null, commanded: false, ready: Object.fromEntries(Object.keys(this.state.ready).map((mode) => [mode, ['closed']])) };
+    this.state = { ...this.state, phase: ['closed', 'updating'].includes(was) ? 'closed' : 'lost', update, unstopped: this.doubt, status: null, link: null, run: null, calibration: null, writing: false, moving: false, owner: null, commanded: false, ready: Object.fromEntries(Object.keys(this.state.ready).map((mode) => [mode, ['closed']])) };
     const entry = { n: (this.journal.at(-1)?.n ?? 0) + 1, at: Date.now(), t: this.samples.at(-1)?.[0] ?? null, generation: this.generation, kind: 'event', text: 'link-lost' };
     this.remember(entry);
     this.emit('state', this.view());
@@ -82,7 +84,7 @@ export class Motor {
   /** @param owner the page this would set the motor moving for */
   ask(what, args = {}, owner = undefined) {
     if (!this.child) {
-      if (what !== 'connect') return Promise.resolve({ ok: false, reason: 'closed' });
+      if (!['connect', 'inspect', 'update'].includes(what)) return Promise.resolve({ ok: false, reason: 'closed' });
       this.launch();
     }
     this.asked += 1;
@@ -170,6 +172,10 @@ export class Motor {
   connect(about, motor) { return this.ask('connect', { about, ...motor }); }
   disconnect() { return this.ask('disconnect'); }
   restart() { return this.ask('restart'); }
+  /** @param image the file, as hexadecimal digits */
+  inspect(image) { return this.ask('inspect', { image }); }
+  /** @param kept the folder for what the device had before  @param motor as for connect, when none is connected */
+  update({ image, older, kept, about, ...motor }) { return this.ask('update', { image, older, kept, ...(motor.simulator ? { about, ...motor } : {}) }); }
   /** @param seconds only for a board */
   start({ mode, values, seconds = null, owner = null }) { return this.ask('start', { mode, values, seconds, owner }, owner); }
   rehearse(owner = null) { return this.ask('rehearse', { owner }, owner); }

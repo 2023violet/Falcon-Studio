@@ -26,6 +26,18 @@ node apps/workbench/tools/serve.mjs
 
 真的板子要在启动时写明串口才会出现（`--board COM3`）。在[计划](../../docs/engineering/board-first-motion.md)走到那一段、并得到同意之前，不要这样启动。
 
+### 换固件
+
+“连接”页接上虚拟电机后，下面有“换固件”。选一个封装好的固件文件，核对现在的和要装的版本，再点“装上”。参数和标定会先备份到 `.local/firmware`，换完逐项比对。中途断了，电机会停在等固件的状态，再接它时按提示重装一次。
+
+虚拟电机要从带引导程序的固件编译。它还没有合入固件的 `main`，所以要写明目录和提交；用 `main` 编译的点“装上”会说明原因，原来的固件不受影响。
+
+```powershell
+node apps/workbench/tools/build-virtual.mjs ../hg-update-impl 507e67f
+```
+
+虚拟电机一直运行电脑版的程序，换固件只改变它报告的版本和构建号；升级过程本身是固件方引导程序的真实代码。进度和没有验证的部分见[计划](../../docs/engineering/firmware-update.md)。真板和练习模式没有这一项。
+
 ## 结构
 
 | 位置 | 职责 |
@@ -65,7 +77,7 @@ node apps/workbench/tools/serve.mjs
 
 ## Agent 接口
 
-密钥在 `.local/agent-key`，用 `Authorization: Bearer` 发送。能读 `/api/state`、`/api/samples`、`/api/journal`、`/api/records` 等，能交一份提案。提案只对当前这次连接有效，超出设备现有限值的不收，要改限制和保护的会单独列出来给人看。`/api/do`（运行、写入、保存、标定、停止）一律拒绝。
+密钥在 `.local/agent-key`，用 `Authorization: Bearer` 发送。能读 `/api/state`、`/api/samples`、`/api/journal`、`/api/records` 等，能交一份提案。提案只对当前这次连接有效，超出设备现有限值的不收，要改限制和保护的会单独列出来给人看。`/api/do`（运行、写入、保存、标定、换固件、停止）一律拒绝。
 
 ```js
 await fetch('http://127.0.0.1:4500/api/propose', {

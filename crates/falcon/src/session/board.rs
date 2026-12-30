@@ -83,7 +83,7 @@ pub(super) fn known(kept: &Path, facts: &[(&str, f64)], found: &Found) -> Result
     keep(kept, found).map_err(|e| Refusal::from("board-record").with("detail", e.to_string()))
 }
 
-fn agree(now: Option<f64>, then: Option<f64>) -> bool {
+pub(super) fn agree(now: Option<f64>, then: Option<f64>) -> bool {
     match (now, then) { (Some(a), Some(b)) => same(a, b), (a, b) => a.is_none() && b.is_none() }
 }
 

@@ -17,7 +17,8 @@ import { EVENTS, MOTORS, simulator, virtualMotor } from './virtual.mjs';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const OPEN = ['index.html', 'src', 'styles', 'data'];
-const BODY_MAX = 64 * 1024;
+/** A firmware for the largest chip, two digits a byte, and what goes around it. */
+const BODY_MAX = 272 * 1024;
 const FRAME_MS = 33;
 /** Seconds of readings a page starts with: the last minute, which it also reports on. */
 const PAGE_S = 60;
@@ -72,6 +73,14 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null, board
     if (rows.length && pages.size) tell('samples', { generation: session.generation, rows });
   }, FRAME_MS);
 
+  /** One of the virtual motors, as the session takes it. */
+  const virtual = ({ motor, event, after }) => {
+    const built = simulator(home);
+    if (!built) return { ok: false, reason: 'no-simulator' };
+    if (!MOTORS.some((m) => m.id === motor) || !EVENTS.some((e) => e.id === event) || !(after >= 1 && after <= 600)) return { ok: false, reason: 'bad-value' };
+    return { about: { id: `virtual-${motor}`, kind: 'virtual', motor, event, after, commit: built.commit ?? null, uncommitted: built.uncommitted ?? null },
+      motor: virtualMotor({ ...built, motor, event, after, flash: join(home, 'devices', `${motor}.flash`) }) };
+  };
   const actions = {
     connect({ motor, event, after, locked }) {
       // What a board was when it was first seen, with its firmware locked. The program keeps and compares it.
@@ -84,11 +93,17 @@ export function serve(port, { home = join(ROOT, '.local'), invited = null, board
         // Practice begins with the locked one, and the motor may have been calibrated anew since the last time.
         if (lock && ['closed', 'lost'].includes(session.phase)) rmSync(kept, { force: true });
         return session.connect({ id: 'virtual-practice', motor, commit: built.commit ?? null, uncommitted: built.uncommitted ?? null },
-          { ...virtualMotor({ path: built.path, motor: '2804', flash: join(home, 'devices', '2804.flash') }), board: kept, locked: lock });
+          { ...virtualMotor({ ...built, motor: '2804', flash: join(home, 'devices', '2804.flash') }), board: kept, locked: lock });
       }
-      if (!MOTORS.some((m) => m.id === motor) || !EVENTS.some((e) => e.id === event) || !(after >= 1 && after <= 600)) return { ok: false, reason: 'bad-value' };
-      return session.connect({ id: `virtual-${motor}`, kind: 'virtual', motor, event, after, commit: built.commit ?? null, uncommitted: built.uncommitted ?? null },
-        virtualMotor({ path: built.path, motor, event, after, flash: join(home, 'devices', `${motor}.flash`) }));
+      const chosen = virtual({ motor, event, after });
+      return chosen.reason ? chosen : session.connect(chosen.about, chosen.motor);
+    },
+    inspect: ({ image }) => session.inspect(image),
+    /** Without a motor connected, `source` names the one that waits for a firmware. */
+    update({ image, older, source }) {
+      const chosen = source ? virtual(source) : null;
+      if (chosen?.reason) return chosen;
+      return session.update({ image, older: older === true, kept: join(home, 'firmware'), ...(chosen ? { about: chosen.about, ...chosen.motor } : {}) });
     },
     disconnect: () => session.disconnect(),
     restart: () => session.restart(),

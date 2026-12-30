@@ -121,6 +121,31 @@ impl<P: Port> Link<P> {
         Err(if busy { AskError::Refused(result_name(BUSY)) } else { AskError::Silent })
     }
 
+    /// The body of the answer to a request that may be sent several times, whatever it says. Only for
+    /// [`crate::update`]: everything else here has no way to change the device.
+    pub(crate) fn request(&mut self, message: u8, payload: &[u8], in_session: bool, attempts: u32) -> Result<Vec<u8>, AskError> {
+        let session = if in_session { self.session } else { 0 };
+        for _ in 0..attempts {
+            self.sequence = self.sequence.wrapping_add(1);
+            let frame = Frame { message, role: Role::Request, sequence: self.sequence, session, payload: payload.to_vec() };
+            self.counts.asked += 1;
+            self.port.write(&encode(&frame)).map_err(AskError::Closed)?;
+            match self.answer_to(&frame)? {
+                Some(answer) if answer.payload.is_empty() => return Err(AskError::Short),
+                Some(answer) => {
+                    if message == Question::Hello.message() { self.session = answer.session; }
+                    return Ok(answer.payload);
+                }
+                None => self.counts.unanswered += 1,
+            }
+        }
+        Err(AskError::Silent)
+    }
+
+    pub(crate) fn wait_for_answers(&mut self, longest: Duration) {
+        self.reply_wait = longest;
+    }
+
     fn answer_to(&mut self, asked: &Frame) -> Result<Option<Frame>, AskError> {
         let until = Instant::now() + self.reply_wait;
         loop {

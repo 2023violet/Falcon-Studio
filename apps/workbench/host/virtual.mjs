@@ -4,8 +4,8 @@
  * Nothing it reports is evidence about a physical motor.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 /**
  * 2804 figures were identified on Board1 (2026-12-17); its cogging and encoder error are the strongest terms measured there.
@@ -29,19 +29,23 @@ export const EVENTS = [
 
 export const simulatorPath = (home) => process.env.FALCON_SIMULATOR ?? join(home, 'virtual', 'falconfoc-board1-sil.exe');
 
+/** `factory` is the firmware a new one comes with; without a boot loader in it there is none. */
 export function simulator(home) {
   const path = simulatorPath(home);
   if (!existsSync(path)) return null;
-  const note = join(home, 'virtual', 'build.json');
-  return { path, ...(existsSync(note) ? JSON.parse(readFileSync(note, 'utf8')) : {}) };
+  const [note, factory] = ['build.json', 'factory.bin'].map((name) => join(dirname(path), name));
+  return { path, factory: existsSync(factory) ? factory : null, ...(existsSync(note) ? JSON.parse(readFileSync(note, 'utf8')) : {}) };
 }
 
-/** What `falcon host` needs to switch one on. `flash` keeps what the device saved. */
-export function virtualMotor({ path, motor, event = 'none', after = 20, flash }) {
+/** What `falcon host` needs to switch one on. `flash` keeps what the device saved, and the file beside it its firmware. */
+export function virtualMotor({ path, factory = null, motor, event = 'none', after = 20, flash }) {
   const chosen = MOTORS.find((m) => m.id === motor);
   const mishap = EVENTS.find((e) => e.id === event);
   if (!chosen || !mishap || !(after >= 1 && after <= 600)) throw new Error('unknown virtual motor');
-  return { simulator: path, arguments: ['--trace-us', '1000000', '--flash', flash, ...chosen.args, ...mishap.args(String(Math.round(after * 1e6)), motor)] };
+  const program = flash.replace(/\.flash$/, '.firmware');
+  // Only a motor that never had one: after an update that broke off it stays without.
+  if (factory && !existsSync(program)) copyFileSync(factory, program);
+  return { simulator: path, arguments: ['--trace-us', '1000000', '--flash', flash, ...(factory ? ['--program', program] : []), ...chosen.args, ...mishap.args(String(Math.round(after * 1e6)), motor)] };
 }
 
 /** Opens a byte pipe to a fresh power-up. */

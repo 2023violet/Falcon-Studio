@@ -26,7 +26,7 @@
 | Board1 | ARM/START OUTPUT_LOCKED，校准亦受能力与锁定限制 | 不绕过，不报告已运行或物理输出合格 |
 | Virtual Motor | Host 进程可经 UART V1 二进制 stdin/stdout；含运动/故障等场景 | 使用真实协议验证，无需硬件；不是物理证据 |
 | Board1 SIL | 生产路径对虚拟电机验证；物理 Board1 保持锁定 | SIL PASS 不得宣称物理安全或硬件通过 |
-| 固件升级 | 本次未确认可用通用 bootloader/升级协议 | FW 功能受阻；不假设可用 |
+| 固件升级 | 本次未确认可用通用 bootloader/升级协议。2026-12-29 起固件方按[已批准的方案](../engineering/firmware-update.md)实现引导程序（`507e67f`），还没有合入其 `main`，也没有在芯片上运行过 | 工作台只对虚拟电机开放，真板不支持 |
 | 许可 | FalconFOC README 表明根许可未选定，来源审查未完成 | 不直接移植固件源码；协议互操作与复用许可审查分开 |
 
 UART 和 CAN 的回执能力不同，不得为 CAN 无回执命令构造等同 UART 的确认。CRC 和会话不是身份认证。

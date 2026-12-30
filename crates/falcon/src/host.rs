@@ -19,7 +19,7 @@ use serde_json::{Map, Value, json};
 
 use crate::messages::Mode;
 use crate::priority;
-use crate::session::{News, Permit, Reply, Session, Source, Stage, Start, To, Trial};
+use crate::session::{Install, News, Permit, Refusal, Reply, Session, Source, Stage, Start, To, Trial};
 
 /// How long the motor may move while nobody says that it is watched.
 const PATIENCE: Duration = Duration::from_secs(1);
@@ -66,7 +66,8 @@ pub fn serve(input: impl BufRead, mut output: impl Write + Send + 'static, port:
         let args = match request.remove("args") { Some(Value::Object(args)) => args, _ => Map::new() };
         take(&session, &out, port.clone(), request.get("id").cloned(), request.get("do").and_then(Value::as_str).unwrap_or_default(), args);
     }
-    let _ = session.disconnect();
+    // A firmware that is being put in is not left half done.
+    while matches!(session.disconnect(), Err(why) if why.reason == "updating") { thread::sleep(Duration::from_millis(50)); }
 }
 
 fn take(session: &Session, out: &Sender<Value>, port: Option<String>, id: Option<Value>, what: &str, args: Map<String, Value>) {
@@ -101,21 +102,13 @@ fn carry_out(session: &Session, permit: Permit, port: Option<String>, what: &str
     let number = |name: &str| args.get(name).and_then(Value::as_f64);
     let owner = text("owner");
     match what {
-        "connect" => {
-            let to = match (text("simulator").map(PathBuf::from), text("board").map(PathBuf::from)) {
-                (None, Some(kept)) => To::Board { port: port.ok_or("no-board")?, kept },
-                (None, None) => return Err("bad-value".into()),
-                (Some(simulator), kept) => {
-                    let words = args.get("arguments").and_then(Value::as_array).and_then(|a| a.iter().map(|w| w.as_str().map(String::from)).collect::<Option<Vec<_>>>());
-                    let arguments = words.ok_or("bad-value")?;
-                    match kept {
-                        None => To::Virtual { simulator, arguments },
-                        // Locked unless it is said that it is not.
-                        Some(kept) => To::Practice { simulator, arguments, locked: args.get("locked") != Some(&Value::Bool(false)), kept },
-                    }
-                }
-            };
-            session.connect(Source { about: args.get("about").and_then(Value::as_object).cloned().unwrap_or_default(), to })
+        "connect" => session.connect(source(port, args)?),
+        "inspect" => session.inspect(text("image").and_then(|t| bytes(&t)).ok_or("bad-value")?),
+        "update" => {
+            let image = text("image").and_then(|t| bytes(&t)).ok_or("bad-value")?;
+            let named = args.contains_key("simulator") || args.contains_key("board");
+            let source = if named { Some(source(port, args)?) } else { None };
+            session.update(Install { image, older: args.get("older") == Some(&Value::Bool(true)), kept: text("kept").ok_or("bad-value")?.into(), source })
         }
         "disconnect" => session.disconnect(),
         "restart" => session.restart(),
@@ -137,6 +130,31 @@ fn carry_out(session: &Session, permit: Permit, port: Option<String>, what: &str
         "clear" => session.clear_fault(),
         _ => Err("unknown".into()),
     }
+}
+
+/// Which motor is meant.
+fn source(port: Option<String>, args: &Map<String, Value>) -> Result<Source, Refusal> {
+    let path = |name: &str| args.get(name).and_then(Value::as_str).map(PathBuf::from);
+    let to = match (path("simulator"), path("board")) {
+        (None, Some(kept)) => To::Board { port: port.ok_or("no-board")?, kept },
+        (None, None) => return Err("bad-value".into()),
+        (Some(simulator), kept) => {
+            let words = args.get("arguments").and_then(Value::as_array).and_then(|a| a.iter().map(|w| w.as_str().map(String::from)).collect::<Option<Vec<_>>>());
+            let arguments = words.ok_or("bad-value")?;
+            match kept {
+                None => To::Virtual { simulator, arguments },
+                // Locked unless it is said that it is not.
+                Some(kept) => To::Practice { simulator, arguments, locked: args.get("locked") != Some(&Value::Bool(false)), kept },
+            }
+        }
+    };
+    Ok(Source { about: args.get("about").and_then(Value::as_object).cloned().unwrap_or_default(), to })
+}
+
+/// A file, written as two hexadecimal digits a byte.
+fn bytes(text: &str) -> Option<Vec<u8>> {
+    if !text.len().is_multiple_of(2) || !text.bytes().all(|b| b.is_ascii_hexdigit()) { return None; }
+    (0..text.len()).step_by(2).map(|i| u8::from_str_radix(&text[i..i + 2], 16).ok()).collect()
 }
 
 fn numbers(args: &Map<String, Value>, name: &str) -> Option<Vec<f64>> {

@@ -78,7 +78,7 @@ export class Frame {
     const drafts = Object.keys(app.draft).length;
     const blocks = s?.ready[app.plan.mode] ?? [];
     return [
-      ['connect', tx('连接', 'Connect'), app.client.host !== 'open' ? tx('主机没有回应', 'Host not answering') : { open: tx('已接上', 'Connected'), opening: tx('正在接', 'Connecting'), lost: tx('断开了', 'Lost'), closed: tx('没有接上', 'Not connected') }[s?.phase ?? 'closed'], s?.phase === 'lost'],
+      ['connect', tx('连接', 'Connect'), app.client.host !== 'open' ? tx('主机没有回应', 'Host not answering') : { open: tx('已接上', 'Connected'), opening: tx('正在接', 'Connecting'), updating: tx('正在换固件', 'Changing firmware'), lost: tx('断开了', 'Lost'), closed: tx('没有接上', 'Not connected') }[s?.phase ?? 'closed'], s?.phase === 'lost'],
       ['calibrate', tx('标定', 'Calibrate'), app.bounds ? tx('真板上不做', 'Not with a board') : !open ? tx('先接上电机', 'Connect first') : s.calibration?.running ? tx('进行中', 'Running') : steps === 0 ? tx('还没做', 'Not done') : steps === 6 ? idle ? tx(`六步都有结果，${idle} 项没在用`, `6 of 6, ${idle} unused`) : tx('六步都有结果', '6 of 6') : tx(`做了 ${steps} 步，共 6 步`, `${steps} of 6`), false],
       ['run', tx('运行', 'Run'), !open ? wait : s.run?.kind === 'run' ? { starting: tx('正在启动', 'Starting'), stopping: tx('正在停', 'Stopping') }[s.run.phase] ?? tx('正在运行', 'Running') : s.run?.kind === 'rehearsal' ? tx('演练中', 'Rehearsing') : s.run ? tx('试动中', 'Trial running') : blocks.length ? { fault: tx('有故障', 'Fault'), calibrating: tx('标定中', 'Calibrating'), 'zero-pending': tx('准备中', 'Getting ready') }[blocks[0]] ?? tx('要先标定', 'Calibrate first') : tx('可以开始', 'Ready'), false],
       ['tune', tx('调试', 'Tune'), app.bounds ? tx('真板上不做', 'Not with a board') : !open ? wait : s.run?.kind === 'trial' ? tx('试动中', 'Trial running') : drafts ? tx(`${drafts} 处没写入`, `${drafts} not written`) : s.status?.dirty ? tx('有改动没保存', 'Changes not saved') : tx('没有未保存的', 'All saved'), false],
@@ -93,7 +93,7 @@ export class Frame {
     if (app.client.host === 'stranger') return [tx('工作台重新启动过，请用新的链接打开', 'The workbench was restarted. Open it with the new link'), true];
     if (app.client.host !== 'open') return [app.moving ? tx('主机没有回应，不知道电机停没停', 'Host not answering. The motor may still be on') : tx('主机没有回应', 'Host not answering'), true];
     if (s.unstopped && s.phase !== 'lost') return [tx('没有确认停下，断开电源', 'Not confirmed off. Cut the power'), true];
-    if (!app.open) return [{ opening: tx('正在接', 'Connecting'), lost: tx('连接断了，不知道电机停没停', 'Connection lost. The motor may still be on') }[s?.phase] ?? tx('没有接上电机', 'No motor connected'), s?.phase === 'lost'];
+    if (!app.open) return [{ opening: tx('正在接', 'Connecting'), updating: tx('正在换固件，电机不通电', 'Changing firmware, motor off'), lost: tx('连接断了，不知道电机停没停', 'Connection lost. The motor may still be on') }[s?.phase] ?? tx('没有接上电机', 'No motor connected'), s?.phase === 'lost'];
     if (s.status.state === 'fault') return [faultName(app.faults[0]), true];
     if (s.calibration?.state === 'WAITING') return [tx('等转子停稳，然后标定', 'Waiting for rest, then calibrating'), false];
     if (s.calibration?.running) return [tx('标定中，会转动', 'Calibrating, it will turn'), false];

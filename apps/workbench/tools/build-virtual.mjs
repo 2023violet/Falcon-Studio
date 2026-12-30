@@ -5,9 +5,10 @@
  * The firmware checkout is only read; the commit's files are laid out beside the build.
  */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { firmwareFile } from './firmware-file.mjs';
 
 const root = resolve(process.argv[2] ?? fileURLToPath(new URL('../../../../Hollow-Gimbal', import.meta.url)));
 const ref = process.argv[3] ?? 'main';
@@ -26,6 +27,13 @@ run('cmake', ['--fresh', '-S', join(source, 'firmware/at32f415'), '-B', build, '
 run('cmake', ['--build', build, '--target', 'falconfoc-board1-sil', '--parallel', '2']);
 const name = `falconfoc-board1-sil${process.platform === 'win32' ? '.exe' : ''}`;
 copyFileSync(join(build, name), join(home, name));
+// One with a boot loader starts from a firmware file; the workbench sees by it that there is a boot loader.
+const factory = join(home, 'factory.bin');
+rmSync(factory, { force: true });
+if (existsSync(join(source, 'firmware/at32f415/sil/foc_update_sil.c'))) {
+  const header = readFileSync(join(source, 'firmware/at32f415/include/foc_version.h'), 'utf8');
+  writeFileSync(factory, firmwareFile(['MAJOR', 'MINOR', 'PATCH'].map((part) => Number(new RegExp(`FOC_FIRMWARE_VERSION_${part} (\\d+)U`).exec(header)[1]))));
+}
 // The copy holds another project's documents and agent rules, which nobody should mistake for ours.
 for (const folder of [source, build]) rmSync(folder, { recursive: true, force: true });
 writeFileSync(join(home, 'build.json'), JSON.stringify({ commit, uncommitted: false, built: new Date().toISOString() }));

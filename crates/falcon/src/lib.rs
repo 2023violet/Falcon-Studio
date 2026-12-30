@@ -17,6 +17,7 @@ mod priority;
 mod rules;
 pub mod serial;
 pub mod session;
+pub mod update;
 pub mod virtual_motor;
 pub mod wire;
 
